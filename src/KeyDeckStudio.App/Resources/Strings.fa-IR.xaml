@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <sys:String x:Key="AppTitle">KeyDeck Studio</sys:String>
+  <sys:String x:Key="PhaseLabel">فاز ۱ · کنترل نام‌پد بر اساس دستگاه</sys:String>
+  <sys:String x:Key="AgentStatus">عامل پس‌زمینه</sys:String>
+  <sys:String x:Key="InputStatus">ورودی خام</sys:String>
+  <sys:String x:Key="ModeTitle">وضعیت کلی</sys:String>
+  <sys:String x:Key="Enable">فعال</sys:String>
+  <sys:String x:Key="Pause">مکث</sys:String>
+  <sys:String x:Key="Disable">غیرفعال</sys:String>
+  <sys:String x:Key="DeviceTitle">۱ · انتخاب کیبورد</sys:String>
+  <sys:String x:Key="DeviceHelp">Raw Input دستگاه‌ها را جدا می‌کند؛ در این حالت کلید برای برنامهٔ جلویی مسدود نمی‌شود.</sys:String>
+  <sys:String x:Key="Refresh">بازخوانی</sys:String>
+  <sys:String x:Key="BindingTitle">۲ · دریافت و ذخیرهٔ Numpad 1</sys:String>
+  <sys:String x:Key="CaptureHelp">پس از شروع دریافت، روی کیبورد انتخاب‌شده Numpad 1 را فشار دهید.</sys:String>
+  <sys:String x:Key="StartCapture">گوش‌دادن به کلید</sys:String>
+  <sys:String x:Key="CancelCapture">لغو</sys:String>
+  <sys:String x:Key="SaveBinding">ذخیرهٔ اتصال Notepad</sys:String>
+  <sys:String x:Key="SavedBindings">اتصال‌های ذخیره‌شده</sys:String>
+  <sys:String x:Key="DiagnosticsTitle">عیب‌یابی</sys:String>
+  <sys:String x:Key="EmergencyHelp">میانبر اضطراری: Ctrl + Alt + Shift + F12</sys:String>
+  <sys:String x:Key="NoDevices">هنوز کیبوردی گزارش نشده است.</sys:String>
+  <sys:String x:Key="NoBindings">هنوز اتصالی ذخیره نشده است.</sys:String>
+</ResourceDictionary>

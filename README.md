@@ -1,0 +1,71 @@
+# KeyDeck Studio
+
+KeyDeck Studio turns keys from a Windows keyboard, numpad, or a separate USB keyboard into device-scoped actions. The repository currently covers **Phase 0 documentation/scaffolding and the Phase 1 vertical slice only**. Community, online AI, media/overlay, OBS, pack import, global key blocking, and per-device exclusive input are not implemented in this phase.
+
+## Phase 1 vertical slice
+
+The Phase 1 target is deliberately narrow and real:
+
+- enumerate keyboard devices with Windows Raw Input;
+- select one device and capture a physical Numpad 1 key;
+- persist a binding that launches Notepad;
+- execute the binding only for the selected device;
+- ignore key repeat so one hold does not launch repeatedly;
+- expose Enabled/Disabled state, an emergency toggle, and basic diagnostics;
+- preserve the binding after an App/Agent restart.
+
+The default input mode is `NonExclusivePerDevice`: KeyDeck Studio can identify the originating keyboard and restrict its own binding, but **does not consume the key**. The same keystroke can still reach the foreground application. No Driver is generated or installed, no certificate is installed, and normal use does not require Administrator privileges.
+
+## Requirements
+
+- Windows 11 x64
+- .NET SDK version selected by `global.json`
+- two keyboard-class devices for the complete hardware acceptance test
+
+Inspect the environment and build from PowerShell. The repository scripts keep SDK state,
+NuGet packages, temporary files, and verification data below `.artifacts`:
+
+```powershell
+dotnet --info
+# Only when the pinned SDK is not installed:
+.\tools\scripts\Bootstrap-DotNet.ps1
+.\tools\scripts\Build.ps1
+.\tools\scripts\Test.ps1
+```
+
+For verification without touching normal user data, build and start the WPF App with:
+
+```powershell
+.\tools\scripts\Run-Phase1.ps1
+```
+
+The App connects to an existing per-user Agent or starts the built Agent automatically.
+See [the Phase 1 manual test](docs/MANUAL_TEST_PHASE1.md) for the authoritative acceptance flow.
+
+## Safety and privacy
+
+KeyDeck Studio is not a keylogger. Phase 1 evaluates normalized key metadata needed for triggers and does not build a raw keystroke history or store typed text. Diagnostics must not contain secrets, typed text, or complete device-interface paths. The fixed, non-configurable Phase 1 emergency shortcut is `Ctrl+Alt+Shift+F12`: its first non-repeat F12 key-down changes Enabled/Paused to Disabled, or Disabled to Enabled. Holding F12 does not toggle repeatedly.
+
+## Documentation
+
+- [Product specification](docs/PRODUCT_SPEC.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security threat model](docs/SECURITY.md)
+- [Privacy](docs/PRIVACY.md)
+- [Testing](docs/TESTING.md)
+- [Phase 0 environment record](docs/ENVIRONMENT.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Action DSL](docs/ACTION_DSL.md)
+- [Future pack format](docs/PACK_FORMAT.md)
+- [Phase 1 manual test](docs/MANUAL_TEST_PHASE1.md)
+- [Architecture decisions](docs/adr/)
+
+## Known Phase 1 limitations
+
+- Raw Input distinguishes devices but cannot suppress one device's keystroke.
+- Identical keyboards without serial numbers can be ambiguous after a USB-port change.
+- Device nicknames and the explicit press-to-pair/ambiguity-warning flow are deferred beyond Phase 1.
+- The Phase 1 binding is an exact first key-down trigger; general Press/Hold/debounce/cooldown semantics are not implemented yet.
+- Remote Desktop, virtual machines, KVM software, and some vendor utilities may merge or virtualize keyboards.
+- Only the documented Phase 1 action/trigger subset is supported; later-phase UI must remain visibly disabled rather than appear functional.
+- The emergency chord is observed, not consumed, in `NonExclusivePerDevice` mode.

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>KeyDeckStudio.Application</AssemblyName>
+    <RootNamespace>KeyDeckStudio.Application</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
+  </ItemGroup>
+</Project>

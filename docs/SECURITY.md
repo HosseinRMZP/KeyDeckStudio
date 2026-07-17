@@ -1,0 +1,70 @@
+# Security and threat model
+
+## Security posture for Phase 0/1
+
+KeyDeck Studio runs unelevated in one Windows interactive session. Phase 1 performs local Raw Input observation, per-device binding evaluation, local persistence, `CurrentUserOnly` IPC with a session-derived name, and a constrained Notepad launch. The session name is isolation metadata rather than client-session authorization, and the pipe does not authenticate mutually distrusting applications that already run as the same Windows user. Phase 1 does not implement Community, online AI, pack import, arbitrary network actions, plugins, shell/PowerShell, global blocking hooks, or any Driver. No Driver or certificate is generated or installed.
+
+The program is not a keylogger. It does not translate input into typed text, retain raw keystroke history, or include typed content in diagnostics.
+
+## Assets
+
+- integrity of bindings, selected device, and operational state;
+- availability of the input/action loop and emergency disable path;
+- Windows user identity and the App-Agent IPC channel;
+- future secrets such as OBS or AI credentials;
+- local profile/database content and imported media;
+- user privacy, especially keyboard and device metadata.
+
+## Trust boundaries
+
+1. Windows messages and device metadata entering the Agent.
+2. WPF App messages crossing a per-user Named Pipe into the Agent.
+3. SQLite/JSON loaded from a user-writable local store.
+4. Process paths and arguments crossing into Windows process launch.
+5. Future packs, media, webhooks, AI responses, and Community services crossing network/archive boundaries.
+
+The local database is not trusted merely because it is local: malware or another process running as the same user can edit it. Same-user compromise is not a boundary KeyDeck Studio can fully defend, but validation limits impact and avoids accidental privilege amplification.
+
+## Threats and controls
+
+| Threat | Impact | Required controls |
+|---|---|---|
+| Raw Input storm or key repeat | CPU/memory exhaustion, repeated action | bounded non-blocking input boundary, repeat suppression, overflow counter |
+| Keyboard logging concern | sensitive text disclosure | no character translation, no raw history, metadata-only diagnostics, per-key tracing off in Release |
+| Device spoof/reconnect ambiguity | wrong keyboard triggers action | versioned stable fingerprint and fail-closed handle replacement; explicit pairing/nickname/ambiguity UI is deferred |
+| Named Pipe hijacking or confused deputy | unauthorized binding/action | `CurrentUserOnly`, session-scoped name, single Agent, version/length/schema validation, request IDs; same-user processes remain trusted peers |
+| Local database tampering | arbitrary or malformed action | validate on load, allow known Phase 1 action type, separate executable/arguments, transactional migrations, do not deserialize runtime types |
+| Command/process argument injection | unintended code execution | no shell concatenation, structured arguments, canonical executable validation, explicit user preview/consent |
+| Unsafe URI or malicious webhook (future) | credential theft, SSRF | scheme/host policy, HTTPS, DNS/IP checks where applicable, redirect cap, timeout, permission preview; absent in Phase 1 |
+| Secret leakage | account compromise | store secret reference only, Credential Manager/DPAPI, structured redaction, never log request headers/passwords |
+| Malicious pack/path traversal/zip bomb (future) | overwrite or denial of service | inert streaming inspection, canonical path containment, size/file/ratio caps, extension and hash checks, explicit permission preview |
+| Untrusted media (future) | parser exploit or resource exhaustion | type/size checks, isolated failure, bounded decode, no active content, patched platform decoders |
+| Infinite/cyclic action graph (future) | unavailable Agent | future schema/depth/node caps, cycle detection, bounded parallelism, timeout/cancellation; no graph loader in Phase 1 |
+| Prompt injection (future) | unintended action proposal | AI returns data only, strict schema/domain/permission validation, preview and confirmation; pack text never becomes instruction |
+| Privilege escalation | system compromise | unelevated App/Agent, no service, no broad ACL, separately reviewed future privileged helper |
+| Exclusive-input failure | user lockout | Phase 1 observation only, fixed emergency toggle, future hook fail-open, Driver work requires separate approval/recovery plan |
+
+## Phase 1 mandatory controls
+
+- Only normalized trigger metadata needed by active binding evaluation may cross the input pipeline.
+- Disabled means no binding action is executed. Device bookkeeping, an active foreground capture, and the emergency shortcut continue.
+- `Ctrl+Alt+Shift+F12` toggles on the first non-repeat F12 key-down: Enabled/Paused becomes Disabled; Disabled becomes Enabled. It is fixed and non-configurable in Phase 1; any future replacement must be proven registered before this default can be removed.
+- Phase 1 provides no input simulation or low-level hook. Any later injected-input feature must carry provenance and prevent recursive retriggering before it can be enabled.
+- Named Pipe messages have a small explicit maximum frame size, protocol version, allowlisted message types, and validation before dispatch.
+- Normal UI/log messages do not include complete device interface paths or typed text; common password/API-key/token/authorization fragments are redacted before rolling-file persistence.
+- Network requests, once introduced, require cancellation, finite timeout, controlled redirects, and HTTPS for remote Community hosts.
+- The Agent and App must not request Administrator rights for normal operation.
+
+## Future pack and Community boundary
+
+Community content is always untrusted. A downloaded `.keydeckpack` must be inspectable without extracting outside an isolated staging directory and without executing code. Executable, DLL, PowerShell, Batch, JavaScript, native plugin, symlink/reparse-point, and alternate-stream content is rejected. `ShellCommand` and `PluginExecution` permissions are forbidden for Community packs by default. Signatures add provenance; they do not replace validation or user consent.
+
+## Residual risks and limitations
+
+- Raw Input does not suppress a key; the foreground application can react to it.
+- Software with the same Windows user rights can inspect memory or modify local files; OS account security remains essential.
+- Device fingerprints without a serial are best effort.
+- A fixed chord observed through Raw Input cannot provide kernel-level recovery if the user session or Agent is hung.
+- Launching a user-selected executable inherently grants that executable the user's rights; Phase 1 constrains the slice to an explicit Notepad binding.
+
+Security-sensitive changes require focused tests and an ADR. Do not test hooks, Drivers, elevation, or certificate installation on the user's system without a new explicit instruction.

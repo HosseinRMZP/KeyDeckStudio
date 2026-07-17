@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <sys:String x:Key="AppTitle">KeyDeck Studio</sys:String>
+  <sys:String x:Key="PhaseLabel">Phase 1 · per-device Numpad slice</sys:String>
+  <sys:String x:Key="AgentStatus">Agent</sys:String>
+  <sys:String x:Key="InputStatus">Raw Input</sys:String>
+  <sys:String x:Key="ModeTitle">Global mode</sys:String>
+  <sys:String x:Key="Enable">Enable</sys:String>
+  <sys:String x:Key="Pause">Pause</sys:String>
+  <sys:String x:Key="Disable">Disable</sys:String>
+  <sys:String x:Key="DeviceTitle">1 · Select a keyboard</sys:String>
+  <sys:String x:Key="DeviceHelp">Raw Input keeps devices separate. This mode does not block the key from the foreground app.</sys:String>
+  <sys:String x:Key="Refresh">Refresh</sys:String>
+  <sys:String x:Key="BindingTitle">2 · Capture and save Numpad 1</sys:String>
+  <sys:String x:Key="CaptureHelp">Press Numpad 1 on the selected physical keyboard after starting capture.</sys:String>
+  <sys:String x:Key="StartCapture">Listen for key</sys:String>
+  <sys:String x:Key="CancelCapture">Cancel</sys:String>
+  <sys:String x:Key="SaveBinding">Save Notepad binding</sys:String>
+  <sys:String x:Key="SavedBindings">Saved bindings</sys:String>
+  <sys:String x:Key="DiagnosticsTitle">Diagnostics</sys:String>
+  <sys:String x:Key="EmergencyHelp">Emergency toggle: Ctrl + Alt + Shift + F12</sys:String>
+  <sys:String x:Key="NoDevices">No keyboard reported yet.</sys:String>
+  <sys:String x:Key="NoBindings">No binding saved yet.</sys:String>
+</ResourceDictionary>

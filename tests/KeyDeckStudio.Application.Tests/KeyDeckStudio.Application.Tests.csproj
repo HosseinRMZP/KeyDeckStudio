@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>KeyDeckStudio.Application.Tests</AssemblyName>
+    <RootNamespace>KeyDeckStudio.Application.Tests</RootNamespace>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Application\KeyDeckStudio.Application.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Contracts\KeyDeckStudio.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,30 @@
+# Build, package, and tool artifacts (kept repository-local by the build scripts)
+.artifacts/
+**/bin/
+**/obj/
+TestResults/
+
+# IDE and user state
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Runtime state
+*.db
+*.db-shm
+*.db-wal
+*.log
+logs/
+
+# Packages and publish output
+*.nupkg
+*.snupkg
+publish/
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

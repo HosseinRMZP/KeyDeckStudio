@@ -1,0 +1,173 @@
+<Window x:Class="KeyDeckStudio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource AppTitle}"
+        Width="1160"
+        Height="780"
+        MinWidth="940"
+        MinHeight="650"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+  </Window.Resources>
+  <Grid Margin="28">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="18" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Border Width="48" Height="48" CornerRadius="12" Background="{StaticResource AccentBrush}">
+        <TextBlock Text="KD" Foreground="#071510" FontWeight="Bold" FontSize="17"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+        <TextBlock Text="{DynamicResource AppTitle}" FontSize="25" FontWeight="SemiBold" />
+        <TextBlock Text="{DynamicResource PhaseLabel}" Foreground="{StaticResource MutedTextBrush}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <Border Padding="12,7" CornerRadius="15" Background="{StaticResource AccentDarkBrush}">
+          <TextBlock Text="{Binding AgentConnectionText}" Foreground="{StaticResource AccentBrush}" />
+        </Border>
+        <Button Margin="10,0,0,0" Padding="10,7" Content="{Binding LanguageButtonText}"
+                Command="{Binding ToggleLanguageCommand}" AutomationProperties.Name="Change language" />
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="3*" />
+        <ColumnDefinition Width="18" />
+        <ColumnDefinition Width="2*" />
+      </Grid.ColumnDefinitions>
+      <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <Border Style="{StaticResource CardBorder}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Text="{DynamicResource ModeTitle}" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource MutedTextBrush}">
+                  <Run Text="{Binding CurrentModeText, Mode=OneWay}" />
+                  <Run Text=" · " />
+                  <Run Text="{DynamicResource EmergencyHelp}" />
+                </TextBlock>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="{DynamicResource Enable}" Command="{Binding EnableCommand}" />
+                <Button Content="{DynamicResource Pause}" Command="{Binding PauseCommand}" />
+                <Button Content="{DynamicResource Disable}" Command="{Binding DisableCommand}" Margin="0" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Margin="0,16,0,0" Style="{StaticResource CardBorder}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource DeviceTitle}" FontSize="17" FontWeight="SemiBold" />
+              <TextBlock Margin="0,5,0,14" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
+                         Text="{DynamicResource DeviceHelp}" />
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox ItemsSource="{Binding Devices}"
+                          SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                          DisplayMemberPath="DisplayText"
+                          MinHeight="38"
+                          AutomationProperties.Name="Keyboard device" />
+                <Button Grid.Column="1" Margin="10,0,0,0" Content="{DynamicResource Refresh}"
+                        Command="{Binding RefreshCommand}" />
+              </Grid>
+              <TextBlock Margin="0,10,0,0" Text="{Binding SelectedDeviceDetail}"
+                         Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Border Margin="0,16,0,0" Style="{StaticResource CardBorder}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource BindingTitle}" FontSize="17" FontWeight="SemiBold" />
+              <TextBlock Margin="0,5,0,14" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
+                         Text="{DynamicResource CaptureHelp}" />
+              <StackPanel Orientation="Horizontal">
+                <Button Content="{DynamicResource StartCapture}" Command="{Binding StartCaptureCommand}" />
+                <Button Content="{DynamicResource CancelCapture}" Command="{Binding CancelCaptureCommand}" />
+                <Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource SaveBinding}"
+                        Command="{Binding SaveBindingCommand}" Margin="0" />
+              </StackPanel>
+              <Border Margin="0,14,0,0" Padding="14" CornerRadius="8" Background="{StaticResource SurfaceRaisedBrush}">
+                <TextBlock Text="{Binding CaptureSummary}" TextWrapping="Wrap" />
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <Border Margin="0,16,0,0" Style="{StaticResource CardBorder}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource SavedBindings}" FontSize="17" FontWeight="SemiBold" />
+              <ItemsControl Margin="0,10,0,0" ItemsSource="{Binding Bindings}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Margin="0,0,0,8" Padding="12" CornerRadius="8" Background="{StaticResource SurfaceRaisedBrush}">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Detail}" Foreground="{StaticResource MutedTextBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Delete" Margin="8,0,0,0"
+                                Command="{Binding DataContext.DeleteBindingCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+        <StackPanel>
+          <TextBlock Text="{DynamicResource DiagnosticsTitle}" FontSize="18" FontWeight="SemiBold" />
+          <Separator Margin="0,14" Background="{StaticResource BorderBrush}" />
+          <TextBlock Text="{DynamicResource AgentStatus}" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Margin="0,3,0,14" Text="{Binding AgentConnectionText}" />
+          <TextBlock Text="{DynamicResource InputStatus}" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Margin="0,3,0,14" Text="{Binding InputStatusText}" />
+          <TextBlock Text="Selected device" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Margin="0,3,0,14" Text="{Binding DiagnosticDeviceText}" TextWrapping="Wrap" />
+          <TextBlock Text="Last normalized key" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Margin="0,3,0,14" Text="{Binding LastKeyText}" TextWrapping="Wrap" />
+          <TextBlock Text="Queue" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Margin="0,3,0,14" Text="{Binding QueueText}" />
+          <TextBlock Text="Last action" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Margin="0,3,0,14" Text="{Binding LastActionText}" TextWrapping="Wrap" />
+          <TextBlock Text="Recent error" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Margin="0,3,0,0" Text="{Binding RecentErrorText}" Foreground="{StaticResource DangerBrush}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <TextBlock Grid.Row="3" Margin="0,18,0,0" Text="{Binding FooterText}"
+               Foreground="{StaticResource MutedTextBrush}" HorizontalAlignment="Center" />
+  </Grid>
+</Window>

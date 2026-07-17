@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KeyDeckStudio.App\KeyDeckStudio.App.csproj"
+                      ReferenceOutputAssembly="false"
+                      Private="false" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Agent\KeyDeckStudio.Agent.csproj"
+                      ReferenceOutputAssembly="false"
+                      Private="false" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Contracts\KeyDeckStudio.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Infrastructure\KeyDeckStudio.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

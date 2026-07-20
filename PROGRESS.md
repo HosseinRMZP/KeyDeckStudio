@@ -59,6 +59,11 @@ Driver is present, and the App and Agent do not require elevation.
   revocation contracts. Concurrent consume and refresh-token reuse behavior are
   covered by test-only in-memory fakes; no executable API or real credential
   operation exists.
+- Community Phase A now includes deterministic account-linking and
+  session-lifecycle policies: exact issuer/subject ownership, recent-auth checks,
+  final-identity protection, logout/logout-all, monotonic security invalidation,
+  refresh rotation and bounded family revocation. The policies remain disabled,
+  in-memory and independent of the App/Agent.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -122,10 +127,10 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 ```
 
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 231 total, 231 passed, 0 failed, 0 skipped; duration
-  49.583 seconds.
+- Test: exit code 0; 245 total, 245 passed, 0 failed, 0 skipped; duration
+  51.620 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 

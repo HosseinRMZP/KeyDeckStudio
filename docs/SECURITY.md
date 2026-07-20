@@ -82,6 +82,14 @@ fixed-time, diagnostic strings redact hashes/challenges, and refresh-token reuse
 produces a family-wide revocation request. Production persistence and token
 generation remain absent.
 
+Account-linking policy never treats email as proof of identity: only the exact
+verified provider issuer and subject may identify a link. Conflicting ownership
+fails closed, sensitive link/unlink operations require recent authentication,
+and the final usable identity cannot be removed. Session transitions bound
+snapshot sizes, reject cross-account input, increment security state on
+logout-all, require distinct refresh-token successors, and apply idempotent
+family revocation. No production repository or transaction boundary exists yet.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

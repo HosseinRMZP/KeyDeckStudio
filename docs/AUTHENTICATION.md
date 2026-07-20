@@ -17,6 +17,14 @@ one successful consume. Persistence must implement the atomic-consume and
 token-family-revocation interfaces; the only in-memory implementations are test
 fakes. No executable API composition root exists yet.
 
+The third inert slice adds account-linking and session-lifecycle policies.
+Identity linking uses an exact verified issuer/subject pair and exposes no email
+merge input. Link and unlink require authentication no older than ten minutes;
+unlink cannot remove the final usable identity. Logout revokes one family,
+logout-all increments a monotonic account security version and revokes distinct
+families, and refresh rotation accepts only a fresh hashed successor in the same
+session/family. These remain pure state transitions without persistence.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

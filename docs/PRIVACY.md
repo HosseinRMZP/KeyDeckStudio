@@ -52,6 +52,11 @@ The disabled authorization-code contracts contain only keyed hashes and a
 derived PKCE challenge. Raw authorization codes, PKCE verifiers, state values,
 nonces and provider tokens are neither generated nor retained by this slice.
 
+Account-linking contracts contain verified issuer/subject identifiers only;
+they contain no email-address field and perform no profile merge. Session
+lifecycle policies operate on opaque IDs, UTC lifecycle timestamps and token
+hashes without collecting device fingerprints or activity history.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

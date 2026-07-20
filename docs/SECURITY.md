@@ -97,6 +97,14 @@ single winners for create/link and refresh rotation; cancellation and injected
 failures prove unchanged snapshots. No database adapter, connection string,
 migration, remote endpoint or production token material was added.
 
+Identity startup is now guarded by an inert fail-closed configuration model.
+All capabilities default off and are evaluated independently. Protected
+configuration contains opaque reference IDs rather than key/client-secret
+values, and diagnostic text reveals only present/missing state. The gate rejects
+invalid versions, malformed references, HTTP/loopback origins and incomplete
+prerequisites. It has no host or side effects, so a synthetic ready result in a
+unit test cannot open a listener or enable Accounts in the App.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

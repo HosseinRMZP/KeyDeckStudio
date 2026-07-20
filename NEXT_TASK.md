@@ -2,32 +2,31 @@
 
 ## Objective
 
-Add a fail-closed Community Phase A configuration and startup gate without
-creating an executable API host. Keep Accounts disabled by default.
+Add transport-neutral Community Identity API contracts without creating an
+ASP.NET host, route listener or network behavior.
 
 ## First scope
 
-- Define versioned, non-secret Community/Identity capability configuration with
-  every remote capability false by default.
-- Add a pure startup-readiness evaluator covering repository, signing-key
-  reference, provider registration, HTTPS origin, migration state and account
-  feature flag prerequisites.
-- Return explicit blocked reasons and never accept plaintext secrets or start a
-  listener.
-- Prove Guest Mode and App/Agent startup remain independent of the gate.
+- Define versioned bounded request/result contracts for authorization start,
+  provider callback completion, code redemption, refresh, logout and logout-all.
+- Keep executable paths, provider tokens, plaintext authorization codes,
+  refresh tokens and secrets out of diagnostic representations.
+- Add a pure endpoint-policy validator for protocol version, request IDs,
+  redirect binding, cancellation/timeout metadata and generic public errors.
+- Keep the contracts unreferenced by the App and Agent and Accounts disabled.
 
 ## Acceptance criteria
 
-- Default and incomplete configurations always evaluate as blocked.
-- Enabling one flag cannot implicitly enable another capability.
-- Configuration diagnostics redact references and contain no secret values.
-- No API host, socket, provider call, credential store, database, migration,
+- Malformed, oversized, stale and unsupported requests fail closed.
+- Public failures do not disclose account existence, provider details or
+  credential-derived values.
+- No ASP.NET host, socket, provider call, credential, database, migration,
   network operation or account UI exists.
-- Release Build succeeds and all 252+ tests pass.
+- Release Build succeeds and all 263+ tests pass.
 
 ## Explicitly out of scope
 
-- ASP.NET hosting, PostgreSQL/EF Core/Identity, signing keys and Google setup.
-- Actual login/token issuance, deployment or secret storage.
+- Actual endpoints, HTTP hosting, Google calls, token issuance and storage.
+- PostgreSQL/EF Core/ASP.NET Core Identity and deployment.
 - Account UI, uploads, social/media features, Camera Kit, cloud sync, Driver,
   elevation or system installation.

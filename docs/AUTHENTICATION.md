@@ -33,6 +33,14 @@ families. A thread-safe implementation exists only in tests; concurrent tests
 prove unique identity ownership and one refresh-rotation winner, while injected
 failure and cancellation leave no partial account, link or token state.
 
+The fifth inert slice adds a pure `IdentityStartupGate`. Every capability is
+independently false in `IdentityCapabilityConfiguration.Disabled`. Readiness
+requires the account flag, a repository health result, token issuance, opaque
+signing/provider references, provider and callback flags, a non-loopback HTTPS
+public origin, and an explicitly current schema. The evaluator only returns
+blocked reasons; it cannot resolve references, start hosting or enable the
+Core/App feature default.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

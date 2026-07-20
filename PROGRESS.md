@@ -69,6 +69,10 @@ Driver is present, and the App and Agent do not require elevation.
   family state. Its only implementation is a thread-safe test fake proving
   concurrent uniqueness, cancellation and rollback; no production persistence
   exists.
+- Community Phase A now has a pure fail-closed Identity startup gate. Every
+  remote capability defaults false, incomplete prerequisites return explicit
+  blocked reasons, protected configuration carries references rather than
+  secrets, and diagnostics redact references/origin. No executable host exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -134,8 +138,8 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 252 total, 252 passed, 0 failed, 0 skipped; duration
-  49.060 seconds.
+- Test: exit code 0; 263 total, 263 passed, 0 failed, 0 skipped; duration
+  72.926 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 

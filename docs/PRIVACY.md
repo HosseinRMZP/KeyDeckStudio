@@ -62,6 +62,10 @@ implementation stores data in process memory for the duration of a test and
 does not write an identity database, log credential-derived values or transmit
 identity data.
 
+Startup configuration stores only opaque deployment reference IDs and capability
+booleans. Its diagnostic representation redacts reference IDs and the public
+origin, and the gate performs no lookup, connection or telemetry operation.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

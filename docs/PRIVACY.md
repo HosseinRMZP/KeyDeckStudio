@@ -86,6 +86,12 @@ transition status and UTC time. Lease and completion diagnostic strings redact
 the hashed fingerprint, and no request body, account data or client address is
 added by this lifecycle.
 
+Creator Profile asset references store only opaque future media IDs. Follower,
+following and upload counts are explicitly non-authoritative server projections
+and cannot be authored through user profile commands. The current repository is
+test-only and retains profile data only for one test process; no profile is
+uploaded, published or synchronized.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

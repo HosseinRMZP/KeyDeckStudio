@@ -98,6 +98,12 @@ Driver is present, and the App and Agent do not require elevation.
   completion is idempotent, and conflicting/expired/mismatched completion fails
   closed. Minimal audit descriptors are redacted, and the only implementation
   remains the thread-safe test admission store.
+- Community Phase A now includes additive Creator Profile assets, counters,
+  editable fields, optimistic revisions and an atomic repository boundary while
+  preserving the original `CreatorProfile` constructor. Exact normalized
+  usernames are unique; concurrent creates/updates, cancellation and injected
+  rollback are tested. User commands cannot author projected counters, asset
+  references contain no paths/URLs, and no production persistence or UI exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -164,16 +170,17 @@ Executed from the repository root on 2026-07-21:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 303 total, 303 passed, 0 failed, 0 skipped; duration
-  66.819 seconds.
+- Test: exit code 0; 315 total, 315 passed, 0 failed, 0 skipped; duration
+  51.915 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the additive Creator Profile foundation in `NEXT_TASK.md`; all future
-feature flags must remain disabled until their gates pass.
+with Creator Profile read authorization and safe public projection in
+`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
+pass.
 
 ## Important project files
 
@@ -208,6 +215,8 @@ feature flags must remain disabled until their gates pass.
   ordering and generic public-result mapping with no request execution.
 - `src/KeyDeckStudio.Identity/IdentityRequestCompletion.cs` - pure completion
   lease, lifecycle, replay-effect and minimal audit contracts.
+- `src/KeyDeckStudio.Identity/CreatorProfileContracts.cs` - additive Creator
+  Profile aggregate, validation and atomic repository contracts.
 - `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
   provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.

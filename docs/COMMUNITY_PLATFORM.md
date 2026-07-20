@@ -35,6 +35,14 @@ Following, comments, and notifications are deferred to Community Phase G.
 Blocking must affect discovery, feeds, comments, notifications, and direct
 profile visibility consistently before social features ship.
 
+The disabled Phase A foundation now keeps the original `CreatorProfile`
+constructor unchanged and adds separate versioned asset-reference, projected
+counter and optimistic-revision records. Avatar and banner values are opaque
+future media IDs, never paths or URLs. Create/update commands contain no
+counter fields; exact lowercase normalized usernames are reserved atomically.
+The only repository implementation is a thread-safe test fake proving username
+uniqueness, revision conflicts, cancellation and rollback.
+
 ## Media and collections
 
 `MediaAsset` is the shared metadata root for `SoundClip`, `VideoMeme`,

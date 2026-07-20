@@ -135,6 +135,13 @@ Exact duplicate completion is idempotent, a different later outcome is a
 conflict, and expired/mismatched leases cannot mutate active state. This is a
 contract and test fake only; no domain operation is executed here.
 
+Creator Profile writes now use one atomic ownership/username boundary and an
+exact optimistic revision. Lowercase normalized usernames are unique, stale
+updates fail closed, and failure before commit preserves both the profile and
+username reservation. User-facing create/update contracts contain no projected
+counter fields. Avatar/banner references are opaque IDs with no local path or
+remote URL, and mutable social-link input is snapshotted before storage.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

@@ -74,7 +74,8 @@
                      Foreground="{StaticResource MutedTextBrush}"
                      Text="{DynamicResource DeviceIsolationHelp}" />
           <ListBox Grid.Row="2" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
-                   BorderThickness="0" Background="Transparent">
+                   BorderThickness="0" Background="Transparent"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemContainerStyle>
               <Style TargetType="ListBoxItem">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -153,9 +154,11 @@
                         </TextBlock.Style>
                       </TextBlock>
                       <TextBlock Grid.Row="2" Text="{DynamicResource HardwareIdLabel}" Foreground="{StaticResource MutedTextBrush}" />
-                      <TextBlock Grid.Row="2" Grid.Column="1" Margin="8,0,0,0" Text="{Binding HardwareIdText}" />
+                      <TextBlock Grid.Row="2" Grid.Column="1" Margin="8,0,0,0" Text="{Binding HardwareIdText}"
+                                 TextTrimming="CharacterEllipsis" />
                       <TextBlock Grid.Row="3" Text="{DynamicResource AssignedLayoutLabel}" Foreground="{StaticResource MutedTextBrush}" />
-                      <TextBlock Grid.Row="3" Grid.Column="1" Margin="8,0,0,0" Text="{Binding LayoutDisplayText}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Row="3" Grid.Column="1" Margin="8,0,0,0" Text="{Binding LayoutDisplayText}"
+                                 TextTrimming="CharacterEllipsis" />
                       <TextBlock Grid.Row="4" Text="{DynamicResource LastSeenLabel}" Foreground="{StaticResource MutedTextBrush}" />
                       <TextBlock Grid.Row="4" Grid.Column="1" Margin="8,0,0,0" Text="{Binding LastSeenText}" />
                       <TextBlock Grid.Row="5" Text="{DynamicResource StableIdLabel}" Foreground="{StaticResource MutedTextBrush}" />
@@ -398,7 +401,8 @@
               <TextBlock Text="{Binding SelectedKeyBindingText}" />
             </Border>
             <StackPanel Margin="0,14,0,0">
-              <Button Content="{DynamicResource DeleteBindingLabel}" Command="{Binding DeleteVisualBindingCommand}" Margin="0,0,0,8" />
+              <Button Style="{StaticResource DangerButton}" Content="{DynamicResource DeleteBindingLabel}"
+                      Command="{Binding DeleteVisualBindingCommand}" Margin="0,0,0,8" />
               <Button Content="{DynamicResource CaptureFirstKey}" Command="{Binding StartCaptureCommand}" Margin="0" />
             </StackPanel>
             <TextBlock Margin="0,20,0,8" Text="{DynamicResource UnmappedInput}" FontWeight="SemiBold" />

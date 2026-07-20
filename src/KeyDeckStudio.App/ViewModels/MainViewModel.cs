@@ -46,6 +46,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private AgentSnapshotDto? snapshot;
     private DeviceViewModel? selectedDevice;
     private string agentConnectionText = "Agent connecting…";
+    private bool isAgentAvailable;
     private string inputStatusText = "Waiting";
     private string currentModeText = "Unknown";
     private string captureSummary = "No key captured.";
@@ -342,6 +343,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public string AgentConnectionText { get => agentConnectionText; private set => SetProperty(ref agentConnectionText, value); }
+
+    public bool IsAgentAvailable { get => isAgentAvailable; private set => SetProperty(ref isAgentAvailable, value); }
 
     public string InputStatusText { get => inputStatusText; private set => SetProperty(ref inputStatusText, value); }
 
@@ -818,6 +821,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     private void SetAgentAvailability(bool isAvailable)
     {
+        IsAgentAvailable = isAvailable;
         AgentConnectionText = isAvailable ? "Agent connected" : "Agent unavailable";
         if (lastAgentAvailability == isAvailable)
         {

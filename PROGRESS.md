@@ -40,6 +40,9 @@ Driver is present, and the App and Agent do not require elevation.
 - The canonical post-restart hardware check passed: one external-key press ran
   the saved action and three equivalent laptop-key presses ran zero actions.
   Phase 1 is accepted.
+- The focused Phase 1 UI-polish pass improved card depth, typography, live
+  connection-state colors, empty device/binding states, destructive-action
+  styling, and Designer overflow without changing behavior.
 
 ## Incomplete or intentionally deferred
 
@@ -74,15 +77,16 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 ```
 
 - Restore: exit code 0; seven `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; seven `NU1900` audit-service warnings; no
+- Build: exit code 0; 0 errors; eight `NU1900` audit-service warnings (including
+  the temporary WPF build project); no
   compiler/analyzer warnings were reported.
 - Test: exit code 0; 205 total, 205 passed, 0 failed, 0 skipped; duration
-  53.780 seconds.
+  48.175 seconds.
 
 ## Continue exactly from here
 
 Phase 1 is accepted. Do not begin Phase 2+ without explicit scope approval. The
-next safe task is the small Phase 1 UI-polish pass described in `NEXT_TASK.md`.
+next safe task is the focused localization cleanup described in `NEXT_TASK.md`.
 
 ## Important project files
 

@@ -41,9 +41,9 @@
   <sys:String x:Key="BindingEditor">Binding editor</sys:String>
   <sys:String x:Key="ActionLabel">Action</sys:String>
   <sys:String x:Key="OpenNotepad">Open Notepad</sys:String>
-  <sys:String x:Key="UseNotepad">Use Notepad</sys:String>
-  <sys:String x:Key="ChooseApplication">Choose application…</sys:String>
-  <sys:String x:Key="ChooseAudio">Choose audio…</sys:String>
+  <sys:String x:Key="UseNotepad">Notepad</sys:String>
+  <sys:String x:Key="ChooseApplication">Application…</sys:String>
+  <sys:String x:Key="ChooseAudio">Audio…</sys:String>
   <sys:String x:Key="AssignText">Assign typed text</sys:String>
   <sys:String x:Key="TriggerLabel">Trigger</sys:String>
   <sys:String x:Key="BindingEnabled">Binding enabled</sys:String>

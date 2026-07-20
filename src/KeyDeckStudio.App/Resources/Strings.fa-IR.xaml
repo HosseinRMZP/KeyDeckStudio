@@ -41,9 +41,9 @@
   <sys:String x:Key="BindingEditor">ویرایشگر اتصال</sys:String>
   <sys:String x:Key="ActionLabel">عملیات</sys:String>
   <sys:String x:Key="OpenNotepad">باز کردن Notepad</sys:String>
-  <sys:String x:Key="UseNotepad">استفاده از یادداشت ویندوز</sys:String>
-  <sys:String x:Key="ChooseApplication">انتخاب برنامه…</sys:String>
-  <sys:String x:Key="ChooseAudio">انتخاب صدا…</sys:String>
+  <sys:String x:Key="UseNotepad">Notepad</sys:String>
+  <sys:String x:Key="ChooseApplication">برنامه…</sys:String>
+  <sys:String x:Key="ChooseAudio">صدا…</sys:String>
   <sys:String x:Key="AssignText">تخصیص متن نوشته‌شده</sys:String>
   <sys:String x:Key="TriggerLabel">محرک</sys:String>
   <sys:String x:Key="BindingEnabled">اتصال فعال باشد</sys:String>

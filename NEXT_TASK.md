@@ -2,31 +2,29 @@
 
 ## Objective
 
-Perform a small, Phase 1-only UI polish pass against the supplied visual
-references. Do not add profiles, plugins, network AI, exclusive input, or any
-other Phase 2+ behavior.
+Complete the remaining Phase 1 Persian/English localization cleanup. Do not add
+profiles, plugins, network AI, exclusive input, or any Phase 2+ behavior.
 
 ## First scope
 
-- Improve spacing, typography hierarchy, and empty/error-state clarity in the
-  existing Dashboard and Keyboard Designer.
-- Preserve the current graphite/violet theme and all working controls.
-- Make only focused XAML/resource changes and add/update UI smoke assertions
-  where behavior or accessibility changes.
+- Replace hard-coded Dashboard, diagnostics, capture, and status strings with
+  resource-backed Persian/English text.
+- Preserve technical identifiers in left-to-right runs so Persian sentence
+  order remains readable.
+- Keep the current graphite/violet UI and all behavior unchanged.
 
 ## Procedure
 
-1. Capture the current Dashboard and Designer at 100% DPI.
-2. Compare only alignment, spacing, typography, focus visibility, and empty
-   states with the supplied references.
-3. Apply the smallest coherent XAML/resource patch.
+1. Inventory hard-coded user-visible strings in App XAML and `MainViewModel`.
+2. Add only the missing English/Persian resource keys and bind them safely.
+3. Verify Persian direction with embedded technical values.
 4. Run the UI smoke checks, Release Build, and full tests.
 
 ## Acceptance criteria
 
 - No functional regression in device selection, capture, or bindings.
-- Layout remains usable at 1560x940 and 100% DPI.
-- Keyboard focus and contrast checks still pass.
+- Persian and English status text is readable and no technical token reorders.
+- Keyboard focus, layout, and contrast checks still pass.
 - No new feature, Driver, elevation, system installation, or external write.
 
 ## Explicitly out of scope

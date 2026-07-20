@@ -43,11 +43,18 @@
     <GradientStop Color="#9C67FF" Offset="0" />
     <GradientStop Color="#487CFF" Offset="1" />
   </LinearGradientBrush>
+  <LinearGradientBrush x:Key="CardBrush" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#141820" Offset="0" />
+    <GradientStop Color="#10131A" Offset="1" />
+  </LinearGradientBrush>
 
   <Style TargetType="Window">
     <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI, Tahoma" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     <Setter Property="Background" Value="{StaticResource WindowBrush}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
   </Style>
   <Style TargetType="TextBlock">
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -94,6 +101,12 @@
     <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
+  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="#321720" />
+    <Setter Property="Foreground" Value="#FF9AAA" />
+    <Setter Property="BorderBrush" Value="#743242" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
   <Style TargetType="ComboBox">
     <Setter Property="Foreground" Value="#10131A" />
     <Setter Property="Background" Value="#F4F6FA" />
@@ -110,17 +123,17 @@
         <Setter Property="Foreground" Value="#07080C" />
       </Trigger>
       <Trigger Property="IsSelected" Value="True">
-        <Setter Property="Background" Value="#FFD7DC" />
-        <Setter Property="Foreground" Value="#36050C" />
+        <Setter Property="Background" Value="#DED4FA" />
+        <Setter Property="Foreground" Value="#24133F" />
       </Trigger>
     </Style.Triggers>
   </Style>
   <Style x:Key="CardBorder" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+    <Setter Property="Background" Value="{StaticResource CardBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="12" />
-    <Setter Property="Padding" Value="18" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="20" />
   </Style>
   <Style TargetType="TextBox">
     <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -201,6 +214,30 @@
     <Setter Property="CornerRadius" Value="9" />
     <Setter Property="Background" Value="#141923" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style x:Key="ConnectionStatusPill" TargetType="Border" BasedOn="{StaticResource StatusPill}">
+    <Setter Property="BorderBrush" Value="#365E48" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsAgentAvailable}" Value="False">
+        <Setter Property="BorderBrush" Value="#743242" />
+        <Setter Property="Background" Value="#24141A" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="ConnectionStatusDot" TargetType="Ellipse">
+    <Setter Property="Fill" Value="{StaticResource HealthyBrush}" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsAgentAvailable}" Value="False">
+        <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="EmptyStateBorder" TargetType="Border">
+    <Setter Property="Padding" Value="16,14" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="#10151E" />
+    <Setter Property="BorderBrush" Value="#293142" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 </ResourceDictionary>

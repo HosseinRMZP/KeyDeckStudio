@@ -25,9 +25,13 @@ internal sealed partial class InputProcessingHostedService(
                     {
                         LogEmergencyModeChanged(logger, result.OperatingMode);
                     }
-                    else if (result.Outcome == KeyEventProcessingOutcome.ActionCompleted)
+                    else if (result.Outcome == KeyEventProcessingOutcome.ActionScheduled)
                     {
-                        LogBindingCompleted(logger, result.BindingId, result.ActionResult?.Status);
+                        LogBindingScheduled(logger, result.BindingId);
+                    }
+                    else if (result.Outcome == KeyEventProcessingOutcome.ActionQueueFull)
+                    {
+                        LogBindingQueueFull(logger, result.BindingId);
                     }
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -50,11 +54,11 @@ internal sealed partial class InputProcessingHostedService(
     [LoggerMessage(EventId = 1011, Level = LogLevel.Information, Message = "Emergency shortcut changed the global mode to {Mode}.")]
     private static partial void LogEmergencyModeChanged(ILogger logger, GlobalOperatingMode? mode);
 
-    [LoggerMessage(EventId = 1012, Level = LogLevel.Information, Message = "Binding {BindingId} completed with status {Status}.")]
-    private static partial void LogBindingCompleted(
-        ILogger logger,
-        Guid? bindingId,
-        ActionExecutionStatus? status);
+    [LoggerMessage(EventId = 1012, Level = LogLevel.Debug, Message = "Binding {BindingId} was scheduled for background execution.")]
+    private static partial void LogBindingScheduled(ILogger logger, Guid? bindingId);
+
+    [LoggerMessage(EventId = 1014, Level = LogLevel.Warning, Message = "Binding {BindingId} was rejected because the action queue is full.")]
+    private static partial void LogBindingQueueFull(ILogger logger, Guid? bindingId);
 
     [LoggerMessage(EventId = 1013, Level = LogLevel.Error, Message = "Input event processing failed.")]
     private static partial void LogInputProcessingFailed(ILogger logger, Exception exception);

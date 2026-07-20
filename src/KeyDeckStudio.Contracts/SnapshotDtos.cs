@@ -5,21 +5,40 @@ namespace KeyDeckStudio.Contracts;
 /// </summary>
 /// <param name="Id">Stable local device identifier.</param>
 /// <param name="DisplayName">Human-readable device name.</param>
+/// <param name="Nickname">Optional user-assigned name.</param>
+/// <param name="LayoutId">Selected versioned keyboard-layout identifier.</param>
 /// <param name="VendorId">USB vendor identifier, or zero when unavailable.</param>
 /// <param name="ProductId">USB product identifier, or zero when unavailable.</param>
 /// <param name="SerialNumber">Serial number when available.</param>
 /// <param name="KeyboardType">Keyboard type reported by Windows.</param>
 /// <param name="LastSeen">Most recent observation time.</param>
 /// <param name="IsConnected">Whether the device is currently connected.</param>
+/// <param name="IsAuxiliary">Whether the keyboard-class input is auxiliary and may be hidden by default.</param>
 public sealed record DeviceDto(
     string Id,
     string DisplayName,
+    string? Nickname,
+    string LayoutId,
     ushort VendorId,
     ushort ProductId,
     string? SerialNumber,
     string KeyboardType,
     DateTimeOffset LastSeen,
-    bool IsConnected);
+    bool IsConnected,
+    bool IsAuxiliary = false);
+
+/// <summary>Carries one reviewed leaf action inside a bounded sequence.</summary>
+/// <param name="ActionKind">Supported non-sequence action kind.</param>
+/// <param name="ExecutablePath">Approved executable path for an application step.</param>
+/// <param name="AudioFilePath">Approved local audio path for an audio step.</param>
+/// <param name="TextValue">Explicit bounded text for a text step.</param>
+/// <param name="DelayMilliseconds">Bounded delay duration for a delay step.</param>
+public sealed record SequenceActionDto(
+    BindingActionKindDto ActionKind,
+    string? ExecutablePath = null,
+    string? AudioFilePath = null,
+    string? TextValue = null,
+    int? DelayMilliseconds = null);
 
 /// <summary>
 /// Carries one persisted Phase 1 binding.
@@ -30,13 +49,21 @@ public sealed record DeviceDto(
 /// <param name="ActionKind">Known Phase 1 action kind.</param>
 /// <param name="IsEnabled">Whether the binding may execute.</param>
 /// <param name="AllowRepeat">Whether repeat events may execute the action.</param>
+/// <param name="ExecutablePath">Absolute approved executable path for an application action.</param>
+/// <param name="AudioFilePath">Absolute approved local audio file path for an audio action.</param>
+/// <param name="TextValue">Bounded explicit text for a text-insertion action.</param>
+/// <param name="SequenceActions">Bounded reviewed leaf actions for a sequence.</param>
 public sealed record BindingDto(
     Guid Id,
     string DeviceId,
     KeyTriggerDto Trigger,
     BindingActionKindDto ActionKind,
     bool IsEnabled,
-    bool AllowRepeat);
+    bool AllowRepeat,
+    string? ExecutablePath = null,
+    string? AudioFilePath = null,
+    string? TextValue = null,
+    IReadOnlyList<SequenceActionDto>? SequenceActions = null);
 
 /// <summary>
 /// Carries a safe action result for diagnostics.
@@ -56,7 +83,13 @@ public sealed record ActionResultDto(
 /// <param name="InputRegistered">Whether Windows input registration is active.</param>
 /// <param name="QueueLength">Current bounded input queue length.</param>
 /// <param name="DroppedInputEvents">Aggregate events rejected by the full bounded queue.</param>
+/// <param name="ActionQueueLength">Current bounded action queue length.</param>
+/// <param name="DroppedActions">Aggregate actions rejected by the full bounded action queue.</param>
 /// <param name="LastKeyEvent">Most recently observed event only.</param>
+/// <param name="PressedKeys">Bounded current key-down state; this is not an input history.</param>
+/// <param name="InputSequence">Monotonic count of observed input events.</param>
+/// <param name="LastNonRepeatKeyDownSequence">Sequence of the last non-repeat key-down.</param>
+/// <param name="LastNonRepeatKeyDown">Most recent non-repeat key-down event only.</param>
 /// <param name="LastActionResult">Most recent safe action result.</param>
 /// <param name="RecentError">Most recent safe error summary.</param>
 public sealed record DiagnosticDto(
@@ -64,7 +97,13 @@ public sealed record DiagnosticDto(
     bool InputRegistered,
     int QueueLength,
     long DroppedInputEvents,
+    int ActionQueueLength,
+    long DroppedActions,
     NormalizedKeyEventDto? LastKeyEvent,
+    IReadOnlyList<NormalizedKeyEventDto> PressedKeys,
+    long InputSequence,
+    long LastNonRepeatKeyDownSequence,
+    NormalizedKeyEventDto? LastNonRepeatKeyDown,
     ActionResultDto? LastActionResult,
     string? RecentError);
 
@@ -74,6 +113,7 @@ public sealed record DiagnosticDto(
 /// <param name="Mode">Current global operating mode.</param>
 /// <param name="SelectedDeviceId">Currently selected stable device identifier.</param>
 /// <param name="IsCaptureActive">Whether the Agent is waiting for one captured key.</param>
+/// <param name="CaptureExpiresAt">Capture deadline, or <see langword="null"/> when inactive.</param>
 /// <param name="CapturedKey">Most recently completed capture.</param>
 /// <param name="Devices">Bounded connected-device collection.</param>
 /// <param name="Bindings">Bounded persisted-binding collection.</param>
@@ -82,6 +122,7 @@ public sealed record AgentSnapshotDto(
     GlobalOperatingModeDto Mode,
     string? SelectedDeviceId,
     bool IsCaptureActive,
+    DateTimeOffset? CaptureExpiresAt,
     NormalizedKeyEventDto? CapturedKey,
     IReadOnlyList<DeviceDto> Devices,
     IReadOnlyList<BindingDto> Bindings,

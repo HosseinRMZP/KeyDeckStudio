@@ -14,15 +14,13 @@ internal sealed partial class AgentRequestHandler(
     IRuntimeStateStore runtimeState,
     IBindingRepository bindingRepository,
     IAppSettingsStore appSettingsStore,
+    IDeviceSettingsStore deviceSettingsStore,
+    IKeyboardLayoutRepository keyboardLayoutRepository,
     RawInputKeyboardSource inputSource,
     AgentSnapshotFactory snapshotFactory,
     AgentDiagnosticsState diagnostics,
     ILogger<AgentRequestHandler> logger)
 {
-    private const ushort NumpadOneScanCode = 0x4f;
-    private const ushort VirtualKeyEnd = 0x23;
-    private const ushort VirtualKeyNumpadOne = 0x61;
-
     public async Task<AgentResponse> HandleAsync(AgentRequest request, CancellationToken cancellationToken)
     {
         try
@@ -48,6 +46,7 @@ internal sealed partial class AgentRequestHandler(
 
                     await appSettingsStore.SetSelectedDeviceIdAsync(request.DeviceId!, cancellationToken)
                         .ConfigureAwait(false);
+                    inputSource.PreferDeviceIdentity(request.DeviceId);
                     runtimeState.SelectDevice(request.DeviceId);
                     break;
 
@@ -66,7 +65,46 @@ internal sealed partial class AgentRequestHandler(
                     runtimeState.CancelCapture();
                     break;
 
+                case AgentRequestKind.ScanDevices:
+                    _ = await inputSource.RefreshDevicesAsync(cancellationToken).ConfigureAwait(false);
+                    break;
+
+                case AgentRequestKind.RenameDevice:
+                    if (!IsConnectedDevice(request.DeviceId!))
+                    {
+                        return DeviceNotFound(request.RequestId);
+                    }
+
+                    await deviceSettingsStore.SetNicknameAsync(
+                            request.DeviceId!, request.Nickname, cancellationToken)
+                        .ConfigureAwait(false);
+                    break;
+
+                case AgentRequestKind.SetDeviceLayout:
+                    if (!IsConnectedDevice(request.DeviceId!))
+                    {
+                        return DeviceNotFound(request.RequestId);
+                    }
+
+                    if (await keyboardLayoutRepository.GetByIdAsync(request.LayoutId!, cancellationToken)
+                            .ConfigureAwait(false) is null)
+                    {
+                        return AgentResponse.CreateFailure(
+                            request.RequestId,
+                            "LAYOUT_NOT_FOUND",
+                            "Select a known keyboard layout.");
+                    }
+
+                    await deviceSettingsStore.SetLayoutAsync(
+                            request.DeviceId!, request.LayoutId!, cancellationToken)
+                        .ConfigureAwait(false);
+                    break;
+
                 case AgentRequestKind.SaveNotepadBinding:
+                case AgentRequestKind.SaveApplicationBinding:
+                case AgentRequestKind.SaveAudioBinding:
+                case AgentRequestKind.SaveTextBinding:
+                case AgentRequestKind.SaveSequenceBinding:
                     return await SaveBindingAsync(request, cancellationToken).ConfigureAwait(false);
 
                 case AgentRequestKind.DeleteBinding:
@@ -117,57 +155,119 @@ internal sealed partial class AgentRequestHandler(
         }
     }
 
+    private bool IsConnectedDevice(string deviceId) => inputSource.Devices.Any(device =>
+        string.Equals(device.Id, deviceId, StringComparison.Ordinal));
+
+    private static AgentResponse DeviceNotFound(Guid requestId) => AgentResponse.CreateFailure(
+        requestId,
+        "DEVICE_NOT_FOUND",
+        "Select a keyboard that is currently connected.");
+
     private async Task<AgentResponse> SaveBindingAsync(
         AgentRequest request,
         CancellationToken cancellationToken)
     {
         var proposed = request.Binding!;
         var runtime = runtimeState.GetSnapshot();
-        if (runtime.CapturedKey is not { } captured || runtime.SelectedDeviceId is null)
+        if (runtime.SelectedDeviceId is null)
         {
             return AgentResponse.CreateFailure(
                 request.RequestId,
-                "KEY_NOT_CAPTURED",
-                "Capture a key from the selected keyboard before saving a binding.");
+                "DEVICE_NOT_SELECTED",
+                "Select a keyboard before saving a binding.");
         }
 
-        if (captured.ScanCode != NumpadOneScanCode
-            || captured.IsExtended
-            || captured.VirtualKey is not (VirtualKeyNumpadOne or VirtualKeyEnd)
-            || captured.Transition != KeyTransition.Down)
+        if (!string.Equals(proposed.DeviceId, runtime.SelectedDeviceId, StringComparison.Ordinal))
         {
             return AgentResponse.CreateFailure(
                 request.RequestId,
-                "NOT_NUMPAD_ONE",
-                "Phase 1 only permits the physical Numpad 1 key.");
+                "DEVICE_MISMATCH",
+                "The binding must belong to the selected keyboard.");
         }
 
-        var matchesCapture = string.Equals(proposed.DeviceId, runtime.SelectedDeviceId, StringComparison.Ordinal)
-            && string.Equals(captured.DeviceId, runtime.SelectedDeviceId, StringComparison.Ordinal)
-            && proposed.Trigger.ScanCode == captured.ScanCode
-            && proposed.Trigger.VirtualKey == captured.VirtualKey
-            && proposed.Trigger.IsExtended == captured.IsExtended
-            && proposed.Trigger.Transition == (KeyTransitionDto)captured.Transition
-            && proposed.Trigger.Modifiers == (KeyModifiersDto)captured.Modifiers;
-        if (!matchesCapture)
+        BindingAction action;
+        if (proposed.ActionKind == BindingActionKindDto.Notepad)
+        {
+            action = LaunchApplicationAction.CreateNotepad();
+        }
+        else if (proposed.ActionKind == BindingActionKindDto.Application &&
+                 ApprovedExecutablePolicy.TryNormalize(proposed.ExecutablePath, out var executablePath))
+        {
+            if (!File.Exists(executablePath))
+            {
+                return AgentResponse.CreateFailure(
+                    request.RequestId,
+                    "APPLICATION_NOT_FOUND",
+                    "The selected application no longer exists.");
+            }
+
+            action = new LaunchApplicationAction(executablePath);
+        }
+        else if (proposed.ActionKind == BindingActionKindDto.Audio &&
+                 ApprovedAudioFilePolicy.TryNormalize(proposed.AudioFilePath, out var audioFilePath))
+        {
+            if (!File.Exists(audioFilePath))
+            {
+                return AgentResponse.CreateFailure(
+                    request.RequestId,
+                    "AUDIO_FILE_NOT_FOUND",
+                    "The selected audio file no longer exists.");
+            }
+
+            action = new PlayAudioAction(audioFilePath);
+        }
+        else if (proposed.ActionKind == BindingActionKindDto.Text && proposed.TextValue is { } textValue)
+        {
+            action = new InsertTextAction(
+                textValue,
+                InsertTextAction.IsCharacterProducingVirtualKey(proposed.Trigger.VirtualKey));
+        }
+        else if (proposed.ActionKind == BindingActionKindDto.Sequence && proposed.SequenceActions is { } sequenceActions)
+        {
+            if (sequenceActions.Any(step =>
+                    step.ActionKind == BindingActionKindDto.Application &&
+                    (!ApprovedExecutablePolicy.TryNormalize(step.ExecutablePath, out var path) || !File.Exists(path))))
+            {
+                return AgentResponse.CreateFailure(
+                    request.RequestId,
+                    "APPLICATION_NOT_FOUND",
+                    "A selected sequence application no longer exists.");
+            }
+
+            if (sequenceActions.Any(step =>
+                    step.ActionKind == BindingActionKindDto.Audio &&
+                    (!ApprovedAudioFilePolicy.TryNormalize(step.AudioFilePath, out var path) || !File.Exists(path))))
+            {
+                return AgentResponse.CreateFailure(
+                    request.RequestId,
+                    "AUDIO_FILE_NOT_FOUND",
+                    "A selected sequence audio file no longer exists.");
+            }
+
+            action = new SequenceAction(sequenceActions.Select((step, index) =>
+                CreateSequenceLeafAction(step, proposed.Trigger.VirtualKey, index)));
+        }
+        else
         {
             return AgentResponse.CreateFailure(
                 request.RequestId,
-                "CAPTURE_MISMATCH",
-                "The proposed binding does not match the most recently captured key.");
+                "ACTION_NOT_SUPPORTED",
+                "Select a supported action.");
         }
 
         var binding = new KeyBinding(
             proposed.Id,
             runtime.SelectedDeviceId,
             new KeyTrigger(
-                captured.ScanCode,
-                captured.VirtualKey,
-                captured.IsExtended,
-                KeyTransition.Down,
-                captured.Modifiers),
-            LaunchApplicationAction.CreateNotepad(),
-            isEnabled: true,
+                proposed.Trigger.ScanCode,
+                proposed.Trigger.VirtualKey,
+                proposed.Trigger.IsExtended,
+                action is InsertTextAction or SequenceAction { StartsWithText: true }
+                    ? KeyTransition.Up
+                    : (KeyTransition)proposed.Trigger.Transition,
+                (KeyModifiers)proposed.Trigger.Modifiers),
+            action,
+            proposed.IsEnabled,
             allowRepeat: false);
         await bindingRepository.UpsertAsync(binding, cancellationToken).ConfigureAwait(false);
 
@@ -175,6 +275,27 @@ internal sealed partial class AgentRequestHandler(
             request.RequestId,
             await snapshotFactory.CreateAsync(cancellationToken).ConfigureAwait(false));
     }
+
+    private static BindingAction CreateSequenceLeafAction(
+        SequenceActionDto action,
+        ushort triggerVirtualKey,
+        int index) => action.ActionKind switch
+        {
+            BindingActionKindDto.Notepad => LaunchApplicationAction.CreateNotepad(),
+            BindingActionKindDto.Application when
+                ApprovedExecutablePolicy.TryNormalize(action.ExecutablePath, out var executablePath) =>
+                new LaunchApplicationAction(executablePath),
+            BindingActionKindDto.Audio when
+                ApprovedAudioFilePolicy.TryNormalize(action.AudioFilePath, out var audioFilePath) =>
+                new PlayAudioAction(audioFilePath),
+            BindingActionKindDto.Text when action.TextValue is { } textValue =>
+                new InsertTextAction(
+                    textValue,
+                    index == 0 && InsertTextAction.IsCharacterProducingVirtualKey(triggerVirtualKey)),
+            BindingActionKindDto.Delay when action.DelayMilliseconds is { } milliseconds =>
+                new DelayAction(milliseconds),
+            _ => throw new InvalidDataException("The sequence contains an unsupported action."),
+        };
 
     [LoggerMessage(
         EventId = 1201,

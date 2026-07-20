@@ -1,0 +1,26 @@
+{
+  "id": "standalone-numpad",
+  "name": "Standalone Numpad",
+  "version": 1,
+  "widthUnits": 4,
+  "heightUnits": 5,
+  "keys": [
+    { "id": "num-lock", "label": "Num", "secondaryLabel": "Lock", "scanCode": 69, "virtualKeys": [144], "isExtended": false, "row": 0, "column": 0, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "Toggles", "isSupported": true },
+    { "id": "numpad-divide", "label": "/", "secondaryLabel": null, "scanCode": 53, "virtualKeys": [111], "isExtended": true, "row": 0, "column": 1, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "Operator", "isSupported": true },
+    { "id": "numpad-multiply", "label": "*", "secondaryLabel": null, "scanCode": 55, "virtualKeys": [106], "isExtended": false, "row": 0, "column": 2, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "Operator", "isSupported": true },
+    { "id": "numpad-subtract", "label": "-", "secondaryLabel": null, "scanCode": 74, "virtualKeys": [109], "isExtended": false, "row": 0, "column": 3, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "Operator", "isSupported": true },
+    { "id": "numpad-7", "label": "7", "secondaryLabel": "Home", "scanCode": 71, "virtualKeys": [103, 36], "isExtended": false, "row": 1, "column": 0, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-8", "label": "8", "secondaryLabel": "↑", "scanCode": 72, "virtualKeys": [104, 38], "isExtended": false, "row": 1, "column": 1, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-9", "label": "9", "secondaryLabel": "PgUp", "scanCode": 73, "virtualKeys": [105, 33], "isExtended": false, "row": 1, "column": 2, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-add", "label": "+", "secondaryLabel": null, "scanCode": 78, "virtualKeys": [107], "isExtended": false, "row": 1, "column": 3, "width": 1, "height": 2, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "Operator", "isSupported": true },
+    { "id": "numpad-4", "label": "4", "secondaryLabel": "←", "scanCode": 75, "virtualKeys": [100, 37], "isExtended": false, "row": 2, "column": 0, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-5", "label": "5", "secondaryLabel": "Clear", "scanCode": 76, "virtualKeys": [101, 12], "isExtended": false, "row": 2, "column": 1, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-6", "label": "6", "secondaryLabel": "→", "scanCode": 77, "virtualKeys": [102, 39], "isExtended": false, "row": 2, "column": 2, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-1", "label": "1", "secondaryLabel": "End", "scanCode": 79, "virtualKeys": [97, 35], "isExtended": false, "row": 3, "column": 0, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-2", "label": "2", "secondaryLabel": "↓", "scanCode": 80, "virtualKeys": [98, 40], "isExtended": false, "row": 3, "column": 1, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-3", "label": "3", "secondaryLabel": "PgDn", "scanCode": 81, "virtualKeys": [99, 34], "isExtended": false, "row": 3, "column": 2, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-enter", "label": "Enter", "secondaryLabel": null, "scanCode": 28, "virtualKeys": [13], "isExtended": true, "row": 3, "column": 3, "width": 1, "height": 2, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "Operator", "isSupported": true },
+    { "id": "numpad-0", "label": "0", "secondaryLabel": "Ins", "scanCode": 82, "virtualKeys": [96, 45], "isExtended": false, "row": 4, "column": 0, "width": 2, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true },
+    { "id": "numpad-decimal", "label": ".", "secondaryLabel": "Del", "scanCode": 83, "virtualKeys": [110, 46], "isExtended": false, "row": 4, "column": 2, "width": 1, "height": 1, "xOffset": 0, "yOffset": 0, "group": "Numpad", "numLockBehavior": "NumericOrNavigation", "isSupported": true }
+  ]
+}

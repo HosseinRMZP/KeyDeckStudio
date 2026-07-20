@@ -6,6 +6,25 @@ namespace KeyDeckStudio.Windows.Tests.Input;
 public sealed class RawInputDeviceHandleMapTests
 {
     [Fact]
+    public void GroupedInterfaceHandlesRouteToRepresentativeDevice()
+    {
+        var map = new RawInputDeviceHandleMap();
+        var version = map.CaptureVersion();
+        var representative = Entry((nint)17, "kbd_physical").Device;
+
+        Assert.True(map.TryReplace(
+        [
+            new RawInputKeyboardDevice((nint)17, representative, Guid.NewGuid()),
+            new RawInputKeyboardDevice((nint)18, representative, Guid.NewGuid()),
+        ], version));
+
+        Assert.True(map.TryGetDeviceId((nint)17, out var first));
+        Assert.True(map.TryGetDeviceId((nint)18, out var second));
+        Assert.Equal("kbd_physical", first);
+        Assert.Equal(first, second);
+    }
+
+    [Fact]
     public void MarkRemovedFailsClosedEvenWhenStaleRefreshStillContainsHandle()
     {
         var map = new RawInputDeviceHandleMap();

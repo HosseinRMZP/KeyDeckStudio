@@ -16,6 +16,7 @@ internal static class RawInputNativeMethods
     internal const uint RidevInputSink = 0x00000100;
     internal const uint RidevRemove = 0x00000001;
     internal const uint RimTypeKeyboard = 1;
+    internal const uint RimTypeMouse = 0;
     internal const int WmInput = 0x00ff;
     internal const int WmInputDeviceChange = 0x00fe;
 

@@ -17,6 +17,7 @@ public sealed class KeyboardDevice
     /// <param name="keyboardType">Keyboard type reported by Windows.</param>
     /// <param name="lastSeen">Most recent observation time.</param>
     /// <param name="isConnected">Whether the device is currently connected.</param>
+    /// <param name="isAuxiliary">Whether the interface is an auxiliary keyboard-class input.</param>
     public KeyboardDevice(
         string id,
         string devicePath,
@@ -26,7 +27,8 @@ public sealed class KeyboardDevice
         string? serialNumber,
         string keyboardType,
         DateTimeOffset lastSeen,
-        bool isConnected)
+        bool isConnected,
+        bool isAuxiliary = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(devicePath);
@@ -42,6 +44,7 @@ public sealed class KeyboardDevice
         KeyboardType = keyboardType;
         LastSeen = lastSeen;
         IsConnected = isConnected;
+        IsAuxiliary = isAuxiliary;
     }
 
     /// <summary>Gets the stable, local identifier used by bindings.</summary>
@@ -70,4 +73,7 @@ public sealed class KeyboardDevice
 
     /// <summary>Gets a value indicating whether the device is connected.</summary>
     public bool IsConnected { get; }
+
+    /// <summary>Gets a value indicating whether the input is auxiliary and hidden by default.</summary>
+    public bool IsAuxiliary { get; }
 }

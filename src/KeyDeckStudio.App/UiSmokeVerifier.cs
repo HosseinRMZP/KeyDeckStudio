@@ -1,0 +1,127 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace KeyDeckStudio.App;
+
+internal static class UiSmokeVerifier
+{
+    internal static void VerifyMinimumLayoutAndFocus(MainWindow window, FrameworkElement designerView)
+    {
+        if (window.ActualWidth < window.MinWidth || window.ActualHeight < window.MinHeight)
+        {
+            throw new InvalidOperationException("The main window did not honor its minimum layout size.");
+        }
+
+        if (!designerView.IsVisible || designerView.ActualWidth <= 0 || designerView.ActualHeight <= 0)
+        {
+            throw new InvalidOperationException("Keyboard Designer has no visible layout area.");
+        }
+
+        var controls = EnumerateVisualChildren<Control>(designerView).ToArray();
+        RequireTabStop<Button>(controls, "button");
+        RequireTabStop<ComboBox>(controls, "combo box");
+        RequireTabStop<TextBox>(controls, "text box");
+        VerifyButtonFocusTemplate(window);
+
+        var textContrast = Contrast(
+            (Color)window.FindResource("TextColor"),
+            (Color)window.FindResource("WindowColor"));
+        var mutedContrast = Contrast(
+            (Color)window.FindResource("MutedTextColor"),
+            (Color)window.FindResource("WindowColor"));
+        var focusContrast = Contrast(
+            (Color)window.FindResource("AccentColor"),
+            (Color)window.FindResource("SurfaceRaisedColor"));
+        if (textContrast < 4.5 || mutedContrast < 4.5 || focusContrast < 3.0)
+        {
+            throw new InvalidOperationException(
+                $"Dark-theme contrast is below the required threshold: " +
+                $"text={textContrast:F2}, muted={mutedContrast:F2}, focus={focusContrast:F2}.");
+        }
+    }
+
+    internal static void VerifyPhysicalCanvasDirection(FrameworkElement designerView)
+    {
+        if (designerView.FlowDirection != FlowDirection.LeftToRight)
+        {
+            throw new InvalidOperationException(
+                "The physical keyboard canvas must remain left-to-right in the Persian interface.");
+        }
+    }
+
+    private static void VerifyButtonFocusTemplate(FrameworkElement element)
+    {
+        var style = (Style)element.FindResource(typeof(Button));
+        var template = style.Setters
+            .OfType<Setter>()
+            .FirstOrDefault(setter => setter.Property == Control.TemplateProperty)?.Value as ControlTemplate;
+        var focusTrigger = template?.Triggers
+            .OfType<Trigger>()
+            .FirstOrDefault(trigger =>
+                trigger.Property == UIElement.IsKeyboardFocusedProperty &&
+                Equals(trigger.Value, true));
+        var hasAccentBorder = focusTrigger?.Setters
+            .OfType<Setter>()
+            .Any(setter =>
+                setter.TargetName == "Border" &&
+                setter.Property == Border.BorderBrushProperty) == true;
+        var hasThickBorder = focusTrigger?.Setters
+            .OfType<Setter>()
+            .Any(setter =>
+                setter.TargetName == "Border" &&
+                setter.Property == Border.BorderThicknessProperty &&
+                Equals(setter.Value, new Thickness(2))) == true;
+        if (!hasAccentBorder || !hasThickBorder)
+        {
+            throw new InvalidOperationException("Buttons do not expose the required keyboard-focus border.");
+        }
+    }
+
+    private static void RequireTabStop<TControl>(IEnumerable<Control> controls, string description)
+        where TControl : Control
+    {
+        if (!controls.OfType<TControl>().Any(control =>
+                control.Focusable && KeyboardNavigation.GetIsTabStop(control)))
+        {
+            throw new InvalidOperationException($"Keyboard Designer has no focusable {description} tab stop.");
+        }
+    }
+
+    private static IEnumerable<T> EnumerateVisualChildren<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T match)
+            {
+                yield return match;
+            }
+
+            foreach (var descendant in EnumerateVisualChildren<T>(child))
+            {
+                yield return descendant;
+            }
+        }
+    }
+
+    private static double Contrast(Color first, Color second)
+    {
+        var lighter = Math.Max(Luminance(first), Luminance(second));
+        var darker = Math.Min(Luminance(first), Luminance(second));
+        return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    private static double Luminance(Color color) =>
+        (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
+
+    private static double Linear(byte component)
+    {
+        var value = component / 255d;
+        return value <= 0.04045
+            ? value / 12.92
+            : Math.Pow((value + 0.055) / 1.055, 2.4);
+    }
+}

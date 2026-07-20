@@ -10,6 +10,9 @@ namespace KeyDeckStudio.Application.Abstractions;
 /// </summary>
 public interface IRuntimeStateStore
 {
+    /// <summary>Raised after the global mode changes.</summary>
+    event Action<GlobalOperatingMode>? ModeChanged;
+
     /// <summary>Gets a consistent snapshot of current state.</summary>
     /// <returns>An immutable runtime snapshot.</returns>
     RuntimeStateSnapshot GetSnapshot();
@@ -41,6 +44,10 @@ public interface IRuntimeStateStore
     /// <summary>Records the last observed event without retaining key history.</summary>
     /// <param name="keyEvent">Most recent normalized event.</param>
     void ObserveKeyEvent(NormalizedKeyEvent keyEvent);
+
+    /// <summary>Removes current pressed-key state for devices no longer connected.</summary>
+    /// <param name="deviceIds">Complete connected-device identifier set.</param>
+    void RetainConnectedDevices(IEnumerable<string> deviceIds);
 
     /// <summary>Records the latest safe action result.</summary>
     /// <param name="result">Action result to expose through diagnostics.</param>

@@ -10,6 +10,8 @@ namespace KeyDeckStudio.Contracts;
 /// <param name="DeviceId">Device payload for <see cref="AgentRequestKind.SelectDevice"/>.</param>
 /// <param name="Binding">Binding payload for <see cref="AgentRequestKind.SaveNotepadBinding"/>.</param>
 /// <param name="BindingId">Binding identifier for <see cref="AgentRequestKind.DeleteBinding"/>.</param>
+/// <param name="Nickname">Nickname payload for <see cref="AgentRequestKind.RenameDevice"/>.</param>
+/// <param name="LayoutId">Layout payload for <see cref="AgentRequestKind.SetDeviceLayout"/>.</param>
 public sealed record AgentRequest(
     int ProtocolVersion,
     Guid RequestId,
@@ -17,4 +19,6 @@ public sealed record AgentRequest(
     GlobalOperatingModeDto? Mode = null,
     string? DeviceId = null,
     BindingDto? Binding = null,
-    Guid? BindingId = null);
+    Guid? BindingId = null,
+    string? Nickname = null,
+    string? LayoutId = null);

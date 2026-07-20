@@ -41,6 +41,7 @@ public sealed class RawInputKeyboardSource : IAsyncDisposable
     private bool _isDisposed;
     private int _isRegistered;
     private long _droppedEventCount;
+    private string? _preferredDeviceId;
 
     /// <summary>Initializes a Raw Input source that writes into a bounded channel.</summary>
     /// <param name="eventWriter">
@@ -76,6 +77,21 @@ public sealed class RawInputKeyboardSource : IAsyncDisposable
 
     /// <summary>Gets the number of events dropped because the supplied channel was full or completed.</summary>
     public long DroppedEventCount => Interlocked.Read(ref _droppedEventCount);
+
+    /// <summary>
+    /// Prefers a previously persisted interface identity when choosing the representative
+    /// for a newly grouped physical keyboard.
+    /// </summary>
+    /// <param name="deviceId">Previously selected device identifier, or null.</param>
+    public void PreferDeviceIdentity(string? deviceId)
+    {
+        if (deviceId is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(deviceId);
+        }
+
+        Volatile.Write(ref _preferredDeviceId, deviceId);
+    }
 
     /// <summary>Starts the dedicated STA message thread and registers keyboard Raw Input.</summary>
     public async Task StartAsync(CancellationToken cancellationToken = default)
@@ -262,18 +278,16 @@ public sealed class RawInputKeyboardSource : IAsyncDisposable
                 cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (!_deviceHandleMap.TryReplace(enumerated, mapVersion))
+            var grouped = RawInputKeyboardDeviceGrouper.Group(
+                enumerated,
+                Volatile.Read(ref _preferredDeviceId));
+
+            if (!_deviceHandleMap.TryReplace(grouped.Interfaces, mapVersion))
             {
                 continue;
             }
 
-            var nextDevices = new KeyboardDevice[enumerated.Count];
-            for (var index = 0; index < enumerated.Count; index++)
-            {
-                nextDevices[index] = enumerated[index].Device;
-            }
-
-            var snapshot = Array.AsReadOnly(nextDevices);
+            var snapshot = grouped.PhysicalDevices;
             Volatile.Write(ref _devices, snapshot);
             return snapshot;
         }

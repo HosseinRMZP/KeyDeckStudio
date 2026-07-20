@@ -1,5 +1,6 @@
 using System.IO;
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Windows.Input;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -9,6 +10,7 @@ namespace KeyDeckStudio.Agent.Runtime;
 internal sealed partial class SelectedDeviceRestoreHostedService(
     IAppSettingsStore appSettingsStore,
     IRuntimeStateStore runtimeState,
+    RawInputKeyboardSource inputSource,
     AgentDiagnosticsState diagnostics,
     ILogger<SelectedDeviceRestoreHostedService> logger) : IHostedService
 {
@@ -22,6 +24,7 @@ internal sealed partial class SelectedDeviceRestoreHostedService(
                 .ConfigureAwait(false);
             if (selectedDeviceId is not null)
             {
+                inputSource.PreferDeviceIdentity(selectedDeviceId);
                 runtimeState.SelectDevice(selectedDeviceId);
             }
         }

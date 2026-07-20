@@ -1,13 +1,17 @@
 using System.Diagnostics;
 using System.IO.Pipes;
 using KeyDeckStudio.Contracts;
+using KeyDeckStudio.Core.Actions;
+using KeyDeckStudio.Core.Bindings;
+using KeyDeckStudio.Core.Input;
 using KeyDeckStudio.Infrastructure.Persistence;
+using Microsoft.Data.Sqlite;
 
 namespace KeyDeckStudio.IntegrationTests;
 
 public sealed class AgentHandshakeTests
 {
-    [Fact(Timeout = 30_000)]
+    [Fact(Timeout = 60_000)]
     public async Task AppOpensAndStartsAgentWhenAgentIsAbsent()
     {
         var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
@@ -16,6 +20,11 @@ public sealed class AgentHandshakeTests
         var instanceId = $"app_test_{Guid.NewGuid():N}";
         var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
         var dataRoot = Path.Combine(AppContext.BaseDirectory, "app-test-data", Guid.NewGuid().ToString("N"));
+        var uiSmokeEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var uiSmokeReady = new EventWaitHandle(
+            initialState: false,
+            EventResetMode.ManualReset,
+            uiSmokeEventName);
         Directory.CreateDirectory(dataRoot);
         Process? agentProcess = null;
         using var process = Process.Start(new ProcessStartInfo
@@ -27,6 +36,11 @@ public sealed class AgentHandshakeTests
             {
                 [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
                 [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_UI_SMOKE_EVENT"] = uiSmokeEventName,
+            },
+            ArgumentList =
+            {
+                "--smoke-open-keyboard-designer",
             },
         });
         Assert.NotNull(process);
@@ -46,6 +60,7 @@ public sealed class AgentHandshakeTests
             }
 
             Assert.NotEqual(nint.Zero, process.MainWindowHandle);
+            await OpenKeyboardDesignerAsync(process, uiSmokeReady);
         }
         finally
         {
@@ -68,6 +83,269 @@ public sealed class AgentHandshakeTests
             }
 
             agentProcess?.Dispose();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    private static async Task OpenKeyboardDesignerAsync(
+        Process process,
+        EventWaitHandle uiSmokeReady)
+    {
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            if (uiSmokeReady.WaitOne(TimeSpan.FromMilliseconds(100)))
+            {
+                return;
+            }
+
+            await Task.Yield();
+            process.Refresh();
+            Assert.False(process.HasExited);
+        }
+
+        Assert.Fail("Keyboard Designer did not finish loading in smoke-test mode.");
+    }
+
+    [Fact(Timeout = 45_000)]
+    public async Task AppAccessibilityAndMinimumLayoutSmokeCheckPasses()
+    {
+        var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
+        Assert.True(File.Exists(appExecutable), $"App executable not found at {appExecutable}");
+
+        var instanceId = $"accessibility_test_{Guid.NewGuid():N}";
+        var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "accessibility-test-data", Guid.NewGuid().ToString("N"));
+        var smokeEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var smokeReady = new EventWaitHandle(false, EventResetMode.ManualReset, smokeEventName);
+        Directory.CreateDirectory(dataRoot);
+        Process? agentProcess = null;
+        using var appProcess = Process.Start(new ProcessStartInfo
+        {
+            FileName = appExecutable,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(appExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_UI_SMOKE_EVENT"] = smokeEventName,
+            },
+            ArgumentList =
+            {
+                "--smoke-verify-accessibility-layout",
+            },
+        });
+        Assert.NotNull(appProcess);
+
+        try
+        {
+            await WaitForSmokeEventAsync(smokeReady, appProcess, "accessibility/layout verification");
+            var snapshotResponse = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(snapshotResponse.IsSuccess, snapshotResponse.ErrorMessage);
+            agentProcess = Process.GetProcessById(snapshotResponse.Snapshot!.Diagnostics.AgentProcessId);
+            appProcess.Refresh();
+            Assert.False(appProcess.HasExited);
+        }
+        finally
+        {
+            agentProcess ??= await TryFindOwnedAgentAsync(pipeName);
+            await StopOwnedAgentAsync(pipeName, agentProcess);
+            agentProcess?.Dispose();
+
+            if (!appProcess.HasExited)
+            {
+                _ = appProcess.CloseMainWindow();
+                using var exitTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                try
+                {
+                    await appProcess.WaitForExitAsync(exitTimeout.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    appProcess.Kill(entireProcessTree: true);
+                    await appProcess.WaitForExitAsync(TestContext.Current.CancellationToken);
+                }
+            }
+
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact(Timeout = 60_000)]
+    public async Task AgentRestartRestoresDisconnectedSelectionAndBinding()
+    {
+        var agentExecutable = LocateSiblingExecutable("KeyDeckStudio.Agent", "KeyDeckStudio.Agent.exe");
+        Assert.True(File.Exists(agentExecutable), $"Agent executable not found at {agentExecutable}");
+
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "restart-test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var selectedDeviceId = $"kbd_missing_{Guid.NewGuid():N}";
+        var expectedBinding = new KeyBinding(
+            Guid.NewGuid(),
+            selectedDeviceId,
+            new KeyTrigger(
+                0x4F,
+                0x61,
+                IsExtended: false,
+                KeyTransition.Down,
+                KeyModifiers.NumLock),
+            LaunchApplicationAction.CreateNotepad());
+
+        try
+        {
+            var resolver = CreateResolverForDataRoot(dataRoot);
+            var factory = new KeyDeckDbContextFactory(resolver);
+            await new DatabaseInitializer(factory).InitializeAsync(TestContext.Current.CancellationToken);
+            await new AppSettingsStore(factory).SetSelectedDeviceIdAsync(
+                selectedDeviceId,
+                TestContext.Current.CancellationToken);
+            await new BindingRepository(factory).UpsertAsync(
+                expectedBinding,
+                TestContext.Current.CancellationToken);
+
+            for (var restart = 0; restart < 2; restart++)
+            {
+                var instanceId = $"restart_{restart}_{Guid.NewGuid():N}";
+                var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+                using var process = Process.Start(new ProcessStartInfo
+                {
+                    FileName = agentExecutable,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = Path.GetDirectoryName(agentExecutable)!,
+                    Environment =
+                    {
+                        [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                        [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                    },
+                });
+                Assert.NotNull(process);
+
+                try
+                {
+                    var response = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+                    Assert.True(response.IsSuccess, response.ErrorMessage);
+                    var snapshot = Assert.IsType<AgentSnapshotDto>(response.Snapshot);
+                    Assert.Equal(selectedDeviceId, snapshot.SelectedDeviceId);
+                    Assert.DoesNotContain(
+                        snapshot.Devices,
+                        device => string.Equals(device.Id, selectedDeviceId, StringComparison.Ordinal));
+                    var binding = Assert.Single(snapshot.Bindings);
+                    Assert.Equal(expectedBinding.Id, binding.Id);
+                    Assert.Equal(selectedDeviceId, binding.DeviceId);
+                    Assert.Equal((ushort)0x4F, binding.Trigger.ScanCode);
+                    Assert.Equal((ushort)0x61, binding.Trigger.VirtualKey);
+                    Assert.False(binding.Trigger.IsExtended);
+                    Assert.Equal(KeyTransitionDto.Down, binding.Trigger.Transition);
+                    Assert.Equal(KeyModifiersDto.NumLock, binding.Trigger.Modifiers);
+                    Assert.Equal(BindingActionKindDto.Notepad, binding.ActionKind);
+                    Assert.True(binding.IsEnabled);
+                    Assert.False(binding.AllowRepeat);
+                    Assert.Null(snapshot.Diagnostics.LastActionResult);
+                }
+                finally
+                {
+                    await StopOwnedAgentAsync(pipeName, process);
+                }
+            }
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact(Timeout = 60_000)]
+    public async Task AppObservesAgentDisconnectAndReconnectWithoutRestart()
+    {
+        var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
+        var agentExecutable = LocateSiblingExecutable("KeyDeckStudio.Agent", "KeyDeckStudio.Agent.exe");
+        Assert.True(File.Exists(appExecutable), $"App executable not found at {appExecutable}");
+        Assert.True(File.Exists(agentExecutable), $"Agent executable not found at {agentExecutable}");
+
+        var instanceId = $"reconnect_test_{Guid.NewGuid():N}";
+        var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "reconnect-test-data", Guid.NewGuid().ToString("N"));
+        var disconnectedEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        var reconnectedEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var disconnected = new EventWaitHandle(false, EventResetMode.ManualReset, disconnectedEventName);
+        using var reconnected = new EventWaitHandle(false, EventResetMode.ManualReset, reconnectedEventName);
+        Directory.CreateDirectory(dataRoot);
+        Process? currentAgent = null;
+        using var appProcess = Process.Start(new ProcessStartInfo
+        {
+            FileName = appExecutable,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(appExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_AGENT_DISCONNECTED_SMOKE_EVENT"] = disconnectedEventName,
+                ["KEYDECKSTUDIO_AGENT_RECONNECTED_SMOKE_EVENT"] = reconnectedEventName,
+            },
+            ArgumentList =
+            {
+                "--smoke-observe-agent-reconnect",
+            },
+        });
+        Assert.NotNull(appProcess);
+
+        try
+        {
+            var initialResponse = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(initialResponse.IsSuccess, initialResponse.ErrorMessage);
+            currentAgent = Process.GetProcessById(initialResponse.Snapshot!.Diagnostics.AgentProcessId);
+            var originalAgentProcessId = currentAgent.Id;
+
+            await StopOwnedAgentAsync(pipeName, currentAgent);
+            currentAgent.Dispose();
+            currentAgent = null;
+            await WaitForSmokeEventAsync(disconnected, appProcess, "Agent disconnection");
+
+            currentAgent = Process.Start(new ProcessStartInfo
+            {
+                FileName = agentExecutable,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = Path.GetDirectoryName(agentExecutable)!,
+                Environment =
+                {
+                    [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                    [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                },
+            });
+            Assert.NotNull(currentAgent);
+
+            var restartedResponse = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(restartedResponse.IsSuccess, restartedResponse.ErrorMessage);
+            Assert.NotEqual(originalAgentProcessId, restartedResponse.Snapshot!.Diagnostics.AgentProcessId);
+            await WaitForSmokeEventAsync(reconnected, appProcess, "Agent reconnection");
+            appProcess.Refresh();
+            Assert.False(appProcess.HasExited);
+        }
+        finally
+        {
+            currentAgent ??= await TryFindOwnedAgentAsync(pipeName);
+            await StopOwnedAgentAsync(pipeName, currentAgent);
+            currentAgent?.Dispose();
+
+            if (!appProcess.HasExited)
+            {
+                _ = appProcess.CloseMainWindow();
+                using var exitTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                try
+                {
+                    await appProcess.WaitForExitAsync(exitTimeout.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    appProcess.Kill(entireProcessTree: true);
+                    await appProcess.WaitForExitAsync(TestContext.Current.CancellationToken);
+                }
+            }
+
             Directory.Delete(dataRoot, recursive: true);
         }
     }
@@ -107,6 +385,12 @@ public sealed class AgentHandshakeTests
             _ = await SendAsync(AgentRequestKind.Shutdown, pipeName, TestContext.Current.CancellationToken);
             using var exitTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             await process.WaitForExitAsync(exitTimeout.Token);
+
+            var logPath = Path.Combine(dataRoot, "logs", "agent.jsonl");
+            var log = await File.ReadAllTextAsync(logPath, TestContext.Current.CancellationToken);
+            Assert.Contains("Raw Input registered", log, StringComparison.Ordinal);
+            Assert.DoesNotContain("Microsoft.Hosting.Lifetime", log, StringComparison.Ordinal);
+            Assert.DoesNotContain("Content root path", log, StringComparison.OrdinalIgnoreCase);
         }
         finally
         {
@@ -140,6 +424,26 @@ public sealed class AgentHandshakeTests
         }
 
         throw new InvalidOperationException("The Agent pipe did not become available.", lastError);
+    }
+
+    private static async Task WaitForSmokeEventAsync(
+        EventWaitHandle signal,
+        Process appProcess,
+        string operation)
+    {
+        for (var attempt = 0; attempt < 120; attempt++)
+        {
+            if (signal.WaitOne(TimeSpan.FromMilliseconds(100)))
+            {
+                return;
+            }
+
+            await Task.Yield();
+            appProcess.Refresh();
+            Assert.False(appProcess.HasExited, $"The App exited while waiting for {operation}.");
+        }
+
+        Assert.Fail($"The App did not observe {operation} within 12 seconds.");
     }
 
     private static async Task<AgentResponse> SendAsync(
@@ -222,5 +526,19 @@ public sealed class AgentHandshakeTests
             configurationDirectory.Name,
             targetDirectory.Name,
             executableName);
+    }
+
+    private static DataPathResolver CreateResolverForDataRoot(string dataRoot)
+    {
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        try
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+            return new DataPathResolver();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+        }
     }
 }

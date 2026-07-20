@@ -5,7 +5,12 @@ using System.Text.Json;
 using System.Windows;
 using KeyDeckStudio.App.Mvvm;
 using KeyDeckStudio.App.Services;
+using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Application.SmartActions;
 using KeyDeckStudio.Contracts;
+using KeyDeckStudio.Core.Actions;
+using KeyDeckStudio.Core.KeyboardLayouts;
+using Microsoft.Win32;
 
 namespace KeyDeckStudio.App.ViewModels;
 
@@ -13,9 +18,31 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly AgentClient agentClient;
     private readonly AgentProcessLauncher agentLauncher;
+    private readonly IKeyboardLayoutRepository layoutRepository;
     private readonly CancellationTokenSource lifetimeCancellation = new();
     private readonly AsyncRelayCommand saveBindingCommand;
     private readonly AsyncRelayCommand startCaptureCommand;
+    private readonly AsyncRelayCommand saveVisualBindingCommand;
+    private readonly AsyncRelayCommand saveApplicationBindingCommand;
+    private readonly AsyncRelayCommand saveAudioBindingCommand;
+    private readonly AsyncRelayCommand saveTextBindingCommand;
+    private readonly AsyncRelayCommand deleteVisualBindingCommand;
+    private readonly RelayCommand selectKeyboardKeyCommand;
+    private readonly AsyncRelayCommand renameDeviceCommand;
+    private readonly AsyncRelayCommand assignLayoutCommand;
+    private readonly RelayCommand identifyDeviceCommand;
+    private readonly RelayCommand selectDeviceCardCommand;
+    private readonly RelayCommand identifyDeviceCardCommand;
+    private readonly RelayCommand generateSmartActionCommand;
+    private readonly AsyncRelayCommand applySmartProposalCommand;
+    private readonly RelayCommand addSequenceNotepadCommand;
+    private readonly RelayCommand addSequenceApplicationCommand;
+    private readonly RelayCommand addSequenceAudioCommand;
+    private readonly RelayCommand addSequenceTextCommand;
+    private readonly RelayCommand addSequenceDelayCommand;
+    private readonly RelayCommand removeSequenceStepCommand;
+    private readonly RelayCommand clearSequenceCommand;
+    private readonly AsyncRelayCommand saveSequenceCommand;
     private AgentSnapshotDto? snapshot;
     private DeviceViewModel? selectedDevice;
     private string agentConnectionText = "Agent connecting…";
@@ -28,14 +55,46 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private string lastActionText = "None";
     private string recentErrorText = "None";
     private string footerText = "Per-device non-exclusive input · no driver · no administrator access";
+    private string deviceIdentificationText = "Press identify, then press one key on the keyboard you want to use.";
     private string languageButtonText = "FA";
     private bool isPersian;
+    private KeyboardLayoutOptionViewModel? selectedLayout;
+    private KeyboardKeyViewModel? selectedKeyboardKey;
+    private KeyTransitionDto selectedVisualTransition = KeyTransitionDto.Down;
+    private bool isVisualBindingEnabled = true;
+    private double keyboardZoom = 1;
+    private double keyboardCanvasWidth = 272;
+    private double keyboardCanvasHeight = 340;
+    private long lastHandledKeyDownSequence;
+    private long identifyAfterKeyDownSequence;
+    private DateTimeOffset identifyExpiresAt;
+    private bool isIdentifyingDevice;
+    private DateTimeOffset? lastHandledCaptureTimestamp;
+    private int identifiedKeyCount;
+    private string? lastLayoutDeviceId;
+    private string smartActionPrompt = string.Empty;
+    private string smartProposalTitle = "No action designed yet";
+    private string smartProposalDetail =
+        "Describe the result you want. The planner creates a safe action proposal without showing or executing generated code.";
+    private string smartProposalStatus = "WAITING FOR REQUEST";
+    private SmartActionProposal? smartProposal;
+    private string textToInsert = string.Empty;
+    private string sequenceDelayText = "500";
+    private bool showAuxiliaryDevices;
+    private bool isLiveInputMonitoringEnabled = true;
+    private bool? lastAgentAvailability;
     private int isDisposed;
 
-    public MainViewModel(AgentClient agentClient, AgentProcessLauncher agentLauncher)
+    internal event Action<bool>? AgentAvailabilityChanged;
+
+    public MainViewModel(
+        AgentClient agentClient,
+        AgentProcessLauncher agentLauncher,
+        IKeyboardLayoutRepository layoutRepository)
     {
         this.agentClient = agentClient;
         this.agentLauncher = agentLauncher;
+        this.layoutRepository = layoutRepository;
 
         EnableCommand = new AsyncRelayCommand(_ => SetModeAsync(GlobalOperatingModeDto.Enabled));
         PauseCommand = new AsyncRelayCommand(_ => SetModeAsync(GlobalOperatingModeDto.Paused));
@@ -50,11 +109,108 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         SaveBindingCommand = saveBindingCommand;
         DeleteBindingCommand = new AsyncRelayCommand(DeleteBindingAsync, parameter => parameter is BindingViewModel);
         ToggleLanguageCommand = new AsyncRelayCommand(_ => ToggleLanguageAsync());
+        selectKeyboardKeyCommand = new RelayCommand(
+            SelectKeyboardKey,
+            parameter => parameter is KeyboardKeyViewModel);
+        SelectKeyboardKeyCommand = selectKeyboardKeyCommand;
+        saveVisualBindingCommand = new AsyncRelayCommand(
+            _ => SaveVisualBindingAsync(),
+            _ => selectedDevice is not null && selectedKeyboardKey is not null);
+        SaveVisualBindingCommand = saveVisualBindingCommand;
+        saveApplicationBindingCommand = new AsyncRelayCommand(
+            _ => ChooseAndSaveApplicationAsync(),
+            _ => selectedDevice is not null && selectedKeyboardKey is not null);
+        SaveApplicationBindingCommand = saveApplicationBindingCommand;
+        saveAudioBindingCommand = new AsyncRelayCommand(
+            _ => ChooseAndSaveAudioAsync(),
+            _ => selectedDevice is not null && selectedKeyboardKey is not null);
+        SaveAudioBindingCommand = saveAudioBindingCommand;
+        saveTextBindingCommand = new AsyncRelayCommand(
+            _ => SaveTextBindingAsync(),
+            _ => selectedDevice is not null && selectedKeyboardKey is not null &&
+                 !string.IsNullOrWhiteSpace(TextToInsert) && TextToInsert.Length <= InsertTextAction.MaximumTextLength &&
+                 !TextToInsert.Any(char.IsControl));
+        SaveTextBindingCommand = saveTextBindingCommand;
+        deleteVisualBindingCommand = new AsyncRelayCommand(
+            _ => DeleteVisualBindingAsync(),
+            _ => FindSelectedBinding() is not null);
+        DeleteVisualBindingCommand = deleteVisualBindingCommand;
+        renameDeviceCommand = new AsyncRelayCommand(
+            _ => RenameDeviceAsync(),
+            _ => selectedDevice is not null);
+        RenameDeviceCommand = renameDeviceCommand;
+        assignLayoutCommand = new AsyncRelayCommand(
+            _ => AssignLayoutAsync(),
+            _ => selectedDevice is not null && selectedLayout is not null);
+        AssignLayoutCommand = assignLayoutCommand;
+        identifyDeviceCommand = new RelayCommand(_ => BeginDeviceIdentification(), _ => snapshot is not null);
+        IdentifyDeviceCommand = identifyDeviceCommand;
+        selectDeviceCardCommand = new RelayCommand(
+            parameter => SelectedDevice = (DeviceViewModel)parameter!,
+            parameter => parameter is DeviceViewModel);
+        SelectDeviceCardCommand = selectDeviceCardCommand;
+        identifyDeviceCardCommand = new RelayCommand(
+            IdentifyDeviceCard,
+            parameter => parameter is DeviceViewModel && snapshot is not null);
+        IdentifyDeviceCardCommand = identifyDeviceCardCommand;
+        generateSmartActionCommand = new RelayCommand(
+            _ => GenerateSmartActionProposal(),
+            _ => !string.IsNullOrWhiteSpace(SmartActionPrompt));
+        GenerateSmartActionCommand = generateSmartActionCommand;
+        applySmartProposalCommand = new AsyncRelayCommand(
+            _ => ApplySmartProposalAsync(),
+            _ => smartProposal is not null && selectedDevice is not null && selectedKeyboardKey is not null);
+        ApplySmartProposalCommand = applySmartProposalCommand;
+        addSequenceNotepadCommand = new RelayCommand(
+            _ => AddSequenceStep(new SequenceActionDto(BindingActionKindDto.Notepad)),
+            _ => CanAddSequenceStep());
+        AddSequenceNotepadCommand = addSequenceNotepadCommand;
+        addSequenceApplicationCommand = new RelayCommand(
+            _ => ChooseSequenceApplicationStep(),
+            _ => CanAddSequenceStep());
+        AddSequenceApplicationCommand = addSequenceApplicationCommand;
+        addSequenceAudioCommand = new RelayCommand(
+            _ => ChooseSequenceAudioStep(),
+            _ => CanAddSequenceStep());
+        AddSequenceAudioCommand = addSequenceAudioCommand;
+        addSequenceTextCommand = new RelayCommand(
+            _ => AddSequenceTextStep(),
+            _ => CanAddSequenceStep() && !SequenceSteps.Any(step => step.Action.ActionKind == BindingActionKindDto.Text) &&
+                 IsTextToInsertValid());
+        AddSequenceTextCommand = addSequenceTextCommand;
+        addSequenceDelayCommand = new RelayCommand(
+            _ => AddSequenceDelayStep(),
+            parameter => CanAddSequenceDelay());
+        AddSequenceDelayCommand = addSequenceDelayCommand;
+        removeSequenceStepCommand = new RelayCommand(
+            RemoveSequenceStep,
+            parameter => parameter is SequenceStepViewModel);
+        RemoveSequenceStepCommand = removeSequenceStepCommand;
+        clearSequenceCommand = new RelayCommand(
+            _ => ReplaceSequenceSteps([]),
+            _ => SequenceSteps.Count > 0);
+        ClearSequenceCommand = clearSequenceCommand;
+        saveSequenceCommand = new AsyncRelayCommand(
+            _ => SaveSequenceBindingAsync(),
+            _ => selectedDevice is not null && selectedKeyboardKey is not null &&
+                 SequenceSteps.Count is >= SequenceAction.MinimumActionCount and <= SequenceAction.MaximumActionCount);
+        SaveSequenceCommand = saveSequenceCommand;
     }
 
     public ObservableCollection<DeviceViewModel> Devices { get; } = [];
 
     public ObservableCollection<BindingViewModel> Bindings { get; } = [];
+
+    public ObservableCollection<KeyboardLayoutOptionViewModel> KeyboardLayouts { get; } = [];
+
+    public ObservableCollection<KeyboardKeyViewModel> KeyboardKeys { get; } = [];
+
+    public ObservableCollection<UnmappedKeyViewModel> UnmappedKeys { get; } = [];
+
+    public ObservableCollection<SequenceStepViewModel> SequenceSteps { get; } = [];
+
+    public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
+        [KeyTransitionDto.Down, KeyTransitionDto.Up];
 
     public System.Windows.Input.ICommand EnableCommand { get; }
 
@@ -74,6 +230,48 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public System.Windows.Input.ICommand ToggleLanguageCommand { get; }
 
+    public System.Windows.Input.ICommand SelectKeyboardKeyCommand { get; }
+
+    public System.Windows.Input.ICommand SaveVisualBindingCommand { get; }
+
+    public System.Windows.Input.ICommand SaveApplicationBindingCommand { get; }
+
+    public System.Windows.Input.ICommand SaveAudioBindingCommand { get; }
+
+    public System.Windows.Input.ICommand SaveTextBindingCommand { get; }
+
+    public System.Windows.Input.ICommand DeleteVisualBindingCommand { get; }
+
+    public System.Windows.Input.ICommand RenameDeviceCommand { get; }
+
+    public System.Windows.Input.ICommand AssignLayoutCommand { get; }
+
+    public System.Windows.Input.ICommand IdentifyDeviceCommand { get; }
+
+    public System.Windows.Input.ICommand SelectDeviceCardCommand { get; }
+
+    public System.Windows.Input.ICommand IdentifyDeviceCardCommand { get; }
+
+    public System.Windows.Input.ICommand GenerateSmartActionCommand { get; }
+
+    public System.Windows.Input.ICommand ApplySmartProposalCommand { get; }
+
+    public System.Windows.Input.ICommand AddSequenceNotepadCommand { get; }
+
+    public System.Windows.Input.ICommand AddSequenceApplicationCommand { get; }
+
+    public System.Windows.Input.ICommand AddSequenceAudioCommand { get; }
+
+    public System.Windows.Input.ICommand AddSequenceTextCommand { get; }
+
+    public System.Windows.Input.ICommand AddSequenceDelayCommand { get; }
+
+    public System.Windows.Input.ICommand RemoveSequenceStepCommand { get; }
+
+    public System.Windows.Input.ICommand ClearSequenceCommand { get; }
+
+    public System.Windows.Input.ICommand SaveSequenceCommand { get; }
+
     public DeviceViewModel? SelectedDevice
     {
         get => selectedDevice;
@@ -81,14 +279,67 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (SetProperty(ref selectedDevice, value))
             {
+                lastLayoutDeviceId = null;
                 OnPropertyChanged(nameof(SelectedDeviceDetail));
                 startCaptureCommand.RaiseCanExecuteChanged();
+                saveVisualBindingCommand.RaiseCanExecuteChanged();
+                saveApplicationBindingCommand.RaiseCanExecuteChanged();
+                saveAudioBindingCommand.RaiseCanExecuteChanged();
+                saveTextBindingCommand.RaiseCanExecuteChanged();
+                renameDeviceCommand.RaiseCanExecuteChanged();
+                assignLayoutCommand.RaiseCanExecuteChanged();
+                applySmartProposalCommand.RaiseCanExecuteChanged();
+                saveSequenceCommand.RaiseCanExecuteChanged();
                 _ = SelectDeviceAsync(value);
             }
         }
     }
 
     public string SelectedDeviceDetail => selectedDevice?.Detail ?? "Select one physical keyboard.";
+
+    public bool ShowAuxiliaryDevices
+    {
+        get => showAuxiliaryDevices;
+        set
+        {
+            if (SetProperty(ref showAuxiliaryDevices, value) && snapshot is not null)
+            {
+                RefreshVisibleDevices(snapshot);
+            }
+        }
+    }
+
+    public bool IsLiveInputMonitoringEnabled
+    {
+        get => isLiveInputMonitoringEnabled;
+        set
+        {
+            if (!SetProperty(ref isLiveInputMonitoringEnabled, value))
+            {
+                return;
+            }
+
+            if (!value)
+            {
+                foreach (var key in KeyboardKeys)
+                {
+                    key.IsPressed = false;
+                }
+            }
+            else if (snapshot is not null)
+            {
+                ApplyKeyboardSnapshot(snapshot);
+            }
+
+            OnPropertyChanged(nameof(DesignerStatusText));
+        }
+    }
+
+    public string DeviceIdentificationText
+    {
+        get => deviceIdentificationText;
+        private set => SetProperty(ref deviceIdentificationText, value);
+    }
 
     public string AgentConnectionText { get => agentConnectionText; private set => SetProperty(ref agentConnectionText, value); }
 
@@ -112,10 +363,195 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public string LanguageButtonText { get => languageButtonText; private set => SetProperty(ref languageButtonText, value); }
 
+    public KeyboardLayoutOptionViewModel? SelectedLayout
+    {
+        get => selectedLayout;
+        set
+        {
+            if (SetProperty(ref selectedLayout, value) && value is not null)
+            {
+                ApplyLayout(value.Definition);
+                if (snapshot is not null)
+                {
+                    ApplyKeyboardSnapshot(snapshot);
+                }
+            }
+        }
+    }
+
+    public KeyboardKeyViewModel? SelectedKeyboardKey
+    {
+        get => selectedKeyboardKey;
+        private set
+        {
+            if (selectedKeyboardKey is not null)
+            {
+                selectedKeyboardKey.IsSelected = false;
+            }
+
+            if (SetProperty(ref selectedKeyboardKey, value))
+            {
+                if (value is not null)
+                {
+                    value.IsSelected = true;
+                }
+
+                OnPropertyChanged(nameof(SelectedKeyTitle));
+                OnPropertyChanged(nameof(SelectedKeyIdentity));
+                OnPropertyChanged(nameof(SelectedKeyBindingText));
+                OnPropertyChanged(nameof(SelectedKeyActionText));
+                OnPropertyChanged(nameof(SmartSelectedKeyText));
+                saveVisualBindingCommand.RaiseCanExecuteChanged();
+                saveApplicationBindingCommand.RaiseCanExecuteChanged();
+                saveAudioBindingCommand.RaiseCanExecuteChanged();
+                saveTextBindingCommand.RaiseCanExecuteChanged();
+                deleteVisualBindingCommand.RaiseCanExecuteChanged();
+                applySmartProposalCommand.RaiseCanExecuteChanged();
+                ReplaceSequenceSteps([]);
+            }
+        }
+    }
+
+    public string SelectedKeyTitle => SelectedKeyboardKey?.Label ??
+        (isPersian ? "یک کلید را انتخاب کنید" : "Select a key");
+
+    public string SelectedKeyIdentity => SelectedKeyboardKey?.PhysicalIdentity ??
+        (isPersian ? "روی یک کلید کلیک کنید یا دریافت را شروع کنید." : "Click a keycap or start capture.");
+
+    public string SelectedKeyBindingText => FindSelectedBinding() is { } binding
+        ? isPersian
+            ? $"اختصاص‌یافته به {FormatBindingAction(binding)}"
+            : $"Assigned to {FormatBindingAction(binding)}"
+        : isPersian ? "بدون اتصال" : "Unassigned";
+
+    public string SelectedKeyActionText => FindSelectedBinding() is { } binding
+        ? FormatBindingAction(binding)
+        : isPersian ? "یک عملیات را از پایین انتخاب کنید" : "Choose an action below";
+
+    public string TextToInsert
+    {
+        get => textToInsert;
+        set
+        {
+            if (SetProperty(ref textToInsert, value))
+            {
+                saveTextBindingCommand.RaiseCanExecuteChanged();
+                addSequenceTextCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public string SequenceDelayText
+    {
+        get => sequenceDelayText;
+        set
+        {
+            if (SetProperty(ref sequenceDelayText, value))
+            {
+                addSequenceDelayCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public string SequenceStatusText => SequenceSteps.Count switch
+    {
+        0 => isPersian
+            ? "بین ۲ تا ۸ عملیات اضافه کنید؛ به‌ترتیب اجرا می‌شوند."
+            : "Add 2–8 actions. They run from top to bottom.",
+        1 => isPersian
+            ? "پیش از ذخیره، حداقل یک عملیات دیگر اضافه کنید."
+            : "Add at least one more action before saving.",
+        _ => isPersian
+            ? $"{SequenceSteps.Count} عملیات آماده است · با اولین خطا متوقف می‌شود"
+            : $"{SequenceSteps.Count} actions ready · stops on the first failure",
+    };
+
+    public KeyTransitionDto SelectedVisualTransition
+    {
+        get => selectedVisualTransition;
+        set
+        {
+            if (SetProperty(ref selectedVisualTransition, value))
+            {
+                RefreshSelectedEditor();
+            }
+        }
+    }
+
+    public bool IsVisualBindingEnabled
+    {
+        get => isVisualBindingEnabled;
+        set => SetProperty(ref isVisualBindingEnabled, value);
+    }
+
+    public double KeyboardZoom
+    {
+        get => keyboardZoom;
+        set => SetProperty(ref keyboardZoom, Math.Clamp(value, 0.55, 1.8));
+    }
+
+    public double KeyboardCanvasWidth { get => keyboardCanvasWidth; private set => SetProperty(ref keyboardCanvasWidth, value); }
+
+    public double KeyboardCanvasHeight { get => keyboardCanvasHeight; private set => SetProperty(ref keyboardCanvasHeight, value); }
+
+    public string CaptureCountdownText => snapshot?.IsCaptureActive == true && snapshot.CaptureExpiresAt is { } deadline
+        ? isPersian
+            ? $"در حال دریافت · {Math.Max(0, Math.Ceiling((deadline - DateTimeOffset.UtcNow).TotalSeconds))} ثانیه · Esc لغو می‌کند"
+            : $"Listening · {Math.Max(0, Math.Ceiling((deadline - DateTimeOffset.UtcNow).TotalSeconds))}s · Esc cancels"
+        : isPersian ? "دریافت غیرفعال است" : "Capture is idle";
+
+    public string DesignerStatusText => isPersian
+        ? $"نمایش زنده {(IsLiveInputMonitoringEnabled ? "روشن" : "خاموش")} · " +
+          $"{KeyboardKeys.Count} کلید · {KeyboardKeys.Count(key => key.IsAssigned)} اختصاص‌یافته · " +
+          $"{identifiedKeyCount} شناسایی‌شده · {UnmappedKeys.Count} بدون نگاشت"
+        : $"Live input {(IsLiveInputMonitoringEnabled ? "on" : "off")} · " +
+          $"{KeyboardKeys.Count} keys · {KeyboardKeys.Count(key => key.IsAssigned)} assigned · " +
+          $"{identifiedKeyCount} identified · {UnmappedKeys.Count} unmapped";
+
+    public string SmartActionPrompt
+    {
+        get => smartActionPrompt;
+        set
+        {
+            if (SetProperty(ref smartActionPrompt, value))
+            {
+                smartProposal = null;
+                SmartProposalStatus = string.IsNullOrWhiteSpace(value)
+                    ? "WAITING FOR REQUEST"
+                    : "REQUEST CHANGED · DESIGN AGAIN";
+                generateSmartActionCommand.RaiseCanExecuteChanged();
+                applySmartProposalCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public string SmartProposalTitle
+    {
+        get => smartProposalTitle;
+        private set => SetProperty(ref smartProposalTitle, value);
+    }
+
+    public string SmartProposalDetail
+    {
+        get => smartProposalDetail;
+        private set => SetProperty(ref smartProposalDetail, value);
+    }
+
+    public string SmartProposalStatus
+    {
+        get => smartProposalStatus;
+        private set => SetProperty(ref smartProposalStatus, value);
+    }
+
+    public string SmartSelectedKeyText => SelectedKeyboardKey is null
+        ? "NO KEY SELECTED · choose a key in Key Mapper first"
+        : $"TARGET · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}";
+
     public async Task InitializeAsync()
     {
         try
         {
+            await LoadLayoutsAsync();
             if (!await TryRefreshAsync())
             {
                 _ = agentLauncher.TryStartBuiltAgent(out var launchError);
@@ -157,9 +593,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         try
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(750));
-            while (await timer.WaitForNextTickAsync(cancellationToken))
+            while (!cancellationToken.IsCancellationRequested)
             {
+                var delay = selectedDevice is not null || snapshot?.IsCaptureActive == true || isIdentifyingDevice
+                    ? TimeSpan.FromMilliseconds(90)
+                    : TimeSpan.FromMilliseconds(750);
+                await Task.Delay(delay, cancellationToken);
                 _ = await TryRefreshAsync();
             }
         }
@@ -169,7 +608,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private async Task RefreshAsync() => _ = await TryRefreshAsync();
+    private async Task RefreshAsync() => await ExecuteRequestAsync(CreateRequest(AgentRequestKind.ScanDevices));
 
     private async Task<bool> TryRefreshAsync()
     {
@@ -184,7 +623,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         catch (Exception exception) when (
             exception is IOException or TimeoutException or OperationCanceledException or InvalidDataException or JsonException)
         {
-            AgentConnectionText = "Agent unavailable";
+            SetAgentAvailability(isAvailable: false);
             if (!lifetimeCancellation.IsCancellationRequested)
             {
                 RecentErrorText = "Cannot reach the local Agent.";
@@ -258,20 +697,24 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         await ExecuteRequestAsync(request);
     }
 
-    private async Task ExecuteRequestAsync(AgentRequest request)
+    private async Task<bool> ExecuteRequestAsync(AgentRequest request)
     {
         try
         {
-            ApplyResponse(await agentClient.SendAsync(request, lifetimeCancellation.Token));
+            var response = await agentClient.SendAsync(request, lifetimeCancellation.Token);
+            ApplyResponse(response);
+            return response.IsSuccess;
         }
         catch (Exception exception) when (
             exception is IOException or TimeoutException or InvalidDataException or JsonException or OperationCanceledException)
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {
-                AgentConnectionText = "Agent unavailable";
+                SetAgentAvailability(isAvailable: false);
                 RecentErrorText = "The local Agent request could not be completed.";
             }
+
+            return false;
         }
     }
 
@@ -301,6 +744,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         FooterText = isPersian
             ? "ورودی مجزای غیرانحصاری · بدون Driver · بدون دسترسی Administrator"
             : "Per-device non-exclusive input · no driver · no administrator access";
+        OnPropertyChanged(nameof(SelectedKeyTitle));
+        OnPropertyChanged(nameof(SelectedKeyIdentity));
+        OnPropertyChanged(nameof(SelectedKeyBindingText));
+        OnPropertyChanged(nameof(SelectedKeyActionText));
+        OnPropertyChanged(nameof(SequenceStatusText));
+        OnPropertyChanged(nameof(CaptureCountdownText));
+        OnPropertyChanged(nameof(DesignerStatusText));
         return Task.CompletedTask;
     }
 
@@ -318,15 +768,23 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private void ApplySnapshot(AgentSnapshotDto next)
     {
         snapshot = next;
-        AgentConnectionText = "Agent connected";
+        SetAgentAvailability(isAvailable: true);
         InputStatusText = next.Diagnostics.InputRegistered ? "Registered" : "Not registered";
         CurrentModeText = next.Mode.ToString();
 
-        var previousSelectedId = next.SelectedDeviceId;
-        ReplaceDevices(next.Devices);
-        selectedDevice = Devices.FirstOrDefault(device => device.Id == previousSelectedId);
+        RefreshVisibleDevices(next);
         OnPropertyChanged(nameof(SelectedDevice));
         OnPropertyChanged(nameof(SelectedDeviceDetail));
+        if (selectedDevice is not null &&
+            !string.Equals(lastLayoutDeviceId, selectedDevice.Id, StringComparison.Ordinal) &&
+            KeyboardLayouts.FirstOrDefault(layout => layout.Id == selectedDevice.LayoutId) is { } assignedLayout &&
+            selectedLayout?.Id != assignedLayout.Id)
+        {
+            selectedLayout = assignedLayout;
+            OnPropertyChanged(nameof(SelectedLayout));
+            ApplyLayout(assignedLayout.Definition);
+        }
+        lastLayoutDeviceId = selectedDevice?.Id;
 
         Bindings.Clear();
         foreach (var binding in next.Bindings)
@@ -341,19 +799,575 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 : "No key captured.";
         DiagnosticDeviceText = selectedDevice?.DisplayText ?? "None";
         LastKeyText = next.Diagnostics.LastKeyEvent is { } lastKey ? FormatKey(lastKey) : "None";
-        QueueText = $"{next.Diagnostics.QueueLength} pending · {next.Diagnostics.DroppedInputEvents} dropped";
+        QueueText = $"{next.Diagnostics.QueueLength} input · {next.Diagnostics.ActionQueueLength} actions · " +
+                    $"{next.Diagnostics.DroppedInputEvents + next.Diagnostics.DroppedActions} dropped";
         LastActionText = next.Diagnostics.LastActionResult is { } result
             ? $"{result.Status}: {result.Message}"
             : "None";
         RecentErrorText = next.Diagnostics.RecentError ?? "None";
+        ApplyDeviceIdentification(next);
         startCaptureCommand.RaiseCanExecuteChanged();
+        identifyDeviceCommand.RaiseCanExecuteChanged();
         saveBindingCommand.RaiseCanExecuteChanged();
+        saveApplicationBindingCommand.RaiseCanExecuteChanged();
+        saveAudioBindingCommand.RaiseCanExecuteChanged();
+        saveTextBindingCommand.RaiseCanExecuteChanged();
+        ApplyKeyboardSnapshot(next);
+        OnPropertyChanged(nameof(CaptureCountdownText));
+    }
+
+    private void SetAgentAvailability(bool isAvailable)
+    {
+        AgentConnectionText = isAvailable ? "Agent connected" : "Agent unavailable";
+        if (lastAgentAvailability == isAvailable)
+        {
+            return;
+        }
+
+        lastAgentAvailability = isAvailable;
+        AgentAvailabilityChanged?.Invoke(isAvailable);
+    }
+
+    private async Task LoadLayoutsAsync()
+    {
+        var layouts = await layoutRepository.GetBuiltInAsync(lifetimeCancellation.Token);
+        KeyboardLayouts.Clear();
+        foreach (var layout in layouts)
+        {
+            KeyboardLayouts.Add(new KeyboardLayoutOptionViewModel(layout));
+        }
+
+        SelectedLayout = KeyboardLayouts.FirstOrDefault();
+    }
+
+    private void ApplyLayout(KeyboardLayoutDefinition layout)
+    {
+        SelectedKeyboardKey = null;
+        KeyboardKeys.Clear();
+        foreach (var key in layout.Keys)
+        {
+            KeyboardKeys.Add(new KeyboardKeyViewModel(key));
+        }
+
+        KeyboardCanvasWidth = layout.WidthUnits * 68;
+        KeyboardCanvasHeight = layout.HeightUnits * 68;
+        OnPropertyChanged(nameof(DesignerStatusText));
+    }
+
+    private void ApplyKeyboardSnapshot(AgentSnapshotDto next)
+    {
+        var selectedId = next.SelectedDeviceId;
+        var pressedIdentities = next.Diagnostics.PressedKeys
+            .Where(key => string.Equals(key.DeviceId, selectedId, StringComparison.Ordinal))
+            .Select(key => (key.ScanCode, key.IsExtended))
+            .ToHashSet();
+
+        foreach (var key in KeyboardKeys)
+        {
+            key.IsPressed = IsLiveInputMonitoringEnabled &&
+                            pressedIdentities.Contains((key.Definition.ScanCode, key.Definition.IsExtended));
+            var keyBindings = next.Bindings.Where(binding =>
+                    binding.Trigger.ScanCode == key.Definition.ScanCode &&
+                    binding.Trigger.IsExtended == key.Definition.IsExtended)
+                .ToArray();
+            key.IsAssigned = keyBindings.Length > 0;
+            key.SetAssignmentVisual(
+                FormatKeycapAction(keyBindings),
+                FormatKeycapBadge(keyBindings),
+                keyBindings.Length > 0 && keyBindings.All(binding => !binding.IsEnabled));
+        }
+
+        if (next.Diagnostics.LastNonRepeatKeyDownSequence > lastHandledKeyDownSequence &&
+            next.Diagnostics.LastNonRepeatKeyDown is { } lastDown &&
+            string.Equals(lastDown.DeviceId, selectedId, StringComparison.Ordinal))
+        {
+            lastHandledKeyDownSequence = next.Diagnostics.LastNonRepeatKeyDownSequence;
+            if (IsLiveInputMonitoringEnabled)
+            {
+                var matching = FindKey(lastDown);
+                if (matching is null)
+                {
+                    if (!UnmappedKeys.Any(item =>
+                            item.KeyEvent.ScanCode == lastDown.ScanCode &&
+                            item.KeyEvent.IsExtended == lastDown.IsExtended))
+                    {
+                        if (UnmappedKeys.Count == 16)
+                        {
+                            UnmappedKeys.RemoveAt(0);
+                        }
+
+                        UnmappedKeys.Add(new UnmappedKeyViewModel(lastDown));
+                    }
+                }
+                else
+                {
+                    identifiedKeyCount++;
+                }
+            }
+        }
+
+        if (next.CapturedKey is { } captured && captured.Timestamp != lastHandledCaptureTimestamp)
+        {
+            lastHandledCaptureTimestamp = captured.Timestamp;
+            if (FindKey(captured) is { } capturedKey)
+            {
+                SelectedKeyboardKey = capturedKey;
+            }
+        }
+
+        RefreshSelectedEditor();
+        OnPropertyChanged(nameof(CaptureCountdownText));
+        OnPropertyChanged(nameof(DesignerStatusText));
+    }
+
+    private KeyboardKeyViewModel? FindKey(NormalizedKeyEventDto keyEvent) => KeyboardKeys.FirstOrDefault(key =>
+        key.Definition.ScanCode == keyEvent.ScanCode &&
+        key.Definition.IsExtended == keyEvent.IsExtended &&
+        key.Definition.VirtualKeys.Contains(keyEvent.VirtualKey));
+
+    private void SelectKeyboardKey(object? parameter)
+    {
+        if (parameter is KeyboardKeyViewModel key)
+        {
+            SelectedKeyboardKey = key;
+        }
+    }
+
+    private Task<bool> SaveVisualBindingAsync() =>
+        SaveVisualBindingAsync(BindingActionKindDto.Notepad, null, null, null);
+
+    private async Task<bool> ChooseAndSaveApplicationAsync()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Choose an application for the selected key",
+            Filter = "Applications (*.exe)|*.exe",
+            CheckFileExists = true,
+            CheckPathExists = true,
+            Multiselect = false,
+            DereferenceLinks = true,
+        };
+        if (dialog.ShowDialog(System.Windows.Application.Current.MainWindow) != true)
+        {
+            return false;
+        }
+
+        return await SaveVisualBindingAsync(BindingActionKindDto.Application, dialog.FileName, null, null);
+    }
+
+    private async Task<bool> ChooseAndSaveAudioAsync()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Choose an audio file for the selected key",
+            Filter = "Audio files (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma",
+            CheckFileExists = true,
+            CheckPathExists = true,
+            Multiselect = false,
+            DereferenceLinks = true,
+        };
+        if (dialog.ShowDialog(System.Windows.Application.Current.MainWindow) != true)
+        {
+            return false;
+        }
+
+        return await SaveVisualBindingAsync(
+            BindingActionKindDto.Audio,
+            executablePath: null,
+            audioFilePath: dialog.FileName,
+            textValue: null);
+    }
+
+    private async Task<bool> SaveTextBindingAsync()
+    {
+        var saved = await SaveVisualBindingAsync(
+            BindingActionKindDto.Text,
+            null,
+            null,
+            TextToInsert,
+            KeyTransitionDto.Up);
+        if (saved)
+        {
+            SelectedVisualTransition = KeyTransitionDto.Up;
+        }
+
+        return saved;
+    }
+
+    private bool CanAddSequenceStep() => SequenceSteps.Count < SequenceAction.MaximumActionCount;
+
+    private bool IsTextToInsertValid() =>
+        !string.IsNullOrWhiteSpace(TextToInsert) &&
+        TextToInsert.Length <= InsertTextAction.MaximumTextLength &&
+        !TextToInsert.Any(char.IsControl);
+
+    private void AddSequenceTextStep()
+    {
+        if (!IsTextToInsertValid())
+        {
+            return;
+        }
+
+        var actions = SequenceSteps.Select(step => step.Action).ToList();
+        actions.Insert(0, new SequenceActionDto(BindingActionKindDto.Text, TextValue: TextToInsert));
+        ReplaceSequenceSteps(actions);
+    }
+
+    private bool TryGetSequenceDelay(out int milliseconds) =>
+        int.TryParse(SequenceDelayText, out milliseconds) &&
+        milliseconds is >= DelayAction.MinimumMilliseconds and <= DelayAction.MaximumMilliseconds;
+
+    private bool CanAddSequenceDelay() =>
+        CanAddSequenceStep() &&
+        TryGetSequenceDelay(out var milliseconds) &&
+        SequenceSteps.Sum(step => step.Action.DelayMilliseconds ?? 0) + milliseconds <=
+            SequenceAction.MaximumTotalDelayMilliseconds;
+
+    private void AddSequenceDelayStep()
+    {
+        if (CanAddSequenceDelay() && TryGetSequenceDelay(out var milliseconds))
+        {
+            AddSequenceStep(new SequenceActionDto(
+                BindingActionKindDto.Delay,
+                DelayMilliseconds: milliseconds));
+        }
+    }
+
+    private void ChooseSequenceApplicationStep()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Choose an application sequence step",
+            Filter = "Applications (*.exe)|*.exe",
+            CheckFileExists = true,
+            CheckPathExists = true,
+            Multiselect = false,
+            DereferenceLinks = true,
+        };
+        if (dialog.ShowDialog(System.Windows.Application.Current.MainWindow) == true)
+        {
+            AddSequenceStep(new SequenceActionDto(
+                BindingActionKindDto.Application,
+                ExecutablePath: dialog.FileName));
+        }
+    }
+
+    private void ChooseSequenceAudioStep()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Choose an audio sequence step",
+            Filter = "Audio files (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma",
+            CheckFileExists = true,
+            CheckPathExists = true,
+            Multiselect = false,
+            DereferenceLinks = true,
+        };
+        if (dialog.ShowDialog(System.Windows.Application.Current.MainWindow) == true)
+        {
+            AddSequenceStep(new SequenceActionDto(
+                BindingActionKindDto.Audio,
+                AudioFilePath: dialog.FileName));
+        }
+    }
+
+    private void AddSequenceStep(SequenceActionDto action)
+    {
+        if (!CanAddSequenceStep())
+        {
+            return;
+        }
+
+        ReplaceSequenceSteps(SequenceSteps.Select(step => step.Action).Append(action));
+    }
+
+    private void RemoveSequenceStep(object? parameter)
+    {
+        if (parameter is not SequenceStepViewModel step)
+        {
+            return;
+        }
+
+        ReplaceSequenceSteps(SequenceSteps.Where(candidate => !ReferenceEquals(candidate, step)).Select(candidate => candidate.Action));
+    }
+
+    private void ReplaceSequenceSteps(IEnumerable<SequenceActionDto> actions)
+    {
+        var actionArray = actions.Take(SequenceAction.MaximumActionCount).ToArray();
+        SequenceSteps.Clear();
+        for (var index = 0; index < actionArray.Length; index++)
+        {
+            SequenceSteps.Add(new SequenceStepViewModel(index + 1, actionArray[index]));
+        }
+
+        OnPropertyChanged(nameof(SequenceStatusText));
+        addSequenceNotepadCommand.RaiseCanExecuteChanged();
+        addSequenceApplicationCommand.RaiseCanExecuteChanged();
+        addSequenceAudioCommand.RaiseCanExecuteChanged();
+        addSequenceTextCommand.RaiseCanExecuteChanged();
+        addSequenceDelayCommand.RaiseCanExecuteChanged();
+        clearSequenceCommand.RaiseCanExecuteChanged();
+        saveSequenceCommand.RaiseCanExecuteChanged();
+    }
+
+    private async Task<bool> SaveSequenceBindingAsync()
+    {
+        var actions = SequenceSteps.Select(step => step.Action).ToArray();
+        if (actions.Length is < SequenceAction.MinimumActionCount or > SequenceAction.MaximumActionCount)
+        {
+            return false;
+        }
+
+        var startsWithText = actions[0].ActionKind == BindingActionKindDto.Text;
+        var saved = await SaveVisualBindingAsync(
+            BindingActionKindDto.Sequence,
+            executablePath: null,
+            audioFilePath: null,
+            textValue: null,
+            transitionOverride: startsWithText ? KeyTransitionDto.Up : SelectedVisualTransition,
+            sequenceActions: actions);
+        if (saved && startsWithText)
+        {
+            SelectedVisualTransition = KeyTransitionDto.Up;
+        }
+
+        return saved;
+    }
+
+    private async Task<bool> SaveVisualBindingAsync(
+        BindingActionKindDto actionKind,
+        string? executablePath,
+        string? audioFilePath,
+        string? textValue,
+        KeyTransitionDto? transitionOverride = null,
+        IReadOnlyList<SequenceActionDto>? sequenceActions = null)
+    {
+        if (snapshot?.SelectedDeviceId is not { } deviceId || SelectedKeyboardKey is not { } key)
+        {
+            return false;
+        }
+
+        var existing = FindSelectedBinding();
+        var binding = new BindingDto(
+            existing?.Id ?? Guid.NewGuid(),
+            deviceId,
+            new KeyTriggerDto(
+                key.Definition.ScanCode,
+                key.Definition.VirtualKeys[0],
+                key.Definition.IsExtended,
+                transitionOverride ?? SelectedVisualTransition,
+                KeyModifiersDto.None),
+            actionKind,
+            IsVisualBindingEnabled,
+            AllowRepeat: false,
+            ExecutablePath: executablePath,
+            AudioFilePath: audioFilePath,
+            TextValue: textValue,
+            SequenceActions: sequenceActions);
+        var requestKind = actionKind switch
+        {
+            BindingActionKindDto.Notepad => AgentRequestKind.SaveNotepadBinding,
+            BindingActionKindDto.Application => AgentRequestKind.SaveApplicationBinding,
+            BindingActionKindDto.Audio => AgentRequestKind.SaveAudioBinding,
+            BindingActionKindDto.Text => AgentRequestKind.SaveTextBinding,
+            BindingActionKindDto.Sequence => AgentRequestKind.SaveSequenceBinding,
+            _ => throw new InvalidOperationException("Unsupported binding action."),
+        };
+        return await ExecuteRequestAsync(CreateRequest(requestKind) with { Binding = binding });
+    }
+
+    private async Task DeleteVisualBindingAsync()
+    {
+        if (FindSelectedBinding() is not { } binding)
+        {
+            return;
+        }
+
+        await ExecuteRequestAsync(CreateRequest(AgentRequestKind.DeleteBinding) with { BindingId = binding.Id });
+    }
+
+    private BindingDto? FindSelectedBinding()
+    {
+        if (snapshot is null || SelectedKeyboardKey is not { } key)
+        {
+            return null;
+        }
+
+        return snapshot.Bindings.FirstOrDefault(binding =>
+            binding.Trigger.ScanCode == key.Definition.ScanCode &&
+            binding.Trigger.IsExtended == key.Definition.IsExtended &&
+            binding.Trigger.Transition == SelectedVisualTransition);
+    }
+
+    private void RefreshSelectedEditor()
+    {
+        OnPropertyChanged(nameof(SelectedKeyBindingText));
+        OnPropertyChanged(nameof(SelectedKeyActionText));
+        deleteVisualBindingCommand.RaiseCanExecuteChanged();
+    }
+
+    private static string FormatBindingAction(BindingDto binding) =>
+        binding.ActionKind switch
+        {
+            BindingActionKindDto.Notepad => "Notepad",
+            BindingActionKindDto.Application =>
+                Path.GetFileNameWithoutExtension(binding.ExecutablePath) is { Length: > 0 } applicationName
+                    ? applicationName
+                    : "selected application",
+            BindingActionKindDto.Audio =>
+                Path.GetFileName(binding.AudioFilePath) is { Length: > 0 } audioName
+                    ? $"Play {audioName}"
+                    : "selected audio",
+            BindingActionKindDto.Text => "Insert approved text",
+            BindingActionKindDto.Sequence => $"Sequence · {binding.SequenceActions?.Count ?? 0} actions",
+            _ => "unsupported action",
+        };
+
+    private static string? FormatKeycapAction(BindingDto[] bindings)
+    {
+        if (bindings.Length == 0)
+        {
+            return null;
+        }
+
+        if (bindings.Length > 1)
+        {
+            return $"{bindings.Length} bindings";
+        }
+
+        return bindings[0].ActionKind switch
+        {
+            BindingActionKindDto.Notepad => "Notepad",
+            BindingActionKindDto.Application =>
+                Path.GetFileNameWithoutExtension(bindings[0].ExecutablePath) is { Length: > 0 } applicationName
+                    ? applicationName
+                    : "Application",
+            BindingActionKindDto.Audio => "Audio",
+            BindingActionKindDto.Text => "Text",
+            BindingActionKindDto.Sequence => "Sequence",
+            _ => "Unsupported",
+        };
+    }
+
+    private static string? FormatKeycapBadge(BindingDto[] bindings)
+    {
+        if (bindings.Length == 0)
+        {
+            return null;
+        }
+
+        if (bindings.All(binding => !binding.IsEnabled))
+        {
+            return "OFF";
+        }
+
+        if (bindings.Length > 1)
+        {
+            return bindings.Length.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return bindings[0].ActionKind == BindingActionKindDto.Sequence &&
+               bindings[0].SequenceActions is { Count: > 1 } actions
+            ? actions.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            : null;
+    }
+
+    private void GenerateSmartActionProposal()
+    {
+        var result = DeterministicSmartActionParser.Parse(SmartActionPrompt);
+        smartProposal = result.Proposal;
+        if (result.Proposal is { } proposal)
+        {
+            (SmartProposalTitle, SmartProposalDetail) = proposal.Kind switch
+            {
+                SmartActionProposalKind.Notepad =>
+                    ("Open Notepad", "Built-in approved action · no arguments and no generated command."),
+                SmartActionProposalKind.Application =>
+                    ("Open an approved application", "Confirmation opens the local application picker. The selected executable is validated before saving."),
+                SmartActionProposalKind.Audio =>
+                    ("Play an approved audio file", "Confirmation opens the bounded local audio picker for WAV, MP3, or WMA files."),
+                SmartActionProposalKind.Text =>
+                    ("Insert explicit text", $"Reviewed text preview: {proposal.TextValue}"),
+                _ => throw new InvalidOperationException("The local planner returned an unsupported proposal."),
+            };
+            SmartProposalStatus = "READY TO ADD";
+        }
+        else
+        {
+            SmartProposalTitle = result.Status switch
+            {
+                SmartActionParseStatus.TextValueRequired => "Explicit text required",
+                SmartActionParseStatus.InvalidTextValue => "Text is outside the safe boundary",
+                SmartActionParseStatus.PromptTooLong => "Request is too long",
+                _ => "More detail required",
+            };
+            SmartProposalDetail = result.Status switch
+            {
+                SmartActionParseStatus.TextValueRequired =>
+                    "Put the exact text after a colon or inside quotation marks. Example: بنویس: سلام دنیا",
+                SmartActionParseStatus.InvalidTextValue =>
+                    "Use one non-empty line with at most 500 characters and no control characters.",
+                SmartActionParseStatus.PromptTooLong =>
+                    $"Keep the request under {DeterministicSmartActionParser.MaximumPromptLength} characters.",
+                _ =>
+                    "Describe one supported result: open Notepad, choose an application, play audio, or insert explicit text.",
+            };
+            SmartProposalStatus = "SAFE HOLD";
+        }
+
+        applySmartProposalCommand.RaiseCanExecuteChanged();
+    }
+
+    private async Task ApplySmartProposalAsync()
+    {
+        if (smartProposal is not { } proposal)
+        {
+            return;
+        }
+
+        var saved = proposal.Kind switch
+        {
+            SmartActionProposalKind.Notepad => await SaveVisualBindingAsync(),
+            SmartActionProposalKind.Application => await ChooseAndSaveApplicationAsync(),
+            SmartActionProposalKind.Audio => await ChooseAndSaveAudioAsync(),
+            SmartActionProposalKind.Text => await ApplySmartTextProposalAsync(proposal),
+            _ => false,
+        };
+        if (saved)
+        {
+            smartProposal = null;
+            SmartProposalStatus = "ADDED TO SELECTED KEY";
+            SmartProposalDetail = "The reviewed action is attached to the selected physical key.";
+        }
+        else
+        {
+            SmartProposalStatus = "NOT ADDED · REVIEW OR SELECTION CANCELED";
+        }
+
+        applySmartProposalCommand.RaiseCanExecuteChanged();
+    }
+
+    private async Task<bool> ApplySmartTextProposalAsync(SmartActionProposal proposal)
+    {
+        if (proposal.TextValue is not { } textValue)
+        {
+            return false;
+        }
+
+        TextToInsert = textValue;
+        return await SaveTextBindingAsync();
     }
 
     private void ReplaceDevices(IReadOnlyList<DeviceDto> nextDevices)
     {
         if (Devices.Select(device => device.Id).SequenceEqual(nextDevices.Select(device => device.Id)))
         {
+            foreach (var next in nextDevices)
+            {
+                Devices.First(device => device.Id == next.Id).Update(next);
+            }
+
+            ApplyMatchingEntryLabels();
             return;
         }
 
@@ -362,6 +1376,131 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             Devices.Add(new DeviceViewModel(device));
         }
+
+        ApplyMatchingEntryLabels();
+    }
+
+    private void RefreshVisibleDevices(AgentSnapshotDto next)
+    {
+        var selectedId = next.SelectedDeviceId;
+        var visibleDevices = next.Devices
+            .Where(device => ShowAuxiliaryDevices || !device.IsAuxiliary ||
+                             string.Equals(device.Id, selectedId, StringComparison.Ordinal))
+            .ToArray();
+        ReplaceDevices(visibleDevices);
+        ApplyDeviceLayoutMetadata();
+        selectedDevice = Devices.FirstOrDefault(device => device.Id == selectedId);
+        OnPropertyChanged(nameof(SelectedDevice));
+        OnPropertyChanged(nameof(SelectedDeviceDetail));
+    }
+
+    private void ApplyMatchingEntryLabels()
+    {
+        foreach (var group in Devices.GroupBy(device => (device.VendorId, device.ProductId)))
+        {
+            var entries = group.ToArray();
+            for (var index = 0; index < entries.Length; index++)
+            {
+                entries[index].SetMatchingEntryPosition(index + 1, entries.Length);
+            }
+        }
+    }
+
+    private void ApplyDeviceLayoutMetadata()
+    {
+        foreach (var device in Devices)
+        {
+            var layout = KeyboardLayouts.FirstOrDefault(item => item.Id == device.LayoutId);
+            device.SetLayoutMetadata(
+                layout?.Definition.Name ?? device.LayoutId,
+                layout?.Definition.Keys.Count ?? 0);
+        }
+    }
+
+    private void IdentifyDeviceCard(object? parameter)
+    {
+        if (parameter is not DeviceViewModel device)
+        {
+            return;
+        }
+
+        SelectedDevice = device;
+        BeginDeviceIdentification();
+    }
+
+    private void BeginDeviceIdentification()
+    {
+        if (snapshot is null)
+        {
+            return;
+        }
+
+        identifyAfterKeyDownSequence = snapshot.Diagnostics.LastNonRepeatKeyDownSequence;
+        identifyExpiresAt = DateTimeOffset.UtcNow.AddSeconds(15);
+        isIdentifyingDevice = true;
+        DeviceIdentificationText = "Listening for any keyboard · press one key within 15 seconds.";
+    }
+
+    private void ApplyDeviceIdentification(AgentSnapshotDto next)
+    {
+        if (!isIdentifyingDevice)
+        {
+            return;
+        }
+
+        if (next.Diagnostics.LastNonRepeatKeyDownSequence > identifyAfterKeyDownSequence &&
+            next.Diagnostics.LastNonRepeatKeyDown is { } keyDown)
+        {
+            isIdentifyingDevice = false;
+            if (Devices.FirstOrDefault(device => device.Id == keyDown.DeviceId) is { } identified)
+            {
+                DeviceIdentificationText = $"Identified and selected: {identified.DisplayText}";
+                if (!string.Equals(next.SelectedDeviceId, identified.Id, StringComparison.Ordinal))
+                {
+                    _ = SelectDeviceAsync(identified);
+                }
+            }
+            else
+            {
+                DeviceIdentificationText = "The input was seen, but its keyboard is no longer connected.";
+            }
+
+            return;
+        }
+
+        if (DateTimeOffset.UtcNow >= identifyExpiresAt)
+        {
+            isIdentifyingDevice = false;
+            DeviceIdentificationText = "No key was detected. Start identification and try again.";
+        }
+    }
+
+    private async Task RenameDeviceAsync()
+    {
+        if (SelectedDevice is not { } device)
+        {
+            return;
+        }
+
+        await ExecuteRequestAsync(CreateRequest(AgentRequestKind.RenameDevice) with
+        {
+            DeviceId = device.Id,
+            Nickname = device.Nickname,
+        });
+    }
+
+    private async Task AssignLayoutAsync()
+    {
+        if (SelectedDevice is not { } device || SelectedLayout is not { } layout)
+        {
+            return;
+        }
+
+        await ExecuteRequestAsync(CreateRequest(AgentRequestKind.SetDeviceLayout) with
+        {
+            DeviceId = device.Id,
+            LayoutId = layout.Id,
+        });
     }
 
     private static string FormatKey(NormalizedKeyEventDto keyEvent) =>

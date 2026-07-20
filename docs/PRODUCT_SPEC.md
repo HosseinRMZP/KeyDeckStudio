@@ -4,6 +4,9 @@
 
 KeyDeck Studio is a Windows 11 x64 desktop application that maps keyboard-device events to user-approved actions. This revision defines the full product direction but implements only **Phase 0 and the Phase 1 vertical slice**. Anything described as future is not available and must not be presented as working.
 
+The intended final desktop presentation is recorded in `UI_VISUAL_DIRECTION.md`. That visual target
+does not enable or accelerate any later-phase capability by itself.
+
 The core promise for Phase 1 is: a user can dedicate Numpad 1 on one selected physical keyboard to launching Notepad, without the same key on another keyboard invoking that binding, and the binding survives restart.
 
 ## Users and primary jobs
@@ -19,7 +22,10 @@ The core promise for Phase 1 is: a user can dedicate Numpad 1 on one selected ph
 
 The Agent registers for Raw Input and device-change notifications, displays connected keyboard-class devices, and persists the selected device fingerprint. Each connection has a runtime handle plus a best-effort fingerprint derived from VID/PID and either an available hardware serial or a normalized interface-path fallback. Runtime handles are never persisted as identity. A serial-backed fingerprint survives an interface-path change; a path-backed fingerprint may not survive a USB-port move.
 
-Phase 1 verifies the selected source during key capture, but does not yet provide device nicknames or a dedicated pairing/ambiguity-warning workflow. Identical devices without a usable serial can therefore become ambiguous after a USB-port change; that workflow is explicitly deferred.
+Phase 1 verifies the selected source during key capture and permits a local nickname and
+validated visual-layout assignment for each stable device identity. It does not yet provide
+a dedicated multi-key pairing/ambiguity-warning workflow. Identical devices without a usable
+serial can therefore become ambiguous after a USB-port change; that workflow is explicitly deferred.
 
 ### Input behavior
 
@@ -71,8 +77,10 @@ The hardware-dependent items require the procedure in `MANUAL_TEST_PHASE1.md`; a
 ## Quality attributes
 
 - Input callbacks enqueue and return; they do no I/O or process launching.
-- The Agent input queue is bounded; overflow at its non-blocking Raw Input write boundary is exposed as an aggregate dropped-event counter. Phase 1 executes actions sequentially rather than maintaining a separate action queue.
-- Near-zero idle CPU and sub-50-ms local dispatch remain performance targets; no benchmark result or separate action queue is claimed in Phase 1.
+- The Agent input and action queues are independently bounded. Overflow is non-blocking and exposed through aggregate dropped-event/action counters.
+- Raw Input interfaces sharing a Windows physical-device container are shown as one keyboard; unresolved interfaces remain separate to avoid merging equal models.
+- Actions execute sequentially away from input evaluation. Paused or Disabled cancels active work and invalidates pending actions.
+- Near-zero idle CPU and sub-50-ms local scheduling remain performance targets; no benchmark result is claimed.
 - Device arrival/removal is handled with fail-closed runtime-handle replacement. Sleep/resume robustness is included in the manual procedure and is not claimed as automated evidence.
 - The UI uses native keyboard-focusable controls, an explicit button-focus border, text state labels, and dark contrast resources. Keyboard-only/contrast acceptance remains a manual check.
 - English and Persian resource separation, RTL layout, and readable shortcut notation are architectural requirements, although complete localization is beyond Phase 1.
@@ -80,3 +88,13 @@ The hardware-dependent items require the procedure in `MANUAL_TEST_PHASE1.md`; a
 ## Explicit non-goals for this revision
 
 No OBS, overlay/media engine, online or deterministic AI builder, Community backend, pack importer, arbitrary webhook, PowerShell/shell action, global hook-based blocking, updater, installer, code signing, or per-device filter Driver is delivered in Phase 0/1.
+
+## Current development-build additions
+
+After the original Phase 1 acceptance work, the local development build gained reviewed
+handlers for a user-selected application, a bounded local audio file, and explicit
+single-line text. It also includes a deterministic offline Persian/English intent parser
+for the four supported action categories. The parser creates inert typed proposals only;
+it does not generate code, execute a prompt, call a network model, or bypass the file
+pickers and Agent-side validation. These additions do not imply completion of the general
+action graph or AI-provider phases.

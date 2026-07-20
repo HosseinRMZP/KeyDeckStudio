@@ -15,7 +15,7 @@ public sealed class SqliteBindingPersistenceTests
     private const string OversizedVirtualKey = "oversized-virtual-key";
     private const string UnknownModifier = "unknown-modifier";
     private const string UnapprovedExecutable = "unapproved-executable";
-    private const string WrongPhysicalKey = "wrong-physical-key";
+    private const string ZeroPhysicalKey = "zero-physical-key";
     private const string RepeatEnabled = "repeat-enabled";
 
     [Fact]
@@ -53,8 +53,286 @@ public sealed class SqliteBindingPersistenceTests
             Assert.Equal(expected.Id, actual.Id);
             Assert.Equal(expected.DeviceId, actual.DeviceId);
             Assert.Equal(expected.Trigger, actual.Trigger);
-            Assert.Equal("notepad.exe", actual.Action.ExecutablePath);
+            Assert.Equal("notepad.exe", Assert.IsType<LaunchApplicationAction>(actual.Action).ExecutablePath);
             Assert.False(actual.AllowRepeat);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ApprovedApplicationBindingSurvivesFreshRepositoryAndContext()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            var executablePath = Path.Combine(dataRoot, "ApprovedApp.exe");
+            var firstFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(firstFactory).InitializeAsync(CancellationToken.None);
+            var expected = new KeyBinding(
+                Guid.NewGuid(),
+                "kbd_application_device",
+                new KeyTrigger(0x50, 0x62, false, KeyTransition.Down, KeyModifiers.None),
+                new LaunchApplicationAction(executablePath));
+            await new BindingRepository(firstFactory).UpsertAsync(expected, CancellationToken.None);
+
+            var restartedFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            var restored = await new BindingRepository(restartedFactory).GetForDeviceAsync(
+                expected.DeviceId,
+                10,
+                CancellationToken.None);
+
+            var actual = Assert.Single(restored);
+            var actualAction = Assert.IsType<LaunchApplicationAction>(actual.Action);
+            Assert.Equal(executablePath, actualAction.ExecutablePath);
+            Assert.Empty(actualAction.Arguments);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ApprovedAudioBindingSurvivesFreshRepositoryAndContext()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            var audioPath = Path.Combine(dataRoot, "voice.wav");
+            var firstFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(firstFactory).InitializeAsync(CancellationToken.None);
+            var expected = new KeyBinding(
+                Guid.NewGuid(),
+                "kbd_audio_device",
+                new KeyTrigger(0x51, 0x63, false, KeyTransition.Down, KeyModifiers.None),
+                new PlayAudioAction(audioPath));
+            await new BindingRepository(firstFactory).UpsertAsync(expected, CancellationToken.None);
+
+            var restartedFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            var restored = await new BindingRepository(restartedFactory).GetForDeviceAsync(
+                expected.DeviceId,
+                10,
+                CancellationToken.None);
+
+            Assert.Equal(audioPath, Assert.IsType<PlayAudioAction>(Assert.Single(restored).Action).FilePath);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ApprovedTextBindingSurvivesFreshRepositoryAndContext()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            const string text = "سلام، این متن با کیبورد اضافی نوشته شد.";
+            var firstFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(firstFactory).InitializeAsync(CancellationToken.None);
+            var expected = new KeyBinding(
+                Guid.NewGuid(),
+                "kbd_text_device",
+                new KeyTrigger(0x4B, 0x64, false, KeyTransition.Down, KeyModifiers.None),
+                new InsertTextAction(text));
+            await new BindingRepository(firstFactory).UpsertAsync(expected, CancellationToken.None);
+
+            var restartedFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            var restored = await new BindingRepository(restartedFactory).GetForDeviceAsync(
+                expected.DeviceId,
+                10,
+                CancellationToken.None);
+
+            var actual = Assert.Single(restored);
+            var actualAction = Assert.IsType<InsertTextAction>(actual.Action);
+            Assert.Equal(text, actualAction.Text);
+            Assert.True(actualAction.EraseTriggerCharacter);
+            Assert.Equal(KeyTransition.Up, actual.Trigger.Transition);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task SequenceBindingSurvivesFreshRepositoryAndContext()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            const string text = "sequence text";
+            var firstFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(firstFactory).InitializeAsync(CancellationToken.None);
+            var expected = new KeyBinding(
+                Guid.NewGuid(),
+                "kbd_sequence_device",
+                new KeyTrigger(0x4C, 0x65, false, KeyTransition.Up, KeyModifiers.NumLock),
+                new SequenceAction(
+                    [
+                        new InsertTextAction(text, eraseTriggerCharacter: true),
+                        new DelayAction(500),
+                        LaunchApplicationAction.CreateNotepad(),
+                    ]));
+            await new BindingRepository(firstFactory).UpsertAsync(expected, CancellationToken.None);
+
+            var restored = await new BindingRepository(
+                    new KeyDeckDbContextFactory(new DataPathResolver()))
+                .GetForDeviceAsync(expected.DeviceId, 10, CancellationToken.None);
+
+            var actual = Assert.Single(restored);
+            var sequence = Assert.IsType<SequenceAction>(actual.Action);
+            Assert.Equal(KeyTransition.Up, actual.Trigger.Transition);
+            Assert.Equal(text, Assert.IsType<InsertTextAction>(sequence.Actions[0]).Text);
+            Assert.Equal(500, Assert.IsType<DelayAction>(sequence.Actions[1]).Milliseconds);
+            Assert.IsType<LaunchApplicationAction>(sequence.Actions[2]);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task SavingAChangedTransitionReplacesTheExistingPhysicalKeyBinding()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            var factory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(factory).InitializeAsync(CancellationToken.None);
+            var repository = new BindingRepository(factory);
+            const string deviceId = "kbd_single_binding_per_key";
+            var first = new KeyBinding(
+                Guid.NewGuid(),
+                deviceId,
+                new KeyTrigger(0x4F, 0x61, false, KeyTransition.Down, KeyModifiers.None),
+                LaunchApplicationAction.CreateNotepad());
+            var replacement = new KeyBinding(
+                Guid.NewGuid(),
+                deviceId,
+                new KeyTrigger(0x4F, 0x23, false, KeyTransition.Up, KeyModifiers.NumLock),
+                new InsertTextAction("replacement"));
+
+            await repository.UpsertAsync(first, CancellationToken.None);
+            await repository.UpsertAsync(replacement, CancellationToken.None);
+
+            var actual = Assert.Single(await repository.GetForDeviceAsync(deviceId, 10, CancellationToken.None));
+            Assert.Equal(replacement.Id, actual.Id);
+            Assert.Equal(KeyTransition.Up, actual.Trigger.Transition);
+            Assert.IsType<InsertTextAction>(actual.Action);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteRemovesLegacyDuplicatesForTheSamePhysicalKey()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            var factory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(factory).InitializeAsync(CancellationToken.None);
+            var repository = new BindingRepository(factory);
+            var current = new KeyBinding(
+                Guid.NewGuid(),
+                "kbd_legacy_duplicate",
+                new KeyTrigger(0x4F, 0x61, false, KeyTransition.Down, KeyModifiers.None),
+                LaunchApplicationAction.CreateNotepad());
+            await repository.UpsertAsync(current, CancellationToken.None);
+
+            var legacyId = Guid.NewGuid();
+            await using (var context = factory.CreateDbContext())
+            {
+                _ = await context.Database.ExecuteSqlInterpolatedAsync($"""
+                    INSERT INTO Bindings
+                        (Id, Name, DeviceId, ScanCode, VirtualKey, IsExtended, Modifiers, TriggerKind,
+                         ExecutablePath, IsEnabled, AllowRepeat, Version, CreatedAtUtc, UpdatedAtUtc)
+                    SELECT {legacyId}, Name, DeviceId, ScanCode, VirtualKey, IsExtended, Modifiers, {"Up"},
+                           ExecutablePath, IsEnabled, AllowRepeat, Version, CreatedAtUtc, UpdatedAtUtc
+                    FROM Bindings
+                    WHERE Id = {current.Id}
+                    """, TestContext.Current.CancellationToken);
+            }
+
+            Assert.Equal(2, (await repository.GetForDeviceAsync(current.DeviceId, 10, CancellationToken.None)).Count);
+            Assert.True(await repository.DeleteAsync(current.Id, CancellationToken.None));
+            Assert.Empty(await repository.GetForDeviceAsync(current.DeviceId, 10, CancellationToken.None));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task DeviceNicknameAndLayoutSurviveFreshRepositoryAndContext()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            const string deviceId = "kbd_visual_settings";
+            var firstFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(firstFactory).InitializeAsync(CancellationToken.None);
+            var firstStore = new DeviceSettingsStore(firstFactory);
+            await firstStore.SetNicknameAsync(deviceId, "Editing Numpad", CancellationToken.None);
+            await firstStore.SetLayoutAsync(deviceId, "full-size-ansi-104", CancellationToken.None);
+
+            var restartedStore = new DeviceSettingsStore(
+                new KeyDeckDbContextFactory(new DataPathResolver()));
+            var restored = (await restartedStore.GetForDevicesAsync([deviceId], CancellationToken.None))[deviceId];
+
+            Assert.Equal("Editing Numpad", restored.Nickname);
+            Assert.Equal("full-size-ansi-104", restored.LayoutId);
         }
         finally
         {
@@ -121,7 +399,7 @@ public sealed class SqliteBindingPersistenceTests
     [InlineData(OversizedVirtualKey)]
     [InlineData(UnknownModifier)]
     [InlineData(UnapprovedExecutable)]
-    [InlineData(WrongPhysicalKey)]
+    [InlineData(ZeroPhysicalKey)]
     [InlineData(RepeatEnabled)]
     public async Task CorruptBindingRowIsRejected(string corruption)
     {
@@ -184,9 +462,9 @@ public sealed class SqliteBindingPersistenceTests
             UnapprovedExecutable =>
                 await context.Database.ExecuteSqlInterpolatedAsync(
                     $"UPDATE Bindings SET ExecutablePath = {"calc.exe"} WHERE Id = {bindingId}"),
-            WrongPhysicalKey =>
+            ZeroPhysicalKey =>
                 await context.Database.ExecuteSqlInterpolatedAsync(
-                    $"UPDATE Bindings SET ScanCode = {2}, VirtualKey = {49} WHERE Id = {bindingId}"),
+                    $"UPDATE Bindings SET ScanCode = {0}, VirtualKey = {49} WHERE Id = {bindingId}"),
             RepeatEnabled =>
                 await context.Database.ExecuteSqlInterpolatedAsync(
                     $"UPDATE Bindings SET AllowRepeat = {true} WHERE Id = {bindingId}"),

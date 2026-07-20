@@ -11,6 +11,9 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
+    <ProjectReference Include="..\KeyDeckStudio.Application\KeyDeckStudio.Application.csproj" />
+    <ProjectReference Include="..\KeyDeckStudio.Infrastructure\KeyDeckStudio.Infrastructure.csproj" />
     <ProjectReference Include="..\KeyDeckStudio.Contracts\KeyDeckStudio.Contracts.csproj" />
     <ProjectReference Include="..\KeyDeckStudio.Agent\KeyDeckStudio.Agent.csproj"
                       ReferenceOutputAssembly="false"

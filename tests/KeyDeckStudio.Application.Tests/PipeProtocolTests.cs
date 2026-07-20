@@ -58,6 +58,50 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    public void AuxiliaryDeviceFlagRoundTripsInSnapshot()
+    {
+        var device = new DeviceDto(
+            "kbd_auxiliary",
+            "Auxiliary keyboard interface",
+            Nickname: null,
+            LayoutId: "standalone-numpad",
+            VendorId: 0x0b05,
+            ProductId: 0x1847,
+            SerialNumber: null,
+            KeyboardType: "Windows keyboard",
+            LastSeen: DateTimeOffset.UtcNow,
+            IsConnected: true,
+            IsAuxiliary: true);
+        var snapshot = new AgentSnapshotDto(
+            GlobalOperatingModeDto.Enabled,
+            SelectedDeviceId: null,
+            IsCaptureActive: false,
+            CaptureExpiresAt: null,
+            CapturedKey: null,
+            Devices: [device],
+            Bindings: [],
+            Diagnostics: new DiagnosticDto(
+                Environment.ProcessId,
+                InputRegistered: true,
+                QueueLength: 0,
+                DroppedInputEvents: 0,
+                ActionQueueLength: 0,
+                DroppedActions: 0,
+                LastKeyEvent: null,
+                PressedKeys: [],
+                InputSequence: 0,
+                LastNonRepeatKeyDownSequence: 0,
+                LastNonRepeatKeyDown: null,
+                LastActionResult: null,
+                RecentError: null));
+        var response = AgentResponse.CreateSuccess(Guid.NewGuid(), snapshot);
+
+        var roundTripped = PipeJsonProtocol.DeserializeResponse(PipeJsonProtocol.SerializeResponse(response));
+
+        Assert.True(Assert.Single(roundTripped.Snapshot!.Devices).IsAuxiliary);
+    }
+
+    [Fact]
     public async Task OversizedWritePayloadIsRejected()
     {
         var payload = new byte[PipeProtocolConstants.MaximumMessageBytes + 1];
@@ -84,16 +128,23 @@ public sealed class PipeProtocolTests
             (GlobalOperatingModeDto)999,
             SelectedDeviceId: null,
             IsCaptureActive: false,
+            CaptureExpiresAt: null,
             CapturedKey: null,
             Devices: [],
             Bindings: [],
-            new DiagnosticDto(
-                Environment.ProcessId,
+            Diagnostics: new DiagnosticDto(
+                AgentProcessId: Environment.ProcessId,
                 InputRegistered: true,
                 QueueLength: 0,
                 DroppedInputEvents: 0,
+                ActionQueueLength: 0,
+                DroppedActions: 0,
                 LastKeyEvent: null,
-                new ActionResultDto((ActionExecutionStatusDto)999, "invalid", ErrorCode: null),
+                PressedKeys: [],
+                InputSequence: 0,
+                LastNonRepeatKeyDownSequence: 0,
+                LastNonRepeatKeyDown: null,
+                LastActionResult: new ActionResultDto((ActionExecutionStatusDto)999, "invalid", ErrorCode: null),
                 RecentError: null));
         var response = AgentResponse.CreateSuccess(Guid.NewGuid(), snapshot);
 
@@ -121,5 +172,202 @@ public sealed class PipeProtocolTests
             DeviceId: "kbd_unexpected_payload");
 
         Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    [Fact]
+    public void ExplicitApplicationBindingRoundTripsWithBoundedAbsolutePath()
+    {
+        var executablePath = Path.Combine(AppContext.BaseDirectory, "ApprovedApp.exe");
+        var request = CreateApplicationBindingRequest(executablePath);
+
+        var json = PipeJsonProtocol.SerializeRequest(request);
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(json);
+
+        Assert.Equal(request, roundTripped);
+        Assert.Equal(executablePath, roundTripped.Binding!.ExecutablePath);
+    }
+
+    [Theory]
+    [InlineData("relative.exe")]
+    [InlineData(@"\\server\share\remote.exe")]
+    [InlineData(@"C:\Windows\System32\cmd.exe")]
+    [InlineData(@"C:\Apps\not-a-program.txt")]
+    public void UnsafeApplicationBindingPathIsRejected(string executablePath)
+    {
+        var request = CreateApplicationBindingRequest(executablePath);
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    [Fact]
+    public void ExplicitAudioBindingRoundTripsWithLocalPath()
+    {
+        var audioPath = Path.Combine(AppContext.BaseDirectory, "voice.wav");
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SaveAudioBinding,
+            Binding: new BindingDto(
+                Guid.NewGuid(),
+                "kbd_audio_test",
+                new KeyTriggerDto(0x51, 0x63, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                BindingActionKindDto.Audio,
+                IsEnabled: true,
+                AllowRepeat: false,
+                AudioFilePath: audioPath));
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(audioPath, roundTripped.Binding!.AudioFilePath);
+    }
+
+    [Fact]
+    public void ExplicitTextBindingRoundTripsWithBoundedUnicodeText()
+    {
+        const string text = "سلام، این متن با کیبورد اضافی نوشته شد.";
+        var request = CreateTextBindingRequest(text);
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(text, roundTripped.Binding!.TextValue);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("line one\nline two")]
+    public void InvalidTextBindingIsRejected(string text)
+    {
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(CreateTextBindingRequest(text)));
+    }
+
+    [Fact]
+    public void OversizedTextBindingIsRejected()
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            PipeJsonProtocol.SerializeRequest(CreateTextBindingRequest(new string('x', 501))));
+    }
+
+    [Fact]
+    public void SequenceBindingRoundTripsWithReviewedLeafActions()
+    {
+        var request = CreateSequenceBindingRequest(
+        [
+            new SequenceActionDto(BindingActionKindDto.Text, TextValue: "sequence text"),
+            new SequenceActionDto(BindingActionKindDto.Delay, DelayMilliseconds: 500),
+            new SequenceActionDto(BindingActionKindDto.Notepad),
+        ]);
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(request.ProtocolVersion, roundTripped.ProtocolVersion);
+        Assert.Equal(request.RequestId, roundTripped.RequestId);
+        Assert.Equal(request.Kind, roundTripped.Kind);
+        Assert.Equal(request.Binding!.Id, roundTripped.Binding!.Id);
+        Assert.Equal(request.Binding.Trigger, roundTripped.Binding.Trigger);
+        Assert.Equal(
+            request.Binding.SequenceActions,
+            roundTripped.Binding.SequenceActions,
+            SequenceActionDtoComparer.Instance);
+    }
+
+    [Fact]
+    public void NestedSequenceActionIsRejected()
+    {
+        var request = CreateSequenceBindingRequest(
+        [
+            new SequenceActionDto(BindingActionKindDto.Sequence),
+            new SequenceActionDto(BindingActionKindDto.Notepad),
+        ]);
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    [Fact]
+    public void TextAfterFirstSequenceStepIsRejected()
+    {
+        var request = CreateSequenceBindingRequest(
+        [
+            new SequenceActionDto(BindingActionKindDto.Notepad),
+            new SequenceActionDto(BindingActionKindDto.Text, TextValue: "unsafe position"),
+        ]);
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    [Theory]
+    [InlineData(49)]
+    [InlineData(10_001)]
+    public void DelayOutsideBoundaryIsRejected(int milliseconds)
+    {
+        var request = CreateSequenceBindingRequest(
+        [
+            new SequenceActionDto(BindingActionKindDto.Delay, DelayMilliseconds: milliseconds),
+            new SequenceActionDto(BindingActionKindDto.Notepad),
+        ]);
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    private static AgentRequest CreateApplicationBindingRequest(string executablePath) => new(
+        PipeProtocolConstants.CurrentVersion,
+        Guid.NewGuid(),
+        AgentRequestKind.SaveApplicationBinding,
+        Binding: new BindingDto(
+            Guid.NewGuid(),
+            "kbd_application_test",
+            new KeyTriggerDto(
+                ScanCode: 0x50,
+                VirtualKey: 0x62,
+                IsExtended: false,
+                KeyTransitionDto.Down,
+                KeyModifiersDto.None),
+            BindingActionKindDto.Application,
+            IsEnabled: true,
+            AllowRepeat: false,
+            ExecutablePath: executablePath));
+
+    private static AgentRequest CreateTextBindingRequest(string text) => new(
+        PipeProtocolConstants.CurrentVersion,
+        Guid.NewGuid(),
+        AgentRequestKind.SaveTextBinding,
+        Binding: new BindingDto(
+            Guid.NewGuid(),
+            "kbd_text_test",
+            new KeyTriggerDto(
+                ScanCode: 0x4B,
+                VirtualKey: 0x64,
+                IsExtended: false,
+                KeyTransitionDto.Down,
+                KeyModifiersDto.None),
+            BindingActionKindDto.Text,
+            IsEnabled: true,
+            AllowRepeat: false,
+            TextValue: text));
+
+    private static AgentRequest CreateSequenceBindingRequest(IReadOnlyList<SequenceActionDto> actions) => new(
+        PipeProtocolConstants.CurrentVersion,
+        Guid.NewGuid(),
+        AgentRequestKind.SaveSequenceBinding,
+        Binding: new BindingDto(
+            Guid.NewGuid(),
+            "kbd_sequence_test",
+            new KeyTriggerDto(
+                ScanCode: 0x4C,
+                VirtualKey: 0x65,
+                IsExtended: false,
+                KeyTransitionDto.Up,
+                KeyModifiersDto.NumLock),
+            BindingActionKindDto.Sequence,
+            IsEnabled: true,
+            AllowRepeat: false,
+            SequenceActions: actions));
+
+    private sealed class SequenceActionDtoComparer : IEqualityComparer<SequenceActionDto>
+    {
+        internal static SequenceActionDtoComparer Instance { get; } = new();
+
+        public bool Equals(SequenceActionDto? x, SequenceActionDto? y) => x == y;
+
+        public int GetHashCode(SequenceActionDto obj) => obj.GetHashCode();
     }
 }

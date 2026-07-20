@@ -15,18 +15,20 @@ public sealed class KeyEventProcessorTests
     private static readonly DateTimeOffset Timestamp = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public async Task ExactSelectedDeviceAndKeyLaunchesNotepad()
+    public async Task ExactSelectedDeviceAndKeySchedulesNotepad()
     {
         var binding = CreateBinding(SelectedDeviceId);
         var fixture = CreateFixture(binding);
 
         var result = await fixture.Processor.ProcessAsync(CreateNumpadOne(SelectedDeviceId), TestContext.Current.CancellationToken);
 
-        Assert.Equal(KeyEventProcessingOutcome.ActionCompleted, result.Outcome);
+        Assert.Equal(KeyEventProcessingOutcome.ActionScheduled, result.Outcome);
         Assert.Equal(binding.Id, result.BindingId);
-        Assert.True(result.ActionResult?.IsSuccess);
-        Assert.Equal(1, fixture.Launcher.LaunchCount);
-        Assert.Equal("notepad.exe", fixture.Launcher.LastAction?.ExecutablePath);
+        Assert.Null(result.ActionResult);
+        Assert.Equal(1, fixture.Scheduler.ScheduleCount);
+        Assert.Equal(
+            "notepad.exe",
+            Assert.IsType<LaunchApplicationAction>(fixture.Scheduler.LastAction).ExecutablePath);
     }
 
     [Fact]
@@ -39,7 +41,7 @@ public sealed class KeyEventProcessorTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(KeyEventProcessingOutcome.IgnoredRepeat, result.Outcome);
-        Assert.Equal(0, fixture.Launcher.LaunchCount);
+        Assert.Equal(0, fixture.Scheduler.ScheduleCount);
     }
 
     [Fact]
@@ -50,7 +52,7 @@ public sealed class KeyEventProcessorTests
         var result = await fixture.Processor.ProcessAsync(CreateNumpadOne(OtherDeviceId), TestContext.Current.CancellationToken);
 
         Assert.Equal(KeyEventProcessingOutcome.IgnoredByDeviceSelection, result.Outcome);
-        Assert.Equal(0, fixture.Launcher.LaunchCount);
+        Assert.Equal(0, fixture.Scheduler.ScheduleCount);
         Assert.Equal(0, fixture.Repository.QueryCount);
     }
 
@@ -62,7 +64,7 @@ public sealed class KeyEventProcessorTests
         var result = await fixture.Processor.ProcessAsync(CreateNumpadOne(SelectedDeviceId), TestContext.Current.CancellationToken);
 
         Assert.Equal(KeyEventProcessingOutcome.NoBinding, result.Outcome);
-        Assert.Equal(0, fixture.Launcher.LaunchCount);
+        Assert.Equal(0, fixture.Scheduler.ScheduleCount);
     }
 
     [Theory]
@@ -76,7 +78,7 @@ public sealed class KeyEventProcessorTests
         var result = await fixture.Processor.ProcessAsync(CreateNumpadOne(SelectedDeviceId), TestContext.Current.CancellationToken);
 
         Assert.Equal(KeyEventProcessingOutcome.IgnoredByMode, result.Outcome);
-        Assert.Equal(0, fixture.Launcher.LaunchCount);
+        Assert.Equal(0, fixture.Scheduler.ScheduleCount);
     }
 
     [Fact]
@@ -90,7 +92,7 @@ public sealed class KeyEventProcessorTests
         Assert.Equal(KeyEventProcessingOutcome.EmergencyModeChanged, result.Outcome);
         Assert.Equal(GlobalOperatingMode.Enabled, result.OperatingMode);
         Assert.Equal(GlobalOperatingMode.Enabled, fixture.State.GetSnapshot().Mode);
-        Assert.Equal(0, fixture.Launcher.LaunchCount);
+        Assert.Equal(0, fixture.Scheduler.ScheduleCount);
     }
 
     [Fact]
@@ -132,20 +134,35 @@ public sealed class KeyEventProcessorTests
         Assert.Equal(KeyEventProcessingOutcome.IgnoredByDeviceSelection, otherResult.Outcome);
         Assert.Equal(KeyEventProcessingOutcome.Captured, capturedResult.Outcome);
         Assert.Equal(SelectedDeviceId, fixture.State.GetSnapshot().CapturedKey?.DeviceId);
-        Assert.Equal(0, fixture.Launcher.LaunchCount);
+        Assert.Equal(0, fixture.Scheduler.ScheduleCount);
+    }
+
+    [Fact]
+    public async Task FullActionQueueReturnsBoundedFailure()
+    {
+        var fixture = CreateFixture(CreateBinding(SelectedDeviceId));
+        fixture.Scheduler.Accept = false;
+
+        var result = await fixture.Processor.ProcessAsync(
+            CreateNumpadOne(SelectedDeviceId),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(KeyEventProcessingOutcome.ActionQueueFull, result.Outcome);
+        Assert.Equal("action_queue_full", result.ActionResult?.ErrorCode);
+        Assert.Equal("action_queue_full", fixture.State.GetSnapshot().LastActionResult?.ErrorCode);
     }
 
     private static TestFixture CreateFixture(params KeyBinding[] bindings)
     {
         var repository = new FakeBindingRepository(bindings);
-        var launcher = new FakeActionLauncher();
+        var scheduler = new FakeActionScheduler();
         var state = new InMemoryRuntimeStateStore();
         state.SelectDevice(SelectedDeviceId);
 
         return new TestFixture(
-            new KeyEventProcessor(repository, launcher, state, new EmergencyShortcutDetector()),
+            new KeyEventProcessor(repository, scheduler, state, new EmergencyShortcutDetector()),
             repository,
-            launcher,
+            scheduler,
             state);
     }
 
@@ -182,7 +199,7 @@ public sealed class KeyEventProcessorTests
     private sealed record TestFixture(
         KeyEventProcessor Processor,
         FakeBindingRepository Repository,
-        FakeActionLauncher Launcher,
+        FakeActionScheduler Scheduler,
         InMemoryRuntimeStateStore State);
 
     private sealed class FakeBindingRepository(IEnumerable<KeyBinding> bindings) : IBindingRepository
@@ -216,20 +233,24 @@ public sealed class KeyEventProcessorTests
         }
     }
 
-    private sealed class FakeActionLauncher : IActionLauncher
+    private sealed class FakeActionScheduler : IActionScheduler
     {
-        public int LaunchCount { get; private set; }
+        public bool Accept { get; set; } = true;
 
-        public LaunchApplicationAction? LastAction { get; private set; }
+        public int ScheduleCount { get; private set; }
 
-        public Task<ActionExecutionResult> LaunchAsync(
-            LaunchApplicationAction action,
-            CancellationToken cancellationToken)
+        public BindingAction? LastAction { get; private set; }
+
+        public bool TrySchedule(Guid bindingId, BindingAction action)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            LaunchCount++;
+            if (!Accept)
+            {
+                return false;
+            }
+
+            ScheduleCount++;
             LastAction = action;
-            return Task.FromResult(ActionExecutionResult.Success("Notepad launched."));
+            return true;
         }
     }
 }

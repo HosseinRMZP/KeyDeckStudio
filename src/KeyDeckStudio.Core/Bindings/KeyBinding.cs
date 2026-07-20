@@ -21,7 +21,7 @@ public sealed class KeyBinding
         Guid id,
         string deviceId,
         KeyTrigger trigger,
-        LaunchApplicationAction action,
+        BindingAction action,
         bool isEnabled = true,
         bool allowRepeat = false)
     {
@@ -51,7 +51,7 @@ public sealed class KeyBinding
     public KeyTrigger Trigger { get; }
 
     /// <summary>Gets the application launch definition.</summary>
-    public LaunchApplicationAction Action { get; }
+    public BindingAction Action { get; }
 
     /// <summary>Gets a value indicating whether this binding may execute.</summary>
     public bool IsEnabled { get; }
@@ -67,5 +67,9 @@ public sealed class KeyBinding
     public bool Matches(NormalizedKeyEvent keyEvent) =>
         IsEnabled &&
         string.Equals(DeviceId, keyEvent.DeviceId, StringComparison.Ordinal) &&
-        Trigger.Matches(keyEvent);
+        Trigger.Matches(keyEvent) &&
+        (!ContainsTextAction(Action) || Trigger.VirtualKey == keyEvent.VirtualKey);
+
+    private static bool ContainsTextAction(BindingAction action) =>
+        action is InsertTextAction || action is SequenceAction { StartsWithText: true };
 }

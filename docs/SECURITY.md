@@ -31,7 +31,7 @@ The local database is not trusted merely because it is local: malware or another
 |---|---|---|
 | Raw Input storm or key repeat | CPU/memory exhaustion, repeated action | bounded non-blocking input boundary, repeat suppression, overflow counter |
 | Keyboard logging concern | sensitive text disclosure | no character translation, no raw history, metadata-only diagnostics, per-key tracing off in Release |
-| Device spoof/reconnect ambiguity | wrong keyboard triggers action | versioned stable fingerprint and fail-closed handle replacement; explicit pairing/nickname/ambiguity UI is deferred |
+| Device spoof/reconnect ambiguity | wrong keyboard triggers action | versioned stable fingerprint and fail-closed handle replacement; nicknames are cosmetic only, while explicit multi-key pairing and ambiguity warnings remain deferred |
 | Named Pipe hijacking or confused deputy | unauthorized binding/action | `CurrentUserOnly`, session-scoped name, single Agent, version/length/schema validation, request IDs; same-user processes remain trusted peers |
 | Local database tampering | arbitrary or malformed action | validate on load, allow known Phase 1 action type, separate executable/arguments, transactional migrations, do not deserialize runtime types |
 | Command/process argument injection | unintended code execution | no shell concatenation, structured arguments, canonical executable validation, explicit user preview/consent |

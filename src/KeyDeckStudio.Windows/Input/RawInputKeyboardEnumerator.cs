@@ -14,6 +14,7 @@ internal static class RawInputKeyboardEnumerator
         var nativeDevices = GetNativeDeviceList();
         var keyboards = new List<RawInputKeyboardDevice>(nativeDevices.Length);
         var observedAt = DateTimeOffset.UtcNow;
+        var mouseContainerIds = GetMouseContainerIds(nativeDevices);
 
         foreach (var nativeDevice in nativeDevices)
         {
@@ -43,6 +44,13 @@ internal static class RawInputKeyboardEnumerator
                 ? $"Keyboard VID_{vendorId:X4} PID_{productId:X4}"
                 : "Windows keyboard";
             var id = KeyboardDeviceFingerprint.Create(devicePath, vendorId, productId, serialNumber);
+            Guid? containerId = DeviceContainerIdResolver.TryGetContainerId(devicePath, out var resolvedContainerId)
+                ? resolvedContainerId
+                : null;
+            var isAuxiliary = IsAuxiliaryKeyboard(
+                containerId,
+                mouseContainerIds,
+                IsAuxiliarySoftwareKeyboard(devicePath));
             var device = new KeyboardDevice(
                 id,
                 devicePath,
@@ -52,12 +60,33 @@ internal static class RawInputKeyboardEnumerator
                 serialNumber,
                 keyboardType,
                 observedAt,
-                isConnected: true);
-
-            keyboards.Add(new RawInputKeyboardDevice(nativeDevice.Device, device));
+                isConnected: true,
+                isAuxiliary: isAuxiliary);
+            keyboards.Add(new RawInputKeyboardDevice(nativeDevice.Device, device, containerId));
         }
 
         return keyboards;
+    }
+
+    private static HashSet<Guid> GetMouseContainerIds(IReadOnlyList<RawInputDeviceList> nativeDevices)
+    {
+        var result = new HashSet<Guid>();
+        foreach (var nativeDevice in nativeDevices)
+        {
+            if (nativeDevice.Type != RawInputNativeMethods.RimTypeMouse)
+            {
+                continue;
+            }
+
+            var devicePath = TryGetDevicePath(nativeDevice.Device);
+            if (!string.IsNullOrWhiteSpace(devicePath) &&
+                DeviceContainerIdResolver.TryGetContainerId(devicePath, out var containerId))
+            {
+                result.Add(containerId);
+            }
+        }
+
+        return result;
     }
 
     private static RawInputDeviceList[] GetNativeDeviceList()
@@ -161,4 +190,21 @@ internal static class RawInputKeyboardEnumerator
     private static bool IsLikelyHardwareSerial(string? instanceComponent) =>
         !string.IsNullOrWhiteSpace(instanceComponent)
         && !instanceComponent.Contains('&', StringComparison.Ordinal);
+
+    internal static bool IsAuxiliarySoftwareKeyboard(string devicePath)
+    {
+        var normalized = KeyboardDeviceFingerprint.NormalizeDevicePath(devicePath);
+        return normalized.StartsWith(@"\\?\ROOT#RDP_KBD#", StringComparison.Ordinal) ||
+               normalized.StartsWith(@"\\?\ROOT#TERMINPUT#", StringComparison.Ordinal);
+    }
+
+    internal static bool IsAuxiliaryKeyboard(
+        Guid? keyboardContainerId,
+        IReadOnlySet<Guid> mouseContainerIds,
+        bool isKnownSoftwareKeyboard)
+    {
+        ArgumentNullException.ThrowIfNull(mouseContainerIds);
+        return isKnownSoftwareKeyboard ||
+               keyboardContainerId is { } containerId && mouseContainerIds.Contains(containerId);
+    }
 }

@@ -55,6 +55,64 @@ public sealed class ProcessActionLauncherTests
     }
 
     [Fact]
+    public async Task LaunchAsyncExplicitLocalExecutableUsesExactPathWithoutShell()
+    {
+        var executablePath = Path.Combine(AppContext.BaseDirectory, $"approved-{Guid.NewGuid():N}.exe");
+        await File.WriteAllBytesAsync(executablePath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            var starter = new RecordingProcessStarter();
+            var launcher = new ProcessActionLauncher(starter);
+
+            var result = await launcher.LaunchAsync(
+                new LaunchApplicationAction(executablePath),
+                CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            var startInfo = Assert.IsType<ProcessStartInfo>(starter.StartInfo);
+            Assert.Equal(executablePath, startInfo.FileName);
+            Assert.False(startInfo.UseShellExecute);
+            Assert.Empty(startInfo.ArgumentList);
+        }
+        finally
+        {
+            File.Delete(executablePath);
+        }
+    }
+
+    [Fact]
+    public async Task LaunchAsyncMissingApprovedExecutableIsRejectedWithoutStartingProcess()
+    {
+        var starter = new RecordingProcessStarter();
+        var launcher = new ProcessActionLauncher(starter);
+        var missingPath = Path.Combine(AppContext.BaseDirectory, $"missing-{Guid.NewGuid():N}.exe");
+
+        var result = await launcher.LaunchAsync(
+            new LaunchApplicationAction(missingPath),
+            CancellationToken.None);
+
+        Assert.Equal(ActionExecutionStatus.Failed, result.Status);
+        Assert.Equal("application_not_found", result.ErrorCode);
+        Assert.Equal(0, starter.CallCount);
+    }
+
+    [Fact]
+    public async Task LaunchAsyncAbsoluteCommandInterpreterIsRejectedWithoutStartingProcess()
+    {
+        var starter = new RecordingProcessStarter();
+        var launcher = new ProcessActionLauncher(starter);
+        var commandInterpreter = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+
+        var result = await launcher.LaunchAsync(
+            new LaunchApplicationAction(commandInterpreter),
+            CancellationToken.None);
+
+        Assert.Equal(ActionExecutionStatus.Failed, result.Status);
+        Assert.Equal("application_not_allowlisted", result.ErrorCode);
+        Assert.Equal(0, starter.CallCount);
+    }
+
+    [Fact]
     public async Task LaunchAsyncNotepadArgumentsAreRejectedWithoutStartingProcess()
     {
         var starter = new RecordingProcessStarter();
@@ -66,6 +124,105 @@ public sealed class ProcessActionLauncherTests
 
         Assert.Equal(ActionExecutionStatus.Failed, result.Status);
         Assert.Equal("application_arguments_not_allowed", result.ErrorCode);
+        Assert.Equal(0, starter.CallCount);
+    }
+
+    [Fact]
+    public async Task LaunchAsyncApprovedAudioDelegatesToAudioPlayer()
+    {
+        var audioPath = Path.Combine(AppContext.BaseDirectory, $"voice-{Guid.NewGuid():N}.wav");
+        await File.WriteAllBytesAsync(audioPath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            var starter = new RecordingProcessStarter();
+            var audioPlayer = new RecordingAudioPlayer();
+            var launcher = new ProcessActionLauncher(starter, audioPlayer);
+
+            var result = await launcher.LaunchAsync(new PlayAudioAction(audioPath), CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(audioPath, audioPlayer.LastFilePath);
+            Assert.Equal(0, starter.CallCount);
+        }
+        finally
+        {
+            File.Delete(audioPath);
+        }
+    }
+
+    [Fact]
+    public async Task LaunchAsyncApprovedTextDelegatesToTextInjector()
+    {
+        const string text = "سلام، این متن با کیبورد اضافی نوشته شد.";
+        var starter = new RecordingProcessStarter();
+        var audioPlayer = new RecordingAudioPlayer();
+        var textInjector = new RecordingTextInjector();
+        var launcher = new ProcessActionLauncher(starter, audioPlayer, textInjector);
+
+        var result = await launcher.LaunchAsync(
+            new InsertTextAction(text, eraseTriggerCharacter: true),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(text, textInjector.LastText);
+        Assert.True(textInjector.ErasePreviousCharacter);
+        Assert.Equal(0, starter.CallCount);
+        Assert.Null(audioPlayer.LastFilePath);
+    }
+
+    [Fact]
+    public async Task LaunchAsyncSequenceExecutesReviewedStepsInOrder()
+    {
+        var audioPath = Path.Combine(AppContext.BaseDirectory, $"sequence-{Guid.NewGuid():N}.wav");
+        await File.WriteAllBytesAsync(audioPath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            var starter = new RecordingProcessStarter();
+            var audioPlayer = new RecordingAudioPlayer();
+            var textInjector = new RecordingTextInjector();
+            var launcher = new ProcessActionLauncher(starter, audioPlayer, textInjector);
+            var sequence = new SequenceAction(
+                [LaunchApplicationAction.CreateNotepad(), new PlayAudioAction(audioPath)]);
+
+            var result = await launcher.LaunchAsync(sequence, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(1, starter.CallCount);
+            Assert.Equal(audioPath, audioPlayer.LastFilePath);
+        }
+        finally
+        {
+            File.Delete(audioPath);
+        }
+    }
+
+    [Fact]
+    public async Task LaunchAsyncSequenceStopsAfterFirstFailure()
+    {
+        var starter = new RecordingProcessStarter();
+        var launcher = new ProcessActionLauncher(starter);
+        var sequence = new SequenceAction(
+            [new LaunchApplicationAction("powershell.exe"), LaunchApplicationAction.CreateNotepad()]);
+
+        var result = await launcher.LaunchAsync(sequence, CancellationToken.None);
+
+        Assert.Equal(ActionExecutionStatus.Failed, result.Status);
+        Assert.Equal("sequence_step_failed", result.ErrorCode);
+        Assert.Equal(0, starter.CallCount);
+    }
+
+    [Fact]
+    public async Task LaunchAsyncSequenceDelayIsCancellableBeforeNextStep()
+    {
+        var starter = new RecordingProcessStarter();
+        var launcher = new ProcessActionLauncher(starter);
+        var sequence = new SequenceAction(
+            [new DelayAction(10_000), LaunchApplicationAction.CreateNotepad()]);
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+
+        var result = await launcher.LaunchAsync(sequence, cancellation.Token);
+
+        Assert.Equal(ActionExecutionStatus.Canceled, result.Status);
         Assert.Equal(0, starter.CallCount);
     }
 
@@ -105,6 +262,32 @@ public sealed class ProcessActionLauncherTests
                 throw ExceptionToThrow;
             }
 
+            return true;
+        }
+    }
+
+    private sealed class RecordingAudioPlayer : IAudioPlayer
+    {
+        internal string? LastFilePath { get; private set; }
+
+        public Task<bool> PlayAsync(string filePath, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            LastFilePath = filePath;
+            return Task.FromResult(true);
+        }
+    }
+
+    private sealed class RecordingTextInjector : ITextInjector
+    {
+        internal string? LastText { get; private set; }
+
+        internal bool ErasePreviousCharacter { get; private set; }
+
+        public bool Insert(string text, bool erasePreviousCharacter)
+        {
+            LastText = text;
+            ErasePreviousCharacter = erasePreviousCharacter;
             return true;
         }
     }

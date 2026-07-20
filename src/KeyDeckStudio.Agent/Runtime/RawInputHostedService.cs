@@ -1,3 +1,4 @@
+using KeyDeckStudio.Application.Abstractions;
 using KeyDeckStudio.Windows.Input;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -6,6 +7,7 @@ namespace KeyDeckStudio.Agent.Runtime;
 
 internal sealed partial class RawInputHostedService(
     RawInputKeyboardSource source,
+    IRuntimeStateStore runtimeState,
     AgentDiagnosticsState diagnostics,
     ILogger<RawInputHostedService> logger) : IHostedService
 {
@@ -13,6 +15,7 @@ internal sealed partial class RawInputHostedService(
     {
         source.DeviceEnumerationFailed += OnDeviceEnumerationFailed;
         source.InputSourceFaulted += OnInputSourceFaulted;
+        source.DevicesChanged += OnDevicesChanged;
         try
         {
             await source.StartAsync(cancellationToken).ConfigureAwait(false);
@@ -22,6 +25,7 @@ internal sealed partial class RawInputHostedService(
         {
             source.DeviceEnumerationFailed -= OnDeviceEnumerationFailed;
             source.InputSourceFaulted -= OnInputSourceFaulted;
+            source.DevicesChanged -= OnDevicesChanged;
             diagnostics.RecordError("Raw Input registration failed. See the local log for details.");
             LogRegistrationFailed(logger, exception);
             throw;
@@ -33,7 +37,14 @@ internal sealed partial class RawInputHostedService(
         _ = cancellationToken;
         source.DeviceEnumerationFailed -= OnDeviceEnumerationFailed;
         source.InputSourceFaulted -= OnInputSourceFaulted;
+        source.DevicesChanged -= OnDevicesChanged;
         await source.StopAsync().ConfigureAwait(false);
+    }
+
+    private void OnDevicesChanged(object? sender, KeyboardDevicesChangedEventArgs eventArgs)
+    {
+        _ = sender;
+        runtimeState.RetainConnectedDevices(eventArgs.Devices.Select(device => device.Id));
     }
 
     private void OnDeviceEnumerationFailed(object? sender, DeviceEnumerationFailedEventArgs eventArgs)

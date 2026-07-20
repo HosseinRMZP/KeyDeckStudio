@@ -26,7 +26,7 @@ Both processes run unelevated in the interactive user's session. The Agent is no
 - `KeyDeckStudio.Application`: use cases and ports for input, persistence, action execution, and diagnostics.
 - `KeyDeckStudio.Contracts`: versioned App-Agent messages, framing/JSON validation, and session-derived instance names.
 - `KeyDeckStudio.Windows`: Raw Input, device enumeration, normalization, and constrained process launch.
-- `KeyDeckStudio.Infrastructure`: local persistence and logging adapters.
+- `KeyDeckStudio.Infrastructure`: local persistence, strict embedded keyboard layouts, and logging adapters.
 - `KeyDeckStudio.Agent`: composition root for background capture, tray/state, and action execution.
 - `KeyDeckStudio.App`: WPF/MVVM composition root for device selection, binding capture, and diagnostics.
 
@@ -42,7 +42,9 @@ WM_INPUT / WM_INPUT_DEVICE_CHANGE
   -> KeyEventProcessor
        (emergency/capture/mode/device/repeat/exact-binding gates)
   -> SQLite binding repository
-  -> allowlisted Notepad process launcher
+  -> bounded action channel (non-blocking scheduler write)
+  -> sequential cancellable action worker
+  -> reviewed application/audio/text/sequence launcher
   -> typed ActionExecutionResult / current diagnostics
 ```
 
@@ -52,7 +54,16 @@ The hidden/message-only window registers `RIDEV_INPUTSINK` and `RIDEV_DEVNOTIFY`
 
 ## Device identity
 
-Runtime Raw Input handles are connection-scoped. Phase 1 hashes VID/PID plus an available hardware serial; if there is no reliable serial, it falls back to VID/PID plus the normalized interface path. Only the resulting identifier is persisted in the selection/binding. Full interface paths are not emitted in normal logs. A dedicated nickname/pairing flow and ambiguity warning for serial-less devices are deferred; their path-backed identities can change after a USB-port move.
+Runtime Raw Input handles are connection-scoped. The adapter resolves the Windows device
+container for each interface and groups only interfaces that share the same non-empty
+container ID. Every member handle routes to one representative persisted identity; a prior
+selected identity is preferred to preserve bindings. Two equal VID/PID models with different
+containers remain separate, and unresolved containers fail closed to separate rows.
+
+The representative identity hashes VID/PID plus an available hardware serial; if there is no
+reliable serial, it falls back to VID/PID plus the normalized interface path. Full paths and
+container IDs are not emitted in normal logs. Users can persist a nickname and validated
+visual layout; path-backed identities can still change after a USB-port move.
 
 ## Input modes
 
@@ -72,23 +83,32 @@ Disabled --chord--> Enabled
 
 The detector accepts only a non-repeat F12 key-down with exactly Ctrl, Alt, and Shift. Raw Input repeat classification suppresses repeated F12 key-downs until F12 is released; the other modifiers need not all be released before a later F12 press. The shortcut is accepted from any one keyboard and is not consumed in `NonExclusivePerDevice` mode.
 
-The Phase 1 binding fires on the first matching Numpad 1 key-down and ignores subsequent repeat key-down messages until Windows reports a key-up. A binding key includes stable device identity plus physical key fields, not display name alone. General completed-press and hold evaluators are deferred.
+The visual binding fires on the configured Down or Up transition and ignores repeat key-down messages. Physical execution identity is stable device ID plus scan code and extended flag; captured virtual-key/modifier values remain metadata because Num Lock can change them for the same numpad key. General completed-press and hold evaluators are deferred.
 
 ## Execution and concurrency
 
-Phase 1 stores one versioned relational binding definition and supports only the Notepad launch slice. The launcher checks cancellation before start, allowlists `notepad.exe`, resolves the absolute System32 path, rejects arguments, and uses no shell. A general action registry, permissions, timeouts, process-lifetime cancellation, and per-binding execution policies are later-phase design.
+The development build submits reviewed actions to a capacity-64 action channel after binding
+evaluation. One worker executes them sequentially, so slow audio or sequence steps cannot
+block input evaluation. A full queue rejects the new action and increments a diagnostic
+counter. Paused or Disabled cancels the active action and invalidates pending actions.
 
-Phase 1 consumes the bounded input queue sequentially, so one binding execution cannot overlap itself. Rich per-binding execution policies belong to Phase 2. Queue capacities and overflow outcomes have safe finite defaults. Failures become typed results and diagnostics; they do not terminate the input loop.
+The launcher checks cancellation, uses typed actions without a shell, and executes bounded
+flat sequences in order. Delay steps are cancellable. Rich per-binding execution policies,
+general permissions, process-lifetime cancellation, and parallel graphs remain later work.
+Failures become typed results and do not terminate either background loop.
 
 ## IPC
 
 App-Agent communication uses a versioned local Named Pipe protocol. The server and client use the .NET `CurrentUserOnly` option, the server caps frame length at 64 KiB, every DTO is validated, and responses must echo the request identifier. This is an OS current-user boundary, not authentication between mutually distrusting applications running as the same user. UI text is never trusted as an action command. See ADR 0006.
 
-Connection loss is normal: each App request has a four-second timeout, startup retries use a fixed 250-ms interval, and snapshot polling uses a fixed 750-ms interval. The Agent continues with its last committed configuration. `CurrentUserOnly` enforces the Windows-user boundary; the session ID in the pipe name isolates ordinary per-session instances but is not connected-client session authorization. Explicit remote/cross-session denial was not tested. Repository integration tests add an unguessable instance suffix so they cannot attach to a normal Agent. Only one Agent owns the per-session input/persistence writer lease.
+Connection loss is normal: each App request has a four-second timeout and startup retries use a fixed 250-ms interval. Snapshot polling accelerates to 90 ms while a device or capture is active and backs off to 750 ms while idle. The Agent continues with its last committed configuration. `CurrentUserOnly` enforces the Windows-user boundary; the session ID in the pipe name isolates ordinary per-session instances but is not connected-client session authorization. Explicit remote/cross-session denial was not tested. Repository integration tests add an unguessable instance suffix so they cannot attach to a normal Agent. Only one Agent owns the per-session input/persistence writer lease.
 
 ## Persistence
 
-SQLite through EF Core is the local durable store. Phase 1 keeps the selected-device setting and the exact Notepad binding in relational rows; no general action-graph JSON loader is enabled. Writes are transactional and loaded rows are validated before activation. Schema migrations live in the repository.
+SQLite through EF Core is the local durable store. Selected-device settings and typed
+bindings use relational rows; a flat sequence is encoded as bounded versioned metadata in
+the existing action column and is validated again on load. No general action-graph loader is
+enabled. Writes are transactional and schema migrations live in the repository.
 
 The data root resolves in this order:
 

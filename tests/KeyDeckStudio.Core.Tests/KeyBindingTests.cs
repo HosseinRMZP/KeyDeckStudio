@@ -39,4 +39,27 @@ public sealed class KeyBindingTests
         Assert.Equal("first", action.Arguments[0]);
         Assert.Equal("value with spaces", action.Arguments[1]);
     }
+
+    [Fact]
+    public void TextBindingRequiresKeyUpAndCapturedVirtualKeyState()
+    {
+        var binding = new KeyBinding(
+            Guid.NewGuid(),
+            "device-numpad",
+            new KeyTrigger(0x4B, 0x64, false, KeyTransition.Up, KeyModifiers.NumLock),
+            new InsertTextAction("approved", eraseTriggerCharacter: true));
+        var matchingEvent = new NormalizedKeyEvent(
+            "device-numpad",
+            0x4B,
+            0x64,
+            false,
+            KeyTransition.Up,
+            KeyModifiers.NumLock,
+            IsRepeat: false,
+            DateTimeOffset.UtcNow);
+
+        Assert.True(binding.Matches(matchingEvent));
+        Assert.False(binding.Matches(matchingEvent with { Transition = KeyTransition.Down }));
+        Assert.False(binding.Matches(matchingEvent with { VirtualKey = 0x25, Modifiers = KeyModifiers.None }));
+    }
 }

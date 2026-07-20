@@ -11,7 +11,11 @@ Phase 1 operates locally and makes no Community, AI-provider, telemetry, adverti
 - the selected-device App setting and database schema version;
 - bounded rolling information/warning/error logs with common secret-bearing values redacted.
 
-Device nicknames, durable connection/last-seen history, profiles, and general action graphs are not stored in Phase 1. The last key, queue count, last action result, and recent error shown by Diagnostics are process-memory snapshots rather than a persisted event history.
+Device nicknames and assigned visual-layout identifiers are stored locally with the stable
+device identity. Durable connection/last-seen history, profiles, and general action graphs
+are not stored in Phase 1. The connected status, current observation time, last key, queue
+count, last action result, and recent error shown by the UI are process-memory snapshots rather
+than a persisted event history.
 
 A device fingerprint uses VID/PID plus an available serial, or a normalized interface-path fallback when no reliable serial exists. Public telemetry and ordinary logs must not contain a complete device-interface path or raw serial. Runtime handles are not durable identity.
 
@@ -38,6 +42,8 @@ An optional future AI provider may receive only the user's submitted request plu
 Users can delete bindings from the Phase 1 App. Device aliases and a Clear History operation are future features. Removing the local data directory while both App and Agent are stopped resets local state; verification data under `.artifacts/manual-data` is disposable repository-local test data. Account deletion and published-content retention rules will be implemented and disclosed before Community is enabled.
 
 Phase 1 rolling logs have finite per-file size and retained-file-count limits. Age-based expiry, managed crash artifacts, and user-facing deletion-failure reporting are deferred retention controls and are not claimed as implemented.
+
+The Agent file logger excludes routine `Microsoft.Hosting.Lifetime` messages because their default content-root field can disclose a user-profile or repository path without adding Phase 1 diagnostic value. Operational component events remain bounded and pass through sensitive-value redaction.
 
 ## User controls
 

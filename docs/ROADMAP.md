@@ -26,6 +26,25 @@ Exit gate: every criterion in `PRODUCT_SPEC.md` and `MANUAL_TEST_PHASE1.md` pass
 
 ## Deferred phases
 
+## Locally validated extensions beyond the original vertical slice
+
+The current development build also contains four individually typed, device-scoped actions:
+opening an explicitly selected local application, playing a selected WAV/MP3/WMA file,
+inserting bounded explicit single-line text, and the original Notepad action. A local
+deterministic Persian/English planner can turn supported prompts into inert proposals for
+those handlers. File-backed proposals still require the user-facing picker, edited prompts
+invalidate prior proposals, and only the Agent may persist or execute the reviewed binding.
+
+Bindings may also contain a flat reviewed sequence of two to eight steps. Sequences run in
+order, stop on the first failure, reject nesting, and allow at most one text action in the
+first position. A bounded delay step is available inside sequences. Actions execute on a
+separate capacity-64 queue; Paused or Disabled cancels active work and invalidates pending
+work so delays cannot starve input evaluation or the emergency control.
+
+This is not a general AI model or a completed Phase 2/4 engine. It has no generated code,
+shell commands, network provider, nested/parallel nodes, toggle state, arbitrary
+automation, or Community content. The nonexclusive foreground-key limitation also remains.
+
 ### Phase 2 — action engine and media
 
 Audio, image overlay, delay, sequence, bounded parallel, toggle state, notifications, action test/dry-run, and execution summaries. Add cycle/depth limits and robust media cleanup before exposing the UI.
@@ -36,7 +55,10 @@ Authenticated obs-websocket with bounded reconnect, scene/source/filter/media/au
 
 ### Phase 4 — action-plan builder
 
-Offline deterministic Persian/English parser first; optional user-key AI provider later. Providers return validated proposals only. Schema/domain/permission validation and explicit preview precede saving; proposal creation never executes an action.
+Extend the current bounded local parser into a versioned action-plan builder. Optional
+user-key AI providers remain later work. Providers return validated proposals only;
+schema/domain/permission validation and explicit preview precede saving, and proposal
+creation never executes an action.
 
 ### Phase 5 — pack system
 

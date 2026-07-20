@@ -51,6 +51,21 @@ public enum BindingActionKindDto
 {
     /// <summary>Launches Windows Notepad.</summary>
     Notepad = 0,
+
+    /// <summary>Launches one explicitly selected local executable without arguments.</summary>
+    Application = 1,
+
+    /// <summary>Plays one explicitly selected local audio file.</summary>
+    Audio = 2,
+
+    /// <summary>Inserts bounded user-approved text into the foreground application.</summary>
+    Text = 3,
+
+    /// <summary>Executes a bounded flat list of reviewed actions in order.</summary>
+    Sequence = 4,
+
+    /// <summary>Waits for a bounded interval inside a sequence.</summary>
+    Delay = 5,
 }
 
 /// <summary>Serializable action execution statuses.</summary>

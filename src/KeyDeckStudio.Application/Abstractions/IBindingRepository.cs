@@ -20,7 +20,7 @@ public interface IBindingRepository
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Inserts or replaces a binding by its identifier.
+    /// Inserts or replaces a binding and removes any older binding for the same physical key.
     /// </summary>
     /// <param name="binding">Binding to persist.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -28,7 +28,7 @@ public interface IBindingRepository
     Task UpsertAsync(KeyBinding binding, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Deletes a binding by identifier.
+    /// Deletes the identified binding and any legacy duplicate rows for the same physical key.
     /// </summary>
     /// <param name="bindingId">Binding identifier.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

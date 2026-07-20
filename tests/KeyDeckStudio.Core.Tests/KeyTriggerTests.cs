@@ -8,7 +8,7 @@ public sealed class KeyTriggerTests
     private static readonly DateTimeOffset Timestamp = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void NumpadOneDoesNotMatchNavigationEnd()
+    public void NumpadOneDoesNotMatchMainNavigationEnd()
     {
         var numpadOne = new KeyTrigger(
             ScanCode: 0x4F,
@@ -28,6 +28,16 @@ public sealed class KeyTriggerTests
             Timestamp);
 
         Assert.False(numpadOne.Matches(navigationEnd));
+    }
+
+    [Fact]
+    public void NumpadOneMatchesItsNumLockOffVirtualKey()
+    {
+        var numpadOne = new KeyTrigger(0x4F, 0x61, false, KeyTransition.Down, KeyModifiers.NumLock);
+        var numLockOff = new NormalizedKeyEvent(
+            "keyboard-a", 0x4F, 0x23, false, KeyTransition.Down, KeyModifiers.None, false, Timestamp);
+
+        Assert.True(numpadOne.Matches(numLockOff));
     }
 
     [Fact]
@@ -54,7 +64,7 @@ public sealed class KeyTriggerTests
     }
 
     [Fact]
-    public void MatchingRequiresExactModifierState()
+    public void PhysicalMatchingIgnoresModifierState()
     {
         var trigger = new KeyTrigger(0x4F, 0x61, false, KeyTransition.Down, KeyModifiers.None);
         var withControl = new NormalizedKeyEvent(
@@ -67,6 +77,6 @@ public sealed class KeyTriggerTests
             false,
             Timestamp);
 
-        Assert.False(trigger.Matches(withControl));
+        Assert.True(trigger.Matches(withControl));
     }
 }

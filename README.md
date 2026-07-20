@@ -64,7 +64,8 @@ KeyDeck Studio is not a keylogger. Phase 1 evaluates normalized key metadata nee
 
 - Raw Input distinguishes devices but cannot suppress one device's keystroke.
 - Identical keyboards without serial numbers can be ambiguous after a USB-port change.
-- Device nicknames and the explicit press-to-pair/ambiguity-warning flow are deferred beyond Phase 1.
+- Device nicknames and assigned visual layouts are stored locally. A dedicated multi-key
+  press-to-pair flow and explicit ambiguity warning for serial-less identical devices remain deferred.
 - The Phase 1 binding is an exact first key-down trigger; general Press/Hold/debounce/cooldown semantics are not implemented yet.
 - Remote Desktop, virtual machines, KVM software, and some vendor utilities may merge or virtualize keyboards.
 - Only the documented Phase 1 action/trigger subset is supported; later-phase UI must remain visibly disabled rather than appear functional.

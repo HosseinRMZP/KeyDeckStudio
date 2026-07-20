@@ -5,7 +5,7 @@ namespace KeyDeckStudio.Core.Actions;
 /// <summary>
 /// Defines a process launch using an executable and a separately represented argument list.
 /// </summary>
-public sealed class LaunchApplicationAction
+public sealed class LaunchApplicationAction : BindingAction
 {
     /// <summary>Maximum accepted executable-path length.</summary>
     public const int MaximumExecutablePathLength = 32_767;

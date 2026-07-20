@@ -1,4 +1,5 @@
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Core.Actions;
 using KeyDeckStudio.Core.Bindings;
 using KeyDeckStudio.Core.Input;
 using KeyDeckStudio.Core.Runtime;
@@ -14,7 +15,7 @@ public sealed class KeyEventProcessor
     public const int MaximumBindingsPerDevice = 256;
 
     private readonly IBindingRepository _bindingRepository;
-    private readonly IActionLauncher _actionLauncher;
+    private readonly IActionScheduler _actionScheduler;
     private readonly IRuntimeStateStore _runtimeState;
     private readonly EmergencyShortcutDetector _emergencyShortcutDetector;
 
@@ -22,22 +23,22 @@ public sealed class KeyEventProcessor
     /// Initializes the Phase 1 event processor.
     /// </summary>
     /// <param name="bindingRepository">Binding persistence abstraction.</param>
-    /// <param name="actionLauncher">Application launch abstraction.</param>
+    /// <param name="actionScheduler">Bounded background action scheduler.</param>
     /// <param name="runtimeState">Thread-safe runtime state.</param>
     /// <param name="emergencyShortcutDetector">Fixed emergency shortcut detector.</param>
     public KeyEventProcessor(
         IBindingRepository bindingRepository,
-        IActionLauncher actionLauncher,
+        IActionScheduler actionScheduler,
         IRuntimeStateStore runtimeState,
         EmergencyShortcutDetector emergencyShortcutDetector)
     {
         ArgumentNullException.ThrowIfNull(bindingRepository);
-        ArgumentNullException.ThrowIfNull(actionLauncher);
+        ArgumentNullException.ThrowIfNull(actionScheduler);
         ArgumentNullException.ThrowIfNull(runtimeState);
         ArgumentNullException.ThrowIfNull(emergencyShortcutDetector);
 
         _bindingRepository = bindingRepository;
-        _actionLauncher = actionLauncher;
+        _actionScheduler = actionScheduler;
         _runtimeState = runtimeState;
         _emergencyShortcutDetector = emergencyShortcutDetector;
     }
@@ -106,13 +107,21 @@ public sealed class KeyEventProcessor
                 return new KeyEventProcessingResult(KeyEventProcessingOutcome.IgnoredByMode);
             }
 
-            var actionResult = await _actionLauncher.LaunchAsync(binding.Action, cancellationToken);
-            _runtimeState.RecordActionResult(actionResult);
+            if (_actionScheduler.TrySchedule(binding.Id, binding.Action))
+            {
+                return new KeyEventProcessingResult(
+                    KeyEventProcessingOutcome.ActionScheduled,
+                    binding.Id);
+            }
 
+            var rejected = ActionExecutionResult.Failure(
+                "action_queue_full",
+                "The bounded action queue is full; the action was not scheduled.");
+            _runtimeState.RecordActionResult(rejected);
             return new KeyEventProcessingResult(
-                KeyEventProcessingOutcome.ActionCompleted,
+                KeyEventProcessingOutcome.ActionQueueFull,
                 binding.Id,
-                actionResult);
+                rejected);
         }
 
         return repeatSuppressedBinding is null

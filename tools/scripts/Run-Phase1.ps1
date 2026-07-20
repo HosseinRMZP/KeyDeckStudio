@@ -7,5 +7,5 @@ $dataRoot = Join-Path $repoRoot '.artifacts\manual-data'
 New-Item -ItemType Directory -Force -Path $dataRoot | Out-Null
 $env:KEYDECKSTUDIO_DATA_ROOT = $dataRoot
 
-& (Join-Path $PSScriptRoot 'Invoke-RepoDotNet.ps1') run --project src/KeyDeckStudio.App/KeyDeckStudio.App.csproj --no-launch-profile
+& (Join-Path $PSScriptRoot 'Invoke-RepoDotNet.ps1') run --project src/KeyDeckStudio.App/KeyDeckStudio.App.csproj --configuration Release --no-build --no-launch-profile
 exit $LASTEXITCODE

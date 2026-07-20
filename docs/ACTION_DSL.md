@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-This document is the forward contract for inert, versioned binding/action data, IPC previews, and future pack export. Deserializing a definition must never execute it. Phase 1 does **not** load this general JSON envelope: it stores only a device-scoped Numpad 1 key-down binding with a constrained Notepad launcher in relational columns. Every graph/action concept below remains unavailable until its stated later phase.
+This document is the forward contract for inert, versioned binding/action data, IPC previews, and future pack export. Deserializing a definition must never execute it. The current development build does **not** load this general JSON envelope: it stores typed device-scoped Notepad, selected-application, local-audio, and explicit-text bindings in constrained relational columns. Graph nodes and the general loader below remain unavailable until their stated later phase.
 
 ## Forward envelope
 
@@ -61,7 +61,13 @@ Planned node discriminators are:
 - `toggle`: named local state and branches;
 - `retry`: finite attempts plus bounded backoff.
 
-Phase 1 has no general graph loader; its relational binding points directly to the Notepad action. Future loaders must cap total nodes, nesting depth, string/array sizes, delays, timeouts, retry count, and parallelism; perform cycle detection after reference resolution; and reject unknown discriminators. Graphs are acyclic. An import cannot enable a locally unsupported action by declaring an older schema.
+The development build supports only a flat sequence of two to eight reviewed steps. It
+rejects nesting, stops on the first failed step, and permits sequence-only delays of
+50–10,000 ms with at most 30,000 ms combined delay. This is not the general graph loader
+described here. Future loaders must cap total nodes, nesting depth,
+string/array sizes, delays, timeouts, retry count, and parallelism; perform cycle detection
+after reference resolution; and reject unknown discriminators. Graphs are acyclic. An import
+cannot enable a locally unsupported action by declaring an older schema.
 
 Planned execution policies are `ignoreWhileRunning` (default), `restart`, `queue`, and `allowParallel`. They are not configurable or serialized by Phase 1. Unsupported policies must fail validation once this contract is implemented rather than silently changing behavior.
 

@@ -7,6 +7,7 @@ using KeyDeckStudio.Core.Actions;
 using KeyDeckStudio.Core.Bindings;
 using KeyDeckStudio.Core.Input;
 using KeyDeckStudio.Core.Runtime;
+using KeyDeckStudio.Infrastructure.KeyboardLayouts;
 using KeyDeckStudio.Windows.Input;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -18,17 +19,18 @@ public sealed class AgentRequestHandlerTests
     private static readonly DateTimeOffset Timestamp = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public async Task SaveBindingRejectsCapturedNonNumpadKey()
+    public async Task SaveBindingPersistsSelectedVisualKeyWithoutCapture()
     {
         await using var fixture = new HandlerFixture();
-        var captured = Capture(fixture.RuntimeState, CreateMainRowOne());
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var captured = CreateMainRowOne();
         var request = CreateSaveRequest(captured);
 
         var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
 
-        Assert.False(response.IsSuccess);
-        Assert.Equal("NOT_NUMPAD_ONE", response.ErrorCode);
-        Assert.Empty(fixture.BindingRepository.Bindings);
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        var persisted = Assert.Single(fixture.BindingRepository.Bindings);
+        Assert.Equal((ushort)0x02, persisted.Trigger.ScanCode);
     }
 
     [Fact]
@@ -49,10 +51,172 @@ public sealed class AgentRequestHandlerTests
         Assert.False(persisted.Trigger.IsExtended);
         Assert.Equal(KeyTransition.Down, persisted.Trigger.Transition);
         Assert.Equal(KeyModifiers.NumLock, persisted.Trigger.Modifiers);
-        Assert.Equal("notepad.exe", persisted.Action.ExecutablePath);
-        Assert.Empty(persisted.Action.Arguments);
+        var persistedAction = Assert.IsType<LaunchApplicationAction>(persisted.Action);
+        Assert.Equal("notepad.exe", persistedAction.ExecutablePath);
+        Assert.Empty(persistedAction.Arguments);
         Assert.False(persisted.AllowRepeat);
         Assert.Single(response.Snapshot!.Bindings);
+    }
+
+    [Fact]
+    public async Task SaveApplicationBindingPersistsExplicitExistingExecutable()
+    {
+        var executablePath = Path.Combine(AppContext.BaseDirectory, $"approved-{Guid.NewGuid():N}.exe");
+        await File.WriteAllBytesAsync(executablePath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            await using var fixture = new HandlerFixture();
+            fixture.RuntimeState.SelectDevice(DeviceId);
+            var request = CreateRequest(AgentRequestKind.SaveApplicationBinding) with
+            {
+                Binding = new BindingDto(
+                    Guid.NewGuid(),
+                    DeviceId,
+                    new KeyTriggerDto(0x50, 0x62, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                    BindingActionKindDto.Application,
+                    IsEnabled: true,
+                    AllowRepeat: false,
+                    ExecutablePath: executablePath),
+            };
+
+            var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+            Assert.True(response.IsSuccess, response.ErrorMessage);
+            var persisted = Assert.Single(fixture.BindingRepository.Bindings);
+            Assert.Equal(executablePath, Assert.IsType<LaunchApplicationAction>(persisted.Action).ExecutablePath);
+            var snapshotBinding = Assert.Single(response.Snapshot!.Bindings);
+            Assert.Equal(BindingActionKindDto.Application, snapshotBinding.ActionKind);
+            Assert.Equal(executablePath, snapshotBinding.ExecutablePath);
+        }
+        finally
+        {
+            File.Delete(executablePath);
+        }
+    }
+
+    [Fact]
+    public async Task SaveApplicationBindingRejectsMissingExecutable()
+    {
+        await using var fixture = new HandlerFixture();
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var request = CreateRequest(AgentRequestKind.SaveApplicationBinding) with
+        {
+            Binding = new BindingDto(
+                Guid.NewGuid(),
+                DeviceId,
+                new KeyTriggerDto(0x50, 0x62, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                BindingActionKindDto.Application,
+                IsEnabled: true,
+                AllowRepeat: false,
+                ExecutablePath: Path.Combine(AppContext.BaseDirectory, "missing.exe")),
+        };
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.False(response.IsSuccess);
+        Assert.Equal("APPLICATION_NOT_FOUND", response.ErrorCode);
+        Assert.Empty(fixture.BindingRepository.Bindings);
+    }
+
+    [Fact]
+    public async Task SaveAudioBindingPersistsExplicitExistingFile()
+    {
+        var audioPath = Path.Combine(AppContext.BaseDirectory, $"voice-{Guid.NewGuid():N}.wav");
+        await File.WriteAllBytesAsync(audioPath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            await using var fixture = new HandlerFixture();
+            fixture.RuntimeState.SelectDevice(DeviceId);
+            var request = CreateRequest(AgentRequestKind.SaveAudioBinding) with
+            {
+                Binding = new BindingDto(
+                    Guid.NewGuid(),
+                    DeviceId,
+                    new KeyTriggerDto(0x51, 0x63, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                    BindingActionKindDto.Audio,
+                    IsEnabled: true,
+                    AllowRepeat: false,
+                    AudioFilePath: audioPath),
+            };
+
+            var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+            Assert.True(response.IsSuccess, response.ErrorMessage);
+            Assert.Equal(audioPath, Assert.IsType<PlayAudioAction>(Assert.Single(fixture.BindingRepository.Bindings).Action).FilePath);
+            Assert.Equal(audioPath, Assert.Single(response.Snapshot!.Bindings).AudioFilePath);
+        }
+        finally
+        {
+            File.Delete(audioPath);
+        }
+    }
+
+    [Fact]
+    public async Task SaveTextBindingPersistsExplicitApprovedText()
+    {
+        const string text = "سلام، این متن با کیبورد اضافی نوشته شد.";
+        await using var fixture = new HandlerFixture();
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var request = CreateRequest(AgentRequestKind.SaveTextBinding) with
+        {
+            Binding = new BindingDto(
+                Guid.NewGuid(),
+                DeviceId,
+                new KeyTriggerDto(0x4B, 0x64, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                BindingActionKindDto.Text,
+                IsEnabled: true,
+                AllowRepeat: false,
+                TextValue: text),
+        };
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        var persisted = Assert.Single(fixture.BindingRepository.Bindings);
+        var persistedAction = Assert.IsType<InsertTextAction>(persisted.Action);
+        Assert.Equal(text, persistedAction.Text);
+        Assert.True(persistedAction.EraseTriggerCharacter);
+        Assert.Equal(KeyTransition.Up, persisted.Trigger.Transition);
+        var snapshotBinding = Assert.Single(response.Snapshot!.Bindings);
+        Assert.Equal(BindingActionKindDto.Text, snapshotBinding.ActionKind);
+        Assert.Equal(text, snapshotBinding.TextValue);
+    }
+
+    [Fact]
+    public async Task SaveSequenceBindingPersistsReviewedOrderAndSnapshot()
+    {
+        await using var fixture = new HandlerFixture();
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var request = CreateRequest(AgentRequestKind.SaveSequenceBinding) with
+        {
+            Binding = new BindingDto(
+                Guid.NewGuid(),
+                DeviceId,
+                new KeyTriggerDto(0x4C, 0x65, false, KeyTransitionDto.Down, KeyModifiersDto.NumLock),
+                BindingActionKindDto.Sequence,
+                IsEnabled: true,
+                AllowRepeat: false,
+                SequenceActions:
+                [
+                    new SequenceActionDto(BindingActionKindDto.Text, TextValue: "sequence text"),
+                    new SequenceActionDto(BindingActionKindDto.Delay, DelayMilliseconds: 500),
+                    new SequenceActionDto(BindingActionKindDto.Notepad),
+                ]),
+        };
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        var persisted = Assert.Single(fixture.BindingRepository.Bindings);
+        var sequence = Assert.IsType<SequenceAction>(persisted.Action);
+        Assert.Equal(KeyTransition.Up, persisted.Trigger.Transition);
+        Assert.IsType<InsertTextAction>(sequence.Actions[0]);
+        Assert.Equal(500, Assert.IsType<DelayAction>(sequence.Actions[1]).Milliseconds);
+        Assert.IsType<LaunchApplicationAction>(sequence.Actions[2]);
+        var snapshotBinding = Assert.Single(response.Snapshot!.Bindings);
+        Assert.Equal(BindingActionKindDto.Sequence, snapshotBinding.ActionKind);
+        Assert.Equal(3, snapshotBinding.SequenceActions!.Count);
+        Assert.Equal(500, snapshotBinding.SequenceActions[1].DelayMilliseconds);
     }
 
     [Fact]
@@ -168,21 +332,27 @@ public sealed class AgentRequestHandlerTests
     private sealed class HandlerFixture : IAsyncDisposable
     {
         private readonly AgentInputQueue inputQueue = new();
+        private readonly AgentActionQueue actionQueue;
         private readonly AgentDiagnosticsState diagnostics = new();
 
         internal HandlerFixture()
         {
+            actionQueue = new AgentActionQueue(RuntimeState);
             InputSource = new RawInputKeyboardSource(inputQueue.Channel.Writer);
             var snapshotFactory = new AgentSnapshotFactory(
                 RuntimeState,
                 BindingRepository,
+                DeviceSettingsStore,
                 InputSource,
                 inputQueue,
+                actionQueue,
                 diagnostics);
             Handler = new AgentRequestHandler(
                 RuntimeState,
                 BindingRepository,
                 AppSettingsStore,
+                DeviceSettingsStore,
+                new JsonKeyboardLayoutRepository(),
                 InputSource,
                 snapshotFactory,
                 diagnostics,
@@ -195,11 +365,55 @@ public sealed class AgentRequestHandlerTests
 
         internal FakeAppSettingsStore AppSettingsStore { get; } = new();
 
+        internal FakeDeviceSettingsStore DeviceSettingsStore { get; } = new();
+
         internal RawInputKeyboardSource InputSource { get; }
 
         internal AgentRequestHandler Handler { get; }
 
-        public ValueTask DisposeAsync() => InputSource.DisposeAsync();
+        public async ValueTask DisposeAsync()
+        {
+            actionQueue.Dispose();
+            await InputSource.DisposeAsync();
+        }
+    }
+
+    private sealed class FakeDeviceSettingsStore : IDeviceSettingsStore
+    {
+        private readonly Dictionary<string, DeviceSettings> settings = new(StringComparer.Ordinal);
+
+        public Task<IReadOnlyDictionary<string, DeviceSettings>> GetForDevicesAsync(
+            IEnumerable<string> deviceIds,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            IReadOnlyDictionary<string, DeviceSettings> result = deviceIds.Distinct(StringComparer.Ordinal)
+                .ToDictionary(
+                    id => id,
+                    id => settings.TryGetValue(id, out var value)
+                        ? value
+                        : new DeviceSettings(id, null, "standalone-numpad"),
+                    StringComparer.Ordinal);
+            return Task.FromResult(result);
+        }
+
+        public Task SetNicknameAsync(string deviceId, string? nickname, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var current = settings.GetValueOrDefault(deviceId)
+                ?? new DeviceSettings(deviceId, null, "standalone-numpad");
+            settings[deviceId] = current with { Nickname = nickname };
+            return Task.CompletedTask;
+        }
+
+        public Task SetLayoutAsync(string deviceId, string layoutId, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var current = settings.GetValueOrDefault(deviceId)
+                ?? new DeviceSettings(deviceId, null, "standalone-numpad");
+            settings[deviceId] = current with { LayoutId = layoutId };
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class FakeBindingRepository : IBindingRepository

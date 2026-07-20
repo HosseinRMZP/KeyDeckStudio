@@ -1,0 +1,56 @@
+# Phase 1 verification status — 2026-07-19
+
+This is an evidence ledger, not a declaration of full Phase 1 acceptance. The exit gate in
+`ROADMAP.md` still requires the complete interactive procedure in `MANUAL_TEST_PHASE1.md`.
+
+## Automated evidence
+
+- Release build succeeds with zero compiler/analyzer warnings and zero errors.
+- All 203 automated tests pass on Windows x64.
+- The process integration suite starts the real App and Agent in isolated instances, opens
+  Keyboard Designer through the App smoke path, verifies same-user IPC, and cleans up its processes.
+- A process-level restart test starts the Agent twice against one repository-local SQLite store.
+  It restores a disconnected selected-device identity and its binding without attaching that
+  binding to any connected device.
+- A lifecycle test stops and restarts the Agent while the App remains open. The App observes both
+  loss and recovery, reconnects through a new pipe connection, and remains alive throughout.
+- Device-handle tests prove immediate fail-closed removal, safe handle reuse, stale-enumeration
+  rejection, and grouped-interface routing. Runtime-state tests clear pressed-key visualization
+  when a device disappears.
+- Isolated Agent logging tests retain operational events while rejecting routine host-lifetime
+  messages that disclose the content-root path. Secret-bearing values remain redacted.
+- A WPF accessibility/layout smoke test opens Keyboard Designer at the minimum supported window
+  size, verifies native tab stops and the explicit focus border, checks theme contrast ratios, and
+  proves the physical canvas remains left-to-right under a right-to-left window.
+- The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
+  connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
+
+## Guided hardware observations from this development session
+
+The following behavior was observed interactively on the user's Windows machine. No complete
+device interface path, serial number, or typed-content history is recorded here.
+
+| Check | Evidence status | Observation |
+|---|---|---|
+| two physical input sources remain separate | observed | the external keyboard/numpad and laptop keyboard produced different stable local identities |
+| selected-device filtering | observed | the saved action ran from the external device and did not run from the laptop/Windows keyboard |
+| physical Numpad 1 distinction | observed | the selected key was captured as scan code `0x4F` and remained device-specific |
+| hold/repeat suppression | observed | a three-second physical hold produced exactly one successful Agent action-completion record |
+| emergency shortcut edges | observed | Enabled changed to Disabled, Disabled returned to Enabled, and a held chord changed Paused to Disabled without oscillation |
+| device disconnect/reconnect | observed | unplugging removed the external-device entry and reconnecting restored it without a crash |
+| typed-text action after correction | observed | repeated individual presses inserted the reviewed Persian text without the earlier duplicated trigger character |
+| Keyboard Designer loading | automated and observed | the designer opens without the prior deferred-resource crash; the regression is now process-tested |
+| Windows sleep/resume | observed | the existing App and Agent recovered after a normal user-initiated sleep/resume cycle and remained operational |
+| fresh privacy-log inspection | verified | an isolated repository-local Agent run emitted one operational startup record with no content-root path, complete device path, secret marker, typed text, or per-key trace |
+| live restart state | verified | fresh App/Agent process IDs restored the connected `VID_2516`/`PID_017F` selection, standalone-numpad layout, enabled scan-code `0x4F` Notepad binding, registered input, empty queues, and zero dropped events |
+| actual display scale and focus | verified | the responsive live window was restored at 1560×940 and 100% DPI; the Designer opened through UI Automation and every visible enabled keyboard-focusable control accepted focus |
+| no Driver, certificate, elevation, or external data root | verified | all development and verification remained unelevated and repository-local |
+
+## Evidence still required before full acceptance
+
+- Restart both App and Agent with the real selected keyboard, then repeat the two-keyboard action
+  check. Persistence, live restored state, and the exact routing logic are verified, but software
+  cannot synthesize an event carrying the external keyboard's physical Raw Input identity.
+
+Until those items are recorded, report the state as: **Phase 1 implemented and automated-tested;
+guided two-keyboard separation observed; full manual acceptance pending.**

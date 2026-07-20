@@ -29,7 +29,7 @@ internal sealed class KeyDeckDbContextModelSnapshot : ModelSnapshot
             entity.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("TEXT");
             entity.Property<bool>("AllowRepeat").HasColumnType("INTEGER");
             entity.Property<string>("DeviceId").IsRequired().HasMaxLength(128).HasColumnType("TEXT");
-            entity.Property<string>("ExecutablePath").IsRequired().HasMaxLength(1024).HasColumnType("TEXT");
+            entity.Property<string>("ExecutablePath").IsRequired().HasMaxLength(8192).HasColumnType("TEXT");
             entity.Property<bool>("IsEnabled").HasColumnType("INTEGER");
             entity.Property<bool>("IsExtended").HasColumnType("INTEGER");
             entity.Property<int>("Modifiers").HasColumnType("INTEGER");

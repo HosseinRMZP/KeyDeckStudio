@@ -1,0 +1,1838 @@
+{
+  "id": "generic-ansi-101",
+  "name": "Generic Keyboard (101-key)",
+  "version": 1,
+  "widthUnits": 24,
+  "heightUnits": 6,
+  "keys": [
+    {
+      "id": "escape",
+      "label": "Esc",
+      "secondaryLabel": null,
+      "scanCode": 1,
+      "virtualKeys": [
+        27
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 0,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f1",
+      "label": "F1",
+      "secondaryLabel": null,
+      "scanCode": 59,
+      "virtualKeys": [
+        112
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 2,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f2",
+      "label": "F2",
+      "secondaryLabel": null,
+      "scanCode": 60,
+      "virtualKeys": [
+        113
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 3,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f3",
+      "label": "F3",
+      "secondaryLabel": null,
+      "scanCode": 61,
+      "virtualKeys": [
+        114
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 4,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f4",
+      "label": "F4",
+      "secondaryLabel": null,
+      "scanCode": 62,
+      "virtualKeys": [
+        115
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f5",
+      "label": "F5",
+      "secondaryLabel": null,
+      "scanCode": 63,
+      "virtualKeys": [
+        116
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 6.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f6",
+      "label": "F6",
+      "secondaryLabel": null,
+      "scanCode": 64,
+      "virtualKeys": [
+        117
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 7.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f7",
+      "label": "F7",
+      "secondaryLabel": null,
+      "scanCode": 65,
+      "virtualKeys": [
+        118
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 8.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f8",
+      "label": "F8",
+      "secondaryLabel": null,
+      "scanCode": 66,
+      "virtualKeys": [
+        119
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 9.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f9",
+      "label": "F9",
+      "secondaryLabel": null,
+      "scanCode": 67,
+      "virtualKeys": [
+        120
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 11,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f10",
+      "label": "F10",
+      "secondaryLabel": null,
+      "scanCode": 68,
+      "virtualKeys": [
+        121
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 12,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f11",
+      "label": "F11",
+      "secondaryLabel": null,
+      "scanCode": 87,
+      "virtualKeys": [
+        122
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 13,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f12",
+      "label": "F12",
+      "secondaryLabel": null,
+      "scanCode": 88,
+      "virtualKeys": [
+        123
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 14,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Function",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "print-screen",
+      "label": "Print",
+      "secondaryLabel": "Screen",
+      "scanCode": 55,
+      "virtualKeys": [
+        44
+      ],
+      "isExtended": true,
+      "row": 0,
+      "column": 16,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "System",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "scroll-lock",
+      "label": "Scroll",
+      "secondaryLabel": "Lock",
+      "scanCode": 70,
+      "virtualKeys": [
+        145
+      ],
+      "isExtended": false,
+      "row": 0,
+      "column": 17,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "System",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "pause",
+      "label": "Pause",
+      "secondaryLabel": "Break",
+      "scanCode": 69,
+      "virtualKeys": [
+        19
+      ],
+      "isExtended": true,
+      "row": 0,
+      "column": 18,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "System",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "grave",
+      "label": "`",
+      "secondaryLabel": "~",
+      "scanCode": 41,
+      "virtualKeys": [
+        192
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 0,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-1",
+      "label": "1",
+      "secondaryLabel": "!",
+      "scanCode": 2,
+      "virtualKeys": [
+        49
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 1,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-2",
+      "label": "2",
+      "secondaryLabel": "@",
+      "scanCode": 3,
+      "virtualKeys": [
+        50
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 2,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-3",
+      "label": "3",
+      "secondaryLabel": "#",
+      "scanCode": 4,
+      "virtualKeys": [
+        51
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 3,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-4",
+      "label": "4",
+      "secondaryLabel": "$",
+      "scanCode": 5,
+      "virtualKeys": [
+        52
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 4,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-5",
+      "label": "5",
+      "secondaryLabel": "%",
+      "scanCode": 6,
+      "virtualKeys": [
+        53
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-6",
+      "label": "6",
+      "secondaryLabel": "^",
+      "scanCode": 7,
+      "virtualKeys": [
+        54
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 6,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-7",
+      "label": "7",
+      "secondaryLabel": "&",
+      "scanCode": 8,
+      "virtualKeys": [
+        55
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 7,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-8",
+      "label": "8",
+      "secondaryLabel": "*",
+      "scanCode": 9,
+      "virtualKeys": [
+        56
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 8,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-9",
+      "label": "9",
+      "secondaryLabel": "(",
+      "scanCode": 10,
+      "virtualKeys": [
+        57
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 9,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "digit-0",
+      "label": "0",
+      "secondaryLabel": ")",
+      "scanCode": 11,
+      "virtualKeys": [
+        48
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 10,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "minus",
+      "label": "-",
+      "secondaryLabel": "_",
+      "scanCode": 12,
+      "virtualKeys": [
+        189
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 11,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "equals",
+      "label": "=",
+      "secondaryLabel": "+",
+      "scanCode": 13,
+      "virtualKeys": [
+        187
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 12,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "backspace",
+      "label": "Backspace",
+      "secondaryLabel": null,
+      "scanCode": 14,
+      "virtualKeys": [
+        8
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 13,
+      "width": 2,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "System",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "insert",
+      "label": "Insert",
+      "secondaryLabel": null,
+      "scanCode": 82,
+      "virtualKeys": [
+        45
+      ],
+      "isExtended": true,
+      "row": 1,
+      "column": 16,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "home",
+      "label": "Home",
+      "secondaryLabel": null,
+      "scanCode": 71,
+      "virtualKeys": [
+        36
+      ],
+      "isExtended": true,
+      "row": 1,
+      "column": 17,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "page-up",
+      "label": "Page",
+      "secondaryLabel": "Up",
+      "scanCode": 73,
+      "virtualKeys": [
+        33
+      ],
+      "isExtended": true,
+      "row": 1,
+      "column": 18,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "num-lock",
+      "label": "Num",
+      "secondaryLabel": "Lock",
+      "scanCode": 69,
+      "virtualKeys": [
+        144
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 20,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "Toggles"
+    },
+    {
+      "id": "numpad-divide",
+      "label": "/",
+      "secondaryLabel": null,
+      "scanCode": 53,
+      "virtualKeys": [
+        111
+      ],
+      "isExtended": true,
+      "row": 1,
+      "column": 21,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "Operator"
+    },
+    {
+      "id": "numpad-multiply",
+      "label": "*",
+      "secondaryLabel": null,
+      "scanCode": 55,
+      "virtualKeys": [
+        106
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 22,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "Operator"
+    },
+    {
+      "id": "numpad-subtract",
+      "label": "-",
+      "secondaryLabel": null,
+      "scanCode": 74,
+      "virtualKeys": [
+        109
+      ],
+      "isExtended": false,
+      "row": 1,
+      "column": 23,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "Operator"
+    },
+    {
+      "id": "tab",
+      "label": "Tab",
+      "secondaryLabel": null,
+      "scanCode": 15,
+      "virtualKeys": [
+        9
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 0,
+      "width": 1.5,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "System",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "q",
+      "label": "Q",
+      "secondaryLabel": null,
+      "scanCode": 16,
+      "virtualKeys": [
+        81
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 1.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "w",
+      "label": "W",
+      "secondaryLabel": null,
+      "scanCode": 17,
+      "virtualKeys": [
+        87
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 2.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "e",
+      "label": "E",
+      "secondaryLabel": null,
+      "scanCode": 18,
+      "virtualKeys": [
+        69
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 3.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "r",
+      "label": "R",
+      "secondaryLabel": null,
+      "scanCode": 19,
+      "virtualKeys": [
+        82
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 4.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "t",
+      "label": "T",
+      "secondaryLabel": null,
+      "scanCode": 20,
+      "virtualKeys": [
+        84
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 5.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "y",
+      "label": "Y",
+      "secondaryLabel": null,
+      "scanCode": 21,
+      "virtualKeys": [
+        89
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 6.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "u",
+      "label": "U",
+      "secondaryLabel": null,
+      "scanCode": 22,
+      "virtualKeys": [
+        85
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 7.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "i",
+      "label": "I",
+      "secondaryLabel": null,
+      "scanCode": 23,
+      "virtualKeys": [
+        73
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 8.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "o",
+      "label": "O",
+      "secondaryLabel": null,
+      "scanCode": 24,
+      "virtualKeys": [
+        79
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 9.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "p",
+      "label": "P",
+      "secondaryLabel": null,
+      "scanCode": 25,
+      "virtualKeys": [
+        80
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 10.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "left-bracket",
+      "label": "[",
+      "secondaryLabel": "{",
+      "scanCode": 26,
+      "virtualKeys": [
+        219
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 11.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "right-bracket",
+      "label": "]",
+      "secondaryLabel": "}",
+      "scanCode": 27,
+      "virtualKeys": [
+        221
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 12.5,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "backslash",
+      "label": "\\",
+      "secondaryLabel": "|",
+      "scanCode": 43,
+      "virtualKeys": [
+        220
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 13.5,
+      "width": 1.5,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "delete",
+      "label": "Delete",
+      "secondaryLabel": null,
+      "scanCode": 83,
+      "virtualKeys": [
+        46
+      ],
+      "isExtended": true,
+      "row": 2,
+      "column": 16,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "end",
+      "label": "End",
+      "secondaryLabel": null,
+      "scanCode": 79,
+      "virtualKeys": [
+        35
+      ],
+      "isExtended": true,
+      "row": 2,
+      "column": 17,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "page-down",
+      "label": "Page",
+      "secondaryLabel": "Down",
+      "scanCode": 81,
+      "virtualKeys": [
+        34
+      ],
+      "isExtended": true,
+      "row": 2,
+      "column": 18,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "numpad-7",
+      "label": "7",
+      "secondaryLabel": "Home",
+      "scanCode": 71,
+      "virtualKeys": [
+        103,
+        36
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 20,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-8",
+      "label": "8",
+      "secondaryLabel": "↑",
+      "scanCode": 72,
+      "virtualKeys": [
+        104,
+        38
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 21,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-9",
+      "label": "9",
+      "secondaryLabel": "PgUp",
+      "scanCode": 73,
+      "virtualKeys": [
+        105,
+        33
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 22,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-add",
+      "label": "+",
+      "secondaryLabel": null,
+      "scanCode": 78,
+      "virtualKeys": [
+        107
+      ],
+      "isExtended": false,
+      "row": 2,
+      "column": 23,
+      "width": 1,
+      "height": 2,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "Operator"
+    },
+    {
+      "id": "caps-lock",
+      "label": "Caps",
+      "secondaryLabel": "Lock",
+      "scanCode": 58,
+      "virtualKeys": [
+        20
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 0,
+      "width": 1.75,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Modifier",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "a",
+      "label": "A",
+      "secondaryLabel": null,
+      "scanCode": 30,
+      "virtualKeys": [
+        65
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 1.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "s",
+      "label": "S",
+      "secondaryLabel": null,
+      "scanCode": 31,
+      "virtualKeys": [
+        83
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 2.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "d",
+      "label": "D",
+      "secondaryLabel": null,
+      "scanCode": 32,
+      "virtualKeys": [
+        68
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 3.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "f",
+      "label": "F",
+      "secondaryLabel": null,
+      "scanCode": 33,
+      "virtualKeys": [
+        70
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 4.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "g",
+      "label": "G",
+      "secondaryLabel": null,
+      "scanCode": 34,
+      "virtualKeys": [
+        71
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 5.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "h",
+      "label": "H",
+      "secondaryLabel": null,
+      "scanCode": 35,
+      "virtualKeys": [
+        72
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 6.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "j",
+      "label": "J",
+      "secondaryLabel": null,
+      "scanCode": 36,
+      "virtualKeys": [
+        74
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 7.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "k",
+      "label": "K",
+      "secondaryLabel": null,
+      "scanCode": 37,
+      "virtualKeys": [
+        75
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 8.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "l",
+      "label": "L",
+      "secondaryLabel": null,
+      "scanCode": 38,
+      "virtualKeys": [
+        76
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 9.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "semicolon",
+      "label": ";",
+      "secondaryLabel": ":",
+      "scanCode": 39,
+      "virtualKeys": [
+        186
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 10.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "quote",
+      "label": "'",
+      "secondaryLabel": "\"",
+      "scanCode": 40,
+      "virtualKeys": [
+        222
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 11.75,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "main-enter",
+      "label": "Enter",
+      "secondaryLabel": null,
+      "scanCode": 28,
+      "virtualKeys": [
+        13
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 12.75,
+      "width": 2.25,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "System",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "numpad-4",
+      "label": "4",
+      "secondaryLabel": "←",
+      "scanCode": 75,
+      "virtualKeys": [
+        100,
+        37
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 20,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-5",
+      "label": "5",
+      "secondaryLabel": "Clear",
+      "scanCode": 76,
+      "virtualKeys": [
+        101,
+        12
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 21,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-6",
+      "label": "6",
+      "secondaryLabel": "→",
+      "scanCode": 77,
+      "virtualKeys": [
+        102,
+        39
+      ],
+      "isExtended": false,
+      "row": 3,
+      "column": 22,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "left-shift",
+      "label": "Shift",
+      "secondaryLabel": null,
+      "scanCode": 42,
+      "virtualKeys": [
+        160
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 0,
+      "width": 2.25,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Modifier",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "z",
+      "label": "Z",
+      "secondaryLabel": null,
+      "scanCode": 44,
+      "virtualKeys": [
+        90
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 2.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "secondaryLabel": null,
+      "scanCode": 45,
+      "virtualKeys": [
+        88
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 3.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "secondaryLabel": null,
+      "scanCode": 46,
+      "virtualKeys": [
+        67
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 4.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "v",
+      "label": "V",
+      "secondaryLabel": null,
+      "scanCode": 47,
+      "virtualKeys": [
+        86
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 5.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "secondaryLabel": null,
+      "scanCode": 48,
+      "virtualKeys": [
+        66
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 6.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "n",
+      "label": "N",
+      "secondaryLabel": null,
+      "scanCode": 49,
+      "virtualKeys": [
+        78
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 7.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "m",
+      "label": "M",
+      "secondaryLabel": null,
+      "scanCode": 50,
+      "virtualKeys": [
+        77
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 8.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "comma",
+      "label": ",",
+      "secondaryLabel": "<",
+      "scanCode": 51,
+      "virtualKeys": [
+        188
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 9.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "period",
+      "label": ".",
+      "secondaryLabel": ">",
+      "scanCode": 52,
+      "virtualKeys": [
+        190
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 10.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "slash",
+      "label": "/",
+      "secondaryLabel": "?",
+      "scanCode": 53,
+      "virtualKeys": [
+        191
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 11.25,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "right-shift",
+      "label": "Shift",
+      "secondaryLabel": null,
+      "scanCode": 54,
+      "virtualKeys": [
+        161
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 12.25,
+      "width": 2.75,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Modifier",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "arrow-up",
+      "label": "↑",
+      "secondaryLabel": null,
+      "scanCode": 72,
+      "virtualKeys": [
+        38
+      ],
+      "isExtended": true,
+      "row": 4,
+      "column": 17,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "numpad-1",
+      "label": "1",
+      "secondaryLabel": "End",
+      "scanCode": 79,
+      "virtualKeys": [
+        97,
+        35
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 20,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-2",
+      "label": "2",
+      "secondaryLabel": "↓",
+      "scanCode": 80,
+      "virtualKeys": [
+        98,
+        40
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 21,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-3",
+      "label": "3",
+      "secondaryLabel": "PgDn",
+      "scanCode": 81,
+      "virtualKeys": [
+        99,
+        34
+      ],
+      "isExtended": false,
+      "row": 4,
+      "column": 22,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-enter",
+      "label": "Enter",
+      "secondaryLabel": null,
+      "scanCode": 28,
+      "virtualKeys": [
+        13
+      ],
+      "isExtended": true,
+      "row": 4,
+      "column": 23,
+      "width": 1,
+      "height": 2,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "Operator"
+    },
+    {
+      "id": "left-control",
+      "label": "Ctrl",
+      "secondaryLabel": null,
+      "scanCode": 29,
+      "virtualKeys": [
+        162
+      ],
+      "isExtended": false,
+      "row": 5,
+      "column": 0,
+      "width": 1.5,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Modifier",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "left-alt",
+      "label": "Alt",
+      "secondaryLabel": null,
+      "scanCode": 56,
+      "virtualKeys": [
+        164
+      ],
+      "isExtended": false,
+      "row": 5,
+      "column": 1.5,
+      "width": 1.5,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Modifier",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "space",
+      "label": "Space",
+      "secondaryLabel": null,
+      "scanCode": 57,
+      "virtualKeys": [
+        32
+      ],
+      "isExtended": false,
+      "row": 5,
+      "column": 3,
+      "width": 9,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Alphanumeric",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "right-alt",
+      "label": "Alt",
+      "secondaryLabel": "Gr",
+      "scanCode": 56,
+      "virtualKeys": [
+        165
+      ],
+      "isExtended": true,
+      "row": 5,
+      "column": 12,
+      "width": 1.5,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Modifier",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "right-control",
+      "label": "Ctrl",
+      "secondaryLabel": null,
+      "scanCode": 29,
+      "virtualKeys": [
+        163
+      ],
+      "isExtended": true,
+      "row": 5,
+      "column": 13.5,
+      "width": 1.5,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Modifier",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "arrow-left",
+      "label": "←",
+      "secondaryLabel": null,
+      "scanCode": 75,
+      "virtualKeys": [
+        37
+      ],
+      "isExtended": true,
+      "row": 5,
+      "column": 16,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "arrow-down",
+      "label": "↓",
+      "secondaryLabel": null,
+      "scanCode": 80,
+      "virtualKeys": [
+        40
+      ],
+      "isExtended": true,
+      "row": 5,
+      "column": 17,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "arrow-right",
+      "label": "→",
+      "secondaryLabel": null,
+      "scanCode": 77,
+      "virtualKeys": [
+        39
+      ],
+      "isExtended": true,
+      "row": 5,
+      "column": 18,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Navigation",
+      "numLockBehavior": "None"
+    },
+    {
+      "id": "numpad-0",
+      "label": "0",
+      "secondaryLabel": "Ins",
+      "scanCode": 82,
+      "virtualKeys": [
+        96,
+        45
+      ],
+      "isExtended": false,
+      "row": 5,
+      "column": 20,
+      "width": 2,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    },
+    {
+      "id": "numpad-decimal",
+      "label": ".",
+      "secondaryLabel": "Del",
+      "scanCode": 83,
+      "virtualKeys": [
+        110,
+        46
+      ],
+      "isExtended": false,
+      "row": 5,
+      "column": 22,
+      "width": 1,
+      "height": 1,
+      "xOffset": 0,
+      "yOffset": 0,
+      "group": "Numpad",
+      "numLockBehavior": "NumericOrNavigation"
+    }
+  ]
+}

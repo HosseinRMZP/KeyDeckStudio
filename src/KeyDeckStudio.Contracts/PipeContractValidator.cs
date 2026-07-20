@@ -23,6 +23,7 @@ public static class PipeContractValidator
             case AgentRequestKind.GetSnapshot:
             case AgentRequestKind.BeginCapture:
             case AgentRequestKind.CancelCapture:
+            case AgentRequestKind.ScanDevices:
             case AgentRequestKind.Shutdown:
                 RejectUnexpectedPayload(request);
                 break;
@@ -51,6 +52,67 @@ public static class PipeContractValidator
                 }
 
                 ValidateBinding(request.Binding!);
+                if (request.Binding.ActionKind != BindingActionKindDto.Notepad)
+                {
+                    throw new InvalidDataException("SaveNotepadBinding only accepts the built-in Notepad action.");
+                }
+
+                break;
+            case AgentRequestKind.SaveApplicationBinding:
+                RejectUnexpectedPayload(request, allowBinding: true);
+                if (request.Binding is null)
+                {
+                    throw new InvalidDataException("SaveApplicationBinding requires a binding payload.");
+                }
+
+                ValidateBinding(request.Binding);
+                if (request.Binding.ActionKind != BindingActionKindDto.Application)
+                {
+                    throw new InvalidDataException("SaveApplicationBinding requires an application action.");
+                }
+
+                break;
+            case AgentRequestKind.SaveAudioBinding:
+                RejectUnexpectedPayload(request, allowBinding: true);
+                if (request.Binding is null)
+                {
+                    throw new InvalidDataException("SaveAudioBinding requires a binding payload.");
+                }
+
+                ValidateBinding(request.Binding);
+                if (request.Binding.ActionKind != BindingActionKindDto.Audio)
+                {
+                    throw new InvalidDataException("SaveAudioBinding requires an audio action.");
+                }
+
+                break;
+            case AgentRequestKind.SaveTextBinding:
+                RejectUnexpectedPayload(request, allowBinding: true);
+                if (request.Binding is null)
+                {
+                    throw new InvalidDataException("SaveTextBinding requires a binding payload.");
+                }
+
+                ValidateBinding(request.Binding);
+                if (request.Binding.ActionKind != BindingActionKindDto.Text)
+                {
+                    throw new InvalidDataException("SaveTextBinding requires a text action.");
+                }
+
+                break;
+            case AgentRequestKind.SaveSequenceBinding:
+                RejectUnexpectedPayload(request, allowBinding: true);
+                if (request.Binding is null)
+                {
+                    throw new InvalidDataException("SaveSequenceBinding requires a binding payload.");
+                }
+
+                ValidateBinding(request.Binding);
+                if (request.Binding.ActionKind != BindingActionKindDto.Sequence)
+                {
+                    throw new InvalidDataException("SaveSequenceBinding requires a sequence action.");
+                }
+
                 break;
             case AgentRequestKind.DeleteBinding:
                 RejectUnexpectedPayload(request, allowBindingId: true);
@@ -59,6 +121,20 @@ public static class PipeContractValidator
                     throw new InvalidDataException("DeleteBinding requires a non-empty binding identifier.");
                 }
 
+                break;
+            case AgentRequestKind.RenameDevice:
+                RejectUnexpectedPayload(request, allowDeviceId: true, allowNickname: true);
+                ValidateRequiredDeviceId(request.DeviceId);
+                if (request.Nickname is { Length: > 64 } || request.Nickname?.Any(char.IsControl) == true)
+                {
+                    throw new InvalidDataException("The device nickname is invalid.");
+                }
+
+                break;
+            case AgentRequestKind.SetDeviceLayout:
+                RejectUnexpectedPayload(request, allowDeviceId: true, allowLayoutId: true);
+                ValidateRequiredDeviceId(request.DeviceId);
+                ValidateBoundedRequiredText(request.LayoutId, 80, "layout identifier");
                 break;
         }
     }
@@ -111,12 +187,16 @@ public static class PipeContractValidator
         bool allowMode = false,
         bool allowDeviceId = false,
         bool allowBinding = false,
-        bool allowBindingId = false)
+        bool allowBindingId = false,
+        bool allowNickname = false,
+        bool allowLayoutId = false)
     {
         if ((!allowMode && request.Mode is not null) ||
             (!allowDeviceId && request.DeviceId is not null) ||
             (!allowBinding && request.Binding is not null) ||
-            (!allowBindingId && request.BindingId is not null))
+            (!allowBindingId && request.BindingId is not null) ||
+            (!allowNickname && request.Nickname is not null) ||
+            (!allowLayoutId && request.LayoutId is not null))
         {
             throw new InvalidDataException("The request contains a payload that is not valid for its operation.");
         }
@@ -127,6 +207,7 @@ public static class PipeContractValidator
         ArgumentNullException.ThrowIfNull(snapshot.Devices);
         ArgumentNullException.ThrowIfNull(snapshot.Bindings);
         ArgumentNullException.ThrowIfNull(snapshot.Diagnostics);
+        ArgumentNullException.ThrowIfNull(snapshot.Diagnostics.PressedKeys);
 
         if (!Enum.IsDefined(snapshot.Mode))
         {
@@ -153,6 +234,12 @@ public static class PipeContractValidator
             ArgumentNullException.ThrowIfNull(device);
             ValidateRequiredDeviceId(device.Id);
             ValidateBoundedRequiredText(device.DisplayName, 512, "device display name");
+            if (device.Nickname is { } nickname)
+            {
+                ValidateBoundedRequiredText(nickname, 64, "device nickname");
+            }
+
+            ValidateBoundedRequiredText(device.LayoutId, 80, "device layout identifier");
             ValidateBoundedRequiredText(device.KeyboardType, 128, "keyboard type");
         }
 
@@ -172,6 +259,36 @@ public static class PipeContractValidator
             ValidateKeyEvent(lastKeyEvent, "last key event");
         }
 
+        if (snapshot.Diagnostics.PressedKeys.Count > PipeProtocolConstants.MaximumPressedKeysPerSnapshot)
+        {
+            throw new InvalidDataException("The snapshot contains too many pressed keys.");
+        }
+
+        foreach (var pressedKey in snapshot.Diagnostics.PressedKeys)
+        {
+            ValidateKeyEvent(pressedKey, "pressed key");
+            if (pressedKey.Transition != KeyTransitionDto.Down || pressedKey.IsRepeat)
+            {
+                throw new InvalidDataException("Pressed-key state must contain non-repeat key-down events only.");
+            }
+        }
+
+        if (snapshot.Diagnostics.InputSequence < 0 ||
+            snapshot.Diagnostics.LastNonRepeatKeyDownSequence < 0 ||
+            snapshot.Diagnostics.LastNonRepeatKeyDownSequence > snapshot.Diagnostics.InputSequence)
+        {
+            throw new InvalidDataException("Input sequence values are invalid.");
+        }
+
+        if (snapshot.Diagnostics.LastNonRepeatKeyDown is { } lastNonRepeatKeyDown)
+        {
+            ValidateKeyEvent(lastNonRepeatKeyDown, "last non-repeat key-down");
+            if (lastNonRepeatKeyDown.Transition != KeyTransitionDto.Down || lastNonRepeatKeyDown.IsRepeat)
+            {
+                throw new InvalidDataException("The last non-repeat key-down is invalid.");
+            }
+        }
+
         ValidateOptionalDiagnosticText(snapshot.Diagnostics.RecentError, "recent error");
         if (snapshot.Diagnostics.AgentProcessId <= 0)
         {
@@ -186,6 +303,16 @@ public static class PipeContractValidator
         if (snapshot.Diagnostics.DroppedInputEvents < 0)
         {
             throw new InvalidDataException("Dropped input event count cannot be negative.");
+        }
+
+        if (snapshot.Diagnostics.ActionQueueLength is < 0 or > PipeProtocolConstants.MaximumPendingActions)
+        {
+            throw new InvalidDataException("Action queue length is invalid.");
+        }
+
+        if (snapshot.Diagnostics.DroppedActions < 0)
+        {
+            throw new InvalidDataException("Dropped action count cannot be negative.");
         }
 
         if (snapshot.Diagnostics.LastActionResult is { } actionResult)
@@ -213,9 +340,73 @@ public static class PipeContractValidator
         ValidateRequiredDeviceId(binding.DeviceId);
         ArgumentNullException.ThrowIfNull(binding.Trigger);
 
-        if (!Enum.IsDefined(binding.ActionKind) || binding.ActionKind != BindingActionKindDto.Notepad)
+        if (!Enum.IsDefined(binding.ActionKind))
         {
-            throw new InvalidDataException("The Phase 1 contract only permits the Notepad action.");
+            throw new InvalidDataException("The binding contains an unsupported action kind.");
+        }
+
+        if (binding.ActionKind == BindingActionKindDto.Sequence)
+        {
+            if (binding.ExecutablePath is not null || binding.AudioFilePath is not null || binding.TextValue is not null ||
+                binding.SequenceActions is not { Count: >= 2 and <= PipeProtocolConstants.MaximumSequenceActions } sequenceActions)
+            {
+                throw new InvalidDataException("A sequence binding requires two to eight leaf actions and no root payload.");
+            }
+
+            var textActionCount = 0;
+            var totalDelayMilliseconds = 0;
+            for (var index = 0; index < sequenceActions.Count; index++)
+            {
+                var action = sequenceActions[index];
+                ArgumentNullException.ThrowIfNull(action);
+                if (action.ActionKind == BindingActionKindDto.Sequence || !Enum.IsDefined(action.ActionKind))
+                {
+                    throw new InvalidDataException("Nested or unknown sequence actions are not permitted.");
+                }
+
+                ValidateLeafAction(
+                    action.ActionKind,
+                    action.ExecutablePath,
+                    action.AudioFilePath,
+                    action.TextValue,
+                    action.DelayMilliseconds);
+                if (action.ActionKind == BindingActionKindDto.Text)
+                {
+                    textActionCount++;
+                    if (index != 0 || textActionCount > 1)
+                    {
+                        throw new InvalidDataException("A sequence may contain one text action as its first step only.");
+                    }
+                }
+
+                if (action.ActionKind == BindingActionKindDto.Delay)
+                {
+                    totalDelayMilliseconds += action.DelayMilliseconds!.Value;
+                    if (totalDelayMilliseconds > PipeProtocolConstants.MaximumSequenceDelayMilliseconds)
+                    {
+                        throw new InvalidDataException("The combined sequence delay is too long.");
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (binding.SequenceActions is not null)
+            {
+                throw new InvalidDataException("A leaf binding cannot contain sequence actions.");
+            }
+
+            if (binding.ActionKind == BindingActionKindDto.Delay)
+            {
+                throw new InvalidDataException("A delay is permitted inside a sequence only.");
+            }
+
+            ValidateLeafAction(
+                binding.ActionKind,
+                binding.ExecutablePath,
+                binding.AudioFilePath,
+                binding.TextValue,
+                delayMilliseconds: null);
         }
 
         if (!Enum.IsDefined(binding.Trigger.Transition))
@@ -223,7 +414,120 @@ public static class PipeContractValidator
             throw new InvalidDataException("The binding contains an invalid key transition.");
         }
 
+        if (binding.Trigger.ScanCode == 0 || binding.Trigger.VirtualKey == 0)
+        {
+            throw new InvalidDataException("The binding contains an invalid physical key code.");
+        }
+
+        if (binding.AllowRepeat)
+        {
+            throw new InvalidDataException("Repeat-enabled bindings are not permitted.");
+        }
+
         ValidateModifiers(binding.Trigger.Modifiers, "binding");
+    }
+
+    private static void ValidateLeafAction(
+        BindingActionKindDto actionKind,
+        string? executablePath,
+        string? audioFilePath,
+        string? textValue,
+        int? delayMilliseconds)
+    {
+        if (actionKind == BindingActionKindDto.Notepad)
+        {
+            if (executablePath is not null || audioFilePath is not null || textValue is not null || delayMilliseconds is not null)
+            {
+                throw new InvalidDataException("The built-in Notepad action cannot override its executable path.");
+            }
+        }
+        else if (actionKind == BindingActionKindDto.Application)
+        {
+            ValidateApprovedExecutablePath(executablePath);
+            if (audioFilePath is not null || textValue is not null || delayMilliseconds is not null)
+            {
+                throw new InvalidDataException("An application action cannot contain an audio path.");
+            }
+        }
+        else if (actionKind == BindingActionKindDto.Audio)
+        {
+            ValidateApprovedAudioFilePath(audioFilePath);
+            if (executablePath is not null || textValue is not null || delayMilliseconds is not null)
+            {
+                throw new InvalidDataException("An audio action cannot contain an executable path.");
+            }
+        }
+        else if (actionKind == BindingActionKindDto.Text)
+        {
+            ValidateBoundedRequiredText(textValue, 500, "approved text value");
+            if (textValue!.Any(char.IsControl) || executablePath is not null || audioFilePath is not null ||
+                delayMilliseconds is not null)
+            {
+                throw new InvalidDataException("The text action payload is invalid.");
+            }
+        }
+        else if (actionKind == BindingActionKindDto.Delay)
+        {
+            if (delayMilliseconds is < PipeProtocolConstants.MinimumDelayMilliseconds or
+                    > PipeProtocolConstants.MaximumDelayMilliseconds ||
+                executablePath is not null || audioFilePath is not null || textValue is not null)
+            {
+                throw new InvalidDataException("The delay action payload is invalid.");
+            }
+        }
+        else
+        {
+            throw new InvalidDataException("The action kind is not a supported leaf action.");
+        }
+    }
+
+    private static void ValidateApprovedExecutablePath(string? executablePath)
+    {
+        ValidateBoundedRequiredText(
+            executablePath,
+            PipeProtocolConstants.MaximumExecutablePathLength,
+            "approved executable path");
+        var approvedPath = executablePath!;
+
+        if (!Path.IsPathFullyQualified(approvedPath) ||
+            approvedPath.StartsWith(@"\\", StringComparison.Ordinal) ||
+            !string.Equals(Path.GetExtension(approvedPath), ".exe", StringComparison.OrdinalIgnoreCase) ||
+            approvedPath.Any(char.IsControl))
+        {
+            throw new InvalidDataException("The approved executable path must identify a local executable file.");
+        }
+
+        var executableName = Path.GetFileName(approvedPath);
+        if (executableName.Equals("cmd.exe", StringComparison.OrdinalIgnoreCase) ||
+            executableName.Equals("powershell.exe", StringComparison.OrdinalIgnoreCase) ||
+            executableName.Equals("pwsh.exe", StringComparison.OrdinalIgnoreCase) ||
+            executableName.Equals("wscript.exe", StringComparison.OrdinalIgnoreCase) ||
+            executableName.Equals("cscript.exe", StringComparison.OrdinalIgnoreCase) ||
+            executableName.Equals("mshta.exe", StringComparison.OrdinalIgnoreCase) ||
+            executableName.Equals("rundll32.exe", StringComparison.OrdinalIgnoreCase) ||
+            executableName.Equals("regsvr32.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException("Command interpreters and script hosts cannot be assigned to a key.");
+        }
+    }
+
+    private static void ValidateApprovedAudioFilePath(string? audioFilePath)
+    {
+        ValidateBoundedRequiredText(
+            audioFilePath,
+            PipeProtocolConstants.MaximumExecutablePathLength,
+            "approved audio file path");
+        var approvedPath = audioFilePath!;
+        var extension = Path.GetExtension(approvedPath);
+        if (!Path.IsPathFullyQualified(approvedPath) ||
+            approvedPath.StartsWith(@"\\", StringComparison.Ordinal) ||
+            approvedPath.Any(char.IsControl) ||
+            (!extension.Equals(".wav", StringComparison.OrdinalIgnoreCase) &&
+             !extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase) &&
+             !extension.Equals(".wma", StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidDataException("The approved audio path must identify a supported local audio file.");
+        }
     }
 
     private static void ValidateKeyEvent(NormalizedKeyEventDto keyEvent, string fieldName)

@@ -23,6 +23,9 @@ public enum KeyEventProcessingOutcome
     /// <summary>No enabled exact binding matched the event.</summary>
     NoBinding = 5,
 
-    /// <summary>A matching action completed and produced a result.</summary>
-    ActionCompleted = 6,
+    /// <summary>The matched binding was accepted by the background action queue.</summary>
+    ActionScheduled = 6,
+
+    /// <summary>The bounded action queue rejected the matched binding.</summary>
+    ActionQueueFull = 7,
 }

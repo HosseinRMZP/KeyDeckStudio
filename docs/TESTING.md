@@ -4,6 +4,9 @@
 
 Automated tests prove deterministic parsing, domain rules, persistence, and IPC behavior. They cannot prove that Windows exposes two physical keyboards distinctly on a particular machine. Phase 1 is therefore complete only after both automated verification and the real-hardware procedure in `MANUAL_TEST_PHASE1.md`.
 
+The current evidence ledger, including guided hardware observations and remaining manual gates, is
+maintained in `PHASE1_VERIFICATION_STATUS.md`.
+
 No test in Phase 0/1 may create, install, query through, or depend on a custom Driver. Tests run unelevated and must not change files outside the repository when the verification override is active.
 
 Process integration tests use a unique `KEYDECKSTUDIO_INSTANCE_ID` in addition to a unique repository-local data root. The derived pipe and mutex names prevent a test from connecting to, stopping, or sharing persistence with a normal App/Agent instance.
@@ -55,6 +58,15 @@ Integration tests cover:
 - SQLite migration, binding reload, selected-device reload, and corrupted-record rejection in a unique local fixture directory;
 - successful same-user Named Pipe snapshot/shutdown against a real Agent process;
 - WPF App startup of an absent Agent in an isolated process/data instance;
+- WPF smoke-mode navigation to **Keyboard Designer** in an isolated App process, including
+  deferred template and application-resource resolution, while asserting that the App remains alive;
+- process-level Agent restart against one isolated SQLite store, proving that a disconnected
+  selected-device identity and its binding are restored without attaching to an unrelated device;
+- App-observed Agent disconnect/reconnect while the same App process remains alive, proving that
+  polling leaves the unavailable state and accepts a fresh Agent snapshot after recovery;
+- WPF minimum-window accessibility/layout smoke verification: native tab stops for buttons,
+  combo boxes, and text boxes; explicit button focus border; dark-theme contrast thresholds; and
+  a left-to-right physical keyboard canvas while the surrounding window is right-to-left;
 - no additional Phase 1 external-service integration is implied by the unit-style Agent/processor tests listed above.
 
 Protocol framing and validation have negative automated tests. The server is constructed with `PipeOptions.CurrentUserOnly`, but a separate cross-SID Windows-account denial test was not executed in this run; the same-user integration test must not be misreported as that evidence.

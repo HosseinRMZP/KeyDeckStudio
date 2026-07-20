@@ -6,56 +6,106 @@ using KeyDeckStudio.Core.Actions;
 namespace KeyDeckStudio.Windows.Processes;
 
 /// <summary>
-/// Starts the allowlisted Phase 1 application directly in the interactive user session.
+/// Starts a built-in or explicitly approved application directly in the interactive user session.
 /// </summary>
 public sealed class ProcessActionLauncher : IActionLauncher
 {
     private const string PhaseOneExecutable = "notepad.exe";
     private readonly IProcessStarter _processStarter;
+    private readonly IAudioPlayer _audioPlayer;
+    private readonly ITextInjector _textInjector;
 
     /// <summary>Initializes a launcher backed by <see cref="Process.Start(ProcessStartInfo)"/>.</summary>
     public ProcessActionLauncher()
-        : this(SystemProcessStarter.Instance)
+        : this(SystemProcessStarter.Instance, new WpfAudioPlayer(), new SendInputTextInjector())
     {
     }
 
     internal ProcessActionLauncher(IProcessStarter processStarter)
+        : this(processStarter, new WpfAudioPlayer(), new SendInputTextInjector())
+    {
+    }
+
+    internal ProcessActionLauncher(IProcessStarter processStarter, IAudioPlayer audioPlayer)
+        : this(processStarter, audioPlayer, new SendInputTextInjector())
+    {
+    }
+
+    internal ProcessActionLauncher(IProcessStarter processStarter, IAudioPlayer audioPlayer, ITextInjector textInjector)
     {
         ArgumentNullException.ThrowIfNull(processStarter);
+        ArgumentNullException.ThrowIfNull(audioPlayer);
+        ArgumentNullException.ThrowIfNull(textInjector);
         _processStarter = processStarter;
+        _audioPlayer = audioPlayer;
+        _textInjector = textInjector;
     }
 
     /// <inheritdoc />
     public Task<ActionExecutionResult> LaunchAsync(
-        LaunchApplicationAction action,
+        BindingAction action,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(action);
+
+        return action switch
+        {
+            LaunchApplicationAction applicationAction =>
+                LaunchApplicationAsync(applicationAction, cancellationToken),
+            PlayAudioAction audioAction => PlayAudioAsync(audioAction, cancellationToken),
+            InsertTextAction textAction => Task.FromResult(InsertText(textAction, cancellationToken)),
+            DelayAction delayAction => DelayAsync(delayAction, cancellationToken),
+            SequenceAction sequenceAction => ExecuteSequenceAsync(sequenceAction, cancellationToken),
+            _ => Task.FromResult(ActionExecutionResult.Failure(
+                "action_not_supported",
+                "The assigned action is not supported.")),
+        };
+    }
+
+    private Task<ActionExecutionResult> LaunchApplicationAsync(
+        LaunchApplicationAction action,
+        CancellationToken cancellationToken)
+    {
 
         if (cancellationToken.IsCancellationRequested)
         {
             return Task.FromResult(ActionExecutionResult.Canceled());
         }
 
-        if (!string.Equals(action.ExecutablePath, PhaseOneExecutable, StringComparison.OrdinalIgnoreCase))
-        {
-            return Task.FromResult(ActionExecutionResult.Failure(
-                "application_not_allowlisted",
-                "Only the Phase 1 Notepad action is enabled."));
-        }
-
         if (action.Arguments.Count != 0)
         {
             return Task.FromResult(ActionExecutionResult.Failure(
                 "application_arguments_not_allowed",
-                "The Phase 1 Notepad action does not accept arguments."));
+                "Assigned applications do not accept arguments."));
+        }
+
+        string executablePath;
+        if (string.Equals(action.ExecutablePath, PhaseOneExecutable, StringComparison.OrdinalIgnoreCase))
+        {
+            // Resolve the built-in executable explicitly so CreateProcess cannot
+            // select a same-named binary from the current directory or PATH.
+            executablePath = Path.Combine(Environment.SystemDirectory, PhaseOneExecutable);
+        }
+        else if (ApprovedExecutablePolicy.TryNormalize(action.ExecutablePath, out var approvedPath))
+        {
+            executablePath = approvedPath;
+            if (!File.Exists(executablePath))
+            {
+                return Task.FromResult(ActionExecutionResult.Failure(
+                    "application_not_found",
+                    "The assigned application no longer exists."));
+            }
+        }
+        else
+        {
+            return Task.FromResult(ActionExecutionResult.Failure(
+                "application_not_allowlisted",
+                "The assigned application path is not permitted."));
         }
 
         var startInfo = new ProcessStartInfo
         {
-            // Resolve the allowlisted executable explicitly so CreateProcess cannot
-            // select a same-named binary from the current directory or PATH.
-            FileName = Path.Combine(Environment.SystemDirectory, PhaseOneExecutable),
+            FileName = executablePath,
             UseShellExecute = false,
         };
         if (cancellationToken.IsCancellationRequested)
@@ -83,4 +133,99 @@ public sealed class ProcessActionLauncher : IActionLauncher
                 "Windows could not start the application."));
         }
     }
+
+    private async Task<ActionExecutionResult> PlayAudioAsync(
+        PlayAudioAction action,
+        CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ActionExecutionResult.Canceled();
+        }
+
+        if (!ApprovedAudioFilePolicy.TryNormalize(action.FilePath, out var audioPath))
+        {
+            return ActionExecutionResult.Failure(
+                "audio_file_not_approved",
+                "The assigned audio path is not permitted.");
+        }
+
+        if (!File.Exists(audioPath))
+        {
+            return ActionExecutionResult.Failure(
+                "audio_file_not_found",
+                "The assigned audio file no longer exists.");
+        }
+
+        try
+        {
+            return await _audioPlayer.PlayAsync(audioPath, cancellationToken)
+                ? ActionExecutionResult.Success("Audio playback started.")
+                : ActionExecutionResult.Failure("audio_playback_failed", "Windows could not play the audio file.");
+        }
+        catch (InvalidOperationException)
+        {
+            return ActionExecutionResult.Failure("audio_playback_failed", "Windows could not play the audio file.");
+        }
+    }
+
+    private ActionExecutionResult InsertText(InsertTextAction action, CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ActionExecutionResult.Canceled();
+        }
+
+        return _textInjector.Insert(action.Text, action.EraseTriggerCharacter)
+            ? ActionExecutionResult.Success("Approved text inserted.")
+            : ActionExecutionResult.Failure("text_insertion_failed", "Windows could not insert the approved text.");
+    }
+
+    private static async Task<ActionExecutionResult> DelayAsync(
+        DelayAction action,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(action.Milliseconds, cancellationToken).ConfigureAwait(false);
+            return ActionExecutionResult.Success("Delay completed.");
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return ActionExecutionResult.Canceled("Delay canceled.");
+        }
+    }
+
+    private async Task<ActionExecutionResult> ExecuteSequenceAsync(
+        SequenceAction sequence,
+        CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < sequence.Actions.Count; index++)
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return ActionExecutionResult.Canceled("The action sequence was canceled.");
+            }
+
+            var stepResult = await LaunchAsync(sequence.Actions[index], cancellationToken).ConfigureAwait(false);
+            if (stepResult.IsSuccess)
+            {
+                continue;
+            }
+
+            return stepResult.Status switch
+            {
+                ActionExecutionStatus.Canceled =>
+                    ActionExecutionResult.Canceled($"The action sequence was canceled at step {index + 1}."),
+                ActionExecutionStatus.TimedOut =>
+                    ActionExecutionResult.TimedOut($"The action sequence timed out at step {index + 1}."),
+                _ => ActionExecutionResult.Failure(
+                    "sequence_step_failed",
+                    $"The action sequence stopped at step {index + 1}: {stepResult.Message}"),
+            };
+        }
+
+        return ActionExecutionResult.Success($"Action sequence completed {sequence.Actions.Count} steps.");
+    }
+
 }

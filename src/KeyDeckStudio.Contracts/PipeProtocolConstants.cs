@@ -6,10 +6,28 @@ namespace KeyDeckStudio.Contracts;
 public static class PipeProtocolConstants
 {
     /// <summary>Current IPC schema version.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 7;
 
-    /// <summary>Stable base name for the version-one Agent pipe.</summary>
-    public const string PipeName = "KeyDeckStudio.Agent.v1";
+    /// <summary>Stable base name for the current Agent pipe.</summary>
+    public const string PipeName = "KeyDeckStudio.Agent.v7";
+
+    /// <summary>Largest number of actions waiting for sequential execution.</summary>
+    public const int MaximumPendingActions = 64;
+
+    /// <summary>Largest number of leaf actions in one sequence.</summary>
+    public const int MaximumSequenceActions = 8;
+
+    /// <summary>Smallest accepted delay step in milliseconds.</summary>
+    public const int MinimumDelayMilliseconds = 50;
+
+    /// <summary>Largest accepted delay step in milliseconds.</summary>
+    public const int MaximumDelayMilliseconds = 10_000;
+
+    /// <summary>Largest combined delay accepted in one sequence.</summary>
+    public const int MaximumSequenceDelayMilliseconds = 30_000;
+
+    /// <summary>Largest accepted approved executable path.</summary>
+    public const int MaximumExecutablePathLength = 1_024;
 
     /// <summary>Largest accepted UTF-8 JSON message.</summary>
     public const int MaximumMessageBytes = 64 * 1024;
@@ -25,4 +43,7 @@ public static class PipeProtocolConstants
 
     /// <summary>Largest accepted number of bindings in one snapshot.</summary>
     public const int MaximumBindingsPerSnapshot = 256;
+
+    /// <summary>Largest accepted current pressed-key state in one snapshot.</summary>
+    public const int MaximumPressedKeysPerSnapshot = 64;
 }

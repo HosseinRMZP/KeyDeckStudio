@@ -12,4 +12,7 @@
     <ProjectReference Include="..\KeyDeckStudio.Application\KeyDeckStudio.Application.csproj" />
     <ProjectReference Include="..\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="KeyboardLayouts\BuiltIn\*.json" />
+  </ItemGroup>
 </Project>

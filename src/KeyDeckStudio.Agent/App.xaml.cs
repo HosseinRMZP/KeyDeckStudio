@@ -93,6 +93,9 @@ public partial class App : System.Windows.Application
     {
         var builder = Host.CreateApplicationBuilder();
         builder.Logging.ClearProviders();
+        builder.Logging.AddFilter<RollingJsonFileLoggerProvider>(
+            "Microsoft.Hosting.Lifetime",
+            LogLevel.Warning);
         builder.Services.AddKeyDeckInfrastructure();
         builder.Services.AddSingleton<ILoggerProvider>(services =>
         {
@@ -108,11 +111,15 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<IRuntimeStateStore, InMemoryRuntimeStateStore>();
         builder.Services.AddSingleton<EmergencyShortcutDetector>();
         builder.Services.AddSingleton<IActionLauncher, ProcessActionLauncher>();
+        builder.Services.AddSingleton<AgentActionQueue>();
+        builder.Services.AddSingleton<IActionScheduler>(services =>
+            services.GetRequiredService<AgentActionQueue>());
         builder.Services.AddSingleton<KeyEventProcessor>();
         builder.Services.AddSingleton<AgentSnapshotFactory>();
         builder.Services.AddSingleton<AgentRequestHandler>();
 
         builder.Services.AddHostedService<SelectedDeviceRestoreHostedService>();
+        builder.Services.AddHostedService<ActionExecutionHostedService>();
         builder.Services.AddHostedService<InputProcessingHostedService>();
         builder.Services.AddHostedService<RawInputHostedService>();
         builder.Services.AddHostedService<NamedPipeServerHostedService>();

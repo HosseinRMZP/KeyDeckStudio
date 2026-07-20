@@ -22,7 +22,7 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
             entity.Property(x => x.Name).HasMaxLength(120).IsRequired();
             entity.Property(x => x.DeviceId).HasMaxLength(128).IsRequired();
             entity.Property(x => x.TriggerKind).HasMaxLength(32).IsRequired();
-            entity.Property(x => x.ExecutablePath).HasMaxLength(1024).IsRequired();
+            entity.Property(x => x.ExecutablePath).HasMaxLength(8192).IsRequired();
             entity.HasIndex(x => new { x.DeviceId, x.ScanCode, x.IsExtended });
         });
 

@@ -14,5 +14,6 @@
     <ProjectReference Include="..\..\src\KeyDeckStudio.Application\KeyDeckStudio.Application.csproj" />
     <ProjectReference Include="..\..\src\KeyDeckStudio.Contracts\KeyDeckStudio.Contracts.csproj" />
     <ProjectReference Include="..\..\src\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Infrastructure\KeyDeckStudio.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

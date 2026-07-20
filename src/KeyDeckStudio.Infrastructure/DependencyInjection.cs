@@ -1,4 +1,5 @@
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Infrastructure.KeyboardLayouts;
 using KeyDeckStudio.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +18,9 @@ public static class DependencyInjection
         services.AddSingleton<IDbContextFactory<KeyDeckDbContext>, KeyDeckDbContextFactory>();
         services.AddSingleton<DatabaseInitializer>();
         services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
+        services.AddSingleton<IDeviceSettingsStore, DeviceSettingsStore>();
         services.AddSingleton<IBindingRepository, BindingRepository>();
+        services.AddSingleton<IKeyboardLayoutRepository, JsonKeyboardLayoutRepository>();
         return services;
     }
 }

@@ -18,7 +18,7 @@ Use Windows Raw Input through explicit P/Invoke:
 - preserve scan code, virtual key, extended flag, direction, repeat state, modifiers, and device handle long enough to resolve identity;
 - copy/normalize, perform a non-blocking bounded enqueue, and return from the callback.
 
-Persist a versioned fingerprint from VID/PID plus a reliable hardware serial when one is exposed; otherwise use the normalized interface path as a best-effort fallback. Never use the runtime handle as durable identity. Hash/redact sensitive path material in diagnostics. Phase 1 selects from the enumerated list and verifies the capture source; a nickname-based pairing flow and explicit ambiguity warning for serial-less devices are a deferred Device Manager enhancement.
+Persist a versioned fingerprint from VID/PID plus a reliable hardware serial when one is exposed; otherwise use the normalized interface path as a best-effort fallback. Never use the runtime handle as durable identity. Hash/redact sensitive path material in diagnostics. Phase 1 selects from the enumerated list, verifies the capture source, and may attach a cosmetic local nickname to the stable identity. Multi-key pairing and an explicit ambiguity warning for serial-less devices remain deferred Device Manager enhancements.
 
 Recorded synthetic Raw Input vectors exercise the parser without hardware. Real source attribution remains a separate manual test.
 

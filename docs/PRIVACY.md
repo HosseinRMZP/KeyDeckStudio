@@ -48,6 +48,10 @@ provider subject rather than an email address, session records contain bounded
 lifecycle metadata, and refresh-token contracts contain a hash rather than the
 credential itself.
 
+The disabled authorization-code contracts contain only keyed hashes and a
+derived PKCE challenge. Raw authorization codes, PKCE verifiers, state values,
+nonces and provider tokens are neither generated nor retained by this slice.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

@@ -73,6 +73,15 @@ a hash and redact that hash from diagnostic string output. No plaintext
 password/access/refresh-token field, API listener, provider call, persistence
 adapter, signing key or network dependency has been introduced.
 
+The disabled authorization contracts accept S256 only, unpadded bounded
+Base64url proof values, an explicit non-privileged loopback-IP port, and a
+bounded callback path. Redirect strings are compared exactly. Authorization
+codes expire within ten minutes and transition to consumed once; concurrent
+test-fake attempts prove a single winner. Secret-derived comparisons are
+fixed-time, diagnostic strings redact hashes/challenges, and refresh-token reuse
+produces a family-wide revocation request. Production persistence and token
+generation remain absent.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

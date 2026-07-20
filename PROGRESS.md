@@ -54,6 +54,11 @@ Driver is present, and the App and Agent do not require elevation.
   Accounts remain disabled; the local App and Agent have no dependency on this
   assembly, and no API host, provider, database, credential or network behavior
   was added.
+- Community Phase A now also includes pure S256 PKCE, short-lived single-use
+  authorization-code, exact loopback redirect, atomic-consume, and token-family
+  revocation contracts. Concurrent consume and refresh-token reuse behavior are
+  covered by test-only in-memory fakes; no executable API or real credential
+  operation exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -119,8 +124,8 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 218 total, 218 passed, 0 failed, 0 skipped; duration
-  48.898 seconds.
+- Test: exit code 0; 231 total, 231 passed, 0 failed, 0 skipped; duration
+  49.583 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
@@ -155,7 +160,8 @@ feature flags must remain disabled until their gates pass.
 - `src/KeyDeckStudio.Core/Future/FuturePlatformContracts.cs` - disabled future
   feature catalog and stable planning enums.
 - `src/KeyDeckStudio.Identity/` - inert Phase A identity/profile contracts and
-  trust-boundary validation; not referenced by the App or Agent.
+  authorization state transitions/trust-boundary validation; not referenced by
+  the App or Agent.
 - `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
   provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.

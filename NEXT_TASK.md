@@ -2,30 +2,31 @@
 
 ## Objective
 
-Continue Community Phase A with pure, disabled authorization-code and PKCE
-domain primitives. Do not add a browser, callback listener, API host, provider
-call, database, secret storage, or account UI.
+Continue Community Phase A with pure account-linking and session-lifecycle
+policies. Keep the entire feature disabled and offline.
 
 ## First scope
 
-- Add versioned single-use authorization-code metadata and PKCE challenge
-  contracts to `KeyDeckStudio.Identity`.
-- Add interfaces for atomic consume and token-family revocation, with only an
-  in-memory fake inside tests.
-- Validate expiry, exact redirect URI, state/nonce presence, S256-only PKCE,
-  single-use transitions, reuse detection, and bounded input.
+- Add versioned account-link requests that use provider issuer/subject and never
+  merge accounts by email alone.
+- Require recent authentication for link/unlink operations and prevent removal
+  of the final usable identity.
+- Add pure logout, logout-all, refresh rotation and family-revocation state
+  transitions with test-only in-memory adapters.
 - Keep `AccountsEnabled` false and preserve the App/Agent dependency graph.
 
 ## Acceptance criteria
 
-- No executable Community API project or listening endpoint exists.
-- No real token, Google configuration, credential write, migration, remote call,
-  UI, Driver, elevation, system installation, or external write is introduced.
-- Release Build succeeds and all 218+ tests pass.
+- Policy decisions are deterministic, bounded and covered for conflict,
+  reauthentication, final-identity, rotation and reuse cases.
+- No API host, browser, callback listener, provider call, credential, database,
+  migration, network operation or account UI exists.
+- Release Build succeeds and all 231+ tests pass.
 
 ## Explicitly out of scope
 
 - Actual Google or email/password sign-in.
-- Production token creation, signing, hashing or persistence.
+- Production token creation, cryptographic signing/hashing or persistence.
 - PostgreSQL/ASP.NET Core Identity integration.
-- Account UI, uploads, social/media features, Camera Kit, or cloud sync.
+- Account UI, uploads, social/media features, Camera Kit, cloud sync, Driver,
+  elevation or system installation.

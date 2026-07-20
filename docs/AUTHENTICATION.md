@@ -9,6 +9,14 @@ No endpoint, executable API host, cloud account, Google project, client secret,
 token, callback listener, database migration, or credential-store entry exists.
 `AccountsEnabled` remains false and the App/Agent do not reference this project.
 
+The second inert slice adds S256-only PKCE and authorization-code contracts.
+Only hashes or derived challenges cross its boundary: no code, verifier, state,
+nonce, or provider token is generated or stored. The pure state transition binds
+an authorization code to exact loopback-IP redirect text, a short lifetime and
+one successful consume. Persistence must implement the atomic-consume and
+token-family-revocation interfaces; the only in-memory implementations are test
+fakes. No executable API composition root exists yet.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

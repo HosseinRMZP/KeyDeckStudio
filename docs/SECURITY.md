@@ -105,6 +105,14 @@ invalid versions, malformed references, HTTP/loopback origins and incomplete
 prerequisites. It has no host or side effects, so a synthetic ready result in a
 unit test cannot open a listener or enable Accounts in the App.
 
+Transport-neutral Identity API contracts now fail closed on unsupported
+versions, empty correlation IDs, stale/future/oversized requests, invalid
+redirects and malformed or reused proof material. State and nonce hashes must be
+independent. Sensitive request diagnostics redact hashes, challenges, callback
+identity and redemption data. Public outcomes cannot distinguish missing
+accounts, provider conflicts or token state. These contracts have no transport
+adapter, routing table or execution path.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

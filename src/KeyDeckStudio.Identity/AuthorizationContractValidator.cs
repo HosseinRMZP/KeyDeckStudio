@@ -87,6 +87,11 @@ public static class AuthorizationContractValidator
         return string.Equals(expected.OriginalString, presented.OriginalString, StringComparison.Ordinal);
     }
 
+    /// <summary>Validates an exact loopback-IP redirect URI shape.</summary>
+    /// <param name="value">The untrusted redirect URI.</param>
+    public static void ValidateLoopbackRedirectUri(Uri value) =>
+        ValidateLoopbackRedirect(value, nameof(value));
+
     private static void ValidateVersion(int version)
     {
         if (version != IdentityContractValidator.CurrentVersion)

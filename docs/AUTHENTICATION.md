@@ -41,6 +41,14 @@ public origin, and an explicitly current schema. The evaluator only returns
 blocked reasons; it cannot resolve references, start hosting or enable the
 Core/App feature default.
 
+The sixth inert slice defines transport-neutral request/result contracts for
+authorization start, verified-provider callback completion, code redemption,
+refresh, logout and logout-all. Every request has a version, unique request and
+cancellation reference, UTC creation time and a deadline of at most two minutes.
+Validation binds exact loopback redirects, requires independent state/nonce
+proofs and accepts hashes/derived challenges rather than plaintext credentials.
+Public errors are deliberately generic. No HTTP route or handler exists.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

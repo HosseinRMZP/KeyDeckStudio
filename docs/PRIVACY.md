@@ -66,6 +66,11 @@ Startup configuration stores only opaque deployment reference IDs and capability
 booleans. Its diagnostic representation redacts reference IDs and the public
 origin, and the gate performs no lookup, connection or telemetry operation.
 
+Transport-neutral requests carry opaque request/session/account IDs, bounded
+timestamps and pre-hashed proof values only. Their diagnostic forms redact
+provider subjects, state/nonce, PKCE, authorization and refresh proof material;
+generic public failures disclose no account-existence result.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

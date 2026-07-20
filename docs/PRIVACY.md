@@ -42,6 +42,12 @@ policies. Optional country and social links are never required for local
 automation. Public counters are projections and cannot reveal private viewers or
 reporters.
 
+The disabled Phase A contracts describe only the minimum future identity and
+profile fields. They do not collect or persist data. External identities use a
+provider subject rather than an email address, session records contain bounded
+lifecycle metadata, and refresh-token contracts contain a hash rather than the
+credential itself.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

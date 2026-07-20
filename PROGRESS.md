@@ -48,6 +48,12 @@ Driver is present, and the App and Agent do not require elevation.
   Smart Action Lab. Technical identifiers are isolated as left-to-right runs
   inside Persian text, and both Dashboard and Smart Action Lab were visually
   checked in RTL mode.
+- Community Phase A now has an inert, dependency-free `KeyDeckStudio.Identity`
+  boundary with versioned validated `UserAccount`, `ExternalIdentity`,
+  `CreatorProfile`, `UserSession`, and hashed `RefreshTokenRecord` contracts.
+  Accounts remain disabled; the local App and Agent have no dependency on this
+  assembly, and no API host, provider, database, credential or network behavior
+  was added.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -110,19 +116,19 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 .\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --configuration Release --no-restore --no-build
 ```
 
-- Restore: exit code 0; seven `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; 19 visible `NU1900` entries from the unavailable
-  audit service across Restore and Build; no compiler/analyzer warnings.
-- Test: exit code 0; 212 total, 212 passed, 0 failed, 0 skipped; duration
-  58.809 seconds.
+- Restore: exit code 0; eight `NU1900` audit-service warnings.
+- Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
+  audit service; no compiler/analyzer warnings.
+- Test: exit code 0; 218 total, 218 passed, 0 failed, 0 skipped; duration
+  48.898 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
-Phase 1 remains accepted and local Guest Mode behavior is unchanged. The next
-explicitly planned task is the bounded Community Phase A foundation described in
-`NEXT_TASK.md`; all new flags must remain disabled until its gates pass.
+Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
+with the next bounded Community Phase A increment in `NEXT_TASK.md`; all future
+feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -148,6 +154,8 @@ explicitly planned task is the bounded Community Phase A foundation described in
   action execution boundary.
 - `src/KeyDeckStudio.Core/Future/FuturePlatformContracts.cs` - disabled future
   feature catalog and stable planning enums.
+- `src/KeyDeckStudio.Identity/` - inert Phase A identity/profile contracts and
+  trust-boundary validation; not referenced by the App or Agent.
 - `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
   provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.

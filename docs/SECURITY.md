@@ -66,6 +66,13 @@ credential storage. No Desktop secret or permanent Google ID-token session is
 allowed. Account linking requires recent authentication; logout-all and account
 deletion revoke session families.
 
+The first disabled Phase A implementation is a dependency-free Identity
+contract assembly only. It validates schema version, opaque IDs, bounded text,
+UTC timelines, enums and HTTPS creator links. Refresh-token records expose only
+a hash and redact that hash from diagnostic string output. No plaintext
+password/access/refresh-token field, API listener, provider call, persistence
+adapter, signing key or network dependency has been introduced.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

@@ -2,9 +2,12 @@
 
 ## Status
 
-Community Phase A design only. No endpoint, cloud account, Google project,
-client secret, token, callback listener, or credential-store entry is created in
-this revision. `AccountsEnabled` remains false.
+Community Phase A includes an inert `KeyDeckStudio.Identity` contract boundary.
+Its versioned account, external-identity, creator-profile, session, and hashed
+refresh-token records validate untrusted values without issuing credentials.
+No endpoint, executable API host, cloud account, Google project, client secret,
+token, callback listener, database migration, or credential-store entry exists.
+`AccountsEnabled` remains false and the App/Agent do not reference this project.
 
 ## Components and ownership
 

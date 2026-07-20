@@ -48,6 +48,14 @@ Driver is present, and the App and Agent do not require elevation.
   Smart Action Lab. Technical identifiers are isolated as left-to-right runs
   inside Persian text, and both Dashboard and Smart Action Lab were visually
   checked in RTL mode.
+- The documented release-readiness workflow was re-audited: `Build.ps1`,
+  `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
+  the Agent started, and generated runtime/build files remained ignored under
+  `.artifacts` with none tracked by Git.
+- The IntegrationTests package lock was refreshed for its current App project
+  reference. Locked-mode Restore also passed with package auditing disabled
+  only for that offline verification run; normal scripts still keep auditing
+  enabled and report the unavailable NuGet audit service.
 
 ## Incomplete or intentionally deferred
 
@@ -82,16 +90,18 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 ```
 
 - Restore: exit code 0; seven `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; eight `NU1900` audit-service warnings (including
-  the temporary WPF build project); no
+- Build: exit code 0; 0 errors; the full `Build.ps1` output displayed 15
+  `NU1900` entries because the same seven audit-service warnings appeared in
+  both Restore and Build, plus the temporary WPF build-project warning; no
   compiler/analyzer warnings were reported.
 - Test: exit code 0; 205 total, 205 passed, 0 failed, 0 skipped; duration
-  52.217 seconds.
+  50.907 seconds.
 
 ## Continue exactly from here
 
 Phase 1 is accepted. Do not begin Phase 2+ without explicit scope approval. The
-next safe task is the release-readiness audit described in `NEXT_TASK.md`.
+next safe task is the repository-local portable bundle described in
+`NEXT_TASK.md`.
 
 ## Important project files
 

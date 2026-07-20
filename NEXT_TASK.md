@@ -2,33 +2,31 @@
 
 ## Objective
 
-Perform a focused Phase 1 release-readiness audit. Do not add an installer,
-profiles, plugins, network AI, exclusive input, or any Phase 2+ behavior.
+Add a repository-local, framework-dependent Phase 1 portable bundle workflow.
+Do not add an installer, updater, Driver, elevation, or any Phase 2+ behavior.
 
 ## First scope
 
-- Verify the documented clean Restore, Release Build, Test, and repo-local Run
-  workflow from the existing scripts.
-- Check that generated data and release artifacts stay under the repository and
-  remain excluded from Git.
-- Correct only concrete documentation or packaging-script defects found by the
-  audit; keep runtime behavior unchanged.
+- Add one PowerShell publish script that writes only below
+  `.artifacts/publish/phase1-x64`.
+- Publish the existing x64 App and its Agent dependency without changing
+  runtime behavior or requiring Administrator access.
+- Document how to create and launch the portable output.
 
 ## Procedure
 
-1. Compare `README.md`, `PROGRESS.md`, and launch scripts with the current x64
-   output paths and data-root behavior.
-2. Run the documented workflow in a repository-local verification directory.
-3. Fix only reproducible handoff defects and add focused tests when behavior
-   changes.
-4. Record the exact commands and results.
+1. Inspect current MSBuild output properties and Agent launch resolution.
+2. Add the smallest deterministic publish script and keep all output ignored.
+3. Launch the published App with a repository-local data root and confirm its
+   Agent connects.
+4. Run Release Build and all tests, then document exact results.
 
 ## Acceptance criteria
 
-- A new developer can Restore, Build, Test, and launch from the documented
-  commands without elevation.
-- No generated database, log, profile, or release output is tracked by Git.
-- Existing Phase 1 behavior and all automated tests remain unchanged.
+- The script exits successfully and produces a runnable x64 bundle only under
+  `.artifacts`.
+- The published App starts its matching Agent and uses repository-local data.
+- No generated output is tracked, and all 205 tests still pass.
 - No new feature, Driver, elevation, system installation, or external write.
 
 ## Explicitly out of scope

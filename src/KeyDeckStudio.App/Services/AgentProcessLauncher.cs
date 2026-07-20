@@ -35,7 +35,7 @@ internal sealed class AgentProcessLauncher
         }
     }
 
-    private static string? LocateAgentExecutable(string baseDirectory)
+    internal static string? LocateAgentExecutable(string baseDirectory)
     {
         var colocated = Path.Combine(baseDirectory, "KeyDeckStudio.Agent.exe");
         if (File.Exists(colocated))
@@ -44,21 +44,24 @@ internal sealed class AgentProcessLauncher
         }
 
         var targetDirectory = new DirectoryInfo(baseDirectory);
-        var configurationDirectory = targetDirectory.Parent;
-        var platformDirectory = configurationDirectory?.Parent;
-        var projectDirectory = platformDirectory?.Parent;
-        var binDirectory = projectDirectory?.Parent;
-        if (configurationDirectory is null || platformDirectory is null || binDirectory is null)
+        var appOutputRoot = targetDirectory;
+        while (appOutputRoot is not null &&
+               !string.Equals(appOutputRoot.Name, "KeyDeckStudio.App", StringComparison.OrdinalIgnoreCase))
+        {
+            appOutputRoot = appOutputRoot.Parent;
+        }
+
+        var binDirectory = appOutputRoot?.Parent;
+        if (appOutputRoot is null || binDirectory is null)
         {
             return null;
         }
 
+        var relativeOutputPath = Path.GetRelativePath(appOutputRoot.FullName, targetDirectory.FullName);
         var developmentPath = Path.Combine(
             binDirectory.FullName,
             "KeyDeckStudio.Agent",
-            platformDirectory.Name,
-            configurationDirectory.Name,
-            targetDirectory.Name,
+            relativeOutputPath,
             "KeyDeckStudio.Agent.exe");
         return File.Exists(developmentPath) ? developmentPath : null;
     }

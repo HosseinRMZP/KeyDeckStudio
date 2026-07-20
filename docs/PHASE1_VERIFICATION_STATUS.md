@@ -1,12 +1,12 @@
-# Phase 1 verification status — 2026-07-19
+# Phase 1 verification status — 2026-07-20
 
-This is an evidence ledger, not a declaration of full Phase 1 acceptance. The exit gate in
-`ROADMAP.md` still requires the complete interactive procedure in `MANUAL_TEST_PHASE1.md`.
+This evidence ledger records full Phase 1 acceptance on the user's Windows 11 x64 hardware.
+The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` both pass.
 
 ## Automated evidence
 
 - Release build succeeds with zero compiler/analyzer warnings and zero errors.
-- All 203 automated tests pass on Windows x64.
+- All 205 automated tests pass on Windows x64.
 - The process integration suite starts the real App and Agent in isolated instances, opens
   Keyboard Designer through the App smoke path, verifies same-user IPC, and cleans up its processes.
 - A process-level restart test starts the Agent twice against one repository-local SQLite store.
@@ -43,14 +43,12 @@ device interface path, serial number, or typed-content history is recorded here.
 | Windows sleep/resume | observed | the existing App and Agent recovered after a normal user-initiated sleep/resume cycle and remained operational |
 | fresh privacy-log inspection | verified | an isolated repository-local Agent run emitted one operational startup record with no content-root path, complete device path, secret marker, typed text, or per-key trace |
 | live restart state | verified | fresh App/Agent process IDs restored the connected `VID_2516`/`PID_017F` selection, standalone-numpad layout, enabled scan-code `0x4F` Notepad binding, registered input, empty queues, and zero dropped events |
+| post-restart two-keyboard action routing | passed | after the launch-path correction, one external-key press ran the saved action and three equivalent laptop-key presses ran zero actions |
 | actual display scale and focus | verified | the responsive live window was restored at 1560×940 and 100% DPI; the Designer opened through UI Automation and every visible enabled keyboard-focusable control accepted focus |
 | no Driver, certificate, elevation, or external data root | verified | all development and verification remained unelevated and repository-local |
 
-## Evidence still required before full acceptance
+## Acceptance decision
 
-- Restart both App and Agent with the real selected keyboard, then repeat the two-keyboard action
-  check. Persistence, live restored state, and the exact routing logic are verified, but software
-  cannot synthesize an event carrying the external keyboard's physical Raw Input identity.
-
-Until those items are recorded, report the state as: **Phase 1 implemented and automated-tested;
-guided two-keyboard separation observed; full manual acceptance pending.**
+**Phase 1 accepted.** The selected external keyboard executes its saved action after restart, the
+equivalent laptop key does not execute it, and the documented non-exclusive foreground behavior
+remains an explicit Phase 1 limitation.

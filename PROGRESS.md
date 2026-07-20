@@ -35,17 +35,16 @@ Driver is present, and the App and Agent do not require elevation.
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
   the documented handoff workflow.
+- Release launch now selects the built x64 output and resolves the matching
+  Agent output path with and without an explicit platform directory.
+- The canonical post-restart hardware check passed: one external-key press ran
+  the saved action and three equivalent laptop-key presses ran zero actions.
+  Phase 1 is accepted.
 
 ## Incomplete or intentionally deferred
 
-- The final canonical post-restart two-keyboard hardware check is still manual:
-  the mapped key on the external keyboard must trigger exactly once, while the
-  equivalent laptop key must trigger zero times. Software tests cannot
-  manufacture a trusted physical Raw Input device identity.
 - Final visual polish, complete localization, richer profiles/layers, plugins,
   network AI, and other Phase 2+ features are intentionally deferred.
-- Phase 1 acceptance must not be declared complete until the remaining physical
-  check in `docs/MANUAL_TEST_PHASE1.md` is recorded.
 
 ## Remaining limitations and known issues
 
@@ -66,7 +65,7 @@ Driver is present, and the App and Agent do not require elevation.
 
 ## Latest Build and Test result
 
-Executed from the repository root on 2026-07-19:
+Executed from the repository root on 2026-07-19 and 2026-07-20:
 
 ```powershell
 .\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --configfile NuGet.Config
@@ -77,24 +76,13 @@ Executed from the repository root on 2026-07-19:
 - Restore: exit code 0; seven `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; seven `NU1900` audit-service warnings; no
   compiler/analyzer warnings were reported.
-- Test: exit code 0; 203 total, 203 passed, 0 failed, 0 skipped; duration
-  51.062 seconds.
+- Test: exit code 0; 205 total, 205 passed, 0 failed, 0 skipped; duration
+  53.780 seconds.
 
 ## Continue exactly from here
 
-Do not start a new feature. Complete the post-restart physical acceptance check:
-
-1. Keep the external `VID_2516 PID_017F` keyboard connected and use the saved
-   Numpad 1 (`scan 0x4F`) binding to Notepad.
-2. Start the Release build with `.\tools\scripts\Run-Phase1.ps1` and verify that
-   the selected external device and binding were restored.
-3. Press the mapped key once on the external keyboard. Exactly one Notepad
-   action must complete.
-4. Close Notepad, then press the physically equivalent key three times on the
-   laptop keyboard. No Notepad action may run.
-5. Record the anonymized result in `docs/PHASE1_VERIFICATION_STATUS.md` and the
-   evidence table in `docs/MANUAL_TEST_PHASE1.md`. If it fails, diagnose only
-   the Phase 1 identity/restore path; do not begin Phase 2 work.
+Phase 1 is accepted. Do not begin Phase 2+ without explicit scope approval. The
+next safe task is the small Phase 1 UI-polish pass described in `NEXT_TASK.md`.
 
 ## Important project files
 
@@ -139,12 +127,12 @@ Run the Agent by itself:
 
 ```powershell
 $env:KEYDECKSTUDIO_DATA_ROOT = (Join-Path (Get-Location) '.artifacts\manual-data')
-.\tools\scripts\Invoke-RepoDotNet.ps1 run --project src/KeyDeckStudio.Agent/KeyDeckStudio.Agent.csproj --configuration Release --no-build --no-launch-profile
+.\tools\scripts\Invoke-RepoDotNet.ps1 run --project src/KeyDeckStudio.Agent/KeyDeckStudio.Agent.csproj --configuration Release --property:Platform=x64 --no-build --no-launch-profile
 ```
 
 Run the App against an already running Agent:
 
 ```powershell
 $env:KEYDECKSTUDIO_DATA_ROOT = (Join-Path (Get-Location) '.artifacts\manual-data')
-.\tools\scripts\Invoke-RepoDotNet.ps1 run --project src/KeyDeckStudio.App/KeyDeckStudio.App.csproj --configuration Release --no-build --no-launch-profile
+.\tools\scripts\Invoke-RepoDotNet.ps1 run --project src/KeyDeckStudio.App/KeyDeckStudio.App.csproj --configuration Release --property:Platform=x64 --no-build --no-launch-profile
 ```

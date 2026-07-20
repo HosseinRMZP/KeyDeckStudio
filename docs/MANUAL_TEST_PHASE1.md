@@ -124,20 +124,20 @@ Record Pass/Fail/Blocked plus short evidence for each row:
 
 | Check | Result | Evidence |
 |---|---|---|
-| build and automated tests |  | command summary |
-| App/Agent unelevated startup |  | process/UI state |
-| two distinct devices |  | anonymized device models |
-| capture does not execute |  | observation |
-| selected device launches once |  | observation |
-| other device does not launch |  | observation |
-| hold/repeat launches at most once |  | observation |
-| Disabled suppresses actions |  | observation |
-| emergency edge toggle |  | observation |
-| persistence after restart |  | observation |
-| diagnostics/redaction |  | observation |
-| sleep/resume recovery |  | observation |
-| keyboard-only focus/contrast |  | observation |
-| no Driver/certificate/admin prompt |  | observation |
+| build and automated tests | Pass | Release build: 0 errors; 205/205 tests passed |
+| App/Agent unelevated startup | Pass | both processes connected without an elevation prompt |
+| two distinct devices | Pass | external keyboard and internal laptop keyboard remained separate |
+| capture does not execute | Pass | capture stored the physical key without running the action |
+| selected device launches once | Pass | one post-restart external-key press ran one saved action |
+| other device does not launch | Pass | three equivalent laptop-key presses ran zero actions |
+| hold/repeat launches at most once | Pass | a three-second hold produced one completed action |
+| Disabled suppresses actions | Pass | saved action did not run while Disabled |
+| emergency edge toggle | Pass | Enabled/Disabled and Paused/Disabled edges changed once without repeat oscillation |
+| persistence after restart | Pass | selected external device and binding restored and routed correctly |
+| diagnostics/redaction | Pass | diagnostics remained responsive and repository-local logs passed redaction inspection |
+| sleep/resume recovery | Pass | App/Agent recovered and input registration returned |
+| keyboard-only focus/contrast | Pass | 100% DPI UI Automation focus and contrast checks passed |
+| no Driver/certificate/admin prompt | Pass | none created, installed, or requested |
 
 ## Known limitations
 

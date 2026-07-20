@@ -2,47 +2,32 @@
 
 ## Objective
 
-Complete and record the canonical post-restart, two-keyboard Phase 1 hardware
-acceptance check. Do not start Phase 2 or another feature before this evidence
-is captured.
+Perform a small, Phase 1-only UI polish pass against the supplied visual
+references. Do not add profiles, plugins, network AI, exclusive input, or any
+other Phase 2+ behavior.
 
-## Preconditions
+## First scope
 
-- External keyboard `VID_2516 PID_017F` is connected.
-- The saved Numpad 1 physical key (`scan 0x4F`) binding opens Notepad.
-- The Release build is current.
-- `KEYDECKSTUDIO_DATA_ROOT` remains inside the repository under `.artifacts/`.
+- Improve spacing, typography hierarchy, and empty/error-state clarity in the
+  existing Dashboard and Keyboard Designer.
+- Preserve the current graphite/violet theme and all working controls.
+- Make only focused XAML/resource changes and add/update UI smoke assertions
+  where behavior or accessibility changes.
 
 ## Procedure
 
-1. From the repository root, run:
-
-   ```powershell
-   .\tools\scripts\Run-Phase1.ps1
-   ```
-
-2. Confirm that the external device and saved binding were restored after the
-   App/Agent restart.
-3. Press the mapped external key once. Confirm exactly one completed Notepad
-   action, with no repeat burst.
-4. Close Notepad.
-5. Press the equivalent laptop key three times. Confirm that KeyDeck runs zero
-   Notepad actions.
-6. Record the anonymized device/action evidence and result in:
-   - `docs/PHASE1_VERIFICATION_STATUS.md`
-   - `docs/MANUAL_TEST_PHASE1.md`
-7. If the check passes, rerun the Release Build and the full test suite before
-   declaring Phase 1 accepted. If it fails, make only the smallest focused fix
-   to device identity/restore behavior and add a regression test.
+1. Capture the current Dashboard and Designer at 100% DPI.
+2. Compare only alignment, spacing, typography, focus visibility, and empty
+   states with the supplied references.
+3. Apply the smallest coherent XAML/resource patch.
+4. Run the UI smoke checks, Release Build, and full tests.
 
 ## Acceptance criteria
 
-- One external-key press produces exactly one bound action.
-- Three equivalent laptop-key presses produce zero bound actions.
-- The result remains correct after an App/Agent restart.
-- No raw typed text or full stable device identifier is written to logs/docs.
-- No Driver, certificate, elevation, system installation, or file outside the
-  repository is used.
+- No functional regression in device selection, capture, or bindings.
+- Layout remains usable at 1560x940 and 100% DPI.
+- Keyboard focus and contrast checks still pass.
+- No new feature, Driver, elevation, system installation, or external write.
 
 ## Explicitly out of scope
 

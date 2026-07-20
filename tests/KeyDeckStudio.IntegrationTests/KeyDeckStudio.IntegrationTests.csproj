@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
     <IsTestProject>true</IsTestProject>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>
@@ -9,9 +10,7 @@
     <PackageReference Include="xunit.v3.mtp-v1" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\KeyDeckStudio.App\KeyDeckStudio.App.csproj"
-                      ReferenceOutputAssembly="false"
-                      Private="false" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.App\KeyDeckStudio.App.csproj" />
     <ProjectReference Include="..\..\src\KeyDeckStudio.Agent\KeyDeckStudio.Agent.csproj"
                       ReferenceOutputAssembly="false"
                       Private="false" />

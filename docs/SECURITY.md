@@ -121,6 +121,13 @@ mismatched request-ID reuse and expiry using only hashed fingerprints. Raw
 network addresses are absent from contracts and diagnostics. Production rate
 limit storage, HTTP middleware and distributed coordination remain absent.
 
+Identity request admission now has one deterministic fail-closed order:
+cancellation, startup readiness, typed contract validation, then atomic replay
+and rate-limit consumption. The combined boundary prevents partial state when
+either protection rejects. Only internal reasons distinguish the stop point;
+transport-safe results remain generic. The test implementation proves blocked,
+invalid, replayed and throttled requests cannot consume downstream state.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

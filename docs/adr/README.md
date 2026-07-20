@@ -22,3 +22,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0016](0016-camera-effects-provider-model.md) | provider/session boundary for camera effects | Accepted for future Camera phases |
 | [0017](0017-snap-camera-kit-web-research.md) | isolated Camera Kit Web research, disabled by default | Research only |
 | [0018](0018-user-generated-content-moderation.md) | moderated, reportable and appealable UGC | Accepted for future public Community phases |
+| [0019](0019-atomic-identity-request-admission.md) | atomic replay and rate-limit admission after fail-closed validation | Accepted for disabled Community Phase A |

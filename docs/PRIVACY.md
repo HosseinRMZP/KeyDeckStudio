@@ -77,6 +77,10 @@ IP or remote-address field, and diagnostic strings redact fingerprints. The
 current thread-safe limiter and replay stores are test-only and exist only for
 one test run.
 
+The disabled admission pipeline adds no collected fields. Its diagnostic result
+contains only an opaque request ID, generic outcome and internal policy stop
+category; it never includes the request fingerprint or derived client-key hash.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

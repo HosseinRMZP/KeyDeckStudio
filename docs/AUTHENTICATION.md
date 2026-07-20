@@ -59,6 +59,14 @@ generic and expose neither account state nor internal client keys. The only
 thread-safe limiter and replay implementations are test-local; no middleware,
 address store, distributed limiter or production persistence exists.
 
+The eighth inert slice adds an internal request-admission pipeline. It checks
+cancellation and startup readiness, validates the typed request, constructs
+replay and per-operation abuse inputs, then performs one combined atomic
+admission. Startup or request rejection performs no admission write; rate-limit
+rejection creates no replay entry; an accepted request consumes both protections
+exactly once. Internal stop reasons are mapped to generic public errors and
+redacted diagnostics. No request handler or executable endpoint is present.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

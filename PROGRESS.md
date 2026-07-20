@@ -85,6 +85,13 @@ Driver is present, and the App and Agent do not require elevation.
   re-executed, and mismatched request-ID reuse fails closed. Only a thread-safe
   test implementations exist; no middleware, raw client address, production
   storage or network behavior was added.
+- Community Phase A now includes an internal fail-closed Identity admission
+  pipeline. Startup and typed request validation run before mutation; replay
+  registration and rate-limit consumption then occur behind one atomic
+  boundary. Tests prove blocked/invalid requests make no admission call,
+  throttling creates no replay entry, replay mismatch consumes nothing again,
+  and every typed operation maps to its independent budget. No handler, route,
+  provider call or production implementation exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -151,15 +158,15 @@ Executed from the repository root on 2026-07-21:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 285 total, 285 passed, 0 failed, 0 skipped; duration
-  65.528 seconds.
+- Test: exit code 0; 295 total, 295 passed, 0 failed, 0 skipped; duration
+  57.994 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the pure Identity request-pipeline coordinator in `NEXT_TASK.md`; all
+with the pure admitted-request completion lifecycle in `NEXT_TASK.md`; all
 future feature flags must remain disabled until their gates pass.
 
 ## Important project files
@@ -191,6 +198,8 @@ future feature flags must remain disabled until their gates pass.
   the App or Agent.
 - `src/KeyDeckStudio.Identity/IdentityAbuseProtection.cs` - pure fixed-window
   abuse policy and replay/idempotency contracts with no production adapter.
+- `src/KeyDeckStudio.Identity/IdentityRequestPipeline.cs` - internal admission
+  ordering and generic public-result mapping with no request execution.
 - `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
   provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.

@@ -90,6 +90,13 @@ snapshot sizes, reject cross-account input, increment security state on
 logout-all, require distinct refresh-token successors, and apply idempotent
 family revocation. No production repository or transaction boundary exists yet.
 
+The Identity repository contract now requires atomic all-or-nothing use-case
+commits and uniqueness for exact issuer/subject links and hashed token records.
+The only implementation is test-local and thread-safe. Concurrency tests prove
+single winners for create/link and refresh rotation; cancellation and injected
+failures prove unchanged snapshots. No database adapter, connection string,
+migration, remote endpoint or production token material was added.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

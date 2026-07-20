@@ -57,6 +57,11 @@ they contain no email-address field and perform no profile merge. Session
 lifecycle policies operate on opaque IDs, UTC lifecycle timestamps and token
 hashes without collecting device fingerprints or activity history.
 
+The repository boundary exposes bounded record snapshots only. Its test-local
+implementation stores data in process memory for the duration of a test and
+does not write an identity database, log credential-derived values or transmit
+identity data.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

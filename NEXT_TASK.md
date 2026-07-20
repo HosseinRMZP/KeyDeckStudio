@@ -2,31 +2,32 @@
 
 ## Objective
 
-Continue Community Phase A with a transactional Identity repository boundary
-and deterministic test-only implementation. Keep it disabled and offline.
+Add a fail-closed Community Phase A configuration and startup gate without
+creating an executable API host. Keep Accounts disabled by default.
 
 ## First scope
 
-- Define bounded repository interfaces for accounts, exact issuer/subject links,
-  authorization-code consumption, sessions and refresh-token families.
-- Define one explicit transaction/use-case boundary for create-or-link,
-  unlink, rotate, logout and logout-all operations.
-- Add a thread-safe in-memory implementation inside tests to prove uniqueness,
-  atomicity, cancellation and rollback behavior under concurrency.
-- Keep `AccountsEnabled` false and preserve the App/Agent dependency graph.
+- Define versioned, non-secret Community/Identity capability configuration with
+  every remote capability false by default.
+- Add a pure startup-readiness evaluator covering repository, signing-key
+  reference, provider registration, HTTPS origin, migration state and account
+  feature flag prerequisites.
+- Return explicit blocked reasons and never accept plaintext secrets or start a
+  listener.
+- Prove Guest Mode and App/Agent startup remain independent of the gate.
 
 ## Acceptance criteria
 
-- Concurrent create/link and refresh operations have deterministic single
-  winners; failed operations do not leave partial state.
-- Stored diagnostics expose no credential or secret-derived value.
-- No executable API, provider call, real token, credential store, database,
-  migration, network operation or account UI exists.
-- Release Build succeeds and all 245+ tests pass.
+- Default and incomplete configurations always evaluate as blocked.
+- Enabling one flag cannot implicitly enable another capability.
+- Configuration diagnostics redact references and contain no secret values.
+- No API host, socket, provider call, credential store, database, migration,
+  network operation or account UI exists.
+- Release Build succeeds and all 252+ tests pass.
 
 ## Explicitly out of scope
 
-- PostgreSQL, EF Core, ASP.NET Core Identity and actual Google/email sign-in.
-- Production token generation, cryptographic signing/hashing or deployment.
+- ASP.NET hosting, PostgreSQL/EF Core/Identity, signing keys and Google setup.
+- Actual login/token issuance, deployment or secret storage.
 - Account UI, uploads, social/media features, Camera Kit, cloud sync, Driver,
   elevation or system installation.

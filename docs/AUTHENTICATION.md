@@ -25,6 +25,14 @@ logout-all increments a monotonic account security version and revokes distinct
 families, and refresh rotation accepts only a fresh hashed successor in the same
 session/family. These remain pure state transitions without persistence.
 
+The fourth inert slice defines `IIdentityWorkflowRepository` as the single
+atomic use-case boundary for create/link, unlink, authorization-code consume,
+refresh rotation, logout, logout-all and family revocation. Its bounded read
+surface covers accounts, exact issuer/subject links, sessions and token
+families. A thread-safe implementation exists only in tests; concurrent tests
+prove unique identity ownership and one refresh-rotation winner, while injected
+failure and cancellation leave no partial account, link or token state.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

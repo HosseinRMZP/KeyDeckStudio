@@ -2,29 +2,33 @@
 
 ## Objective
 
-Complete the remaining Phase 1 Persian/English localization cleanup. Do not add
+Perform a focused Phase 1 release-readiness audit. Do not add an installer,
 profiles, plugins, network AI, exclusive input, or any Phase 2+ behavior.
 
 ## First scope
 
-- Replace hard-coded Dashboard, diagnostics, capture, and status strings with
-  resource-backed Persian/English text.
-- Preserve technical identifiers in left-to-right runs so Persian sentence
-  order remains readable.
-- Keep the current graphite/violet UI and all behavior unchanged.
+- Verify the documented clean Restore, Release Build, Test, and repo-local Run
+  workflow from the existing scripts.
+- Check that generated data and release artifacts stay under the repository and
+  remain excluded from Git.
+- Correct only concrete documentation or packaging-script defects found by the
+  audit; keep runtime behavior unchanged.
 
 ## Procedure
 
-1. Inventory hard-coded user-visible strings in App XAML and `MainViewModel`.
-2. Add only the missing English/Persian resource keys and bind them safely.
-3. Verify Persian direction with embedded technical values.
-4. Run the UI smoke checks, Release Build, and full tests.
+1. Compare `README.md`, `PROGRESS.md`, and launch scripts with the current x64
+   output paths and data-root behavior.
+2. Run the documented workflow in a repository-local verification directory.
+3. Fix only reproducible handoff defects and add focused tests when behavior
+   changes.
+4. Record the exact commands and results.
 
 ## Acceptance criteria
 
-- No functional regression in device selection, capture, or bindings.
-- Persian and English status text is readable and no technical token reorders.
-- Keyboard focus, layout, and contrast checks still pass.
+- A new developer can Restore, Build, Test, and launch from the documented
+  commands without elevation.
+- No generated database, log, profile, or release output is tracked by Git.
+- Existing Phase 1 behavior and all automated tests remain unchanged.
 - No new feature, Driver, elevation, system installation, or external write.
 
 ## Explicitly out of scope

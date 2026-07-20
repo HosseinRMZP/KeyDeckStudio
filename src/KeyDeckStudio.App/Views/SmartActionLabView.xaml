@@ -17,11 +17,11 @@
           <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <StackPanel>
-          <TextBlock Style="{StaticResource SectionLabel}" Text="SMART ACTION LAB // LOCAL SAFE PLANNER" />
-          <TextBlock Margin="0,8,0,0" Text="Describe the outcome. Review it before saving."
+          <TextBlock Style="{StaticResource SectionLabel}" Text="{DynamicResource SmartLabHeading}" />
+          <TextBlock Margin="0,8,0,0" Text="{DynamicResource SmartLabTitle}"
                      FontSize="28" FontWeight="SemiBold" />
           <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
-                     Text="The offline planner recognizes supported Persian or English requests. Prompts stay local; generated code and arbitrary shell commands are never created or executed." />
+                     Text="{DynamicResource SmartLabDescription}" />
         </StackPanel>
 
         <Border Grid.Row="1" Margin="0,22,0,0" Padding="12,8" CornerRadius="2"
@@ -36,14 +36,14 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
           </Grid.RowDefinitions>
-          <TextBlock Text="WHAT SHOULD HAPPEN?" FontWeight="Bold" FontSize="12" />
+          <TextBlock Text="{DynamicResource SmartPromptLabel}" FontWeight="Bold" FontSize="12" />
           <TextBox Grid.Row="1" Margin="0,8,0,0" Padding="14" AcceptsReturn="True" MaxLength="2000"
                    TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                    Text="{Binding SmartActionPrompt, UpdateSourceTrigger=PropertyChanged}"
-                   ToolTip="Examples: نوت پد را باز کن · یک صدا پخش کن · بنویس: سلام دنیا"
-                   AutomationProperties.Name="Natural language action request" />
+                   ToolTip="{DynamicResource SmartPromptTooltip}"
+                   AutomationProperties.Name="{DynamicResource SmartPromptAutomationName}" />
           <Button Grid.Row="2" Margin="0,12,0,0" HorizontalAlignment="Left"
-                  Style="{StaticResource PrimaryButton}" Content="DESIGN SAFE ACTION"
+                  Style="{StaticResource PrimaryButton}" Content="{DynamicResource DesignSafeAction}"
                   Command="{Binding GenerateSmartActionCommand}" />
 
           <Border Grid.Row="3" Margin="0,18,0,0" Padding="20" CornerRadius="2"
@@ -55,7 +55,7 @@
                 <RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
               <DockPanel>
-                <TextBlock Text="PROPOSAL" Style="{StaticResource SectionLabel}" />
+                <TextBlock Text="{DynamicResource ProposalLabel}" Style="{StaticResource SectionLabel}" />
                 <Border DockPanel.Dock="Right" Padding="9,4" Background="{StaticResource AccentDarkBrush}"
                         BorderBrush="{StaticResource AccentBrush}" BorderThickness="1">
                   <TextBlock Text="{Binding SmartProposalStatus}" FontSize="10" FontWeight="Bold" />
@@ -70,10 +70,10 @@
         </Grid>
 
         <StackPanel Grid.Row="3" Margin="0,18,0,0" Orientation="Horizontal">
-          <Button Style="{StaticResource PrimaryButton}" Content="ADD TO SELECTED KEY"
+          <Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource AddToSelectedKey}"
                   Command="{Binding ApplySmartProposalCommand}" />
           <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}"
-                     Text="File-based actions open a safe picker before anything is saved." />
+                     Text="{DynamicResource SafePickerHelp}" />
         </StackPanel>
       </Grid>
     </Border>
@@ -81,30 +81,30 @@
     <StackPanel Grid.Column="2">
       <Border Style="{StaticResource CardBorder}" Padding="20">
         <StackPanel>
-          <TextBlock Style="{StaticResource SectionLabel}" Text="ACTION LIBRARY" />
-          <TextBlock Margin="0,8,0,16" Text="Capabilities" FontSize="22" FontWeight="SemiBold" />
+          <TextBlock Style="{StaticResource SectionLabel}" Text="{DynamicResource ActionLibraryLabel}" />
+          <TextBlock Margin="0,8,0,16" Text="{DynamicResource CapabilitiesLabel}" FontSize="22" FontWeight="SemiBold" />
           <Border Padding="14" Background="{StaticResource AccentDarkBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1">
             <StackPanel>
-              <TextBlock Text="OPEN NOTEPAD" FontWeight="Bold" />
-              <TextBlock Margin="0,4,0,0" Text="Available now · approved executable" Foreground="{StaticResource MutedTextBrush}" />
+              <TextBlock Text="{DynamicResource OpenNotepadCapability}" FontWeight="Bold" />
+              <TextBlock Margin="0,4,0,0" Text="{DynamicResource OpenNotepadCapabilityHelp}" Foreground="{StaticResource MutedTextBrush}" />
             </StackPanel>
           </Border>
           <Border Margin="0,10,0,0" Padding="14" Background="#0A0C11" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
             <StackPanel>
-              <TextBlock Text="OPEN APPLICATION" FontWeight="Bold" />
-              <TextBlock Margin="0,4,0,0" Text="Available now · approved app picker" Foreground="{StaticResource CyanBrush}" />
+              <TextBlock Text="{DynamicResource OpenApplicationCapability}" FontWeight="Bold" />
+              <TextBlock Margin="0,4,0,0" Text="{DynamicResource OpenApplicationCapabilityHelp}" Foreground="{StaticResource CyanBrush}" />
             </StackPanel>
           </Border>
           <Border Margin="0,10,0,0" Padding="14" Background="#0A0C11" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
             <StackPanel>
-              <TextBlock Text="PLAY AUDIO / VOICE" FontWeight="Bold" />
-              <TextBlock Margin="0,4,0,0" Text="Available now · bounded local audio" Foreground="{StaticResource CyanBrush}" />
+              <TextBlock Text="{DynamicResource PlayAudioCapability}" FontWeight="Bold" />
+              <TextBlock Margin="0,4,0,0" Text="{DynamicResource PlayAudioCapabilityHelp}" Foreground="{StaticResource CyanBrush}" />
             </StackPanel>
           </Border>
           <Border Margin="0,10,0,0" Padding="14" Background="#0A0C11" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
             <StackPanel>
-              <TextBlock Text="INSERT TEXT" FontWeight="Bold" />
-              <TextBlock Margin="0,4,0,0" Text="Available now · explicit text only" Foreground="{StaticResource CyanBrush}" />
+              <TextBlock Text="{DynamicResource InsertTextCapability}" FontWeight="Bold" />
+              <TextBlock Margin="0,4,0,0" Text="{DynamicResource InsertTextCapabilityHelp}" Foreground="{StaticResource CyanBrush}" />
             </StackPanel>
           </Border>
         </StackPanel>
@@ -112,10 +112,10 @@
 
       <Border Margin="0,14,0,0" Style="{StaticResource CardBorder}" Padding="20">
         <StackPanel>
-          <TextBlock Style="{StaticResource SectionLabel}" Text="SECURITY MODE" />
-          <TextBlock Margin="0,9,0,0" Text="OFFLINE · NO GENERATED CODE EXECUTION" FontWeight="Bold" />
+          <TextBlock Style="{StaticResource SectionLabel}" Text="{DynamicResource SecurityModeLabel}" />
+          <TextBlock Margin="0,9,0,0" Text="{DynamicResource OfflineSafetyLabel}" FontWeight="Bold" />
           <TextBlock Margin="0,7,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
-                     Text="The assistant returns a typed action proposal. The Agent executes only allowlisted action handlers after the user confirms the target key." />
+                     Text="{DynamicResource OfflineSafetyHelp}" />
         </StackPanel>
       </Border>
     </StackPanel>

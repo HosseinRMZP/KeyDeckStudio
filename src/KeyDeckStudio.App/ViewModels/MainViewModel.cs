@@ -296,7 +296,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string SelectedDeviceDetail => selectedDevice?.Detail ?? "Select one physical keyboard.";
+    public string SelectedDeviceDetail => selectedDevice?.Detail ??
+        L("Select one physical keyboard.", "یک کیبورد فیزیکی را انتخاب کنید.");
 
     public bool ShowAuxiliaryDevices
     {
@@ -520,8 +521,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             {
                 smartProposal = null;
                 SmartProposalStatus = string.IsNullOrWhiteSpace(value)
-                    ? "WAITING FOR REQUEST"
-                    : "REQUEST CHANGED · DESIGN AGAIN";
+                    ? L("WAITING FOR REQUEST", "در انتظار درخواست")
+                    : L("REQUEST CHANGED · DESIGN AGAIN", "درخواست تغییر کرد · دوباره طراحی کنید");
                 generateSmartActionCommand.RaiseCanExecuteChanged();
                 applySmartProposalCommand.RaiseCanExecuteChanged();
             }
@@ -547,8 +548,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public string SmartSelectedKeyText => SelectedKeyboardKey is null
-        ? "NO KEY SELECTED · choose a key in Key Mapper first"
-        : $"TARGET · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}";
+        ? L("NO KEY SELECTED · choose a key in Key Mapper first", "کلیدی انتخاب نشده · ابتدا یک کلید را در طراح انتخاب کنید")
+        : L(
+            $"TARGET · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}",
+            $"کلید مقصد · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}");
 
     public async Task InitializeAsync()
     {
@@ -629,7 +632,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             SetAgentAvailability(isAvailable: false);
             if (!lifetimeCancellation.IsCancellationRequested)
             {
-                RecentErrorText = "Cannot reach the local Agent.";
+                RecentErrorText = L("Cannot reach the local Agent.", "ارتباط با Agent محلی برقرار نشد.");
             }
 
             return false;
@@ -657,7 +660,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         catch (Exception exception) when (
             exception is IOException or TimeoutException or OperationCanceledException or InvalidDataException or JsonException)
         {
-            RecentErrorText = "The keyboard selection could not be sent to the Agent.";
+            RecentErrorText = L(
+                "The keyboard selection could not be sent to the Agent.",
+                "انتخاب کیبورد برای Agent ارسال نشد.");
         }
     }
 
@@ -714,7 +719,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             if (!lifetimeCancellation.IsCancellationRequested)
             {
                 SetAgentAvailability(isAvailable: false);
-                RecentErrorText = "The local Agent request could not be completed.";
+                RecentErrorText = L(
+                    "The local Agent request could not be completed.",
+                    "درخواست Agent محلی کامل نشد.");
             }
 
             return false;
@@ -747,6 +754,37 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         FooterText = isPersian
             ? "ورودی مجزای غیرانحصاری · بدون Driver · بدون دسترسی Administrator"
             : "Per-device non-exclusive input · no driver · no administrator access";
+        if (snapshot is not null)
+        {
+            ApplySnapshot(snapshot);
+        }
+        else
+        {
+            AgentConnectionText = L("Agent connecting…", "در حال اتصال به Agent…");
+            InputStatusText = L("Waiting", "در انتظار");
+            CurrentModeText = L("Unknown", "نامشخص");
+            CaptureSummary = L("No key captured.", "هنوز کلیدی دریافت نشده است.");
+            DiagnosticDeviceText = L("None", "هیچ‌کدام");
+            LastKeyText = L("None", "هیچ‌کدام");
+            LastActionText = L("None", "هیچ‌کدام");
+            RecentErrorText = L("None", "هیچ‌کدام");
+        }
+
+        DeviceIdentificationText = isIdentifyingDevice
+            ? L(
+                "Listening for any keyboard · press one key within 15 seconds.",
+                "در حال شناسایی کیبورد · تا ۱۵ ثانیه یک کلید را فشار دهید.")
+            : L(
+                "Press identify, then press one key on the keyboard you want to use.",
+                "شناسایی را بزنید، سپس روی کیبورد موردنظر یک کلید فشار دهید.");
+        if (string.IsNullOrWhiteSpace(SmartActionPrompt))
+        {
+            SmartProposalTitle = L("No action designed yet", "هنوز عملیاتی طراحی نشده است");
+            SmartProposalDetail = L(
+                "Describe the result you want. The planner creates a safe action proposal without showing or executing generated code.",
+                "نتیجهٔ موردنظر را توضیح دهید؛ طراح بدون نمایش یا اجرای کد تولیدشده، یک پیشنهاد امن می‌سازد.");
+            SmartProposalStatus = L("WAITING FOR REQUEST", "در انتظار درخواست");
+        }
         OnPropertyChanged(nameof(SelectedKeyTitle));
         OnPropertyChanged(nameof(SelectedKeyIdentity));
         OnPropertyChanged(nameof(SelectedKeyBindingText));
@@ -754,6 +792,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SequenceStatusText));
         OnPropertyChanged(nameof(CaptureCountdownText));
         OnPropertyChanged(nameof(DesignerStatusText));
+        OnPropertyChanged(nameof(SmartSelectedKeyText));
         return Task.CompletedTask;
     }
 
@@ -761,7 +800,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (!response.IsSuccess || response.Snapshot is null)
         {
-            RecentErrorText = response.ErrorMessage ?? "The Agent rejected the request.";
+            RecentErrorText = response.ErrorMessage ??
+                L("The Agent rejected the request.", "Agent درخواست را نپذیرفت.");
             return;
         }
 
@@ -772,8 +812,16 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         snapshot = next;
         SetAgentAvailability(isAvailable: true);
-        InputStatusText = next.Diagnostics.InputRegistered ? "Registered" : "Not registered";
-        CurrentModeText = next.Mode.ToString();
+        InputStatusText = next.Diagnostics.InputRegistered
+            ? L("Registered", "ثبت‌شده")
+            : L("Not registered", "ثبت‌نشده");
+        CurrentModeText = next.Mode switch
+        {
+            GlobalOperatingModeDto.Enabled => L("Enabled", "فعال"),
+            GlobalOperatingModeDto.Paused => L("Paused", "مکث"),
+            GlobalOperatingModeDto.Disabled => L("Disabled", "غیرفعال"),
+            _ => L("Unknown", "نامشخص"),
+        };
 
         RefreshVisibleDevices(next);
         OnPropertyChanged(nameof(SelectedDevice));
@@ -796,18 +844,25 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         CaptureSummary = next.IsCaptureActive
-            ? "Listening… press Numpad 1 on the selected keyboard."
+            ? L(
+                "Listening… press Numpad 1 on the selected keyboard.",
+                "در حال دریافت… روی کیبورد انتخاب‌شده Numpad 1 را فشار دهید.")
             : next.CapturedKey is { } captured
                 ? FormatKey(captured)
-                : "No key captured.";
-        DiagnosticDeviceText = selectedDevice?.DisplayText ?? "None";
-        LastKeyText = next.Diagnostics.LastKeyEvent is { } lastKey ? FormatKey(lastKey) : "None";
-        QueueText = $"{next.Diagnostics.QueueLength} input · {next.Diagnostics.ActionQueueLength} actions · " +
-                    $"{next.Diagnostics.DroppedInputEvents + next.Diagnostics.DroppedActions} dropped";
+                : L("No key captured.", "هنوز کلیدی دریافت نشده است.");
+        DiagnosticDeviceText = selectedDevice?.DisplayText ?? L("None", "هیچ‌کدام");
+        LastKeyText = next.Diagnostics.LastKeyEvent is { } lastKey
+            ? FormatKey(lastKey)
+            : L("None", "هیچ‌کدام");
+        QueueText = isPersian
+            ? $"{next.Diagnostics.QueueLength} ورودی · {next.Diagnostics.ActionQueueLength} عملیات · " +
+              $"{next.Diagnostics.DroppedInputEvents + next.Diagnostics.DroppedActions} حذف‌شده"
+            : $"{next.Diagnostics.QueueLength} input · {next.Diagnostics.ActionQueueLength} actions · " +
+              $"{next.Diagnostics.DroppedInputEvents + next.Diagnostics.DroppedActions} dropped";
         LastActionText = next.Diagnostics.LastActionResult is { } result
             ? $"{result.Status}: {result.Message}"
-            : "None";
-        RecentErrorText = next.Diagnostics.RecentError ?? "None";
+            : L("None", "هیچ‌کدام");
+        RecentErrorText = next.Diagnostics.RecentError ?? L("None", "هیچ‌کدام");
         ApplyDeviceIdentification(next);
         startCaptureCommand.RaiseCanExecuteChanged();
         identifyDeviceCommand.RaiseCanExecuteChanged();
@@ -822,7 +877,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private void SetAgentAvailability(bool isAvailable)
     {
         IsAgentAvailable = isAvailable;
-        AgentConnectionText = isAvailable ? "Agent connected" : "Agent unavailable";
+        AgentConnectionText = isAvailable
+            ? L("Agent connected", "Agent متصل است")
+            : L("Agent unavailable", "Agent در دسترس نیست");
         if (lastAgentAvailability == isAvailable)
         {
             return;
@@ -944,8 +1001,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose an application for the selected key",
-            Filter = "Applications (*.exe)|*.exe",
+            Title = L("Choose an application for the selected key", "انتخاب برنامه برای کلید انتخاب‌شده"),
+            Filter = L("Applications (*.exe)|*.exe", "برنامه‌ها (*.exe)|*.exe"),
             CheckFileExists = true,
             CheckPathExists = true,
             Multiselect = false,
@@ -963,8 +1020,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose an audio file for the selected key",
-            Filter = "Audio files (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma",
+            Title = L("Choose an audio file for the selected key", "انتخاب فایل صوتی برای کلید انتخاب‌شده"),
+            Filter = L(
+                "Audio files (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma",
+                "فایل‌های صوتی (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma"),
             CheckFileExists = true,
             CheckPathExists = true,
             Multiselect = false,
@@ -1041,8 +1100,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose an application sequence step",
-            Filter = "Applications (*.exe)|*.exe",
+            Title = L("Choose an application sequence step", "انتخاب برنامه برای مرحلهٔ توالی"),
+            Filter = L("Applications (*.exe)|*.exe", "برنامه‌ها (*.exe)|*.exe"),
             CheckFileExists = true,
             CheckPathExists = true,
             Multiselect = false,
@@ -1060,8 +1119,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose an audio sequence step",
-            Filter = "Audio files (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma",
+            Title = L("Choose an audio sequence step", "انتخاب صدا برای مرحلهٔ توالی"),
+            Filter = L(
+                "Audio files (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma",
+                "فایل‌های صوتی (*.wav;*.mp3;*.wma)|*.wav;*.mp3;*.wma"),
             CheckFileExists = true,
             CheckPathExists = true,
             Multiselect = false,
@@ -1210,24 +1271,26 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         deleteVisualBindingCommand.RaiseCanExecuteChanged();
     }
 
-    private static string FormatBindingAction(BindingDto binding) =>
+    private string FormatBindingAction(BindingDto binding) =>
         binding.ActionKind switch
         {
             BindingActionKindDto.Notepad => "Notepad",
             BindingActionKindDto.Application =>
                 Path.GetFileNameWithoutExtension(binding.ExecutablePath) is { Length: > 0 } applicationName
                     ? applicationName
-                    : "selected application",
+                    : L("selected application", "برنامهٔ انتخاب‌شده"),
             BindingActionKindDto.Audio =>
                 Path.GetFileName(binding.AudioFilePath) is { Length: > 0 } audioName
-                    ? $"Play {audioName}"
-                    : "selected audio",
-            BindingActionKindDto.Text => "Insert approved text",
-            BindingActionKindDto.Sequence => $"Sequence · {binding.SequenceActions?.Count ?? 0} actions",
-            _ => "unsupported action",
+                    ? L($"Play {audioName}", $"پخش {Technical(audioName)}")
+                    : L("selected audio", "صدای انتخاب‌شده"),
+            BindingActionKindDto.Text => L("Insert approved text", "درج متن تأییدشده"),
+            BindingActionKindDto.Sequence => L(
+                $"Sequence · {binding.SequenceActions?.Count ?? 0} actions",
+                $"توالی · {binding.SequenceActions?.Count ?? 0} عملیات"),
+            _ => L("unsupported action", "عملیات پشتیبانی‌نشده"),
         };
 
-    private static string? FormatKeycapAction(BindingDto[] bindings)
+    private string? FormatKeycapAction(BindingDto[] bindings)
     {
         if (bindings.Length == 0)
         {
@@ -1236,7 +1299,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
         if (bindings.Length > 1)
         {
-            return $"{bindings.Length} bindings";
+            return L($"{bindings.Length} bindings", $"{bindings.Length} اتصال");
         }
 
         return bindings[0].ActionKind switch
@@ -1245,11 +1308,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             BindingActionKindDto.Application =>
                 Path.GetFileNameWithoutExtension(bindings[0].ExecutablePath) is { Length: > 0 } applicationName
                     ? applicationName
-                    : "Application",
-            BindingActionKindDto.Audio => "Audio",
-            BindingActionKindDto.Text => "Text",
-            BindingActionKindDto.Sequence => "Sequence",
-            _ => "Unsupported",
+                    : L("Application", "برنامه"),
+            BindingActionKindDto.Audio => L("Audio", "صدا"),
+            BindingActionKindDto.Text => L("Text", "متن"),
+            BindingActionKindDto.Sequence => L("Sequence", "توالی"),
+            _ => L("Unsupported", "پشتیبانی‌نشده"),
         };
     }
 
@@ -1285,38 +1348,53 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             (SmartProposalTitle, SmartProposalDetail) = proposal.Kind switch
             {
                 SmartActionProposalKind.Notepad =>
-                    ("Open Notepad", "Built-in approved action · no arguments and no generated command."),
+                    (L("Open Notepad", "باز کردن Notepad"),
+                     L("Built-in approved action · no arguments and no generated command.",
+                       "عملیات داخلی تأییدشده · بدون آرگومان و بدون فرمان تولیدشده.")),
                 SmartActionProposalKind.Application =>
-                    ("Open an approved application", "Confirmation opens the local application picker. The selected executable is validated before saving."),
+                    (L("Open an approved application", "باز کردن برنامهٔ تأییدشده"),
+                     L("Confirmation opens the local application picker. The selected executable is validated before saving.",
+                       "پس از تأیید، انتخاب‌گر محلی باز می‌شود و فایل اجرایی پیش از ذخیره اعتبارسنجی می‌شود.")),
                 SmartActionProposalKind.Audio =>
-                    ("Play an approved audio file", "Confirmation opens the bounded local audio picker for WAV, MP3, or WMA files."),
+                    (L("Play an approved audio file", "پخش فایل صوتی تأییدشده"),
+                     L("Confirmation opens the bounded local audio picker for WAV, MP3, or WMA files.",
+                       "پس از تأیید، انتخاب‌گر محدود فایل‌های WAV، MP3 یا WMA باز می‌شود.")),
                 SmartActionProposalKind.Text =>
-                    ("Insert explicit text", $"Reviewed text preview: {proposal.TextValue}"),
+                    (L("Insert explicit text", "درج متن صریح"),
+                     L($"Reviewed text preview: {proposal.TextValue}", $"پیش‌نمایش متن بررسی‌شده: {proposal.TextValue}")),
                 _ => throw new InvalidOperationException("The local planner returned an unsupported proposal."),
             };
-            SmartProposalStatus = "READY TO ADD";
+            SmartProposalStatus = L("READY TO ADD", "آمادهٔ افزودن");
         }
         else
         {
             SmartProposalTitle = result.Status switch
             {
-                SmartActionParseStatus.TextValueRequired => "Explicit text required",
-                SmartActionParseStatus.InvalidTextValue => "Text is outside the safe boundary",
-                SmartActionParseStatus.PromptTooLong => "Request is too long",
-                _ => "More detail required",
+                SmartActionParseStatus.TextValueRequired => L("Explicit text required", "متن دقیق لازم است"),
+                SmartActionParseStatus.InvalidTextValue => L("Text is outside the safe boundary", "متن خارج از محدودهٔ امن است"),
+                SmartActionParseStatus.PromptTooLong => L("Request is too long", "درخواست بیش‌ازحد طولانی است"),
+                _ => L("More detail required", "جزئیات بیشتری لازم است"),
             };
             SmartProposalDetail = result.Status switch
             {
                 SmartActionParseStatus.TextValueRequired =>
-                    "Put the exact text after a colon or inside quotation marks. Example: بنویس: سلام دنیا",
+                    L(
+                        "Put the exact text after a colon or inside quotation marks. Example: بنویس: سلام دنیا",
+                        "متن دقیق را پس از دونقطه یا داخل گیومه قرار دهید؛ نمونه: بنویس: سلام دنیا"),
                 SmartActionParseStatus.InvalidTextValue =>
-                    "Use one non-empty line with at most 500 characters and no control characters.",
+                    L(
+                        "Use one non-empty line with at most 500 characters and no control characters.",
+                        "یک خط غیرخالی با حداکثر ۵۰۰ نویسه و بدون نویسهٔ کنترلی وارد کنید."),
                 SmartActionParseStatus.PromptTooLong =>
-                    $"Keep the request under {DeterministicSmartActionParser.MaximumPromptLength} characters.",
+                    L(
+                        $"Keep the request under {DeterministicSmartActionParser.MaximumPromptLength} characters.",
+                        $"درخواست باید کمتر از {DeterministicSmartActionParser.MaximumPromptLength} نویسه باشد."),
                 _ =>
-                    "Describe one supported result: open Notepad, choose an application, play audio, or insert explicit text.",
+                    L(
+                        "Describe one supported result: open Notepad, choose an application, play audio, or insert explicit text.",
+                        "یک نتیجهٔ پشتیبانی‌شده را توضیح دهید: بازکردن Notepad، انتخاب برنامه، پخش صدا یا درج متن صریح."),
             };
-            SmartProposalStatus = "SAFE HOLD";
+            SmartProposalStatus = L("SAFE HOLD", "توقف امن");
         }
 
         applySmartProposalCommand.RaiseCanExecuteChanged();
@@ -1340,12 +1418,16 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         if (saved)
         {
             smartProposal = null;
-            SmartProposalStatus = "ADDED TO SELECTED KEY";
-            SmartProposalDetail = "The reviewed action is attached to the selected physical key.";
+            SmartProposalStatus = L("ADDED TO SELECTED KEY", "به کلید انتخاب‌شده افزوده شد");
+            SmartProposalDetail = L(
+                "The reviewed action is attached to the selected physical key.",
+                "عملیات بررسی‌شده به کلید فیزیکی انتخاب‌شده متصل شد.");
         }
         else
         {
-            SmartProposalStatus = "NOT ADDED · REVIEW OR SELECTION CANCELED";
+            SmartProposalStatus = L(
+                "NOT ADDED · REVIEW OR SELECTION CANCELED",
+                "افزوده نشد · بررسی یا انتخاب لغو شد");
         }
 
         applySmartProposalCommand.RaiseCanExecuteChanged();
@@ -1442,7 +1524,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         identifyAfterKeyDownSequence = snapshot.Diagnostics.LastNonRepeatKeyDownSequence;
         identifyExpiresAt = DateTimeOffset.UtcNow.AddSeconds(15);
         isIdentifyingDevice = true;
-        DeviceIdentificationText = "Listening for any keyboard · press one key within 15 seconds.";
+        DeviceIdentificationText = L(
+            "Listening for any keyboard · press one key within 15 seconds.",
+            "در حال شناسایی کیبورد · تا ۱۵ ثانیه یک کلید را فشار دهید.");
     }
 
     private void ApplyDeviceIdentification(AgentSnapshotDto next)
@@ -1458,7 +1542,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             isIdentifyingDevice = false;
             if (Devices.FirstOrDefault(device => device.Id == keyDown.DeviceId) is { } identified)
             {
-                DeviceIdentificationText = $"Identified and selected: {identified.DisplayText}";
+                DeviceIdentificationText = L(
+                    $"Identified and selected: {identified.DisplayText}",
+                    $"شناسایی و انتخاب شد: {Technical(identified.DisplayText)}");
                 if (!string.Equals(next.SelectedDeviceId, identified.Id, StringComparison.Ordinal))
                 {
                     _ = SelectDeviceAsync(identified);
@@ -1466,7 +1552,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             }
             else
             {
-                DeviceIdentificationText = "The input was seen, but its keyboard is no longer connected.";
+                DeviceIdentificationText = L(
+                    "The input was seen, but its keyboard is no longer connected.",
+                    "ورودی دیده شد، اما کیبورد آن دیگر متصل نیست.");
             }
 
             return;
@@ -1475,7 +1563,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         if (DateTimeOffset.UtcNow >= identifyExpiresAt)
         {
             isIdentifyingDevice = false;
-            DeviceIdentificationText = "No key was detected. Start identification and try again.";
+            DeviceIdentificationText = L(
+                "No key was detected. Start identification and try again.",
+                "کلیدی تشخیص داده نشد؛ شناسایی را دوباره شروع کنید.");
         }
     }
 
@@ -1507,9 +1597,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         });
     }
 
-    private static string FormatKey(NormalizedKeyEventDto keyEvent) =>
+    private static string FormatKey(NormalizedKeyEventDto keyEvent) => Technical(
         $"Device {ShortId(keyEvent.DeviceId)} · scan 0x{keyEvent.ScanCode:X2} · " +
-        $"VK 0x{keyEvent.VirtualKey:X2} · extended {keyEvent.IsExtended} · {keyEvent.Transition}";
+        $"VK 0x{keyEvent.VirtualKey:X2} · extended {keyEvent.IsExtended} · {keyEvent.Transition}");
+
+    private string L(string english, string persian) => isPersian ? persian : english;
+
+    private static string Technical(string value) => $"\u2066{value}\u2069";
 
     private static string ShortId(string value) => value.Length <= 12 ? value : value[..12] + "…";
 

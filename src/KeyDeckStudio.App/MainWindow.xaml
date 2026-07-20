@@ -232,15 +232,15 @@
           <TextBlock Margin="0,3,0,14" Text="{Binding AgentConnectionText}" />
           <TextBlock Text="{DynamicResource InputStatus}" Foreground="{StaticResource MutedTextBrush}" />
           <TextBlock Margin="0,3,0,14" Text="{Binding InputStatusText}" />
-          <TextBlock Text="Selected device" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Text="{DynamicResource SelectedDeviceDiagnostic}" Foreground="{StaticResource MutedTextBrush}" />
           <TextBlock Margin="0,3,0,14" Text="{Binding DiagnosticDeviceText}" TextWrapping="Wrap" />
-          <TextBlock Text="Last normalized key" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Text="{DynamicResource LastNormalizedKeyDiagnostic}" Foreground="{StaticResource MutedTextBrush}" />
           <TextBlock Margin="0,3,0,14" Text="{Binding LastKeyText}" TextWrapping="Wrap" />
-          <TextBlock Text="Queue" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Text="{DynamicResource QueueDiagnostic}" Foreground="{StaticResource MutedTextBrush}" />
           <TextBlock Margin="0,3,0,14" Text="{Binding QueueText}" />
-          <TextBlock Text="Last action" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Text="{DynamicResource LastActionDiagnostic}" Foreground="{StaticResource MutedTextBrush}" />
           <TextBlock Margin="0,3,0,14" Text="{Binding LastActionText}" TextWrapping="Wrap" />
-          <TextBlock Text="Recent error" Foreground="{StaticResource MutedTextBrush}" />
+          <TextBlock Text="{DynamicResource RecentErrorDiagnostic}" Foreground="{StaticResource MutedTextBrush}" />
           <TextBlock Margin="0,3,0,0" Text="{Binding RecentErrorText}" Foreground="{StaticResource DangerBrush}"
                      TextWrapping="Wrap" />
         </StackPanel>

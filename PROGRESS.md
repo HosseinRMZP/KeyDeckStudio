@@ -43,11 +43,16 @@ Driver is present, and the App and Agent do not require elevation.
 - The focused Phase 1 UI-polish pass improved card depth, typography, live
   connection-state colors, empty device/binding states, destructive-action
   styling, and Designer overflow without changing behavior.
+- Phase 1 Persian/English localization now covers Dashboard diagnostics,
+  capture/status text, device identification, binding/action labels, and the
+  Smart Action Lab. Technical identifiers are isolated as left-to-right runs
+  inside Persian text, and both Dashboard and Smart Action Lab were visually
+  checked in RTL mode.
 
 ## Incomplete or intentionally deferred
 
-- Final visual polish, complete localization, richer profiles/layers, plugins,
-  network AI, and other Phase 2+ features are intentionally deferred.
+- Final visual polish, richer profiles/layers, plugins, network AI, and other
+  Phase 2+ features are intentionally deferred.
 
 ## Remaining limitations and known issues
 
@@ -81,12 +86,12 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
   the temporary WPF build project); no
   compiler/analyzer warnings were reported.
 - Test: exit code 0; 205 total, 205 passed, 0 failed, 0 skipped; duration
-  48.175 seconds.
+  52.217 seconds.
 
 ## Continue exactly from here
 
 Phase 1 is accepted. Do not begin Phase 2+ without explicit scope approval. The
-next safe task is the focused localization cleanup described in `NEXT_TASK.md`.
+next safe task is the release-readiness audit described in `NEXT_TASK.md`.
 
 ## Important project files
 

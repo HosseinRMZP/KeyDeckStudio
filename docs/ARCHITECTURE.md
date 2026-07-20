@@ -32,6 +32,19 @@ Both processes run unelevated in the interactive user's session. The Agent is no
 
 Later projects such as OBS, Overlay, Packaging, and Community API remain out of Phase 1. Core depends on nothing platform-specific; Application depends on Core; adapters depend inward; composition roots select adapters.
 
+Future logical boundaries are `KeyDeckStudio.Identity`, `.Community`, `.Media`,
+`.CameraEffects`, `.Moderation`, `.Storage`, and `.BackgroundJobs`, with separate
+`KeyDeckStudio.Community.Api` and `KeyDeckStudio.Media.Worker` deployables. They
+are documented boundaries only and are not added to the solution in this
+revision. Community services never run inside the input callback, Agent, or WPF
+UI process.
+
+The Core future-contract namespace distinguishes `AutomationProfile` from
+`CreatorProfile`, defines stable media/collection states and records all future
+feature defaults as disabled. The Application camera interfaces are inert
+provider seams; no provider is registered. These additive contracts do not
+change current persistence or App-Agent wire formats.
+
 ## Input pipeline
 
 ```text
@@ -120,3 +133,23 @@ Relative override paths are rejected before any directory is created; absolute o
 ## Observability and failure behavior
 
 Structured JSON logs have bounded rolling retention and stable event IDs. Release logging does not trace every key. Normal logs exclude device paths, typed text, and raw key history, and common secret-bearing values are redacted. Diagnostics expose current/last state rather than an event stream. Malformed IPC and invalid persisted binding rows are rejected with a bounded error while the Agent request/input loops remain alive.
+
+## Future cloud and media topology
+
+```text
+Desktop public client -> HTTPS Community API -> PostgreSQL metadata
+                                  |           -> Identity/session store
+                                  +-> signed URL -> quarantine object storage
+                                                       |
+                                                Media Worker
+                                         scan/decode/transcode/moderate
+                                                       |
+                                             approved object delivery
+```
+
+Desktop authentication uses the system browser and a one-time Backend code with
+PKCE. The Backend, not Google or the Desktop, owns KeyDeck sessions. Media bytes
+bypass PostgreSQL and cannot become public until quarantine processing and
+moderation succeed. Cloud sync converts machine-local targets into unresolved,
+disabled references. Detailed boundaries live in the new Community documents
+and ADRs 0012-0018.

@@ -1,0 +1,72 @@
+# Media and upload pipeline
+
+## Status and storage boundary
+
+Future Community Phase B design only. `UploadsEnabled` is false. File bytes never
+enter PostgreSQL; it stores validated metadata and randomized object keys.
+Original, quarantine, processed, preview, thumbnail and waveform objects live in
+separate S3-compatible storage prefixes/buckets with least-privilege service
+identities and lifecycle rules.
+
+## Media contract
+
+`MediaAsset` schema version 1 contains ID, OwnerID, Type, Title, Description,
+bounded Tags/Category, Visibility, ModerationStatus, CopyrightStatus,
+LicenseType, SourceDeclaration, Duration, Width, Height, detected MimeType,
+original/processed sizes, SHA-256 ContentHash, Preview/Thumbnail/Waveform asset
+IDs, projected Download/Use/Like/Save/Report counts, and Created/Updated/
+Published UTC timestamps. Derived assets link to their source and processing
+version. Object keys and internal scan data are not public URLs.
+
+## Upload state machine
+
+```text
+Requested -> Uploading -> Quarantined -> Scanning -> Processing
+          -> PendingModeration -> Approved -> Published
+                         \-> Rejected | Quarantined | Removed
+```
+
+1. Authenticated client requests a bounded upload session with declared type,
+   size and digest intent.
+2. API enforces account/storage/daily quotas and returns a short-lived signed
+   URL limited to one randomized quarantine object.
+3. Object completion is verified server-to-server; client claims are not trust.
+4. Worker checks size, extension allow-list, signature/magic bytes, detected
+   MIME, forbidden active content and malware-scanner result.
+5. A sandboxed/bounded decoder extracts metadata and validates duration,
+   dimensions, stream count and decode viability.
+6. FFmpeg or an equivalent isolated worker transcodes only approved profiles;
+   it emits thumbnail/waveform/preview assets and content hashes.
+7. Policy/moderation decides publication. Only processed approved objects move
+   to the serving boundary; quarantine objects are never publicly addressable.
+
+Every transition is conditional/idempotent and audited. Jobs have time, CPU,
+memory, output-size and retry limits; poison jobs move to operator review.
+Signed download URLs are short-lived, scoped and generated only after
+authorization/moderation checks.
+
+## Initial format policy
+
+Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video
+profiles with explicit maximum size/duration. Validate extension, MIME and magic
+bytes independently. Reject executables, archives, HTML, SVG, scripts, macros,
+polyglots and unexpected extra streams. Randomize names and never execute or
+serve user filenames as paths.
+
+Sound processing may provide preview, waveform, normalization, bounded trim and
+fade parameters while retaining the original for authorized reprocessing.
+Video processing generates safe thumbnails/previews and records loop, mute,
+volume, fit/aspect, overlay position and monitor/OBS intent as declarative
+metadata—not executable commands.
+
+## Sounds and video product behavior
+
+Sounds support preview, waveform, category/tags, favorite/save, local or OBS
+playback intent, approved output-device selection, offline download, report,
+share and reviewed assign-to-key. Initial categories: Funny, Gaming, Reaction,
+Alert, Transition, Voice, Meme, Horror, Music Sting, Ambient and Community.
+
+Video Memes support upload, thumbnail/preview, duration limits, loop/mute/
+volume, fit/aspect/position, monitor selection, OBS playback, collection,
+report and reviewed assign-to-key. Playback engines remain separate from the
+upload worker and must enforce local resource limits again.

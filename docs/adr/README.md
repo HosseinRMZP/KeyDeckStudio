@@ -15,3 +15,10 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0009](0009-bounded-action-queue.md) | bounded sequential action execution with cancellation | Accepted |
 | [0010](0010-physical-keyboard-grouping.md) | group Raw Input interfaces by Windows device container | Accepted |
 | [0011](0011-single-binding-per-physical-key.md) | keep one active binding per physical key and clean legacy duplicates | Accepted |
+| [0012](0012-creator-profile-vs-automation-profile.md) | separate local automation and social creator profiles | Accepted for future Community phases |
+| [0013](0013-authentication-and-google-sign-in.md) | Backend-owned identity and browser Google sign-in with PKCE | Accepted for Community Phase A |
+| [0014](0014-media-object-storage.md) | object storage for media bytes; PostgreSQL for metadata | Accepted for Community Phase B |
+| [0015](0015-upload-quarantine-pipeline.md) | quarantine and validate every upload before publication | Accepted for Community Phase B |
+| [0016](0016-camera-effects-provider-model.md) | provider/session boundary for camera effects | Accepted for future Camera phases |
+| [0017](0017-snap-camera-kit-web-research.md) | isolated Camera Kit Web research, disabled by default | Research only |
+| [0018](0018-user-generated-content-moderation.md) | moderated, reportable and appealable UGC | Accepted for future public Community phases |

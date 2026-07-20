@@ -1,0 +1,71 @@
+# Authentication architecture
+
+## Status
+
+Community Phase A design only. No endpoint, cloud account, Google project,
+client secret, token, callback listener, or credential-store entry is created in
+this revision. `AccountsEnabled` remains false.
+
+## Components and ownership
+
+- `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;
+  validates external identities and issues KeyDeck sessions.
+- Google: external OpenID/OAuth identity provider, not the application's
+  permanent session authority.
+- Desktop App: OAuth public client using the system browser. It cannot keep a
+  client secret.
+- Windows Credential Manager or DPAPI: future protected storage for a refresh
+  token or opaque credential reference; access tokens remain short-lived and
+  preferably memory-only.
+
+## Google sign-in flow
+
+1. Desktop creates high-entropy `state`, nonce, PKCE verifier and S256 challenge.
+2. It opens the system browser to a Backend authorization-start endpoint.
+3. Backend drives Google authentication and validates issuer, audience,
+   signature, nonce, state and provider claims.
+4. Backend links or creates `UserAccount` plus `ExternalIdentity` only under an
+   explicit account-linking policy.
+5. Backend returns a single-use, short-expiry authorization code to an exact
+   loopback-IP redirect URI on an ephemeral port.
+6. Desktop redeems that code with the PKCE verifier. The Backend atomically
+   consumes it and returns a short-lived access token plus rotating refresh
+   token.
+7. A refresh rotates the token family; reuse revokes the affected family and
+   requires reauthentication.
+
+The loopback listener binds only `127.0.0.1`/`::1`, uses an unpredictable path,
+opens immediately before authorization, and closes after one bounded response.
+No implicit flow, embedded WebView login, permanent Google ID-token session, or
+Desktop client secret is allowed.
+
+## Session and account operations
+
+`UserSession` records device/session metadata at the minimum detail needed for
+security UX. `RefreshTokenRecord` stores only a keyed hash, family, rotation,
+expiry, revocation and reuse-detection metadata. Logout revokes the current
+session; logout-all increments a security stamp/revokes every token family.
+Account linking requires recent authentication and prevents silent merging by
+email alone. Email/password is deferred and requires verified email, modern
+password hashing, throttling, recovery and breach-abuse controls.
+
+Account deletion is a resumable server workflow covering identity, sessions,
+profile, private objects, public-content disposition, legal holds, audit
+retention and user confirmation. Export produces a bounded, authenticated,
+time-limited archive and never includes password hashes, refresh tokens, secrets
+or other users' private data.
+
+## API security
+
+Remote requests require HTTPS, explicit timeouts/cancellation, strict redirect
+policy, audience/scope checks, rate limits and structured redaction. CSRF applies
+to browser/cookie endpoints; bearer APIs require authorization per resource.
+Tokens never enter URLs or logs. Server signing keys and Google credentials live
+in managed secret storage, not source control.
+
+## References
+
+- OAuth native-app browser, PKCE and loopback guidance: https://datatracker.ietf.org/doc/html/rfc8252
+- Google OAuth desktop/PKCE guidance: https://developers.google.com/identity/protocols/oauth2/native-app
+- Google OAuth security practices: https://developers.google.com/identity/protocols/oauth2/resources/best-practices
+- ASP.NET Core Identity API guidance: https://learn.microsoft.com/aspnet/core/security/authentication/identity-api-authorization

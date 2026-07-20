@@ -4,6 +4,13 @@
 
 KeyDeck Studio is a Windows 11 x64 desktop application that maps keyboard-device events to user-approved actions. This revision defines the full product direction but implements only **Phase 0 and the Phase 1 vertical slice**. Anything described as future is not available and must not be presented as working.
 
+The long-term product is broader than keyboard customization: it combines a
+Visual Keyboard Automation Tool, Streamer Media Library, user-generated content
+platform, Soundboard Marketplace, Video Meme Library, Camera Effects Library,
+and Creator Social Network. The future platform is specified in
+`COMMUNITY_PLATFORM.md`; this statement changes the roadmap, not current runtime
+scope.
+
 The intended final desktop presentation is recorded in `UI_VISUAL_DIRECTION.md`. That visual target
 does not enable or accelerate any later-phase capability by itself.
 
@@ -88,6 +95,19 @@ The hardware-dependent items require the procedure in `MANUAL_TEST_PHASE1.md`; a
 ## Explicit non-goals for this revision
 
 No OBS, overlay/media engine, online or deterministic AI builder, Community backend, pack importer, arbitrary webhook, PowerShell/shell action, global hook-based blocking, updater, installer, code signing, or per-device filter Driver is delivered in Phase 0/1.
+
+## Future profile and Community contract
+
+`AutomationProfile` means local devices, physical keys, bindings, layers and
+actions. `CreatorProfile` means account/social identity, content and public
+collections. New contracts must never use ambiguous `Profile` or sync local
+executable paths, secrets, device handles or absolute file paths.
+
+Guest Mode keeps local automation available without an account. Sign-in becomes
+mandatory only for uploads, Likes/Follows, public identity/collections, cloud
+backup and cross-device sync. Community screens and routes remain absent while
+their flags are off. See `AUTHENTICATION.md`, `MEDIA_PIPELINE.md`,
+`CAMERA_EFFECTS.md`, `MODERATION_AND_COPYRIGHT.md`, and `CLOUD_SYNC.md`.
 
 ## Current development-build additions
 

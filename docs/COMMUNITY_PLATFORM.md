@@ -1,0 +1,96 @@
+# Community platform architecture
+
+## Status and boundary
+
+This is a future architecture contract, not an implemented service or visible
+feature. Guest users keep all current local automation. Every Community flag is
+disabled by default; no placeholder control may imply otherwise.
+
+KeyDeck Studio's product direction combines visual keyboard automation with a
+streamer media library, user-generated-content platform, soundboard/video/camera
+libraries, marketplace-style discovery, and creator social network.
+
+## Profile separation
+
+- `AutomationProfile` is local automation state: devices, physical keys,
+  bindings, layers, and action references. It belongs to the desktop domain.
+- `CreatorProfile` is account/social state: public identity, biography, content,
+  collections, followers, and visibility. It belongs to the Community domain.
+
+The unqualified word `Profile` is forbidden in new domain contracts. Existing UI
+text may be corrected incrementally without a broad Phase 1 refactor. Neither ID
+is interchangeable with the other.
+
+## Account and social entities
+
+`UserAccount`, `ExternalIdentity`, `CreatorProfile`, `UserSession`,
+`RefreshTokenRecord`, `UserRole`, `UserBlock`, `UserFollow`, `UserNotification`,
+and `UserPreference` are server-owned entities with opaque IDs and UTC audit
+timestamps. `CreatorProfile` contains username, display name, avatar/banner
+asset references, bio, bounded social links, optional country, preferred
+language, visibility, denormalized follower/following/upload counters, and
+created/updated timestamps. Counters are projections, not authorization facts.
+
+Following, comments, and notifications are deferred to Community Phase G.
+Blocking must affect discovery, feeds, comments, notifications, and direct
+profile visibility consistently before social features ship.
+
+## Media and collections
+
+`MediaAsset` is the shared metadata root for `SoundClip`, `VideoMeme`,
+`ImageMeme`, `CameraEffect`, `ObsPreset`, `OverlayPreset`, `ActionPack`, and
+`IconPack`. Its versioned contract includes owner, type, title/description,
+tags/category, visibility, moderation/copyright/license/source declarations,
+bounded media dimensions/duration/size/MIME fields, hashes and derived-asset
+references, counters, and UTC lifecycle timestamps.
+
+Visibility is `Private`, `Unlisted`, `Public`, or `Removed`. Moderation is an
+independent state: `Pending`, `Processing`, `Approved`, `Rejected`,
+`Quarantined`, or `Removed`. Public visibility never bypasses moderation.
+
+`Collection`, `CollectionItem`, `CollectionCollaborator`, and
+`CollectionFollower` support `Soundboard`, `VideoPlaylist`,
+`CameraEffectCollection`, `MixedCollection`, `FavoriteCollection`, and
+`CreatorPack`. A collection has an owner, name, description, cover asset,
+visibility, ordered items, tags, item/follower projections, and timestamps.
+Saving another creator's collection creates a reference, not ownership.
+
+Adding a collection to an `AutomationProfile` creates reviewed local action
+references. Missing local files, executables, devices, and secrets become
+`UnresolvedLocalReference` values and never silently map to another target.
+
+## Product surfaces
+
+Future navigation: Discover, Sounds, Video Memes, Camera Effects, Action Packs,
+Playlists, Creators, Following, Saved, and Uploads. Discover may expose Trending,
+New, Most Used, Staff Picks, Categories, Recommended, and Following Feed only
+after ranking/privacy/moderation rules exist.
+
+Future screens: Sign In, Create Account, Creator Profile, Edit Creator Profile,
+Discover, Sounds, Video Memes, Camera Effects, Playlists, Saved Content, Upload
+Studio, Moderation Status, Notifications, Copyright Center, and Account and
+Privacy. Content cards show preview, title, creator, duration, category, Like,
+Save, Assign to Key, More, and moderation/license badges. Disabled flags keep
+these routes absent rather than dead.
+
+## Service boundaries
+
+Planned logical projects are `KeyDeckStudio.Identity`, `.Community`, `.Media`,
+`.CameraEffects`, `.Moderation`, `.Storage`, and `.BackgroundJobs`, with
+deployables `KeyDeckStudio.Community.Api` and `KeyDeckStudio.Media.Worker`.
+They are boundaries, not scaffolds in this revision. The API owns identity,
+metadata and policy; object storage owns bytes; workers own scanning,
+transcoding and derived assets; the desktop remains an untrusted public client.
+
+## Feature flags and phases
+
+The code catalog defines `AccountsEnabled`, `CommunityEnabled`,
+`UploadsEnabled`, `SocialFeaturesEnabled`, `CameraEffectsEnabled`,
+`SnapCameraKitEnabled`, `CopyrightReportingEnabled`, and `CloudSyncEnabled`.
+Every default is `false`, including Accounts, because only its architecture is
+recorded here.
+
+Community phases are: A Authentication/Creator Profile; B media metadata,
+pipeline and private uploads; C Sounds/collections; D video/overlay; E OBS and
+built-in camera effects; F public publication/search/discovery; G social
+interactions/notifications; H isolated Snap Camera Kit Web research.

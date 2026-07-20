@@ -124,7 +124,7 @@ Record Pass/Fail/Blocked plus short evidence for each row:
 
 | Check | Result | Evidence |
 |---|---|---|
-| build and automated tests | Pass | Release build: 0 errors; 205/205 tests passed |
+| build and automated tests | Pass | Release build: 0 errors; 212/212 tests passed |
 | App/Agent unelevated startup | Pass | both processes connected without an elevation prompt |
 | two distinct devices | Pass | external keyboard and internal laptop keyboard remained separate |
 | capture does not execute | Pass | capture stored the physical key without running the action |

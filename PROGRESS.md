@@ -66,11 +66,22 @@ Driver is present, and the App and Agent do not require elevation.
 - Restore, Build, Test, and Publish keep `NU1900` visible but prevent only this
   unavailable vulnerability-audit service warning from becoming an error in
   projects that otherwise treat compiler warnings as errors.
+- The future Community/media product architecture is now recorded without
+  enabling runtime behavior: `AutomationProfile` and `CreatorProfile` are
+  distinct, all eight future feature flags default to false, and stable media,
+  collection, unresolved-reference, and camera-provider contracts are present.
+- Community Platform, Authentication, Media Pipeline, Camera Effects,
+  Moderation/Copyright, and Cloud Sync specifications were added. ADRs 0012-0018
+  record the durable profile, authentication, storage, quarantine, camera, Snap
+  research, and UGC moderation decisions.
 
 ## Incomplete or intentionally deferred
 
 - Final visual polish, richer profiles/layers, plugins, network AI, and other
   Phase 2+ features are intentionally deferred.
+- No Community Backend, PostgreSQL schema/migration, Google project, cloud
+  account, object store, media worker, camera SDK/provider, WebView2 host, OBS
+  integration, token, secret, upload or social UI is implemented or enabled.
 
 ## Remaining limitations and known issues
 
@@ -100,24 +111,26 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 ```
 
 - Restore: exit code 0; seven `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; 18 visible `NU1900` entries from the unavailable
+- Build: exit code 0; 0 errors; 19 visible `NU1900` entries from the unavailable
   audit service across Restore and Build; no compiler/analyzer warnings.
-- Test: exit code 0; 206 total, 206 passed, 0 failed, 0 skipped; duration
-  53.533 seconds.
+- Test: exit code 0; 212 total, 212 passed, 0 failed, 0 skipped; duration
+  58.809 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
-Phase 1 is accepted. Do not begin Phase 2+ without explicit scope approval. The
-next safe task is the bounded final visual-consistency pass described in
-`NEXT_TASK.md`.
+Phase 1 remains accepted and local Guest Mode behavior is unchanged. The next
+explicitly planned task is the bounded Community Phase A foundation described in
+`NEXT_TASK.md`; all new flags must remain disabled until its gates pass.
 
 ## Important project files
 
 - `AGENTS.md` - repository safety and completion rules.
 - `README.md` - project overview and entry points.
 - `docs/ARCHITECTURE.md` and `docs/adr/` - architecture and durable decisions.
+- `docs/COMMUNITY_PLATFORM.md` and the linked authentication/media/camera/
+  moderation/sync documents - disabled future-platform contracts.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and
@@ -133,6 +146,10 @@ next safe task is the bounded final visual-consistency pass described in
   `RawInputKeyboardDeviceGrouper.cs` - Windows Raw Input and device grouping.
 - `src/KeyDeckStudio.Windows/Processes/ProcessActionLauncher.cs` - supported
   action execution boundary.
+- `src/KeyDeckStudio.Core/Future/FuturePlatformContracts.cs` - disabled future
+  feature catalog and stable planning enums.
+- `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
+  provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.
 - `tools/scripts/Run-Phase1.ps1` - repo-local manual launch entry point.
 - `tools/scripts/Publish-Phase1.ps1` - repository-local portable bundle entry

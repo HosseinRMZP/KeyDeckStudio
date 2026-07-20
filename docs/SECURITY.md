@@ -59,6 +59,25 @@ The local database is not trusted merely because it is local: malware or another
 
 Community content is always untrusted. A downloaded `.keydeckpack` must be inspectable without extracting outside an isolated staging directory and without executing code. Executable, DLL, PowerShell, Batch, JavaScript, native plugin, symlink/reparse-point, and alternate-stream content is rejected. `ShellCommand` and `PluginExecution` permissions are forbidden for Community packs by default. Signatures add provenance; they do not replace validation or user consent.
 
+Future authentication treats the Desktop as an OAuth public client: system
+browser, Authorization Code with PKCE, exact loopback redirect, short-lived
+access tokens, refresh-token rotation/reuse detection and protected Windows
+credential storage. No Desktop secret or permanent Google ID-token session is
+allowed. Account linking requires recent authentication; logout-all and account
+deletion revoke session families.
+
+Uploads use scoped signed URLs into non-public quarantine. Extension, detected
+MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
+validation are independent gates. PostgreSQL stores metadata, never raw media.
+Workers have resource/time/output limits and cannot publish directly without a
+valid moderation transition.
+
+Public UGC requires report, copyright/takedown/counter-notice, strike, banned
+hash and audit models. Three strikes do not auto-ban in the MVP. Camera frames
+remain local by default; every camera provider has explicit input/output,
+cancellation and disposal. Snap research stays in an isolated Web host and off
+without review and deployment-provided credentials.
+
 ## Residual risks and limitations
 
 - Raw Input does not suppress a key; the foreground application can react to it.

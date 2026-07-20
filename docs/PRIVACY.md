@@ -35,11 +35,32 @@ The last normalized key shown for capture/diagnostics is transient state, limite
 
 Nothing is sent elsewhere in Phase 1. A future diagnostic/crash report must be opt-in per send, show a preview, redact secrets/device paths, and allow cancellation. A future Community account will require the minimum account/profile, publication, moderation, and download records described at collection time; local profiles remain local unless the user explicitly publishes them.
 
+Future Community processing is purpose-separated: identity/session data,
+Creator Profile fields, media metadata/objects, collections/social interactions,
+moderation/legal evidence, and sync state have distinct access and retention
+policies. Optional country and social links are never required for local
+automation. Public counters are projections and cannot reveal private viewers or
+reporters.
+
+Media uploads disclose the selected file and declared metadata only after an
+explicit upload action. Quarantine scanning and transcoding are service
+processing, not permission to reuse content. Camera frames stay local unless a
+future feature gives a specific preview of destination and obtains consent.
+Cloud sync excludes local executable paths, absolute file paths, device handles,
+secrets and API keys; unresolved references remain disabled on other machines.
+
 An optional future AI provider may receive only the user's submitted request plus the minimal schema/context the preview identifies. It must not receive a raw key history, secrets, unrelated filenames, or Community content by default. The provider can propose structured data but cannot execute or save an action; schema validation, permission analysis, preview, and confirmation occur locally.
 
 ## Retention and deletion
 
 Users can delete bindings from the Phase 1 App. Device aliases and a Clear History operation are future features. Removing the local data directory while both App and Agent are stopped resets local state; verification data under `.artifacts/manual-data` is disposable repository-local test data. Account deletion and published-content retention rules will be implemented and disclosed before Community is enabled.
+
+Future account export and deletion are authenticated, resumable jobs. Export
+omits credentials, token hashes, internal abuse signals and other users' private
+data. Deletion revokes sessions immediately, then applies documented retention
+for public content, moderation evidence, financial/legal holds and backups.
+Users must see what is deleted, anonymized, retained, or blocked by law before
+confirmation.
 
 Phase 1 rolling logs have finite per-file size and retained-file-count limits. Age-based expiry, managed crash artifacts, and user-facing deletion-failure reporting are deferred retention controls and are not claimed as implemented.
 

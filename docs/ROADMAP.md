@@ -68,6 +68,24 @@ Export/import of inert `.keydeckpack` archives with path, size, count, ratio, ty
 
 Separate ASP.NET Core/PostgreSQL service for accounts, publishing, discovery, ratings, comments, reports, and moderation. It remains feature-flagged off until abuse, privacy, deletion, and moderation controls are operational.
 
+The Community roadmap is refined into independently gated increments:
+
+- **Community Phase A:** Authentication, Guest Mode boundary and Creator Profile.
+- **Community Phase B:** Media metadata, signed upload sessions, quarantine
+  pipeline and private uploads.
+- **Community Phase C:** Sounds library, favorites and collections.
+- **Community Phase D:** Video memes and bounded overlay integration.
+- **Community Phase E:** OBS camera presets and built-in provider effects.
+- **Community Phase F:** Public publishing, search, discovery and ranking.
+- **Community Phase G:** Likes, follows, comments and notifications.
+- **Community Phase H:** isolated Snap Camera Kit Web prototype after approval.
+
+Each phase requires the preceding security/privacy/moderation gates. Project or
+contract scaffolding is not phase completion. All future flags default off:
+`AccountsEnabled`, `CommunityEnabled`, `UploadsEnabled`,
+`SocialFeaturesEnabled`, `CameraEffectsEnabled`, `SnapCameraKitEnabled`,
+`CopyrightReportingEnabled`, and `CloudSyncEnabled`.
+
 ### Phase 7 — packaging and updates
 
 Self-contained x64 publication, installer/uninstaller, per-user startup, signed releases, bounded update channel, and crash recovery. Installation behavior receives dedicated security and rollback review.

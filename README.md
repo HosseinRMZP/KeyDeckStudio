@@ -1,6 +1,6 @@
 # KeyDeck Studio
 
-KeyDeck Studio turns keys from a Windows keyboard, numpad, or a separate USB keyboard into device-scoped actions. The repository currently covers **Phase 0 documentation/scaffolding and the Phase 1 vertical slice only**. Community, online AI, media/overlay, OBS, pack import, global key blocking, and per-device exclusive input are not implemented in this phase.
+KeyDeck Studio turns keys from a Windows keyboard, numpad, or a separate USB keyboard into device-scoped actions. Its documented long-term direction also includes creator media libraries and a moderated Community platform. The repository currently covers **Phase 0 documentation/scaffolding and the Phase 1 vertical slice only**. Community, online AI, media/overlay, OBS, pack import, global key blocking, and per-device exclusive input are not implemented in this phase.
 
 ## Phase 1 vertical slice
 
@@ -74,6 +74,12 @@ KeyDeck Studio is not a keylogger. Phase 1 evaluates normalized key metadata nee
 - [Future pack format](docs/PACK_FORMAT.md)
 - [Phase 1 manual test](docs/MANUAL_TEST_PHASE1.md)
 - [Architecture decisions](docs/adr/)
+- [Community platform](docs/COMMUNITY_PLATFORM.md)
+- [Authentication](docs/AUTHENTICATION.md)
+- [Media pipeline](docs/MEDIA_PIPELINE.md)
+- [Camera effects](docs/CAMERA_EFFECTS.md)
+- [Moderation and copyright](docs/MODERATION_AND_COPYRIGHT.md)
+- [Cloud sync](docs/CLOUD_SYNC.md)
 
 ## Known Phase 1 limitations
 

@@ -49,6 +49,16 @@ Validation binds exact loopback redirects, requires independent state/nonce
 proofs and accepts hashes/derived challenges rather than plaintext credentials.
 Public errors are deliberately generic. No HTTP route or handler exists.
 
+The seventh inert slice adds deterministic fixed-window abuse budgets with an
+atomic consumption boundary and an atomic replay/idempotency boundary.
+Authorization start, callback, redemption and refresh have separate stricter
+budgets than logout operations. Replay state
+uses a request ID plus a bounded hashed fingerprint, rejects mismatched reuse,
+and permits only one concurrent registration winner. Retry responses remain
+generic and expose neither account state nor internal client keys. The only
+thread-safe limiter and replay implementations are test-local; no middleware,
+address store, distributed limiter or production persistence exists.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

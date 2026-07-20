@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-20
+Last updated: 2026-07-21
 
 This is a stable Phase 0 / Phase 1 handoff. Phase 2+ work is not enabled, no
 Driver is present, and the App and Agent do not require elevation.
@@ -78,6 +78,13 @@ Driver is present, and the App and Agent do not require elevation.
   logout operations. Protocol/deadline/correlation/proof validation fails
   closed, diagnostics redact sensitive inputs, and public errors are generic.
   No HTTP host or handler exists.
+- Community Phase A now includes pure per-operation abuse budgets, generic
+  bounded retry metadata, and atomic replay/idempotency contracts. Sensitive
+  authorization operations have independent stricter budgets than logout;
+  concurrent replay registration has one winner, completed requests are not
+  re-executed, and mismatched request-ID reuse fails closed. Only a thread-safe
+  test implementations exist; no middleware, raw client address, production
+  storage or network behavior was added.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -124,15 +131,16 @@ Driver is present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted seven `NU1900` warnings. Package restore and compilation
-  both completed successfully. The warnings were not suppressed; rerun Restore
-  with working NuGet connectivity to refresh the audit result.
+  service and emitted eight `NU1900` warnings in each final run. Package
+  restore and compilation both completed successfully. The warnings were not
+  suppressed; rerun Restore with working NuGet connectivity to refresh the
+  audit result.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
 
 ## Latest Build and Test result
 
-Executed from the repository root on 2026-07-19 and 2026-07-20:
+Executed from the repository root on 2026-07-21:
 
 ```powershell
 .\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --configfile NuGet.Config
@@ -141,18 +149,18 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 ```
 
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 273 total, 273 passed, 0 failed, 0 skipped; duration
-  73.573 seconds.
+- Test: exit code 0; 285 total, 285 passed, 0 failed, 0 skipped; duration
+  65.528 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the next bounded Community Phase A increment in `NEXT_TASK.md`; all future
-feature flags must remain disabled until their gates pass.
+with the pure Identity request-pipeline coordinator in `NEXT_TASK.md`; all
+future feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -181,6 +189,8 @@ feature flags must remain disabled until their gates pass.
 - `src/KeyDeckStudio.Identity/` - inert Phase A identity/profile contracts and
   authorization state transitions/trust-boundary validation; not referenced by
   the App or Agent.
+- `src/KeyDeckStudio.Identity/IdentityAbuseProtection.cs` - pure fixed-window
+  abuse policy and replay/idempotency contracts with no production adapter.
 - `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
   provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.

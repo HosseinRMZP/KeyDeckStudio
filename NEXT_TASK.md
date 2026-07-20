@@ -2,26 +2,27 @@
 
 ## Objective
 
-Add pure replay, idempotency and abuse-throttling policy contracts before any
-Identity transport adapter is allowed to exist.
+Add a pure Identity request-pipeline coordinator that composes existing gates
+and policies without introducing a transport adapter.
 
 ## First scope
 
-- Define bounded per-operation rate-limit policy and generic retry metadata.
-- Define request-id idempotency/replay states with atomic consume contracts and
-  a thread-safe test-only implementation.
-- Ensure authorization start, callback, redemption and refresh have stricter
-  independent budgets than logout operations.
-- Keep client/network addresses hashed or classified; never retain raw IPs in
-  contracts or diagnostics.
+- Define deterministic ordering for startup readiness, request validation,
+  replay registration and rate-limit evaluation.
+- Return only generic public results while preserving explicit internal stop
+  reasons for test assertions and redacted diagnostics.
+- Use test-only fakes to prove that rejected gates do not mutate replay or
+  limiter state and accepted requests consume exactly once.
+- Keep every future capability disabled and all side effects behind existing
+  contracts.
 
 ## Acceptance criteria
 
-- Boundary, retry, concurrency, replay and expiry behavior is deterministic.
-- Public throttling results do not expose account existence or internal keys.
+- Pipeline ordering, cancellation and fail-closed behavior are deterministic.
+- Rejected requests cannot partially consume downstream state.
 - No ASP.NET host, socket, provider call, credential, database, migration,
   network operation or account UI exists.
-- Release Build succeeds and all 273+ tests pass.
+- Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 

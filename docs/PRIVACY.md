@@ -71,6 +71,12 @@ timestamps and pre-hashed proof values only. Their diagnostic forms redact
 provider subjects, state/nonce, PKCE, authorization and refresh proof material;
 generic public failures disclose no account-existence result.
 
+Abuse and replay contracts retain only operation metadata, opaque request IDs,
+bounded timestamps, counters and hashed request fingerprints. They define no raw
+IP or remote-address field, and diagnostic strings redact fingerprints. The
+current thread-safe limiter and replay stores are test-only and exist only for
+one test run.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

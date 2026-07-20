@@ -113,6 +113,14 @@ identity and redemption data. Public outcomes cannot distinguish missing
 accounts, provider conflicts or token state. These contracts have no transport
 adapter, routing table or execution path.
 
+Identity abuse protection now assigns independent bounded fixed-window budgets
+to each transport-neutral operation. Public throttling metadata contains only a
+generic temporary-unavailability code and bounded retry delay. Replay policy
+atomically distinguishes first registration, concurrent work, completed replay,
+mismatched request-ID reuse and expiry using only hashed fingerprints. Raw
+network addresses are absent from contracts and diagnostics. Production rate
+limit storage, HTTP middleware and distributed coordination remain absent.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

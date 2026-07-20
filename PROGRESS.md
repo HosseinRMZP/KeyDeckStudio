@@ -56,6 +56,16 @@ Driver is present, and the App and Agent do not require elevation.
   reference. Locked-mode Restore also passed with package auditing disabled
   only for that offline verification run; normal scripts still keep auditing
   enabled and report the unavailable NuGet audit service.
+- `Publish-Phase1.ps1` now creates a framework-dependent x64 bundle under
+  `.artifacts/publish/phase1-x64`. The verified bundle contains 58 files
+  (35,125,140 bytes), colocates the App and Agent, and refuses to publish while
+  either development process is running so locked binaries fail clearly.
+- The published App and Agent were launched from the bundle with a
+  repository-local data root; UI Automation confirmed `Agent connected` and
+  both executable paths resolved to the portable directory.
+- Restore, Build, Test, and Publish keep `NU1900` visible but prevent only this
+  unavailable vulnerability-audit service warning from becoming an error in
+  projects that otherwise treat compiler warnings as errors.
 
 ## Incomplete or intentionally deferred
 
@@ -90,17 +100,17 @@ Executed from the repository root on 2026-07-19 and 2026-07-20:
 ```
 
 - Restore: exit code 0; seven `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; the full `Build.ps1` output displayed 15
-  `NU1900` entries because the same seven audit-service warnings appeared in
-  both Restore and Build, plus the temporary WPF build-project warning; no
-  compiler/analyzer warnings were reported.
-- Test: exit code 0; 205 total, 205 passed, 0 failed, 0 skipped; duration
-  50.907 seconds.
+- Build: exit code 0; 0 errors; 18 visible `NU1900` entries from the unavailable
+  audit service across Restore and Build; no compiler/analyzer warnings.
+- Test: exit code 0; 206 total, 206 passed, 0 failed, 0 skipped; duration
+  53.533 seconds.
+- Publish: exit code 0; the portable App started its colocated Agent and reached
+  the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 is accepted. Do not begin Phase 2+ without explicit scope approval. The
-next safe task is the repository-local portable bundle described in
+next safe task is the bounded final visual-consistency pass described in
 `NEXT_TASK.md`.
 
 ## Important project files
@@ -125,6 +135,8 @@ next safe task is the repository-local portable bundle described in
   action execution boundary.
 - `tests/` - unit and integration coverage.
 - `tools/scripts/Run-Phase1.ps1` - repo-local manual launch entry point.
+- `tools/scripts/Publish-Phase1.ps1` - repository-local portable bundle entry
+  point.
 
 ## Run commands
 
@@ -154,4 +166,12 @@ Run the App against an already running Agent:
 ```powershell
 $env:KEYDECKSTUDIO_DATA_ROOT = (Join-Path (Get-Location) '.artifacts\manual-data')
 .\tools\scripts\Invoke-RepoDotNet.ps1 run --project src/KeyDeckStudio.App/KeyDeckStudio.App.csproj --configuration Release --property:Platform=x64 --no-build --no-launch-profile
+```
+
+Build and run the portable bundle:
+
+```powershell
+.\tools\scripts\Publish-Phase1.ps1
+$env:KEYDECKSTUDIO_DATA_ROOT = (Join-Path (Get-Location) '.artifacts\portable-data')
+& .\.artifacts\publish\phase1-x64\KeyDeckStudio.App.exe
 ```

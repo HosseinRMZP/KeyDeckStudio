@@ -42,6 +42,21 @@ For verification without touching normal user data, build and start the WPF App 
 The App connects to an existing per-user Agent or starts the built Agent automatically.
 See [the Phase 1 manual test](docs/MANUAL_TEST_PHASE1.md) for the authoritative acceptance flow.
 
+## Portable Phase 1 bundle
+
+Create a framework-dependent Windows x64 bundle without an installer or system
+changes. The output remains ignored under `.artifacts/publish/phase1-x64` and
+requires the .NET 10 Desktop Runtime (the SDK also satisfies this requirement):
+
+```powershell
+.\tools\scripts\Publish-Phase1.ps1
+$env:KEYDECKSTUDIO_DATA_ROOT = (Join-Path (Get-Location) '.artifacts\portable-data')
+& .\.artifacts\publish\phase1-x64\KeyDeckStudio.App.exe
+```
+
+The App and Agent are colocated in the bundle. The App starts the matching
+per-user Agent automatically; both remain unelevated.
+
 ## Safety and privacy
 
 KeyDeck Studio is not a keylogger. Phase 1 evaluates normalized key metadata needed for triggers and does not build a raw keystroke history or store typed text. Diagnostics must not contain secrets, typed text, or complete device-interface paths. The fixed, non-configurable Phase 1 emergency shortcut is `Ctrl+Alt+Shift+F12`: its first non-repeat F12 key-down changes Enabled/Paused to Disabled, or Disabled to Enabled. Holding F12 does not toggle repeatedly.

@@ -2,31 +2,29 @@
 
 ## Objective
 
-Add a repository-local, framework-dependent Phase 1 portable bundle workflow.
-Do not add an installer, updater, Driver, elevation, or any Phase 2+ behavior.
+Perform one bounded final Phase 1 visual-consistency pass at common desktop
+sizes. Do not change input, binding, action, persistence, or Agent behavior.
 
 ## First scope
 
-- Add one PowerShell publish script that writes only below
-  `.artifacts/publish/phase1-x64`.
-- Publish the existing x64 App and its Agent dependency without changing
-  runtime behavior or requiring Administrator access.
-- Document how to create and launch the portable output.
+- Check Dashboard, Keyboard Designer, and Smart Action Lab at 1366x768 and
+  1920x1080 in English and Persian.
+- Fix only clipping, overflow, inconsistent spacing, and unreadable state
+  colors that are visible in those checks.
+- Keep the current graphite/violet design and all controls functional.
 
 ## Procedure
 
-1. Inspect current MSBuild output properties and Agent launch resolution.
-2. Add the smallest deterministic publish script and keep all output ignored.
-3. Launch the published App with a repository-local data root and confirm its
-   Agent connects.
-4. Run Release Build and all tests, then document exact results.
+1. Capture repository-local screenshots at both target sizes and languages.
+2. Record concrete visual defects before editing.
+3. Apply the smallest XAML/resource-only corrections.
+4. Run UI smoke checks, Release Build, and all tests.
 
 ## Acceptance criteria
 
-- The script exits successfully and produces a runnable x64 bundle only under
-  `.artifacts`.
-- The published App starts its matching Agent and uses repository-local data.
-- No generated output is tracked, and all 205 tests still pass.
+- No clipped primary controls or unusable scroll regions at either target size.
+- Persian text remains readable with technical values kept left-to-right.
+- Keyboard navigation and contrast smoke checks pass, and all 206 tests pass.
 - No new feature, Driver, elevation, system installation, or external write.
 
 ## Explicitly out of scope

@@ -43,13 +43,16 @@ public sealed record IdentityAdmissionRequest(
 /// <summary>An atomic admission result with optional safe throttling details.</summary>
 /// <param name="Status">The combined admission status.</param>
 /// <param name="RateLimitDecision">The denied rate decision only when throttled.</param>
+/// <param name="Lease">The short-lived completion lease only when admitted.</param>
 public sealed record IdentityAdmissionDecision(
     IdentityAdmissionStatus Status,
-    IdentityRateLimitDecision? RateLimitDecision);
+    IdentityRateLimitDecision? RateLimitDecision,
+    IdentityAdmissionLease? Lease = null);
 
 internal sealed record IdentityRequestPipelineResult(
     IdentityPublicResult PublicResult,
     IdentityPublicThrottleResult? PublicThrottle,
+    IdentityAdmissionLease? AdmissionLease,
     IdentityPipelineStopReason StopReason)
 {
     public override string ToString() =>
@@ -242,7 +245,8 @@ internal sealed class IdentityRequestPipeline(IIdentityAdmissionGuard admissionG
 
         if (decision is null ||
             !Enum.IsDefined(decision.Status) ||
-            (decision.Status != IdentityAdmissionStatus.RateLimited && decision.RateLimitDecision is not null))
+            (decision.Status != IdentityAdmissionStatus.RateLimited && decision.RateLimitDecision is not null) ||
+            (decision.Status == IdentityAdmissionStatus.Admitted) != (decision.Lease is not null))
         {
             return Reject(context, IdentityPipelineStopReason.AdmissionGuardInvalid, IdentityPublicErrorCode.TemporarilyUnavailable);
         }
@@ -261,7 +265,7 @@ internal sealed class IdentityRequestPipeline(IIdentityAdmissionGuard admissionG
 
         return decision.Status switch
         {
-            IdentityAdmissionStatus.Admitted => Accept(context!),
+            IdentityAdmissionStatus.Admitted => Accept(context!, decision.Lease!),
             IdentityAdmissionStatus.ReplayInProgress =>
                 Reject(context, IdentityPipelineStopReason.ReplayInProgress, IdentityPublicErrorCode.RequestRejected),
             IdentityAdmissionStatus.Replayed =>
@@ -274,7 +278,9 @@ internal sealed class IdentityRequestPipeline(IIdentityAdmissionGuard admissionG
         };
     }
 
-    private static IdentityRequestPipelineResult Accept(IdentityApiRequestContext context) =>
+    private static IdentityRequestPipelineResult Accept(
+        IdentityApiRequestContext context,
+        IdentityAdmissionLease lease) =>
         new(
             new IdentityPublicResult(
                 IdentityContractValidator.CurrentVersion,
@@ -282,6 +288,7 @@ internal sealed class IdentityRequestPipeline(IIdentityAdmissionGuard admissionG
                 IdentityPublicOutcome.Accepted,
                 null),
             null,
+            lease,
             IdentityPipelineStopReason.None);
 
     private static IdentityRequestPipelineResult Reject(
@@ -294,6 +301,7 @@ internal sealed class IdentityRequestPipeline(IIdentityAdmissionGuard admissionG
                 context?.RequestId ?? Guid.Empty,
                 IdentityPublicOutcome.Rejected,
                 errorCode),
+            null,
             null,
             reason);
 
@@ -314,6 +322,7 @@ internal sealed class IdentityRequestPipeline(IIdentityAdmissionGuard admissionG
                 IdentityPublicOutcome.Rejected,
                 throttle.ErrorCode),
             throttle,
+            null,
             IdentityPipelineStopReason.RateLimited);
     }
 }

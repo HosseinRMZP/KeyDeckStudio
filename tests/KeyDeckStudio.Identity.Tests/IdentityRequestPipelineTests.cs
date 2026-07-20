@@ -95,6 +95,7 @@ public sealed class IdentityRequestPipelineTests
 
         Assert.Equal(IdentityPublicOutcome.Accepted, accepted.PublicResult.Outcome);
         Assert.Equal(IdentityPipelineStopReason.None, accepted.StopReason);
+        Assert.NotNull(accepted.AdmissionLease);
         Assert.Equal(IdentityPipelineStopReason.ReplayInProgress, repeated.StopReason);
         Assert.Equal(1, guard.ReplayConsumptionCount);
         Assert.Equal(1, guard.RateConsumptionCount);
@@ -274,6 +275,7 @@ public sealed class IdentityRequestPipelineTests
             CancellationToken cancellationToken) =>
             ValueTask.FromResult(new IdentityAdmissionDecision(
                 IdentityAdmissionStatus.Admitted,
-                new IdentityRateLimitDecision(false, 0, TimeSpan.FromSeconds(1))));
+                new IdentityRateLimitDecision(false, 0, TimeSpan.FromSeconds(1)),
+                null));
     }
 }

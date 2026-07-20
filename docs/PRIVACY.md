@@ -81,6 +81,11 @@ The disabled admission pipeline adds no collected fields. Its diagnostic result
 contains only an opaque request ID, generic outcome and internal policy stop
 category; it never includes the request fingerprint or derived client-key hash.
 
+Completion audit metadata is limited to request ID, operation category, outcome,
+transition status and UTC time. Lease and completion diagnostic strings redact
+the hashed fingerprint, and no request body, account data or client address is
+added by this lifecycle.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

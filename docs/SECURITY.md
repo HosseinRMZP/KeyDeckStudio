@@ -128,6 +128,13 @@ either protection rejects. Only internal reasons distinguish the stop point;
 transport-safe results remain generic. The test implementation proves blocked,
 invalid, replayed and throttled requests cannot consume downstream state.
 
+An accepted request now carries a maximum two-minute completion lease. Replay
+is completed only for a reported successful atomic domain commit or a terminal
+failure; retryable failure releases replay without refunding its abuse permit.
+Exact duplicate completion is idempotent, a different later outcome is a
+conflict, and expired/mismatched leases cannot mutate active state. This is a
+contract and test fake only; no domain operation is executed here.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

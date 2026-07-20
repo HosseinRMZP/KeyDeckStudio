@@ -92,6 +92,12 @@ Driver is present, and the App and Agent do not require elevation.
   throttling creates no replay entry, replay mismatch consumes nothing again,
   and every typed operation maps to its independent budget. No handler, route,
   provider call or production implementation exists.
+- Community Phase A now includes a pure admitted-request completion lifecycle.
+  A short-lived lease separates admission from future domain commit; success
+  and terminal failure complete replay, retryable failure releases it, duplicate
+  completion is idempotent, and conflicting/expired/mismatched completion fails
+  closed. Minimal audit descriptors are redacted, and the only implementation
+  remains the thread-safe test admission store.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -138,7 +144,7 @@ Driver is present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted eight `NU1900` warnings in each final run. Package
+  service and emitted eight Restore and nine Build `NU1900` warnings. Package
   restore and compilation both completed successfully. The warnings were not
   suppressed; rerun Restore with working NuGet connectivity to refresh the
   audit result.
@@ -156,18 +162,18 @@ Executed from the repository root on 2026-07-21:
 ```
 
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 295 total, 295 passed, 0 failed, 0 skipped; duration
-  57.994 seconds.
+- Test: exit code 0; 303 total, 303 passed, 0 failed, 0 skipped; duration
+  66.819 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the pure admitted-request completion lifecycle in `NEXT_TASK.md`; all
-future feature flags must remain disabled until their gates pass.
+with the additive Creator Profile foundation in `NEXT_TASK.md`; all future
+feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -200,6 +206,8 @@ future feature flags must remain disabled until their gates pass.
   abuse policy and replay/idempotency contracts with no production adapter.
 - `src/KeyDeckStudio.Identity/IdentityRequestPipeline.cs` - internal admission
   ordering and generic public-result mapping with no request execution.
+- `src/KeyDeckStudio.Identity/IdentityRequestCompletion.cs` - pure completion
+  lease, lifecycle, replay-effect and minimal audit contracts.
 - `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
   provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.

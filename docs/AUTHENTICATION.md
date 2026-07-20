@@ -67,6 +67,15 @@ rejection creates no replay entry; an accepted request consumes both protections
 exactly once. Internal stop reasons are mapped to generic public errors and
 redacted diagnostics. No request handler or executable endpoint is present.
 
+The ninth inert slice adds a bounded completion lease to accepted admission.
+Success completes replay only after the future caller reports its atomic domain
+commit; terminal failure also completes replay without claiming success;
+retryable failure releases replay for another admission while retaining the
+consumed abuse permit. Duplicate outcomes are idempotent, conflicting outcomes
+fail closed, and expired or mismatched leases do not mutate state. Structured
+audit metadata contains no request body, credential, fingerprint or client key.
+Only the test admission lifecycle implements these transitions.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

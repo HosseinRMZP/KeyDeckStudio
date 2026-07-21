@@ -9,6 +9,8 @@ public enum PrivateMediaUploadReservationStatus
     Cancelled = 1,
     /// <summary>The reservation expired before transfer completion.</summary>
     Expired = 2,
+    /// <summary>The server recorded transfer completion into private quarantine.</summary>
+    Quarantined = 3,
 }
 
 /// <summary>Server-defined per-owner active reservation limits.</summary>

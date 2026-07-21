@@ -188,6 +188,13 @@ returns prior state; conflicting replay, quota races, stale revisions and
 non-owner cancellation fail closed. Cancellation, expiry and injected commit
 failure cannot leak quota. No production repository or transfer token exists.
 
+Quarantine completion is represented only by a server-authored receipt bound to
+the exact active reservation revision. Its opaque object ID, observed byte count
+and server-calculated SHA-256 are redacted from diagnostics. Completion before
+expiry releases quota once; stale, mismatched, late and conflicting inputs fail
+closed. Client input cannot assert detected MIME, malware or scan results, and
+no storage or scanner integration exists.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

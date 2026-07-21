@@ -2,29 +2,29 @@
 
 ## Objective
 
-Add a disabled server-owned quarantine-completion receipt and pure reservation
-transition without reading media bytes or creating storage infrastructure.
+Add disabled server-owned quarantine-inspection facts and a pure inspection gate
+without reading media bytes or integrating a scanner/decoder.
 
 ## First scope
 
-- Define a versioned completion receipt bound to an active reservation, opaque
-  quarantine object ID, observed byte count and server-calculated SHA-256 hash.
-- Keep client MIME/extension declarations separate from future detected facts.
-- Require exact reservation revision, completion before expiry and deterministic
-  replay/conflict behavior before releasing reservation quota.
+- Define versioned facts bound to an exact quarantined reservation revision.
+- Keep detected MIME, signature match, malware outcome and bounded decode
+  viability server-owned and separate from client declarations.
+- Add deterministic exact replay, conflict, stale-revision and fail-closed
+  transition behavior.
 - Add pure validation/transitions and focused tests; no production repository.
 
 ## Acceptance criteria
 
-- Client-authored commands cannot claim detected MIME, malware or scan results.
-- Mismatched owner/reservation, stale revision, late completion and conflicting
+- Client-authored commands cannot claim inspection results.
+- Mismatched owner/reservation, stale revision, incomplete facts and conflicting
   replay fail closed.
-- No file read/write, byte parsing, signed URL, object-store call, scanner,
-  worker, route, database, network operation or upload UI exists.
+- No file read/write, byte parsing, scanner, decoder, FFmpeg, worker, route,
+  database, network operation, object-store call or UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Actual transfer verification, scanning, transcoding, moderation or publication.
+- Actual scanning, decoding, transcoding, moderation or publication.
 - PostgreSQL, deployment, social features, Camera Kit, cloud sync, Driver,
   elevation or system installation.

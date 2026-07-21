@@ -61,6 +61,15 @@ concurrent over-quota requests fail closed. Cancellation and expiry release
 quota atomically. The only repository is a test fake and stores no transfer
 location.
 
+A pure server-owned completion receipt now models the boundary after a future
+transfer reaches private quarantine. It binds an opaque quarantine object ID,
+server-observed byte count and server-calculated SHA-256 to the exact active
+reservation revision before expiry. The observed size must exactly match the
+reservation. First completion releases reserved quota once, exact replay does
+not release it again, and conflicting replay fails closed. This receipt contains
+no detected MIME, malware or decode claim; no bytes, storage call, route, worker
+or production repository exists.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

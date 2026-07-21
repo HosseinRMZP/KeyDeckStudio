@@ -98,6 +98,11 @@ Only the exact owner may archive or restore; both operations advance the shared
 collection revision and require forward UTC time. Archived drafts cannot be
 edited or projected as details, while all SoundClip references remain intact.
 
+The owner index accepts at most 100 validated drafts for one authenticated exact
+owner, snapshots input, rejects duplicate IDs and sorts newest first with a
+stable ID tie-breaker. Entries expose only collection ID, name, lifecycle and
+update time so archived drafts can be selected for restore without media data.
+
 Adding a collection to an `AutomationProfile` creates reviewed local action
 references. Missing local files, executables, devices, and secrets become
 `UnresolvedLocalReference` values and never silently map to another target.

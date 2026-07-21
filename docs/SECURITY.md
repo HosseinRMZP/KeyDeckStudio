@@ -290,6 +290,11 @@ drafts are unavailable for edit/detail projection, but their item references
 remain unchanged. The lifecycle cannot delete media, invoke retention work or
 grant playback/publication authority.
 
+The private Soundboard owner index is bounded to 100 validated drafts, requires
+one authenticated exact owner, rejects duplicate IDs and snapshots mutable
+input before deterministic sorting. It exposes no descriptions, items, asset
+revisions, media evidence, outputs or playback/delivery authority.
+
 Private Soundboard detail reads bind an exact-owner authorization decision to
 the collection ID and revision. Current server-owned asset snapshots are copied
 and revalidated; changed or missing assets become unavailable, while duplicate

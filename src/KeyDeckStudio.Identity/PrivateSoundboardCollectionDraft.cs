@@ -376,7 +376,8 @@ public static class PrivateSoundboardCollectionDraftContractValidator
             value.LastLifecycleRequestId == Guid.Empty ||
             (value.LifecycleStatus == PrivateSoundboardLifecycleStatus.Active && value.ArchivedAt is not null) ||
             (value.LifecycleStatus == PrivateSoundboardLifecycleStatus.Archived &&
-                (!value.LastLifecycleRequestId.HasValue || value.ArchivedAt != value.UpdatedAt)))
+                (!value.LastLifecycleRequestId.HasValue || value.ArchivedAt != value.UpdatedAt ||
+                    value.Revision < 2)))
         {
             throw new ArgumentException("Soundboard lifecycle state is invalid.", nameof(value));
         }

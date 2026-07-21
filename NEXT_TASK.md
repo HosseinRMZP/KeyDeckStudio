@@ -2,26 +2,26 @@
 
 ## Objective
 
-Add a disabled bounded exact-owner Soundboard index projection so archived
-drafts can be discovered for restore without exposing item or media details.
+Close the disabled Community Phase C Soundboard contract slice with a focused
+cross-contract safety and integration audit; do not add a new product feature.
 
 ## First scope
 
-- Accept one to 100 validated private Soundboard drafts for one exact owner.
-- Require authenticated exact owner and snapshot the mutable input collection.
-- Project collection ID, normalized name, Active/Archived status and update time
-  in deterministic newest-first order.
-- Reject mixed owners, duplicate IDs and oversized or invalid input.
+- Verify draft save, server-owned eligibility, owner detail, archive/restore and
+  owner index invariants together.
+- Prove all future feature flags remain disabled and App/Agent have no Identity
+  reference or Phase C runtime path.
+- Add only missing focused invariant tests and correct documentation drift.
+- Run full Restore, Release Build and all tests.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner and mixed-owner input fail closed.
-- Projection contains no item IDs, asset revisions, media evidence or playback
-  authority.
-- No route, pagination backend, database, network, storage or UI implementation.
-- Release Build succeeds and all current tests pass.
+- Archived drafts cannot edit/detail-project but remain in the owner index.
+- Stale asset revisions never project available; archive never mutates assets.
+- No playback, route, database, network, storage, Driver or UI is introduced.
+- `PROGRESS.md` records Phase C slice closure and exact verification results.
 
 ## Explicitly out of scope
 
-- Permanent deletion, playback, sharing, publication and social behavior.
+- Phase D, playback/delivery, publication, discovery and social behavior.
 - PostgreSQL, cloud sync, Driver, elevation or system installation.

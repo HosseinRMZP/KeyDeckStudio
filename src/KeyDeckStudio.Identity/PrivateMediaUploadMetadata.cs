@@ -151,11 +151,11 @@ internal static class PrivateMediaUploadMetadataTransition
         facts.MalwareOutcome == PrivateMediaMalwareInspectionOutcome.Clean &&
         facts.DecodeOutcome == PrivateMediaDecodeInspectionOutcome.Valid;
 
-    private static PrivateMediaUploadMetadataDisposition Evaluate(
+    internal static bool MetadataIsAccepted(
         MediaAssetType assetType,
         PrivateMediaUploadMetadataFacts facts)
     {
-        var allowed = assetType switch
+        return assetType switch
         {
             MediaAssetType.SoundClip =>
                 facts.DurationMilliseconds <= PrivateMediaUploadMetadataLimits.MaximumSoundClipDurationMilliseconds &&
@@ -173,10 +173,14 @@ internal static class PrivateMediaUploadMetadataTransition
                     PrivateMediaUploadMetadataLimits.MaximumVideoPixelCount,
             _ => false,
         };
-        return allowed
+    }
+
+    private static PrivateMediaUploadMetadataDisposition Evaluate(
+        MediaAssetType assetType,
+        PrivateMediaUploadMetadataFacts facts) =>
+        MetadataIsAccepted(assetType, facts)
             ? PrivateMediaUploadMetadataDisposition.AcceptedForProcessing
             : PrivateMediaUploadMetadataDisposition.Rejected;
-    }
 
     private static PrivateMediaUploadMetadataResult Result(PrivateMediaUploadMetadataStatus status) =>
         new(status, Disposition: null, State: null);

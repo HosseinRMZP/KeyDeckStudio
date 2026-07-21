@@ -207,6 +207,12 @@ type-specific policy. Audio cannot carry video dimensions; video requires one
 bounded video stream and positive bounded dimensions. Out-of-policy metadata is
 rejected by default, and client commands cannot author extracted values.
 
+Media processing leases are server-generated from accepted metadata and use
+closed versioned profiles. Every lease snapshots bounded time, memory, output
+bytes, attempts and expiry. No executable, argument, codec or path is present.
+Completion and expiry require exact revisions; late and conflicting observations
+fail closed. These limits are contracts only and do not claim a worker sandbox.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

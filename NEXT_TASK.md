@@ -2,23 +2,23 @@
 
 ## Objective
 
-Add a disabled bounded media-processing lease after accepted extracted metadata,
-without implementing a worker, decoder or transcoder.
+Add a disabled server-owned derived-output manifest after successful processing,
+without generating, reading or storing media files.
 
 ## First scope
 
-- Define a server-generated processing job identity and lease bound to the exact
-  accepted metadata state and an allowlisted processing profile version.
-- Define bounded time, memory, output-size, attempt and lease-expiry limits.
-- Add deterministic creation replay/conflict and pure lease completion/expiry
-  transitions with exact revisions.
-- Add focused tests; no production repository or executable command surface.
+- Define allowlisted output roles per processing profile with opaque object IDs,
+  observed sizes and server-calculated SHA-256 values.
+- Bind the immutable manifest to the exact completed job revision and enforce
+  unique required roles plus the lease's total output-byte limit.
+- Add deterministic exact replay/conflict and pure validation transitions.
+- Add focused tests; no production repository or object-store implementation.
 
 ## Acceptance criteria
 
-- Client input cannot select executables, arguments, codecs or arbitrary output.
-- Missing accepted metadata, stale revision, invalid limits, late completion and
-  conflicting replay fail closed.
+- Client input cannot select output roles, paths, URLs, codecs or hashes.
+- Missing roles, duplicates, profile mismatch, stale revision, excessive total
+  output and conflicting replay fail closed.
 - No process launch, file read/write, FFmpeg, worker, queue, route, database,
   network operation, object-store call or UI exists.
 - Release Build succeeds and all current tests pass.

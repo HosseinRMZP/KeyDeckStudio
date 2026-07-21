@@ -86,6 +86,13 @@ minutes and dimensions bounded to a 4K-class pixel budget. Exact replay is
 idempotent; impossible, stale, mismatched and conflicting facts fail closed.
 No extractor or decoder is implemented.
 
+Accepted metadata may now produce a pure server-owned processing lease with one
+of two allowlisted versioned profiles. The lease snapshots strict execution
+time, memory, derived-output size, attempt and expiry limits. Completion before
+expiry and server expiry use exact revisions and deterministic replay. Contracts
+contain no executable, arguments, codec or output location, and no worker,
+process, queue or operating-system sandbox is implemented.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

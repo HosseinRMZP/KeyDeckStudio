@@ -156,6 +156,11 @@ Driver is present, and the App and Agent do not require elevation.
   dimension limits bind to the exact accepted inspection. Impossible, stale,
   mismatched and conflicting facts fail closed; client commands cannot author
   extracted values. No extractor, decoder, worker or persistence exists.
+- Community Phase B now includes server-owned, allowlisted processing leases
+  with bounded time, memory, derived-output bytes, attempts and lifetime.
+  Creation, completion and expiry use exact binding, revisions and deterministic
+  replay. No executable, arguments, codec, worker, process, queue or persistence
+  implementation exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -222,15 +227,15 @@ Executed from the repository root on 2026-07-21:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 466 total, 466 passed, 0 failed, 0 skipped; duration
-  49.172 seconds.
+- Test: exit code 0; 489 total, 489 passed, 0 failed, 0 skipped; duration
+  51.404 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled Phase B bounded processing lease in `NEXT_TASK.md`; all future
+with the disabled Phase B derived-output manifest in `NEXT_TASK.md`; all future
 feature flags must remain disabled until their gates pass.
 
 ## Important project files
@@ -258,6 +263,8 @@ feature flags must remain disabled until their gates pass.
   disabled server-owned inspection facts and pure fail-closed eligibility gate.
 - `src/KeyDeckStudio.Identity/PrivateMediaUploadMetadata.cs` - disabled bounded
   server-extracted metadata and type-specific eligibility policy.
+- `src/KeyDeckStudio.Identity/PrivateMediaProcessingLease.cs` - disabled
+  allowlisted resource-bounded processing lease and terminal transitions.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

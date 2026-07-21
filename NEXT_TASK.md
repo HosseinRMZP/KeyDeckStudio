@@ -2,28 +2,30 @@
 
 ## Objective
 
-Add a bounded account-data export contract foundation without generating an
-archive, reading user data, adding UI or enabling Accounts.
+Perform a bounded Community Phase A cross-workflow capability audit and add the
+minimum pure policy needed to keep all Identity operations fail-closed while
+Accounts and Community remain disabled.
 
 ## First scope
 
-- Define versioned owner-authenticated export request/state contracts with
-  optimistic revisions, UTC expiry and coarse resumable stages.
-- Define an allowlisted export manifest that explicitly excludes credentials,
-  token hashes, secrets, abuse signals and other users' data.
-- Make replay, cancellation, expiry and terminal transitions deterministic.
-- Add pure validation and focused transition tests only.
+- Inventory existing authentication, session, Creator Profile, disclosure,
+  deletion and export operations against account status and feature gates.
+- Add one versioned capability policy only where cross-workflow enforcement is
+  currently missing; reuse generic public outcomes and avoid duplicate models.
+- Prove suspended, deletion-pending and deleted accounts cannot start unrelated
+  workflows, and disabled defaults authorize nothing.
+- Add focused invariant tests and update Phase A documentation.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner requests fail closed and reveal no account existence.
-- Manifest categories and excluded categories are explicit and bounded.
-- No archive/file creation, data query, signed URL, job runner, database, route,
-  provider call, credential, network operation or account UI exists.
+- No operation becomes enabled and all future feature defaults remain false.
+- Internal denial reasons cannot become an account-existence oracle.
+- No route, handler, provider call, persistence, database, network operation,
+  account UI or production service is added.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Actual export collection, serialization, download and retention scheduling.
-- Google calls, PostgreSQL/Identity, deployment, uploads, social/media features,
-  Camera Kit, cloud sync, Driver, elevation or system installation.
+- Phase B media/upload implementation and any Community UI.
+- Google calls, PostgreSQL/Identity, deployment, social features, Camera Kit,
+  cloud sync, Driver, elevation or system installation.

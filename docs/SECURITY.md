@@ -161,6 +161,12 @@ until a positive session-revocation security version and an explicit retention
 decision are recorded. Stale revisions, mismatched workflows and replays are
 deterministic; legal holds block completion. No transition performs deletion.
 
+Account export uses a separate owner-authenticated, expiring workflow. A
+snapshotted allowlist manifest must include every mandatory exclusion category.
+Transitions reject stale revisions, mismatched workflows and late operations;
+exact replay is idempotent. State and completion records contain no artifact
+path, download URL, token, secret or credential.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

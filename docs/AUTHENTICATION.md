@@ -125,6 +125,13 @@ retention and user confirmation. Export produces a bounded, authenticated,
 time-limited archive and never includes password hashes, refresh tokens, secrets
 or other users' private data.
 
+The disabled export foundation now uses a recently authenticated owner request,
+a maximum 24-hour workflow and exact optimistic revisions. Its manifest is an
+allowlist of owner-data categories and must explicitly exclude credential
+material, token hashes, secrets, internal abuse signals and other users' data.
+Cancellation, expiry and completion are pure deterministic transitions; no
+archive, path, URL, query or download is produced.
+
 The disabled contract foundation now models deletion as a revisioned state
 machine. An owner request first requires account-wide session revocation; only a
 server-owned revocation receipt may advance it to an explicit retention

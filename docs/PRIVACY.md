@@ -123,6 +123,12 @@ for public content, moderation evidence, financial/legal holds and backups.
 Users must see what is deleted, anonymized, retained, or blocked by law before
 confirmation.
 
+The disabled export manifest allowlists only the owner's account metadata,
+linked-identity metadata, Creator Profile, disclosure choices and future owned
+Community records. It always excludes credentials, token hashes, secrets,
+internal abuse signals and other users' data. The contract snapshots category
+lists and carries no exported values, archive bytes, path or download URL.
+
 The disabled deletion state machine records only opaque owner/workflow IDs,
 coarse stage, revisions, timestamps, a session-revocation version and explicit
 public-content/moderation-retention choices. Diagnostics redact identity and

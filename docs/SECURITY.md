@@ -260,6 +260,13 @@ Unknown reasons, Approved decisions, stale bindings and conflicting replay fail
 closed. The immutable receipt starts Pending and cannot author a reviewer,
 resolution, decision mutation, visibility change or delivery authority.
 
+Appeal resolution requires a trusted human reviewer distinct from the original
+decision reviewer. Stored resolution binds reviewer kind/authorization revision,
+exact appeal and original-decision IDs, asset/revision and timestamps. Automated,
+untrusted or same-reviewer attempts and unknown outcome/reason pairs fail closed.
+Upheld, Overturned and NeedsMoreInformation are immutable audit facts only;
+none mutates the original decision, visibility or delivery authority.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

@@ -144,6 +144,13 @@ characters. The server receipt remains Pending and exact replay is deterministic
 Creating it does not reverse the decision or change Private/Pending state, and
 no appeal review, notification, persistence, route or UI exists.
 
+One trusted human reviewer distinct from the original reviewer may now record an
+immutable appeal resolution. The resolution binds the exact Pending appeal,
+original Rejected decision, asset/revision and timestamps. Only Upheld,
+Overturned or NeedsMoreInformation with compatible closed reasons validate.
+Exact replay is deterministic. The original records and Private/Pending asset
+remain unchanged, and Overturned creates no publication or delivery authority.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

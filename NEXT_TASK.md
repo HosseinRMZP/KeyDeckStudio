@@ -2,27 +2,28 @@
 
 ## Objective
 
-Add a disabled trusted moderation-appeal resolution for an exact Pending private-
-media appeal, without publication, notification or decision mutation.
+Add a disabled owner-safe appeal-result projection for an exact private-media
+appeal resolution, without reviewer disclosure, notification or publication.
 
 ## First scope
 
-- Require an authorized human reviewer distinct from the original decision
-  reviewer and bind to the exact appeal receipt and rejected decision.
-- Use a closed Upheld/Overturned/NeedsMoreInformation outcome and bounded reason.
-- Record one immutable server-owned resolution with deterministic exact replay.
-- Keep the original decision and asset Private/Pending state immutable.
+- Authorize only the authenticated exact asset owner and require a resolution.
+- Project asset ID, draft revision, Upheld/Overturned/NeedsMoreInformation,
+  owner-safe reason, resolution time and a closed next action.
+- Bind read authorization to the complete exact resolution snapshot.
+- Exclude reviewer, appeal/request/decision IDs and owner statement.
 
 ## Acceptance criteria
 
-- Missing/non-Pending appeal, untrusted/automated/same reviewer, stale binding,
-  unknown outcome and conflicting replay fail closed.
-- Owner commands cannot author resolution, reviewer identity or resolution time.
-- Overturned does not itself publish or create delivery authority.
-- No moderator UI, notification, route, database, network or storage implementation.
+- Anonymous/non-owner, missing resolution and stale/mismatched read binding fail
+  closed.
+- Projection contains no reviewer/authorization data, internal IDs, statement,
+  outputs, metadata, URLs, paths or credentials.
+- Overturned projection does not mutate the decision or publish the asset.
+- No UI, notification, route, database, network or storage implementation.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Owner-facing appeal-result projection, publication, reports, strikes/downloads.
+- Publication, reports, copyright claims, strikes, discovery and downloads.
 - PostgreSQL, deployment, cloud sync, Driver, elevation or system installation.

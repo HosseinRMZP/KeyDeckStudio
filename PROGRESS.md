@@ -204,6 +204,13 @@ Driver is present, and the App and Agent do not require elevation.
   and conflicting replay fail closed. The decision and Private/Pending asset stay
   unchanged, with no appeal review, UI, notification, route, persistence,
   network or storage implementation.
+- Community Phase B now includes one immutable appeal resolution from a trusted
+  human moderator distinct from the original reviewer. Exact appeal/decision
+  bindings and closed Upheld/Overturned/NeedsMoreInformation reason pairs fail
+  closed on mismatch or replay conflict. Owner input authors no resolution fact;
+  the original Rejected decision, Pending appeal and Private/Pending asset remain
+  unchanged, with no UI, notification, route, persistence, network or storage
+  implementation.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -270,15 +277,15 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 599 total, 599 passed, 0 failed, 0 skipped; duration
-  51.220 seconds.
+- Test: exit code 0; 617 total, 617 passed, 0 failed, 0 skipped; duration
+  56.231 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled trusted moderation-appeal resolution in `NEXT_TASK.md`; all
+with the disabled owner-safe appeal-result projection in `NEXT_TASK.md`; all
 future feature flags must remain disabled until their gates pass.
 
 ## Important project files
@@ -322,6 +329,8 @@ future feature flags must remain disabled until their gates pass.
   - disabled exact-owner safe review-result projection.
 - `src/KeyDeckStudio.Identity/PrivateProcessedMediaModerationAppeal.cs` -
   disabled bounded exact-owner Pending moderation appeal.
+- `src/KeyDeckStudio.Identity/PrivateProcessedMediaModerationAppealResolution.cs`
+  - disabled independent trusted-human immutable appeal resolution.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

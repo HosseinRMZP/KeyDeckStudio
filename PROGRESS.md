@@ -136,6 +136,11 @@ Driver is present, and the App and Agent do not require elevation.
   and Uploads gates, active ownership, Private visibility, exact initial
   audio/video extension-MIME pairs and declared size limits fail closed. No
   file, bytes, object key, signed URL, storage, worker or route exists.
+- Community Phase B now includes atomic, short-lived private-upload quota
+  reservations. Exact/conflicting replay, concurrent count and byte limits,
+  owner cancellation, server expiry, cancellation tokens and injected rollback
+  are tested with a thread-safe fake. Terminal reservations release quota once;
+  no transfer location, credential or production persistence exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -202,16 +207,16 @@ Executed from the repository root on 2026-07-21:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 400 total, 400 passed, 0 failed, 0 skipped; duration
-  48.528 seconds.
+- Test: exit code 0; 409 total, 409 passed, 0 failed, 0 skipped; duration
+  50.861 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled Phase B atomic upload-reservation contract in `NEXT_TASK.md`;
-all future feature flags must remain disabled until their gates pass.
+with the disabled Phase B quarantine-completion receipt in `NEXT_TASK.md`; all
+future feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -230,6 +235,8 @@ all future feature flags must remain disabled until their gates pass.
   fail-closed Phase A account-status and feature-gate matrix.
 - `src/KeyDeckStudio.Identity/PrivateMediaUploadAdmission.cs` - disabled private
   declared-media admission using the shared Core future taxonomy.
+- `src/KeyDeckStudio.Identity/PrivateMediaUploadReservationContracts.cs` -
+  disabled atomic owner quota and reservation boundary.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

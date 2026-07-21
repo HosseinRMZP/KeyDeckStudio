@@ -129,7 +129,7 @@ internal static class PrivateMediaUploadAdmissionPolicy
         Validate(capabilities);
         Validate(context);
         IdentityContractValidator.Validate(account);
-        Validate(intent);
+        ValidateIntent(intent);
 
         if (!capabilities.AccountsEnabled)
         {
@@ -207,7 +207,7 @@ internal static class PrivateMediaUploadAdmissionPolicy
         }
     }
 
-    private static void Validate(PrivateMediaUploadIntent value)
+    internal static void ValidateIntent(PrivateMediaUploadIntent value)
     {
         ArgumentNullException.ThrowIfNull(value);
         ValidateVersion(value.Version);

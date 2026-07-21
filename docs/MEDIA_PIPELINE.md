@@ -53,6 +53,14 @@ initial allowlist accepts only short audio (`MP3`, `OGG`, `WAV`) and video meme
 untrusted claims for future independent verification. No file, object key,
 signed URL, byte stream, quarantine record or worker exists.
 
+An additive disabled reservation contract now follows successful admission.
+Each short-lived reservation binds one request, opaque reservation ID, owner and
+snapshotted declaration while atomically consuming per-owner active-count and
+declared-byte quota. Exact replay is idempotent; conflicting replay and
+concurrent over-quota requests fail closed. Cancellation and expiry release
+quota atomically. The only repository is a test fake and stores no transfer
+location.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

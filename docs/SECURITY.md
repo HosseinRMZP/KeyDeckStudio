@@ -181,6 +181,13 @@ must match, visibility must be Private, and declared extension/MIME/size must
 match the initial allowlist. Claims are never treated as detected media facts,
 and the contract contains no filename, path, URL, object key or bytes.
 
+Private-upload reservations atomically bind admitted metadata to request and
+reservation IDs before any future transfer authority exists. Per-owner active
+count and declared-byte quotas are updated in the same commit. Exact replay
+returns prior state; conflicting replay, quota races, stale revisions and
+non-owner cancellation fail closed. Cancellation, expiry and injected commit
+failure cannot leak quota. No production repository or transfer token exists.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

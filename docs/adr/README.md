@@ -31,3 +31,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0025](0025-allowlisted-account-data-export.md) | expiring owner export with mandatory exclusion manifest | Accepted for disabled Community Phase A |
 | [0026](0026-cross-workflow-account-capabilities.md) | one fail-closed account-status matrix across Phase A workflows | Accepted for disabled Community Phase A |
 | [0027](0027-private-media-upload-admission.md) | private owner-only declared media admission using shared taxonomy | Accepted for disabled Community Phase B |
+| [0028](0028-atomic-private-upload-reservation.md) | atomic replay-safe owner upload quota reservation | Accepted for disabled Community Phase B |

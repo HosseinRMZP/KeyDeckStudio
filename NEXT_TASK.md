@@ -2,27 +2,28 @@
 
 ## Objective
 
-Add a disabled owner-safe moderation-result projection for an exact private
-media decision, without exposing reviewer identity or enabling publication.
+Add a disabled bounded owner appeal request for an exact Rejected private-media
+decision, without appeal processing, notification or publication.
 
 ## First scope
 
-- Authorize only the authenticated exact owner of the decided intake asset.
-- Project only asset ID, Approved/Rejected outcome, a safe actionable reason,
-  decision time and a bounded next-action classification.
-- Bind projection authorization to the exact decision and draft revision.
-- Exclude reviewer identity, authorization revision and internal intake details.
+- Require the authenticated exact owner and bind to the exact rejected decision,
+  asset and draft revision.
+- Accept one trimmed NFC plain-text appeal statement with a strict length limit.
+- Create an immutable Pending appeal receipt with deterministic exact replay.
+- Keep reviewer identity, internal notes and decision mutation outside owner input.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner, missing decision and stale/mismatched binding fail closed.
-- Projection cannot contain reviewer IDs, request/intake IDs, outputs, metadata,
-  internal authorization facts, URLs, paths or delivery credentials.
-- Approved projection does not change visibility or publish the asset.
-- No UI, route, database, network, storage or notification implementation.
+- Anonymous/non-owner, Approved decisions, stale binding, malformed text and
+  conflicting replay fail closed.
+- Appeal creation cannot reverse the decision, alter moderation/visibility or
+  expose reviewer, intake, output, URL, path or credential data.
+- No appeal review, moderator UI, notification, route, database, network or
+  storage implementation.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Appeals, publication, discovery, reports, strikes and downloads.
+- Appeal resolution, publication, discovery, reports, strikes and downloads.
 - PostgreSQL, deployment, cloud sync, Driver, elevation or system installation.

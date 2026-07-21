@@ -246,6 +246,13 @@ compatible closed reason codes validate; unknown values, stale bindings and
 conflicting replay fail closed. Reviewer IDs stay private, free-form notes are
 excluded, and approval alone changes neither visibility nor delivery authority.
 
+Owner moderation-result reads require the authenticated exact asset owner. The
+authorization snapshot binds decision ID, asset, draft revision, outcome, reason
+and decision time to prevent stale projection. Output is allowlisted and omits
+reviewer/authorization identity, request/intake IDs, submitted metadata and
+outputs, URLs, paths and credentials. The approved next action explicitly
+states that no automatic publication occurred.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

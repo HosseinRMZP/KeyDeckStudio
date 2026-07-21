@@ -130,6 +130,13 @@ asset and submitted revision; exact replay is idempotent and conflict fails
 closed. Owner commands cannot author review facts. Approval still leaves the
 asset Private/Pending and creates no publication or delivery authority.
 
+The authenticated exact owner may now receive a narrowly allowlisted review
+projection. Its authorization is bound to the exact decision, draft revision,
+outcome, reason and timestamp. The result contains only asset ID, reviewed
+revision, Approved/Rejected, an actionable safe reason, decision time and a
+closed next action. Reviewer/intake internals and delivery facts are excluded;
+an approved result explicitly performs no automatic action or publication.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

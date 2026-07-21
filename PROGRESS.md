@@ -191,6 +191,12 @@ Driver is present, and the App and Agent do not require elevation.
   Owner commands author no review facts, an approved result leaves the asset
   Private/Pending, and no publication, delivery, moderator UI, queue, route,
   persistence, network or storage implementation exists.
+- Community Phase B now includes an exact-owner safe moderation-result
+  projection bound to the complete decision snapshot. It exposes only asset ID,
+  reviewed revision, Approved/Rejected, safe actionable reason, decision time
+  and a closed next action. Reviewer/intake/authorization details and delivery
+  facts are excluded; approval performs no automatic action. No UI, route,
+  persistence, network, storage or notification implementation exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -257,16 +263,16 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 571 total, 571 passed, 0 failed, 0 skipped; duration
-  51.817 seconds.
+- Test: exit code 0; 584 total, 584 passed, 0 failed, 0 skipped; duration
+  48.460 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled owner-safe moderation result projection in `NEXT_TASK.md`;
-all future feature flags must remain disabled until their gates pass.
+with the disabled bounded owner appeal request in `NEXT_TASK.md`; all future
+feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -305,6 +311,8 @@ all future feature flags must remain disabled until their gates pass.
   disabled immutable exact-snapshot moderation-intake receipt.
 - `src/KeyDeckStudio.Identity/PrivateProcessedMediaModerationDecision.cs` -
   disabled trusted immutable moderation review decision.
+- `src/KeyDeckStudio.Identity/PrivateProcessedMediaModerationOwnerProjection.cs`
+  - disabled exact-owner safe review-result projection.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

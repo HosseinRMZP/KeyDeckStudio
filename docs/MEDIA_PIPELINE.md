@@ -116,6 +116,13 @@ facts. Mutable tag input is snapshotted, structural replay is deterministic and
 conflict fails closed. The edit cannot change outputs, owner, visibility,
 moderation or counters, and no submission, persistence, route or UI exists.
 
+An owner-completed draft may now produce an immutable server-owned moderation-
+intake receipt. The authenticated exact owner and optimistic revision must match,
+and the receipt snapshots the exact asset, manifest/job binding, processed
+outputs and editable metadata. Exact replay is idempotent and any changed
+request, output or metadata fails closed. The draft stays Private/Pending; no
+queue placement, review decision, publication, persistence, route or UI exists.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

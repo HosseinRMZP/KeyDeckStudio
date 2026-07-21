@@ -39,3 +39,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0033](0033-allowlisted-derived-output-manifest.md) | exact allowlisted server-derived output manifest | Accepted for disabled Community Phase B |
 | [0034](0034-private-processed-media-asset-draft.md) | private pending owner-bound processed media draft | Accepted for disabled Community Phase B |
 | [0035](0035-owner-editable-private-media-metadata.md) | bounded owner-editable private media metadata | Accepted for disabled Community Phase B |
+| [0036](0036-private-media-moderation-intake-receipt.md) | immutable exact-snapshot moderation-intake receipt | Accepted for disabled Community Phase B |

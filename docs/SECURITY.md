@@ -232,6 +232,13 @@ source and license declarations must be a compatible pair. The command excludes
 server processing facts, output references, owner mutation, visibility,
 moderation and counters; stale or conflicting edits fail closed.
 
+Moderation intake is only an immutable server receipt for an authenticated
+exact-owner request. It binds the exact draft revision, manifest/job facts,
+processed outputs and owner metadata snapshot. Missing metadata, changed
+snapshots, stale revisions, invalid timelines and conflicting replay fail
+closed. Receipt creation does not change Private visibility or Pending
+moderation and grants no queue, reviewer, decision or delivery authority.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

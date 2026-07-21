@@ -2,28 +2,28 @@
 
 ## Objective
 
-Add a disabled server-owned moderation-intake receipt for an owner-completed
-private processed-media draft, without moderation execution or publication.
+Add a disabled server-owned moderation review decision for an exact private
+media intake receipt, without publication or public delivery.
 
 ## First scope
 
-- Bind the receipt to the exact asset, owner, processed-output references,
-  editable-metadata snapshot and draft revision.
-- Require a `Private`/`Pending` draft with valid source/license metadata and an
-  authenticated exact-owner submission request.
-- Make server receipt creation deterministic, immutable and exact-replay safe.
-- Keep queue placement, moderation decisions and public visibility out of scope.
+- Bind one immutable reviewer decision to the exact intake ID and complete
+  submitted snapshot revision.
+- Use an allowlisted outcome and bounded reason code; keep free-form reviewer
+  notes and private identities out of public projections.
+- Require a trusted server reviewer context and deterministic exact replay.
+- Keep the asset Private even when the review outcome is approved.
 
 ## Acceptance criteria
 
-- Missing metadata, anonymous/non-owner, stale revision, changed snapshot and
-  conflicting replay fail closed.
-- A receipt cannot change processing facts, outputs, owner, visibility,
-  moderation state or counters.
-- No moderator, queue, route, database, network, storage, public URL or UI exists.
+- Missing intake, untrusted reviewer, stale/mismatched snapshot, unknown outcome
+  and conflicting replay fail closed.
+- Owner commands cannot author reviewer identity, outcome or decision time.
+- Approval alone cannot publish, expose a URL or create delivery authority.
+- No moderator UI, queue, route, database, network or storage implementation.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Moderation execution/decision, publication, discovery and downloads.
+- Publication, discovery, reports, appeals, strikes and downloads.
 - PostgreSQL, deployment, cloud sync, Driver, elevation or system installation.

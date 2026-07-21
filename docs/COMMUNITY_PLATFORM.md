@@ -43,6 +43,14 @@ counter fields; exact lowercase normalized usernames are reserved atomically.
 The only repository implementation is a thread-safe test fake proving username
 uniqueness, revision conflicts, cancellation and rollback.
 
+Creator Profile reads now have a pure authorization policy. Accounts must be
+enabled for every read; an active owner may read a private profile, while any
+public projection additionally requires Community to be enabled and the profile
+to be public. Suspended, deleting and deleted accounts fail closed. Public
+projections omit account ownership and internal revision, bind the decision to
+the exact profile revision, and disclose country/social links only when their
+explicit preferences allow it.
+
 ## Media and collections
 
 `MediaAsset` is the shared metadata root for `SoundClip`, `VideoMeme`,

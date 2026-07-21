@@ -92,6 +92,12 @@ and cannot be authored through user profile commands. The current repository is
 test-only and retains profile data only for one test process; no profile is
 uploaded, published or synchronized.
 
+Public Creator Profile projection is allowlist-based. Username, display name,
+bio, language, opaque avatar/banner IDs and non-authoritative counters may be
+projected only after read authorization. Optional country and social links are
+omitted unless explicit disclosure preferences enable each category. Account
+ID, optimistic revision and viewer identity never enter the public projection.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

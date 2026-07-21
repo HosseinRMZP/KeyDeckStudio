@@ -142,6 +142,13 @@ username reservation. User-facing create/update contracts contain no projected
 counter fields. Avatar/banner references are opaque IDs with no local path or
 remote URL, and mutable social-link input is snapshotted before storage.
 
+Creator Profile read authorization distinguishes owner, authenticated non-owner
+and anonymous contexts without exposing those internal reasons as a transport
+result. Every read requires Accounts; non-owner projection also requires
+Community, an active account and public visibility. The decision is bound to the
+exact account and profile revision so it cannot be reused after an update or for
+another profile. Public projection contains neither owner ID nor revision.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

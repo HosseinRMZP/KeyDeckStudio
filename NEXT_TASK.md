@@ -2,30 +2,31 @@
 
 ## Objective
 
-Add pure Creator Profile read-authorization and public-projection policies for
-Community Phase A without exposing a route or enabling Community.
+Add the server-owned disclosure-preference contract foundation used by Creator
+Profile public projection without exposing settings UI or enabling Community.
 
 ## First scope
 
-- Define owner, authenticated non-owner and anonymous read contexts.
-- Fail closed for private profiles and suspended/deleted accounts; public reads
-  must also require the future Accounts and Community gates.
-- Produce a bounded public projection that excludes ownership/internal revision
-  state and exposes only approved profile fields and opaque media references.
-- Keep optional country and social links subject to explicit profile visibility
-  policy; do not implement following, blocking or discovery.
+- Define a versioned preference record with owner ID, country/social disclosure,
+  optimistic revision and UTC timestamps.
+- Define owner-authenticated create/update commands and an atomic repository
+  boundary with deterministic revision conflicts and rollback.
+- Keep defaults private and ensure anonymous/public callers cannot mutate
+  disclosure preferences.
+- Compose stored preferences into the existing public-projection policy without
+  adding general settings, telemetry or social behavior.
 
 ## Acceptance criteria
 
-- Read decisions and public projections are deterministic and fail closed.
-- Private/internal fields never enter anonymous public output.
+- Preference ownership, concurrency, cancellation and rollback are deterministic.
+- Default or missing preferences disclose neither country nor social links.
 - No ASP.NET host, socket, provider call, credential, database, migration,
   network operation or account UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Media bytes, upload handling, social graph behavior and production storage.
+- General account settings, telemetry, social graph behavior and production storage.
 - Google calls, token issuance, PostgreSQL/Identity and deployment.
 - Account UI, uploads, social/media features, Camera Kit, cloud sync, Driver,
   elevation or system installation.

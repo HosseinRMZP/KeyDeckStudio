@@ -104,6 +104,12 @@ Driver is present, and the App and Agent do not require elevation.
   usernames are unique; concurrent creates/updates, cancellation and injected
   rollback are tested. User commands cannot author projected counters, asset
   references contain no paths/URLs, and no production persistence or UI exists.
+- Community Phase A now includes pure Creator Profile read authorization and a
+  bounded public projection. Accounts/Community gates, account status,
+  owner/non-owner context and private/public visibility fail closed. Projection
+  decisions bind to an exact account/revision, omit ownership and revision, and
+  reveal optional country/social links only through explicit disclosure flags.
+  No route, discovery feature or public UI exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -170,17 +176,17 @@ Executed from the repository root on 2026-07-21:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 315 total, 315 passed, 0 failed, 0 skipped; duration
-  51.915 seconds.
+- Test: exit code 0; 329 total, 329 passed, 0 failed, 0 skipped; duration
+  48.581 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with Creator Profile read authorization and safe public projection in
-`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
-pass.
+with the server-owned Creator Profile disclosure-preference contract foundation
+in `NEXT_TASK.md`; all future feature flags must remain disabled until their
+gates pass.
 
 ## Important project files
 
@@ -217,6 +223,8 @@ pass.
   lease, lifecycle, replay-effect and minimal audit contracts.
 - `src/KeyDeckStudio.Identity/CreatorProfileContracts.cs` - additive Creator
   Profile aggregate, validation and atomic repository contracts.
+- `src/KeyDeckStudio.Identity/CreatorProfileReadPolicy.cs` - internal read
+  authorization and safe public projection policy.
 - `src/KeyDeckStudio.Application/CameraEffects/CameraEffectContracts.cs` - inert
   provider seam with no registered implementation.
 - `tests/` - unit and integration coverage.

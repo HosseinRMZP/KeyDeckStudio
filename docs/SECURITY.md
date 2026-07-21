@@ -225,6 +225,13 @@ start at optimistic revision one. Public/Unlisted visibility, approval, owner or
 type substitution, stale manifest binding and output replacement fail closed.
 No public delivery or moderation execution path exists.
 
+Private draft metadata edits require an authenticated exact owner and exact
+optimistic revision. Owner text is trimmed, NFC-normalized and bounded; tags are
+lowercase, distinct, allowlisted Unicode words copied before retention. Explicit
+source and license declarations must be a compatible pair. The command excludes
+server processing facts, output references, owner mutation, visibility,
+moderation and counters; stale or conflicting edits fail closed.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

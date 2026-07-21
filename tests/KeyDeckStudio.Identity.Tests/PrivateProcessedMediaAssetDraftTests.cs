@@ -2,7 +2,7 @@ using KeyDeckStudio.Core.Future;
 
 namespace KeyDeckStudio.Identity.Tests;
 
-public sealed class PrivateProcessedMediaAssetDraftTests
+public sealed partial class PrivateProcessedMediaAssetDraftTests
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 22, 3, 0, 0, TimeSpan.Zero);
 

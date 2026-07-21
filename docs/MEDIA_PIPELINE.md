@@ -108,6 +108,14 @@ moderation Pending and revision one. Exact replay is deterministic and input
 references are snapshotted. The draft has no public URL, counters or publication
 transition, and no persistence or UI exists.
 
+The authenticated exact owner may now attach bounded editable metadata to that
+Private/Pending draft at an exact optimistic revision. Title, optional
+description, allowlisted category, normalized Persian/English tags and a
+compatible source/license declaration are kept separate from trusted processing
+facts. Mutable tag input is snapshotted, structural replay is deterministic and
+conflict fails closed. The edit cannot change outputs, owner, visibility,
+moderation or counters, and no submission, persistence, route or UI exists.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

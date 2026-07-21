@@ -2,31 +2,28 @@
 
 ## Objective
 
-Add disabled owner-authored metadata editing for a private processed-media draft,
-without moderation submission, publication, persistence or UI.
+Add a disabled server-owned moderation-intake receipt for an owner-completed
+private processed-media draft, without moderation execution or publication.
 
 ## First scope
 
-- Define a separate bounded editable metadata record for title, description,
-  category, normalized tags and explicit source/license declaration.
-- Require authenticated exact owner, Private/Pending draft state and optimistic
-  draft revision; snapshot mutable tag input.
-- Keep server processing facts, output references, owner, counters, visibility
-  and moderation state outside the edit command.
-- Add deterministic exact replay/conflict and focused tests.
+- Bind the receipt to the exact asset, owner, processed-output references,
+  editable-metadata snapshot and draft revision.
+- Require a `Private`/`Pending` draft with valid source/license metadata and an
+  authenticated exact-owner submission request.
+- Make server receipt creation deterministic, immutable and exact-replay safe.
+- Keep queue placement, moderation decisions and public visibility out of scope.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner, stale revision, malformed text/tags, missing source or
-  license declaration and conflicting replay fail closed.
-- Editing cannot change technical facts, outputs, owner, visibility, moderation
-  or social counters.
-- No moderation service, route, database, network operation, object-store call,
-  public URL or UI exists.
+- Missing metadata, anonymous/non-owner, stale revision, changed snapshot and
+  conflicting replay fail closed.
+- A receipt cannot change processing facts, outputs, owner, visibility,
+  moderation state or counters.
+- No moderator, queue, route, database, network, storage, public URL or UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Moderation execution/submission, public discovery, publication and downloads.
-- PostgreSQL, deployment, Camera Kit, cloud sync, Driver, elevation or system
-  installation.
+- Moderation execution/decision, publication, discovery and downloads.
+- PostgreSQL, deployment, cloud sync, Driver, elevation or system installation.

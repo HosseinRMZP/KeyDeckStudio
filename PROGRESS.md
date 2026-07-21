@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-21
+Last updated: 2026-07-22
 
 This is a stable Phase 0 / Phase 1 handoff. Phase 2+ work is not enabled, no
 Driver is present, and the App and Agent do not require elevation.
@@ -171,6 +171,13 @@ Driver is present, and the App and Agent do not require elevation.
   are forced Private, moderation Pending and revision one; input references are
   snapshotted and replay is deterministic. No public URL, counter, moderation,
   publication, route or persistence implementation exists.
+- Community Phase B now includes bounded owner-editable metadata for private
+  processed-media drafts. Authenticated exact-owner and optimistic-revision
+  checks protect trimmed NFC title/description, allowlisted category,
+  normalized Persian/English tags and compatible source/license declarations.
+  Tags are snapshotted and replay is structural; processing facts, outputs,
+  owner, visibility, moderation and counters remain immutable. No submission,
+  route, persistence, network, storage or UI implementation exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -217,7 +224,7 @@ Driver is present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted eight Restore and nine Build `NU1900` warnings. Package
+  service and emitted eight Restore and eight final Build `NU1900` warnings. Package
   restore and compilation both completed successfully. The warnings were not
   suppressed; rerun Restore with working NuGet connectivity to refresh the
   audit result.
@@ -226,7 +233,7 @@ Driver is present, and the App and Agent do not require elevation.
 
 ## Latest Build and Test result
 
-Executed from the repository root on 2026-07-21:
+Executed from the repository root on 2026-07-22:
 
 ```powershell
 .\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --configfile NuGet.Config
@@ -235,19 +242,18 @@ Executed from the repository root on 2026-07-21:
 ```
 
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 531 total, 531 passed, 0 failed, 0 skipped; duration
-  50.517 seconds.
+- Test: exit code 0; 548 total, 548 passed, 0 failed, 0 skipped; duration
+  50.363 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled Phase B owner-authored private draft metadata in
-`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
-pass.
+with the disabled Phase B moderation-intake receipt in `NEXT_TASK.md`; all
+future feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -280,6 +286,8 @@ pass.
   exact server-derived output role manifest and pure recording transition.
 - `src/KeyDeckStudio.Identity/PrivateProcessedMediaAssetDraft.cs` - disabled
   private pending owner-bound asset draft and pure creation transition.
+- `src/KeyDeckStudio.Identity/PrivateProcessedMediaEditableMetadata.cs` -
+  disabled bounded exact-owner metadata edit and optimistic transition.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

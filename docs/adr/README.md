@@ -26,3 +26,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0020](0020-identity-request-completion-lifecycle.md) | bounded idempotent completion after admitted Identity work | Accepted for disabled Community Phase A |
 | [0021](0021-additive-creator-profile-aggregate.md) | additive profile assets/counters with atomic username and revision writes | Accepted for disabled Community Phase A |
 | [0022](0022-creator-profile-public-projection.md) | gated, revision-bound allowlisted Creator Profile projection | Accepted for disabled Community Phase A |
+| [0023](0023-owner-controlled-profile-disclosure.md) | owner-controlled, private-by-default Creator Profile disclosure state | Accepted for disabled Community Phase A |

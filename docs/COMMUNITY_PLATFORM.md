@@ -51,6 +51,12 @@ projections omit account ownership and internal revision, bind the decision to
 the exact profile revision, and disclose country/social links only when their
 explicit preferences allow it.
 
+Disclosure preferences are separate server-owned state with optimistic
+revisions and UTC timestamps. Only the authenticated owner may create or update
+them through the atomic repository boundary. Missing state disables both
+optional categories; anonymous and non-owner writes make no mutation. The only
+repository implementation remains a test fake, with no UI or Community route.
+
 ## Media and collections
 
 `MediaAsset` is the shared metadata root for `SoundClip`, `VideoMeme`,

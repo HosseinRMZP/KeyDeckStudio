@@ -149,6 +149,12 @@ Community, an active account and public visibility. The decision is bound to the
 exact account and profile revision so it cannot be reused after an update or for
 another profile. Public projection contains neither owner ID nor revision.
 
+Creator Profile disclosure preferences use a separate owner-authenticated,
+optimistically versioned repository boundary. Anonymous and cross-account
+mutations return a generic denial before state changes. Concurrent updates have
+one revision winner, cancellation is observed before mutation, and commit
+failure preserves the prior state. Missing preference state fails private.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

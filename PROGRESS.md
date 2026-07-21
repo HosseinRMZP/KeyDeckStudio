@@ -110,6 +110,12 @@ Driver is present, and the App and Agent do not require elevation.
   decisions bind to an exact account/revision, omit ownership and revision, and
   reveal optional country/social links only through explicit disclosure flags.
   No route, discovery feature or public UI exists.
+- Community Phase A now includes separate server-owned Creator Profile
+  disclosure preferences. Authenticated owner-only create/update operations use
+  optimistic revisions and an atomic test repository; anonymous/non-owner
+  writes, cancellation and injected failure preserve state. Missing preferences
+  disclose neither country nor social links, and no settings UI or endpoint was
+  added.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -176,17 +182,16 @@ Executed from the repository root on 2026-07-21:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 329 total, 329 passed, 0 failed, 0 skipped; duration
-  48.581 seconds.
+- Test: exit code 0; 335 total, 335 passed, 0 failed, 0 skipped; duration
+  48.670 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the server-owned Creator Profile disclosure-preference contract foundation
-in `NEXT_TASK.md`; all future feature flags must remain disabled until their
-gates pass.
+with the bounded account-deletion workflow foundation in `NEXT_TASK.md`; all
+future feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -195,6 +200,8 @@ gates pass.
 - `docs/ARCHITECTURE.md` and `docs/adr/` - architecture and durable decisions.
 - `docs/COMMUNITY_PLATFORM.md` and the linked authentication/media/camera/
   moderation/sync documents - disabled future-platform contracts.
+- `src/KeyDeckStudio.Identity/CreatorProfileDisclosureContracts.cs` - disabled
+  owner-controlled disclosure state and repository contracts.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

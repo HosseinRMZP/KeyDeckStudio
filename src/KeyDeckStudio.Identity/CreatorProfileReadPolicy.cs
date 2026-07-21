@@ -210,6 +210,37 @@ internal static class CreatorProfileReadPolicy
             aggregate.Profile.UpdatedAt);
     }
 
+    public static CreatorProfilePublicProjection CreatePublicProjectionFromStoredPreferences(
+        CreatorProfileReadDecision decision,
+        CreatorProfileAggregate aggregate,
+        CreatorProfileDisclosurePreferenceState? storedPreferences)
+    {
+        CreatorProfileContractValidator.Validate(aggregate);
+        if (storedPreferences is null)
+        {
+            return CreatePublicProjection(
+                decision,
+                aggregate,
+                new CreatorProfileDisclosurePreferences(
+                    IdentityContractValidator.CurrentVersion,
+                    aggregate.Profile.UserAccountId,
+                    ShowCountry: false,
+                    ShowSocialLinks: false,
+                    aggregate.Profile.CreatedAt));
+        }
+
+        CreatorProfileDisclosureContractValidator.Validate(storedPreferences);
+        return CreatePublicProjection(
+            decision,
+            aggregate,
+            new CreatorProfileDisclosurePreferences(
+                storedPreferences.Version,
+                storedPreferences.UserAccountId,
+                storedPreferences.ShowCountry,
+                storedPreferences.ShowSocialLinks,
+                storedPreferences.UpdatedAt));
+    }
+
     private static CreatorProfileReadDecision Deny(
         CreatorProfileAggregate aggregate,
         CreatorProfileReadStopReason reason) =>

@@ -2,31 +2,30 @@
 
 ## Objective
 
-Add the server-owned disclosure-preference contract foundation used by Creator
-Profile public projection without exposing settings UI or enabling Community.
+Add a bounded, resumable account-deletion workflow contract foundation without
+adding account UI, persistence, jobs or enabling Accounts.
 
 ## First scope
 
-- Define a versioned preference record with owner ID, country/social disclosure,
-  optimistic revision and UTC timestamps.
-- Define owner-authenticated create/update commands and an atomic repository
-  boundary with deterministic revision conflicts and rollback.
-- Keep defaults private and ensure anonymous/public callers cannot mutate
-  disclosure preferences.
-- Compose stored preferences into the existing public-projection policy without
-  adding general settings, telemetry or social behavior.
+- Define versioned deletion request/state records with owner identity, workflow
+  revision, UTC timestamps and coarse resumable steps.
+- Define owner-authenticated request/cancel/progress transitions with exact
+  revisions and deterministic terminal states.
+- Require immediate session-revocation intent before destructive cleanup and
+  keep retention/legal-hold decisions explicit rather than silently deleting.
+- Add pure validation and focused transition tests only.
 
 ## Acceptance criteria
 
-- Preference ownership, concurrency, cancellation and rollback are deterministic.
-- Default or missing preferences disclose neither country nor social links.
-- No ASP.NET host, socket, provider call, credential, database, migration,
-  network operation or account UI exists.
+- Anonymous/non-owner transitions fail closed and cannot reveal account state.
+- Replay, stale revisions, cancellation boundaries and terminal transitions are
+  deterministic and tested.
+- No actual data deletion, filesystem mutation, job runner, database, route,
+  provider call, credential, network operation or account UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- General account settings, telemetry, social graph behavior and production storage.
-- Google calls, token issuance, PostgreSQL/Identity and deployment.
-- Account UI, uploads, social/media features, Camera Kit, cloud sync, Driver,
-  elevation or system installation.
+- Production retention policy, legal advice, account recovery and admin tools.
+- Google calls, PostgreSQL/Identity, deployment, uploads, social/media features,
+  Camera Kit, cloud sync, Driver, elevation or system installation.

@@ -98,6 +98,11 @@ projected only after read authorization. Optional country and social links are
 omitted unless explicit disclosure preferences enable each category. Account
 ID, optimistic revision and viewer identity never enter the public projection.
 
+Country and social-link disclosure choices are purpose-specific server-owned
+preferences, not general tracking settings. Both default to off when a record
+is absent. Only the authenticated owner may change them, and their diagnostics
+redact account identifiers and chosen values.
+
 Media uploads disclose the selected file and declared metadata only after an
 explicit upload action. Quarantine scanning and transcoding are service
 processing, not permission to reuse content. Camera frames stay local unless a

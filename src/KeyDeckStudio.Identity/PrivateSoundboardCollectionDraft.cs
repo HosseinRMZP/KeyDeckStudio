@@ -13,7 +13,11 @@ public sealed record PrivateSoundboardItemReference(
     int Version,
     Guid AssetId,
     MediaAssetType AssetType,
-    int Position);
+    int Position)
+{
+    /// <summary>Gets the exact processed-asset revision required by this reference.</summary>
+    public long ExpectedAssetRevision { get; init; }
+}
 
 /// <summary>An authentication context for private Soundboard ownership.</summary>
 /// <param name="Version">The contract version.</param>
@@ -108,6 +112,10 @@ internal enum PrivateSoundboardCollectionDraftTransitionStatus
     TargetMismatch = 4,
     RevisionConflict = 5,
     InvalidState = 6,
+    AssetEvidenceMissing = 7,
+    AssetEvidenceMismatch = 8,
+    AssetRevisionConflict = 9,
+    AssetIneligible = 10,
 }
 
 internal sealed record PrivateSoundboardCollectionDraftTransitionResult(
@@ -119,11 +127,13 @@ internal static class PrivateSoundboardCollectionDraftTransition
     public static PrivateSoundboardCollectionDraftTransitionResult Save(
         PrivateSoundboardCollectionDraftState state,
         PrivateSoundboardOwnerContext context,
-        SavePrivateSoundboardCollectionDraftCommand command)
+        SavePrivateSoundboardCollectionDraftCommand command,
+        IReadOnlyList<PrivateProcessedMediaAssetDraft> serverAssetSnapshots)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(serverAssetSnapshots);
         PrivateSoundboardCollectionDraftContractValidator.Validate(state);
         PrivateSoundboardCollectionDraftContractValidator.Validate(context);
         PrivateSoundboardCollectionDraftContractValidator.Validate(command);
@@ -141,6 +151,12 @@ internal static class PrivateSoundboardCollectionDraftTransition
             if (command.ExpectedRevision != 0)
             {
                 return Result(PrivateSoundboardCollectionDraftTransitionStatus.RevisionConflict);
+            }
+
+            var eligibility = ValidateEligibility(command, serverAssetSnapshots);
+            if (eligibility is not null)
+            {
+                return eligibility;
             }
 
             var created = new PrivateSoundboardCollectionDraft(
@@ -187,6 +203,12 @@ internal static class PrivateSoundboardCollectionDraftTransition
             return Result(PrivateSoundboardCollectionDraftTransitionStatus.RevisionConflict);
         }
 
+        var updateEligibility = ValidateEligibility(command, serverAssetSnapshots);
+        if (updateEligibility is not null)
+        {
+            return updateEligibility;
+        }
+
         if (command.RequestedAt <= existing.UpdatedAt)
         {
             return Result(PrivateSoundboardCollectionDraftTransitionStatus.InvalidState);
@@ -204,6 +226,50 @@ internal static class PrivateSoundboardCollectionDraftTransition
         var updatedState = state with { Draft = updated };
         PrivateSoundboardCollectionDraftContractValidator.Validate(updatedState);
         return Result(PrivateSoundboardCollectionDraftTransitionStatus.Applied, updatedState);
+    }
+
+    private static PrivateSoundboardCollectionDraftTransitionResult? ValidateEligibility(
+        SavePrivateSoundboardCollectionDraftCommand command,
+        IReadOnlyList<PrivateProcessedMediaAssetDraft> serverAssetSnapshots)
+    {
+        if (serverAssetSnapshots.Count == 0)
+        {
+            return Result(PrivateSoundboardCollectionDraftTransitionStatus.AssetEvidenceMissing);
+        }
+
+        var snapshots = serverAssetSnapshots
+            .Select(PrivateProcessedMediaAssetDraftContractValidator.Snapshot)
+            .ToArray();
+        if (snapshots.Length != command.Items.Count ||
+            snapshots.Select(asset => asset.AssetId).Distinct().Count() != snapshots.Length)
+        {
+            return Result(PrivateSoundboardCollectionDraftTransitionStatus.AssetEvidenceMismatch);
+        }
+
+        var byAssetId = snapshots.ToDictionary(asset => asset.AssetId);
+        foreach (var item in command.Items)
+        {
+            if (!byAssetId.TryGetValue(item.AssetId, out var asset))
+            {
+                return Result(PrivateSoundboardCollectionDraftTransitionStatus.AssetEvidenceMismatch);
+            }
+
+            if (asset.Revision != item.ExpectedAssetRevision)
+            {
+                return Result(PrivateSoundboardCollectionDraftTransitionStatus.AssetRevisionConflict);
+            }
+
+            if (asset.UserAccountId != command.UserAccountId ||
+                asset.AssetType != MediaAssetType.SoundClip ||
+                asset.AssetType != item.AssetType ||
+                asset.Visibility != ContentVisibility.Private ||
+                asset.ModerationStatus != MediaModerationStatus.Pending)
+            {
+                return Result(PrivateSoundboardCollectionDraftTransitionStatus.AssetIneligible);
+            }
+        }
+
+        return null;
     }
 
     private static PrivateSoundboardCollectionDraftTransitionResult Result(
@@ -225,7 +291,8 @@ public static class PrivateSoundboardCollectionDraftContractValidator
     {
         ArgumentNullException.ThrowIfNull(value);
         ValidateVersion(value.Version);
-        if (value.AssetId == Guid.Empty || value.AssetType != MediaAssetType.SoundClip || value.Position < 0)
+        if (value.AssetId == Guid.Empty || value.AssetType != MediaAssetType.SoundClip ||
+            value.Position < 0 || value.ExpectedAssetRevision < 1)
         {
             throw new ArgumentException("Private Soundboard item reference is invalid.", nameof(value));
         }

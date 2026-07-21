@@ -2,26 +2,27 @@
 
 ## Objective
 
-Add disabled server-owned eligibility evidence for SoundClip references before
-they can be retained by a private Soundboard draft.
+Add a disabled exact-owner Soundboard detail projection with current SoundClip
+availability revalidation and no playback or delivery authority.
 
 ## First scope
 
-- Bind each reference to an exact processed-media asset ID, owner and revision.
-- Require `SoundClip`, `Private`, moderation `Pending`, and a usable processed
-  asset snapshot owned by the exact Soundboard owner.
-- Reject missing, stale, mixed-owner, duplicate or non-SoundClip evidence.
-- Snapshot mutable evidence collections and preserve deterministic replay.
+- Bind read authorization to the exact private Soundboard owner and revision.
+- Revalidate every item against current server-owned asset ID, owner, type,
+  revision, visibility and moderation state.
+- Project ordered item IDs and an allowlisted available/unavailable result;
+  exclude processed outputs and internal evidence.
+- Fail closed on anonymous/non-owner or stale authorization and snapshot mutable
+  inputs.
 
 ## Acceptance criteria
 
-- Client-declared asset type alone cannot authorize collection membership.
-- Stale or mismatched evidence fails closed without changing the Soundboard.
-- Contracts contain no bytes, paths, URLs, credentials or playback authority.
+- An asset changed after collection save cannot be projected as available.
+- The result contains no bytes, paths, URLs, credentials or playback authority.
+- No route, database, network, storage or UI implementation is added.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Playback, sharing, publication, discovery, routes, database, network, storage
-  and UI.
+- Playback, signed URLs, sharing, publication, discovery and social counters.
 - PostgreSQL, cloud sync, Driver, elevation or system installation.

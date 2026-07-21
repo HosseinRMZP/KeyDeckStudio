@@ -223,6 +223,11 @@ Driver is present, and the App and Agent do not require elevation.
   contiguous order, validates bounded trimmed NFC text, and applies exact
   optimistic revisions with deterministic replay/conflict behavior. It adds no
   playback, sharing, publication, route, database, network, storage or UI.
+- New Soundboard mutations now require complete copied server-owned processed
+  asset evidence. Every item binds an exact positive revision and must match the
+  same owner, `SoundClip`, `Private` and `Pending` snapshot; missing, duplicate,
+  stale, mixed-owner and non-audio evidence fails closed. Exact replay remains
+  independent of later asset lookup and no delivery authority is introduced.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -289,16 +294,17 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 644 total, 644 passed, 0 failed, 0 skipped; duration
-  55.184 seconds.
+- Test: exit code 0; 648 total, 648 passed, 0 failed, 0 skipped; duration
+  66.897 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled server-owned SoundClip eligibility evidence in `NEXT_TASK.md`;
-all future feature flags must remain disabled until their gates pass.
+with the disabled owner-only Soundboard detail projection and current asset
+revalidation in `NEXT_TASK.md`; all future feature flags must remain disabled
+until their gates pass.
 
 ## Important project files
 

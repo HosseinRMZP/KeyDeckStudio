@@ -66,8 +66,9 @@ credential storage. No Desktop secret or permanent Google ID-token session is
 allowed. Account linking requires recent authentication; logout-all and account
 deletion revoke session families.
 
-The first disabled Phase A implementation is a dependency-free Identity
-contract assembly only. It validates schema version, opaque IDs, bounded text,
+The first disabled Phase A implementation is an inert Identity contract
+assembly whose only project dependency is Core's shared future taxonomy. It
+validates schema version, opaque IDs, bounded text,
 UTC timelines, enums and HTTPS creator links. Refresh-token records expose only
 a hash and redact that hash from diagnostic string output. No plaintext
 password/access/refresh-token field, API listener, provider call, persistence
@@ -172,6 +173,13 @@ account-status checks before future domain handlers. Disabled Accounts blocks
 every operation. Suspended and deletion-pending accounts may revoke sessions but
 cannot start unrelated profile, linking, export or deletion work; deleted
 accounts authorize nothing. All policy denials share one public error shape.
+
+Private upload admission reuses the Core future `MediaAssetType` and
+`ContentVisibility` taxonomy rather than creating alternate wire values.
+Accounts and Uploads are independent fail-closed gates; owner and active account
+must match, visibility must be Private, and declared extension/MIME/size must
+match the initial allowlist. Claims are never treated as detected media facts,
+and the contract contains no filename, path, URL, object key or bytes.
 
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder

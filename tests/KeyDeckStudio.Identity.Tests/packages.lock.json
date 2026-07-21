@@ -119,7 +119,10 @@
         "type": "Project"
       },
       "keydeckstudio.identity": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "KeyDeckStudio.Core": "[1.0.0, )"
+        }
       }
     }
   }

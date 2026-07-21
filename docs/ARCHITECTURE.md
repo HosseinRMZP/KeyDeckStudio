@@ -32,12 +32,13 @@ Both processes run unelevated in the interactive user's session. The Agent is no
 
 Later projects such as OBS, Overlay, Packaging, and Community API remain out of Phase 1. Core depends on nothing platform-specific; Application depends on Core; adapters depend inward; composition roots select adapters.
 
-Future logical boundaries are `KeyDeckStudio.Identity`, `.Community`, `.Media`,
-`.CameraEffects`, `.Moderation`, `.Storage`, and `.BackgroundJobs`, with separate
-`KeyDeckStudio.Community.Api` and `KeyDeckStudio.Media.Worker` deployables. They
-are documented boundaries only and are not added to the solution in this
-revision. Community services never run inside the input callback, Agent, or WPF
-UI process.
+The inert `KeyDeckStudio.Identity` contract project is present but is not
+referenced by the App or Agent. It depends inward only on `KeyDeckStudio.Core`
+to reuse the disabled future media taxonomy. Other future logical boundaries
+are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`, `.Storage`, and
+`.BackgroundJobs`, with separate `KeyDeckStudio.Community.Api` and
+`KeyDeckStudio.Media.Worker` deployables. Those remain documented only.
+Community services never run inside the input callback, Agent, or WPF UI process.
 
 The Core future-contract namespace distinguishes `AutomationProfile` from
 `CreatorProfile`, defines stable media/collection states and records all future

@@ -45,6 +45,14 @@ memory, output-size and retry limits; poison jobs move to operator review.
 Signed download URLs are short-lived, scoped and generated only after
 authorization/moderation checks.
 
+The first disabled Phase B contract now covers only step 1 admission. Accounts
+and Uploads must both be enabled, the authenticated caller and active account
+must match the declared owner, and initial visibility must be Private. The
+initial allowlist accepts only short audio (`MP3`, `OGG`, `WAV`) and video meme
+(`MP4`, `WebM`) extension/MIME pairs with declared size limits. These remain
+untrusted claims for future independent verification. No file, object key,
+signed URL, byte stream, quarantine record or worker exists.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

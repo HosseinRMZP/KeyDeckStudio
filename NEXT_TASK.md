@@ -2,29 +2,29 @@
 
 ## Objective
 
-Add the first disabled Community Phase B contract: fail-closed admission for a
-private media upload request, without reading bytes or enabling Uploads.
+Add a disabled atomic upload-reservation contract that bounds replay and owner
+quota before any future signed quarantine session is created.
 
 ## First scope
 
-- Read the media/quarantine ADRs and reuse existing media contracts rather than
-  creating a parallel asset model.
-- Define versioned Accounts/Uploads capabilities and an owner-authenticated
-  private-upload intent containing bounded declared metadata only.
-- Require an active owner, private initial visibility, supported media kind and
-  explicit size/MIME declarations before future quarantine admission.
-- Return generic public denial and add pure validation/policy tests.
+- Bind a validated private-upload intent to an opaque reservation ID, owner and
+  short UTC expiry without storing a path, URL or object key.
+- Define deterministic per-owner active-count and declared-byte quota snapshots.
+- Add one atomic test repository proving exact replay, concurrent quota
+  enforcement, cancellation, expiry and rollback.
+- Keep every future feature flag disabled and return generic public failures.
 
 ## Acceptance criteria
 
-- Disabled defaults, unavailable accounts and non-owners authorize nothing.
-- No public/unlisted publication can enter through upload admission.
-- No file read/write, byte parsing, signed URL, object store, scanner, worker,
-  route, database, network operation or upload UI exists.
+- Two concurrent reservations cannot both exceed count or byte quota.
+- Failed, cancelled or expired work cannot leak quota; exact replay is
+  idempotent and conflicting replay fails closed.
+- No file read/write, signed URL, object store, scanner, worker, route, database,
+  network operation or upload UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Actual media upload, quarantine, scanning, transcoding and publication.
+- Actual transfer, quarantine completion, scanning, transcoding or publication.
 - PostgreSQL, deployment, social features, Camera Kit, cloud sync, Driver,
   elevation or system installation.

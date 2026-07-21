@@ -2,29 +2,29 @@
 
 ## Objective
 
-Add disabled server-owned quarantine-inspection facts and a pure inspection gate
-without reading media bytes or integrating a scanner/decoder.
+Add disabled server-owned bounded media-metadata facts after successful
+quarantine inspection, without integrating a decoder or reading media bytes.
 
 ## First scope
 
-- Define versioned facts bound to an exact quarantined reservation revision.
-- Keep detected MIME, signature match, malware outcome and bounded decode
-  viability server-owned and separate from client declarations.
-- Add deterministic exact replay, conflict, stale-revision and fail-closed
-  transition behavior.
+- Define versioned metadata facts bound to the exact accepted inspection state.
+- Apply separate bounded duration/stream/dimension policies for SoundClip and
+  VideoMeme using the existing media taxonomy.
+- Require deterministic exact replay and fail closed on mismatch, stale facts,
+  impossible values or conflicting replay.
 - Add pure validation/transitions and focused tests; no production repository.
 
 ## Acceptance criteria
 
-- Client-authored commands cannot claim inspection results.
-- Mismatched owner/reservation, stale revision, incomplete facts and conflicting
-  replay fail closed.
-- No file read/write, byte parsing, scanner, decoder, FFmpeg, worker, route,
+- Client-authored commands cannot claim extracted duration, stream or dimensions.
+- Audio rejects video dimensions; video requires bounded positive dimensions;
+  all media has bounded duration and stream counts.
+- No file read/write, metadata extraction, decoder, FFmpeg, worker, route,
   database, network operation, object-store call or UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Actual scanning, decoding, transcoding, moderation or publication.
+- Actual extraction, decoding, transcoding, moderation or publication.
 - PostgreSQL, deployment, social features, Camera Kit, cloud sync, Driver,
   elevation or system installation.

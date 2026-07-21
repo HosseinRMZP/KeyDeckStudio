@@ -195,6 +195,12 @@ expiry releases quota once; stale, mismatched, late and conflicting inputs fail
 closed. Client input cannot assert detected MIME, malware or scan results, and
 no storage or scanner integration exists.
 
+Quarantine inspection facts are server-owned and bind detected MIME, signature
+agreement, malware outcome and bounded decode outcome to that exact completion.
+Zero-valued, unknown and failed inspection outcomes cannot pass the processing
+gate. Exact replay is deterministic, conflict fails closed, and diagnostics
+redact target IDs and detected MIME. No client command carries these facts.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

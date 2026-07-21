@@ -70,6 +70,14 @@ not release it again, and conflicting replay fails closed. This receipt contains
 no detected MIME, malware or decode claim; no bytes, storage call, route, worker
 or production repository exists.
 
+The next disabled boundary records immutable server-owned inspection facts
+against the exact quarantined reservation revision and object ID. Detected MIME,
+signature agreement, malware outcome and bounded decode outcome are independent
+from client declarations. Eligibility for later processing requires exact MIME
+agreement, matching signature, a clean scan and valid decode. Missing, failed,
+unsafe, stale and conflicting facts fail closed. The implementation is a pure
+gate and does not inspect files or integrate any scanner or decoder.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

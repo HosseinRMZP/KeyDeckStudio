@@ -137,6 +137,13 @@ revision, Approved/Rejected, an actionable safe reason, decision time and a
 closed next action. Reviewer/intake internals and delivery facts are excluded;
 an approved result explicitly performs no automatic action or publication.
 
+The authenticated exact owner may now record one bounded appeal against an
+exact Rejected result. Binding uses the visible asset, reviewed revision, reason
+and decision time; the owner statement is trimmed NFC plain text capped at 1,000
+characters. The server receipt remains Pending and exact replay is deterministic.
+Creating it does not reverse the decision or change Private/Pending state, and
+no appeal review, notification, persistence, route or UI exists.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

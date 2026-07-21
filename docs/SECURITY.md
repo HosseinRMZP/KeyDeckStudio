@@ -253,6 +253,13 @@ reviewer/authorization identity, request/intake IDs, submitted metadata and
 outputs, URLs, paths and credentials. The approved next action explicitly
 states that no automatic publication occurred.
 
+Appeal requests require the authenticated exact owner and an exact Rejected
+decision binding using only owner-visible fields. The statement is untrusted,
+trimmed NFC plain text, limited to 1,000 characters and redacted from diagnostics.
+Unknown reasons, Approved decisions, stale bindings and conflicting replay fail
+closed. The immutable receipt starts Pending and cannot author a reviewer,
+resolution, decision mutation, visibility change or delivery authority.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

@@ -197,6 +197,13 @@ Driver is present, and the App and Agent do not require elevation.
   and a closed next action. Reviewer/intake/authorization details and delivery
   facts are excluded; approval performs no automatic action. No UI, route,
   persistence, network, storage or notification implementation exists.
+- Community Phase B now includes one bounded exact-owner appeal against an exact
+  Rejected private-media decision. The owner-visible decision tuple binds a
+  trimmed NFC plain-text statement capped at 1,000 characters to an immutable
+  Pending receipt. Approved/missing decisions, stale bindings, malformed text
+  and conflicting replay fail closed. The decision and Private/Pending asset stay
+  unchanged, with no appeal review, UI, notification, route, persistence,
+  network or storage implementation.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -263,16 +270,16 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 584 total, 584 passed, 0 failed, 0 skipped; duration
-  48.460 seconds.
+- Test: exit code 0; 599 total, 599 passed, 0 failed, 0 skipped; duration
+  51.220 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled bounded owner appeal request in `NEXT_TASK.md`; all future
-feature flags must remain disabled until their gates pass.
+with the disabled trusted moderation-appeal resolution in `NEXT_TASK.md`; all
+future feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -313,6 +320,8 @@ feature flags must remain disabled until their gates pass.
   disabled trusted immutable moderation review decision.
 - `src/KeyDeckStudio.Identity/PrivateProcessedMediaModerationOwnerProjection.cs`
   - disabled exact-owner safe review-result projection.
+- `src/KeyDeckStudio.Identity/PrivateProcessedMediaModerationAppeal.cs` -
+  disabled bounded exact-owner Pending moderation appeal.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

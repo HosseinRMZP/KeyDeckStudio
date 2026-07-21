@@ -2,28 +2,27 @@
 
 ## Objective
 
-Add a disabled bounded owner appeal request for an exact Rejected private-media
-decision, without appeal processing, notification or publication.
+Add a disabled trusted moderation-appeal resolution for an exact Pending private-
+media appeal, without publication, notification or decision mutation.
 
 ## First scope
 
-- Require the authenticated exact owner and bind to the exact rejected decision,
-  asset and draft revision.
-- Accept one trimmed NFC plain-text appeal statement with a strict length limit.
-- Create an immutable Pending appeal receipt with deterministic exact replay.
-- Keep reviewer identity, internal notes and decision mutation outside owner input.
+- Require an authorized human reviewer distinct from the original decision
+  reviewer and bind to the exact appeal receipt and rejected decision.
+- Use a closed Upheld/Overturned/NeedsMoreInformation outcome and bounded reason.
+- Record one immutable server-owned resolution with deterministic exact replay.
+- Keep the original decision and asset Private/Pending state immutable.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner, Approved decisions, stale binding, malformed text and
-  conflicting replay fail closed.
-- Appeal creation cannot reverse the decision, alter moderation/visibility or
-  expose reviewer, intake, output, URL, path or credential data.
-- No appeal review, moderator UI, notification, route, database, network or
-  storage implementation.
+- Missing/non-Pending appeal, untrusted/automated/same reviewer, stale binding,
+  unknown outcome and conflicting replay fail closed.
+- Owner commands cannot author resolution, reviewer identity or resolution time.
+- Overturned does not itself publish or create delivery authority.
+- No moderator UI, notification, route, database, network or storage implementation.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Appeal resolution, publication, discovery, reports, strikes and downloads.
+- Owner-facing appeal-result projection, publication, reports, strikes/downloads.
 - PostgreSQL, deployment, cloud sync, Driver, elevation or system installation.

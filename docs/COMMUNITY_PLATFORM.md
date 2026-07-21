@@ -77,6 +77,14 @@ independent state: `Pending`, `Processing`, `Approved`, `Rejected`,
 visibility, ordered items, tags, item/follower projections, and timestamps.
 Saving another creator's collection creates a reference, not ownership.
 
+The first disabled Phase C contract is narrower: an authenticated exact owner
+may save a `Private` Soundboard draft containing one to 64 unique opaque
+`SoundClip` references in explicit contiguous order. Text is bounded, trimmed
+and NFC-normalized; optimistic revision and exact replay are deterministic and
+mutable item inputs are copied. This contract does not prove referenced-asset
+eligibility and provides no playback, sharing, publication, route, database,
+network, storage or UI behavior.
+
 Adding a collection to an `AutomationProfile` creates reviewed local action
 references. Missing local files, executables, devices, and secrets become
 `UnresolvedLocalReference` values and never silently map to another target.

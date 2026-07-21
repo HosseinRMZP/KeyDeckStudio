@@ -274,6 +274,14 @@ appeal/request/decision IDs, owner statement, outputs, metadata, paths, URLs and
 credentials are excluded. Overturned means awaiting a separate trusted action,
 not approval, visibility change or delivery authority.
 
+Private Soundboard draft writes require the authenticated exact owner and exact
+optimistic revision. Each draft remains Private and contains only one to 64
+unique opaque SoundClip references with canonical contiguous order. Bounded
+trimmed NFC text and copied item inputs prevent ambiguous or mutable retained
+state. Client-declared SoundClip type is not server-owned eligibility evidence;
+that gate remains deferred. The contract has no bytes, paths, URLs, credentials,
+playback, sharing, publication, social counters or delivery authority.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

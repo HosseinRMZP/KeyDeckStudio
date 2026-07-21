@@ -2,29 +2,26 @@
 
 ## Objective
 
-Start disabled Community Phase C with a private owner-only Soundboard collection
-draft, without playback, sharing, persistence or UI.
+Add disabled server-owned eligibility evidence for SoundClip references before
+they can be retained by a private Soundboard draft.
 
 ## First scope
 
-- Define bounded trimmed NFC name/description and an ordered collection of 1-64
-  opaque SoundClip asset references.
-- Require the authenticated exact owner, Private visibility and optimistic
-  collection revision.
-- Reject empty/duplicate assets and invalid/non-contiguous ordering; snapshot
-  mutable input collections.
-- Add deterministic exact replay/conflict behavior and focused tests.
+- Bind each reference to an exact processed-media asset ID, owner and revision.
+- Require `SoundClip`, `Private`, moderation `Pending`, and a usable processed
+  asset snapshot owned by the exact Soundboard owner.
+- Reject missing, stale, mixed-owner, duplicate or non-SoundClip evidence.
+- Snapshot mutable evidence collections and preserve deterministic replay.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner, malformed text, duplicate/missing items, stale revision
-  and conflicting replay fail closed.
-- Collection records contain no media bytes, paths, URLs, credentials, playback
-  actions, social counters or public delivery authority.
-- No player, sharing, route, database, network, storage or UI implementation.
+- Client-declared asset type alone cannot authorize collection membership.
+- Stale or mismatched evidence fails closed without changing the Soundboard.
+- Contracts contain no bytes, paths, URLs, credentials or playback authority.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Publication, discovery, downloads, likes, comments and follows.
-- PostgreSQL, deployment, cloud sync, Driver, elevation or system installation.
+- Playback, sharing, publication, discovery, routes, database, network, storage
+  and UI.
+- PostgreSQL, cloud sync, Driver, elevation or system installation.

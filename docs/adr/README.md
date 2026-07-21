@@ -45,3 +45,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0039](0039-bounded-owner-moderation-appeal.md) | bounded exact-owner Pending moderation appeal | Accepted for disabled Community Phase B |
 | [0040](0040-independent-moderation-appeal-resolution.md) | independent trusted human appeal resolution | Accepted for disabled Community Phase B |
 | [0041](0041-owner-safe-appeal-result-projection.md) | exact-owner safe appeal-result projection | Accepted for disabled Community Phase B |
+| [0042](0042-private-owner-soundboard-draft.md) | private exact-owner ordered Soundboard draft | Accepted for disabled Community Phase C |

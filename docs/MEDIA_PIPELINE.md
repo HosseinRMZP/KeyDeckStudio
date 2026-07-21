@@ -101,6 +101,13 @@ snapshotted before retention. Exact replay is idempotent; missing, duplicate,
 stale, mismatched and conflicting manifests fail closed. No artifact is created
 or stored.
 
+A valid manifest may now produce a server-owned processed-media asset draft.
+The draft binds the exact owner, existing media type, manifest, completed job
+revision and all opaque output references. Its only initial state is Private,
+moderation Pending and revision one. Exact replay is deterministic and input
+references are snapshotted. The draft has no public URL, counters or publication
+transition, and no persistence or UI exists.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

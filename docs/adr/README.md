@@ -37,3 +37,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0031](0031-bounded-server-extracted-media-metadata.md) | bounded type-specific server-extracted media metadata | Accepted for disabled Community Phase B |
 | [0032](0032-bounded-media-processing-lease.md) | allowlisted resource-bounded media processing lease | Accepted for disabled Community Phase B |
 | [0033](0033-allowlisted-derived-output-manifest.md) | exact allowlisted server-derived output manifest | Accepted for disabled Community Phase B |
+| [0034](0034-private-processed-media-asset-draft.md) | private pending owner-bound processed media draft | Accepted for disabled Community Phase B |

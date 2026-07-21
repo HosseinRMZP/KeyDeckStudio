@@ -219,6 +219,12 @@ observed sizes and lowercase server SHA-256 values are mandatory; total bytes
 cannot exceed the lease snapshot. Collections are copied before retention and
 diagnostics redact IDs, sizes and hashes. No client command selects outputs.
 
+Processed-media asset drafts remain owner-bound, Private and moderation Pending.
+They snapshot only required opaque output references from the exact manifest and
+start at optimistic revision one. Public/Unlisted visibility, approval, owner or
+type substitution, stale manifest binding and output replacement fail closed.
+No public delivery or moderation execution path exists.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

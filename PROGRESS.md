@@ -166,6 +166,11 @@ Driver is present, and the App and Agent do not require elevation.
   server SHA-256 values and lease-total enforcement. Mutable input collections
   are snapshotted and stale/conflicting manifests fail closed. No artifact,
   object-store operation, worker, route or persistence exists.
+- Community Phase B now includes server-owned processed-media asset drafts bound
+  to exact owner, media type, manifest, job revision and opaque outputs. Drafts
+  are forced Private, moderation Pending and revision one; input references are
+  snapshotted and replay is deterministic. No public URL, counter, moderation,
+  publication, route or persistence implementation exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -232,16 +237,17 @@ Executed from the repository root on 2026-07-21:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 510 total, 510 passed, 0 failed, 0 skipped; duration
-  54.076 seconds.
+- Test: exit code 0; 531 total, 531 passed, 0 failed, 0 skipped; duration
+  50.517 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled Phase B private processed-asset draft in `NEXT_TASK.md`; all
-future feature flags must remain disabled until their gates pass.
+with the disabled Phase B owner-authored private draft metadata in
+`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
+pass.
 
 ## Important project files
 
@@ -272,6 +278,8 @@ future feature flags must remain disabled until their gates pass.
   allowlisted resource-bounded processing lease and terminal transitions.
 - `src/KeyDeckStudio.Identity/PrivateMediaDerivedOutputManifest.cs` - disabled
   exact server-derived output role manifest and pure recording transition.
+- `src/KeyDeckStudio.Identity/PrivateProcessedMediaAssetDraft.cs` - disabled
+  private pending owner-bound asset draft and pure creation transition.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

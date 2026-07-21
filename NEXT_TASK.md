@@ -2,26 +2,26 @@
 
 ## Objective
 
-Add a disabled exact-owner optimistic archive lifecycle for private Soundboard
-drafts without deleting referenced media.
+Add a disabled bounded exact-owner Soundboard index projection so archived
+drafts can be discovered for restore without exposing item or media details.
 
 ## First scope
 
-- Define Active/Archived state with exact collection and owner binding.
-- Require authenticated exact owner, optimistic revision, UTC time and an
-  idempotency request ID for archive and restore.
-- Make archived Soundboards ineligible for owner detail projection.
-- Keep referenced SoundClip assets unchanged and snapshot retained state.
+- Accept one to 100 validated private Soundboard drafts for one exact owner.
+- Require authenticated exact owner and snapshot the mutable input collection.
+- Project collection ID, normalized name, Active/Archived status and update time
+  in deterministic newest-first order.
+- Reject mixed owners, duplicate IDs and oversized or invalid input.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner, stale revision, target mismatch and conflicting replay
-  fail closed without mutation.
-- Archive/restore exact replay is deterministic; timestamps move forward.
-- No asset deletion, playback, sharing, route, database, network, storage or UI.
+- Anonymous/non-owner and mixed-owner input fail closed.
+- Projection contains no item IDs, asset revisions, media evidence or playback
+  authority.
+- No route, pagination backend, database, network, storage or UI implementation.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Permanent deletion, retention jobs, publication and social behavior.
+- Permanent deletion, playback, sharing, publication and social behavior.
 - PostgreSQL, cloud sync, Driver, elevation or system installation.

@@ -68,6 +68,7 @@ internal enum PrivateSoundboardOwnerReadStopReason
     None = 0,
     DraftMissing = 1,
     NotOwner = 2,
+    Archived = 3,
 }
 
 internal sealed record PrivateSoundboardOwnerReadDecision(
@@ -97,14 +98,25 @@ internal static class PrivateSoundboardOwnerProjectionPolicy
             return new(false, Guid.Empty, Guid.Empty, 0, PrivateSoundboardOwnerReadStopReason.DraftMissing);
         }
 
-        var allowed = context.CallerKind == CreatorProfileViewerKind.Authenticated &&
+        var isOwner = context.CallerKind == CreatorProfileViewerKind.Authenticated &&
             context.AuthenticatedAccountId == draft.UserAccountId;
+        if (!isOwner)
+        {
+            return new(
+                false,
+                draft.CollectionId,
+                draft.UserAccountId,
+                draft.Revision,
+                PrivateSoundboardOwnerReadStopReason.NotOwner);
+        }
+
+        var allowed = draft.LifecycleStatus == PrivateSoundboardLifecycleStatus.Active;
         return new(
             allowed,
             draft.CollectionId,
             draft.UserAccountId,
             draft.Revision,
-            allowed ? PrivateSoundboardOwnerReadStopReason.None : PrivateSoundboardOwnerReadStopReason.NotOwner);
+            allowed ? PrivateSoundboardOwnerReadStopReason.None : PrivateSoundboardOwnerReadStopReason.Archived);
     }
 
     public static PrivateSoundboardOwnerProjection CreateProjection(
@@ -119,6 +131,7 @@ internal static class PrivateSoundboardOwnerProjectionPolicy
         Validate(decision);
         var draft = state.Draft;
         if (draft is null || !decision.Allowed ||
+            draft.LifecycleStatus != PrivateSoundboardLifecycleStatus.Active ||
             decision.CollectionId != draft.CollectionId ||
             decision.UserAccountId != draft.UserAccountId ||
             decision.CollectionRevision != draft.Revision)

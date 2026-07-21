@@ -284,6 +284,12 @@ Private/Pending state and revision. The contract has no bytes, paths, URLs,
 credentials, playback, sharing, publication, social counters or delivery
 authority.
 
+Soundboard archive/restore requires the authenticated exact owner, exact target
+and optimistic revision, a unique request ID and forward UTC time. Archived
+drafts are unavailable for edit/detail projection, but their item references
+remain unchanged. The lifecycle cannot delete media, invoke retention work or
+grant playback/publication authority.
+
 Private Soundboard detail reads bind an exact-owner authorization decision to
 the collection ID and revision. Current server-owned asset snapshots are copied
 and revalidated; changed or missing assets become unavailable, while duplicate

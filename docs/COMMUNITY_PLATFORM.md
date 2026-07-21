@@ -93,6 +93,11 @@ opaque ID, order and `Available`/`Unavailable`; current owner/type/revision and
 Private/Pending state must all match for availability. Internal evidence and
 delivery authority are never projected.
 
+Private Soundboards also have a reversible optimistic Active/Archived lifecycle.
+Only the exact owner may archive or restore; both operations advance the shared
+collection revision and require forward UTC time. Archived drafts cannot be
+edited or projected as details, while all SoundClip references remain intact.
+
 Adding a collection to an `AutomationProfile` creates reviewed local action
 references. Missing local files, executables, devices, and secrets become
 `UnresolvedLocalReference` values and never silently map to another target.

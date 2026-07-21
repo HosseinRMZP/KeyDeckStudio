@@ -233,6 +233,10 @@ Driver is present, and the App and Agent do not require elevation.
   `Available` when its current server snapshot still matches owner, SoundClip,
   revision and Private/Pending state; otherwise it is `Unavailable`. The result
   omits internal evidence and all playback/delivery authority.
+- Private Soundboards now have a reversible exact-owner Active/Archived
+  lifecycle using the shared optimistic revision. Archive/restore exact replay
+  is deterministic, timestamps move forward, archived drafts cannot be edited
+  or projected as details, and referenced SoundClip assets remain unchanged.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -299,15 +303,15 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 655 total, 655 passed, 0 failed, 0 skipped; duration
-  67.634 seconds.
+- Test: exit code 0; 662 total, 662 passed, 0 failed, 0 skipped; duration
+  51.357 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled private Soundboard archive/restore lifecycle in
+with the disabled exact-owner bounded Soundboard index projection in
 `NEXT_TASK.md`; all future feature flags must remain disabled until their gates
 pass.
 
@@ -360,6 +364,8 @@ pass.
   private exact-owner ordered Soundboard draft and pure save transition.
 - `src/KeyDeckStudio.Identity/PrivateSoundboardOwnerProjection.cs` - disabled
   exact-owner detail projection with current SoundClip revalidation.
+- `src/KeyDeckStudio.Identity/PrivateSoundboardArchiveLifecycle.cs` - disabled
+  reversible exact-owner archive/restore transition.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

@@ -86,9 +86,19 @@ public sealed record PrivateSoundboardCollectionDraft(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt)
 {
+    /// <summary>Gets the active or archived owner lifecycle state.</summary>
+    public PrivateSoundboardLifecycleStatus LifecycleStatus { get; init; } =
+        PrivateSoundboardLifecycleStatus.Active;
+
+    /// <summary>Gets the last successful archive/restore request ID, if any.</summary>
+    public Guid? LastLifecycleRequestId { get; init; }
+
+    /// <summary>Gets the current archive time, or null while active.</summary>
+    public DateTimeOffset? ArchivedAt { get; init; }
+
     /// <inheritdoc />
     public override string ToString() =>
-        $"{nameof(PrivateSoundboardCollectionDraft)} {{ Collection = [REDACTED], Owner = [REDACTED], Type = {CollectionType}, Text = [REDACTED], Items = [REDACTED], Visibility = {Visibility}, Revision = {Revision}, Request = [REDACTED] }}";
+        $"{nameof(PrivateSoundboardCollectionDraft)} {{ Collection = [REDACTED], Owner = [REDACTED], Type = {CollectionType}, Text = [REDACTED], Items = [REDACTED], Visibility = {Visibility}, Lifecycle = {LifecycleStatus}, Revision = {Revision}, Requests = [REDACTED] }}";
 }
 
 /// <summary>Optional private Soundboard draft state.</summary>
@@ -196,6 +206,11 @@ internal static class PrivateSoundboardCollectionDraftTransition
                 items.SequenceEqual(existing.Items)
                 ? Result(PrivateSoundboardCollectionDraftTransitionStatus.Replayed, state)
                 : Result(PrivateSoundboardCollectionDraftTransitionStatus.ReplayConflict);
+        }
+
+        if (existing.LifecycleStatus != PrivateSoundboardLifecycleStatus.Active)
+        {
+            return Result(PrivateSoundboardCollectionDraftTransitionStatus.InvalidState);
         }
 
         if (command.ExpectedRevision != existing.Revision)
@@ -355,6 +370,15 @@ public static class PrivateSoundboardCollectionDraftContractValidator
             value.Visibility != ContentVisibility.Private || value.Revision < 1)
         {
             throw new ArgumentException("Soundboard draft type, visibility or revision is invalid.", nameof(value));
+        }
+
+        if (!Enum.IsDefined(value.LifecycleStatus) ||
+            value.LastLifecycleRequestId == Guid.Empty ||
+            (value.LifecycleStatus == PrivateSoundboardLifecycleStatus.Active && value.ArchivedAt is not null) ||
+            (value.LifecycleStatus == PrivateSoundboardLifecycleStatus.Archived &&
+                (!value.LastLifecycleRequestId.HasValue || value.ArchivedAt != value.UpdatedAt)))
+        {
+            throw new ArgumentException("Soundboard lifecycle state is invalid.", nameof(value));
         }
 
         ValidateText(value.Name, MaximumNameLength, allowLineFeed: false, nameof(value.Name));

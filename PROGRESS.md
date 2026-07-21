@@ -151,6 +151,11 @@ Driver is present, and the App and Agent do not require elevation.
   and bounded decode outcomes bind to the exact completed object and reservation
   revision. Missing, unsafe, stale and conflicting facts fail closed. No file,
   scanner, decoder, worker, route or persistence implementation exists.
+- Community Phase B now includes immutable server-extracted media metadata and
+  a pure type-specific policy. Short audio and video meme duration, stream and
+  dimension limits bind to the exact accepted inspection. Impossible, stale,
+  mismatched and conflicting facts fail closed; client commands cannot author
+  extracted values. No extractor, decoder, worker or persistence exists.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -197,7 +202,7 @@ Driver is present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted eight `NU1900` warnings each. Package
+  service and emitted eight Restore and nine Build `NU1900` warnings. Package
   restore and compilation both completed successfully. The warnings were not
   suppressed; rerun Restore with working NuGet connectivity to refresh the
   audit result.
@@ -215,18 +220,18 @@ Executed from the repository root on 2026-07-21:
 ```
 
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 441 total, 441 passed, 0 failed, 0 skipped; duration
-  47.532 seconds.
+- Test: exit code 0; 466 total, 466 passed, 0 failed, 0 skipped; duration
+  49.172 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the disabled Phase B bounded media-metadata facts in `NEXT_TASK.md`; all
-future feature flags must remain disabled until their gates pass.
+with the disabled Phase B bounded processing lease in `NEXT_TASK.md`; all future
+feature flags must remain disabled until their gates pass.
 
 ## Important project files
 
@@ -251,6 +256,8 @@ future feature flags must remain disabled until their gates pass.
   disabled server-owned completion receipt and pure idempotent transition.
 - `src/KeyDeckStudio.Identity/PrivateMediaUploadQuarantineInspection.cs` -
   disabled server-owned inspection facts and pure fail-closed eligibility gate.
+- `src/KeyDeckStudio.Identity/PrivateMediaUploadMetadata.cs` - disabled bounded
+  server-extracted metadata and type-specific eligibility policy.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and

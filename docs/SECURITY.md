@@ -201,6 +201,12 @@ Zero-valued, unknown and failed inspection outcomes cannot pass the processing
 gate. Exact replay is deterministic, conflict fails closed, and diagnostics
 redact target IDs and detected MIME. No client command carries these facts.
 
+Extracted media metadata is also server-owned and binds to the exact accepted
+inspection. Absolute validation bounds duration, streams and dimensions before
+type-specific policy. Audio cannot carry video dimensions; video requires one
+bounded video stream and positive bounded dimensions. Out-of-policy metadata is
+rejected by default, and client commands cannot author extracted values.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

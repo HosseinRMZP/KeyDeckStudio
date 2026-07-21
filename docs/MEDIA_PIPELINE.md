@@ -78,6 +78,14 @@ agreement, matching signature, a clean scan and valid decode. Missing, failed,
 unsafe, stale and conflicting facts fail closed. The implementation is a pure
 gate and does not inspect files or integrate any scanner or decoder.
 
+After an accepted inspection, immutable server-extracted metadata binds to the
+exact inspection timestamp, reservation revision and quarantine object. Sound
+clips require one audio stream, no video dimensions and at most five minutes.
+Video memes require one video stream, at most one audio stream, at most two
+minutes and dimensions bounded to a 4K-class pixel budget. Exact replay is
+idempotent; impossible, stale, mismatched and conflicting facts fail closed.
+No extractor or decoder is implemented.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

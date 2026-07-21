@@ -34,3 +34,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0028](0028-atomic-private-upload-reservation.md) | atomic replay-safe owner upload quota reservation | Accepted for disabled Community Phase B |
 | [0029](0029-server-owned-quarantine-completion.md) | server-owned idempotent quarantine completion receipt | Accepted for disabled Community Phase B |
 | [0030](0030-server-owned-quarantine-inspection.md) | fail-closed server-owned quarantine inspection facts | Accepted for disabled Community Phase B |
+| [0031](0031-bounded-server-extracted-media-metadata.md) | bounded type-specific server-extracted media metadata | Accepted for disabled Community Phase B |

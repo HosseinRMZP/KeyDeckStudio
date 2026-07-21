@@ -151,6 +151,13 @@ Overturned or NeedsMoreInformation with compatible closed reasons validate.
 Exact replay is deterministic. The original records and Private/Pending asset
 remain unchanged, and Overturned creates no publication or delivery authority.
 
+The authenticated exact owner may now receive an allowlisted appeal-result
+projection bound to the complete immutable resolution snapshot. It returns only
+asset ID, reviewed revision, Upheld/Overturned/NeedsMoreInformation, a safe
+reason, resolution time and a closed next action. Reviewer and internal IDs,
+owner statement and processing/delivery facts are excluded. Overturned explicitly
+awaits a separate moderation action and does not mutate or publish the asset.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

@@ -267,6 +267,13 @@ untrusted or same-reviewer attempts and unknown outcome/reason pairs fail closed
 Upheld, Overturned and NeedsMoreInformation are immutable audit facts only;
 none mutates the original decision, visibility or delivery authority.
 
+Appeal-result projection is restricted to the authenticated exact owner and
+binds authorization to resolution ID, asset, revision, outcome, reason and time.
+Only an allowlisted owner-facing tuple is returned. Reviewer/authorization data,
+appeal/request/decision IDs, owner statement, outputs, metadata, paths, URLs and
+credentials are excluded. Overturned means awaiting a separate trusted action,
+not approval, visibility change or delivery authority.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

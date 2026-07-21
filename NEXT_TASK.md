@@ -2,30 +2,28 @@
 
 ## Objective
 
-Add a bounded, resumable account-deletion workflow contract foundation without
-adding account UI, persistence, jobs or enabling Accounts.
+Add a bounded account-data export contract foundation without generating an
+archive, reading user data, adding UI or enabling Accounts.
 
 ## First scope
 
-- Define versioned deletion request/state records with owner identity, workflow
-  revision, UTC timestamps and coarse resumable steps.
-- Define owner-authenticated request/cancel/progress transitions with exact
-  revisions and deterministic terminal states.
-- Require immediate session-revocation intent before destructive cleanup and
-  keep retention/legal-hold decisions explicit rather than silently deleting.
+- Define versioned owner-authenticated export request/state contracts with
+  optimistic revisions, UTC expiry and coarse resumable stages.
+- Define an allowlisted export manifest that explicitly excludes credentials,
+  token hashes, secrets, abuse signals and other users' data.
+- Make replay, cancellation, expiry and terminal transitions deterministic.
 - Add pure validation and focused transition tests only.
 
 ## Acceptance criteria
 
-- Anonymous/non-owner transitions fail closed and cannot reveal account state.
-- Replay, stale revisions, cancellation boundaries and terminal transitions are
-  deterministic and tested.
-- No actual data deletion, filesystem mutation, job runner, database, route,
+- Anonymous/non-owner requests fail closed and reveal no account existence.
+- Manifest categories and excluded categories are explicit and bounded.
+- No archive/file creation, data query, signed URL, job runner, database, route,
   provider call, credential, network operation or account UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Production retention policy, legal advice, account recovery and admin tools.
+- Actual export collection, serialization, download and retention scheduling.
 - Google calls, PostgreSQL/Identity, deployment, uploads, social/media features,
   Camera Kit, cloud sync, Driver, elevation or system installation.

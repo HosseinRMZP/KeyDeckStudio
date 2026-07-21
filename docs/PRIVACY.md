@@ -123,6 +123,11 @@ for public content, moderation evidence, financial/legal holds and backups.
 Users must see what is deleted, anonymized, retained, or blocked by law before
 confirmation.
 
+The disabled deletion state machine records only opaque owner/workflow IDs,
+coarse stage, revisions, timestamps, a session-revocation version and explicit
+public-content/moderation-retention choices. Diagnostics redact identity and
+decisions. It cannot delete, export, anonymize or retain any actual data.
+
 Phase 1 rolling logs have finite per-file size and retained-file-count limits. Age-based expiry, managed crash artifacts, and user-facing deletion-failure reporting are deferred retention controls and are not claimed as implemented.
 
 The Agent file logger excludes routine `Microsoft.Hosting.Lifetime` messages because their default content-root field can disclose a user-profile or repository path without adding Phase 1 diagnostic value. Operational component events remain bounded and pass through sensitive-value redaction.

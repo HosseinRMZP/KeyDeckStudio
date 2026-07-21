@@ -125,6 +125,13 @@ retention and user confirmation. Export produces a bounded, authenticated,
 time-limited archive and never includes password hashes, refresh tokens, secrets
 or other users' private data.
 
+The disabled contract foundation now models deletion as a revisioned state
+machine. An owner request first requires account-wide session revocation; only a
+server-owned revocation receipt may advance it to an explicit retention
+decision. Legal holds block cleanup, and cancellation is allowed only before
+the destructive boundary. These are pure transitions only: no account data is
+deleted and no job or endpoint exists.
+
 ## API security
 
 Remote requests require HTTPS, explicit timeouts/cancellation, strict redirect

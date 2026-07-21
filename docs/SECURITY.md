@@ -155,6 +155,12 @@ mutations return a generic denial before state changes. Concurrent updates have
 one revision winner, cancellation is observed before mutation, and commit
 failure preserves the prior state. Missing preference state fails private.
 
+Account deletion now has a pure revisioned workflow contract. Owner request and
+cancellation require recent authentication. Cleanup cannot become eligible
+until a positive session-revocation security version and an explicit retention
+decision are recorded. Stale revisions, mismatched workflows and replays are
+deterministic; legal holds block completion. No transition performs deletion.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

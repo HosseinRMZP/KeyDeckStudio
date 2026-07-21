@@ -284,6 +284,13 @@ Private/Pending state and revision. The contract has no bytes, paths, URLs,
 credentials, playback, sharing, publication, social counters or delivery
 authority.
 
+Private Soundboard detail reads bind an exact-owner authorization decision to
+the collection ID and revision. Current server-owned asset snapshots are copied
+and revalidated; changed or missing assets become unavailable, while duplicate
+or unrelated evidence fails closed. The projection omits owner IDs, revisions,
+moderation details, outputs, paths, URLs, credentials, reasons and playback
+authority.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

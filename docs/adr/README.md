@@ -47,3 +47,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0041](0041-owner-safe-appeal-result-projection.md) | exact-owner safe appeal-result projection | Accepted for disabled Community Phase B |
 | [0042](0042-private-owner-soundboard-draft.md) | private exact-owner ordered Soundboard draft | Accepted for disabled Community Phase C |
 | [0043](0043-server-owned-soundclip-eligibility.md) | server-owned exact-revision SoundClip eligibility | Accepted for disabled Community Phase C |
+| [0044](0044-owner-safe-soundboard-projection.md) | exact-owner current-availability Soundboard projection | Accepted for disabled Community Phase C |

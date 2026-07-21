@@ -87,6 +87,12 @@ server snapshot proving each exact asset revision is an owner-matched,
 This provides no playback, sharing, publication, route, database, network,
 storage or UI behavior.
 
+An owner-only detail projection binds authorization to the exact private
+Soundboard revision and rechecks current server snapshots. Items expose only an
+opaque ID, order and `Available`/`Unavailable`; current owner/type/revision and
+Private/Pending state must all match for availability. Internal evidence and
+delivery authority are never projected.
+
 Adding a collection to an `AutomationProfile` creates reviewed local action
 references. Missing local files, executables, devices, and secrets become
 `UnresolvedLocalReference` values and never silently map to another target.

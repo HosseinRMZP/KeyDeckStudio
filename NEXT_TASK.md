@@ -2,30 +2,29 @@
 
 ## Objective
 
-Perform a bounded Community Phase A cross-workflow capability audit and add the
-minimum pure policy needed to keep all Identity operations fail-closed while
-Accounts and Community remain disabled.
+Add the first disabled Community Phase B contract: fail-closed admission for a
+private media upload request, without reading bytes or enabling Uploads.
 
 ## First scope
 
-- Inventory existing authentication, session, Creator Profile, disclosure,
-  deletion and export operations against account status and feature gates.
-- Add one versioned capability policy only where cross-workflow enforcement is
-  currently missing; reuse generic public outcomes and avoid duplicate models.
-- Prove suspended, deletion-pending and deleted accounts cannot start unrelated
-  workflows, and disabled defaults authorize nothing.
-- Add focused invariant tests and update Phase A documentation.
+- Read the media/quarantine ADRs and reuse existing media contracts rather than
+  creating a parallel asset model.
+- Define versioned Accounts/Uploads capabilities and an owner-authenticated
+  private-upload intent containing bounded declared metadata only.
+- Require an active owner, private initial visibility, supported media kind and
+  explicit size/MIME declarations before future quarantine admission.
+- Return generic public denial and add pure validation/policy tests.
 
 ## Acceptance criteria
 
-- No operation becomes enabled and all future feature defaults remain false.
-- Internal denial reasons cannot become an account-existence oracle.
-- No route, handler, provider call, persistence, database, network operation,
-  account UI or production service is added.
+- Disabled defaults, unavailable accounts and non-owners authorize nothing.
+- No public/unlisted publication can enter through upload admission.
+- No file read/write, byte parsing, signed URL, object store, scanner, worker,
+  route, database, network operation or upload UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Phase B media/upload implementation and any Community UI.
-- Google calls, PostgreSQL/Identity, deployment, social features, Camera Kit,
-  cloud sync, Driver, elevation or system installation.
+- Actual media upload, quarantine, scanning, transcoding and publication.
+- PostgreSQL, deployment, social features, Camera Kit, cloud sync, Driver,
+  elevation or system installation.

@@ -116,3 +116,8 @@ Community phases are: A Authentication/Creator Profile; B media metadata,
 pipeline and private uploads; C Sounds/collections; D video/overlay; E OBS and
 built-in camera effects; F public publication/search/discovery; G social
 interactions/notifications; H isolated Snap Camera Kit Web research.
+
+Phase A contracts now share a fail-closed capability matrix across
+authentication, sessions, Creator Profile, disclosure, deletion and export.
+Accounts and Community defaults remain false; this matrix enables no route or
+runtime behavior.

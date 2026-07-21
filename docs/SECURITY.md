@@ -167,6 +167,12 @@ Transitions reject stale revisions, mismatched workflows and late operations;
 exact replay is idempotent. State and completion records contain no artifact
 path, download URL, token, secret or credential.
 
+The Phase A cross-workflow capability policy centralizes feature-gate and
+account-status checks before future domain handlers. Disabled Accounts blocks
+every operation. Suspended and deletion-pending accounts may revoke sessions but
+cannot start unrelated profile, linking, export or deletion work; deleted
+accounts authorize nothing. All policy denials share one public error shape.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

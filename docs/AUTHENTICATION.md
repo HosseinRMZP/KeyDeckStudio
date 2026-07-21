@@ -132,6 +132,17 @@ material, token hashes, secrets, internal abuse signals and other users' data.
 Cancellation, expiry and completion are pure deterministic transitions; no
 archive, path, URL, query or download is produced.
 
+## Cross-workflow account capability matrix
+
+The disabled Phase A capability policy applies one account-status matrix before
+future handlers: pre-account authorization needs the Accounts gate but no known
+account; profile, linking, disclosure, export and new deletion requests require
+an active account; logout remains available to active, suspended and
+deletion-pending accounts; only a deletion-pending account may cancel deletion;
+deleted accounts authorize nothing. Public Creator Profile reads additionally
+require Community. Every internal denial maps to the same generic public
+rejection and cannot expose account status.
+
 The disabled contract foundation now models deletion as a revisioned state
 machine. An owner request first requires account-wide session revocation; only a
 server-owned revocation receipt may advance it to an explicit retention

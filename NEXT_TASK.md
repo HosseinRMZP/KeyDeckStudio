@@ -2,28 +2,27 @@
 
 ## Objective
 
-Add a disabled server-owned moderation review decision for an exact private
-media intake receipt, without publication or public delivery.
+Add a disabled owner-safe moderation-result projection for an exact private
+media decision, without exposing reviewer identity or enabling publication.
 
 ## First scope
 
-- Bind one immutable reviewer decision to the exact intake ID and complete
-  submitted snapshot revision.
-- Use an allowlisted outcome and bounded reason code; keep free-form reviewer
-  notes and private identities out of public projections.
-- Require a trusted server reviewer context and deterministic exact replay.
-- Keep the asset Private even when the review outcome is approved.
+- Authorize only the authenticated exact owner of the decided intake asset.
+- Project only asset ID, Approved/Rejected outcome, a safe actionable reason,
+  decision time and a bounded next-action classification.
+- Bind projection authorization to the exact decision and draft revision.
+- Exclude reviewer identity, authorization revision and internal intake details.
 
 ## Acceptance criteria
 
-- Missing intake, untrusted reviewer, stale/mismatched snapshot, unknown outcome
-  and conflicting replay fail closed.
-- Owner commands cannot author reviewer identity, outcome or decision time.
-- Approval alone cannot publish, expose a URL or create delivery authority.
-- No moderator UI, queue, route, database, network or storage implementation.
+- Anonymous/non-owner, missing decision and stale/mismatched binding fail closed.
+- Projection cannot contain reviewer IDs, request/intake IDs, outputs, metadata,
+  internal authorization facts, URLs, paths or delivery credentials.
+- Approved projection does not change visibility or publish the asset.
+- No UI, route, database, network, storage or notification implementation.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Publication, discovery, reports, appeals, strikes and downloads.
+- Appeals, publication, discovery, reports, strikes and downloads.
 - PostgreSQL, deployment, cloud sync, Driver, elevation or system installation.

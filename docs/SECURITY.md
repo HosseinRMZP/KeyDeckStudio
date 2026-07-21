@@ -239,6 +239,13 @@ snapshots, stale revisions, invalid timelines and conflicting replay fail
 closed. Receipt creation does not change Private visibility or Pending
 moderation and grants no queue, reviewer, decision or delivery authority.
 
+Moderation decisions are immutable server facts bound to one exact intake and a
+server-established trusted reviewer authorization revision. Owner requests carry
+no reviewer, outcome, reason or decision-time fields. Only Approved/Rejected and
+compatible closed reason codes validate; unknown values, stale bindings and
+conflicting replay fail closed. Reviewer IDs stay private, free-form notes are
+excluded, and approval alone changes neither visibility nor delivery authority.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

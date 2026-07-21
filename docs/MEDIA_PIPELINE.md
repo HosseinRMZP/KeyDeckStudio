@@ -123,6 +123,13 @@ outputs and editable metadata. Exact replay is idempotent and any changed
 request, output or metadata fails closed. The draft stays Private/Pending; no
 queue placement, review decision, publication, persistence, route or UI exists.
 
+An exact intake may now receive one immutable server-owned review decision from
+a trusted reviewer context. Only Approved or Rejected outcomes and compatible
+allowlisted reason codes are accepted. The decision binds the exact intake,
+asset and submitted revision; exact replay is idempotent and conflict fails
+closed. Owner commands cannot author review facts. Approval still leaves the
+asset Private/Pending and creates no publication or delivery authority.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

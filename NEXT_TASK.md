@@ -2,29 +2,30 @@
 
 ## Objective
 
-Add a disabled server-owned derived-output manifest after successful processing,
-without generating, reading or storing media files.
+Add a disabled private processed-media asset draft after a valid derived-output
+manifest, without publication, moderation execution or public delivery.
 
 ## First scope
 
-- Define allowlisted output roles per processing profile with opaque object IDs,
-  observed sizes and server-calculated SHA-256 values.
-- Bind the immutable manifest to the exact completed job revision and enforce
-  unique required roles plus the lease's total output-byte limit.
-- Add deterministic exact replay/conflict and pure validation transitions.
-- Add focused tests; no production repository or object-store implementation.
+- Define a server-owned draft bound to the exact manifest, owner, existing media
+  taxonomy and required opaque derived-output references.
+- Force initial visibility to Private and moderation to Pending; exclude public
+  URLs, counters and client-authored processing facts.
+- Add optimistic revision, deterministic creation replay/conflict and pure
+  validation transitions.
+- Add focused tests; no production repository or transport.
 
 ## Acceptance criteria
 
-- Client input cannot select output roles, paths, URLs, codecs or hashes.
-- Missing roles, duplicates, profile mismatch, stale revision, excessive total
-  output and conflicting replay fail closed.
-- No process launch, file read/write, FFmpeg, worker, queue, route, database,
-  network operation, object-store call or UI exists.
+- A draft cannot start Public/Unlisted, Approved or Published.
+- Owner/type/manifest mismatch, missing output references, stale revision and
+  conflicting replay fail closed.
+- No file operation, moderation service, route, database, network operation,
+  object-store call, public URL or UI exists.
 - Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Actual transcoding, thumbnails, waveform generation, moderation or publication.
-- PostgreSQL, deployment, social features, Camera Kit, cloud sync, Driver,
-  elevation or system installation.
+- Public discovery, moderation execution, publication, downloads or social data.
+- PostgreSQL, deployment, Camera Kit, cloud sync, Driver, elevation or system
+  installation.

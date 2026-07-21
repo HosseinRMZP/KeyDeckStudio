@@ -213,6 +213,12 @@ bytes, attempts and expiry. No executable, argument, codec or path is present.
 Completion and expiry require exact revisions; late and conflicting observations
 fail closed. These limits are contracts only and do not claim a worker sandbox.
 
+Derived-output manifests are server-owned and bind exact required role sets to a
+successfully completed lease revision. Distinct opaque object IDs, positive
+observed sizes and lowercase server SHA-256 values are mandatory; total bytes
+cannot exceed the lease snapshot. Collections are copied before retention and
+diagnostics redact IDs, sizes and hashes. No client command selects outputs.
+
 Uploads use scoped signed URLs into non-public quarantine. Extension, detected
 MIME, magic bytes, size/duration, malware scan and bounded decoder/transcoder
 validation are independent gates. PostgreSQL stores metadata, never raw media.

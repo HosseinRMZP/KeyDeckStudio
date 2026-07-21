@@ -93,6 +93,14 @@ expiry and server expiry use exact revisions and deterministic replay. Contracts
 contain no executable, arguments, codec or output location, and no worker,
 process, queue or operating-system sandbox is implemented.
 
+A successful lease may now receive an immutable server-owned derived-output
+manifest. Each profile requires exactly three allowlisted roles with distinct
+opaque object IDs, observed sizes and server-calculated SHA-256 values. The total
+must remain within the lease's output-byte limit, and input collections are
+snapshotted before retention. Exact replay is idempotent; missing, duplicate,
+stale, mismatched and conflicting manifests fail closed. No artifact is created
+or stored.
+
 ## Initial format policy
 
 Start narrower than the UI vision: allowlisted short audio plus MP4/WebM video

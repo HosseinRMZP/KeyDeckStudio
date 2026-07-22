@@ -2,24 +2,24 @@
 
 ## Objective
 
-Return to Phase 1 and perform a focused foreground-request/background-poll
-ordering audit; add no new product feature.
+Perform the final focused Phase 1 shutdown, cancellation, timeout, and
+late-response lifecycle audit; add no new product feature.
 
 ## First scope
 
-- Verify an older background `GetSnapshot` response cannot overwrite a newer
-  foreground mode, capture, binding, device-setting, scan, or selection result.
-- Keep polling bounded to one in-flight request and suppress or discard stale
-  poll responses while a foreground Agent request owns the UI handshake.
-- Verify failure, disconnect, and reconnect clear transient ownership without
-  replaying a foreground request or stopping future polling.
-- Fix only confirmed request-ordering defects; do not execute bindings or
-  change physical device state during automated verification.
+- Verify App disposal cancels a pending snapshot poll or foreground Agent
+  request without applying a late response or reporting a false disconnect.
+- Verify the 750-ms poll timeout and four-second foreground timeout release all
+  transient ownership and do not stop later polling or replay a command.
+- Verify Agent-client disposal cannot race an in-flight request into an
+  unobserved exception or an unbalanced request gate.
+- Fix only confirmed lifecycle defects; do not execute bindings or change
+  physical device state during automated verification.
 
 ## Acceptance criteria
 
-- Foreground responses remain authoritative over older polls, requests stay
-  bounded, and reconnect resumes polling without replay.
+- Shutdown is quiet, late responses are ignored, ownership is always released,
+  and a transient timeout permits a later authoritative reconnect poll.
 - No Phase 2+, Community runtime, Driver, elevation or system change is added.
 - Release Build succeeds and all current tests pass.
 

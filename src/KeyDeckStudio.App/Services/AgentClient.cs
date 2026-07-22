@@ -4,7 +4,7 @@ using KeyDeckStudio.Contracts;
 
 namespace KeyDeckStudio.App.Services;
 
-internal sealed class AgentClient : IDisposable
+internal sealed class AgentClient : IAgentClient, IDisposable
 {
     private static readonly TimeSpan OperationTimeout = TimeSpan.FromSeconds(4);
     private readonly SemaphoreSlim requestGate = new(1, 1);

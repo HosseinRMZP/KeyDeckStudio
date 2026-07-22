@@ -9,6 +9,98 @@ namespace KeyDeckStudio.IntegrationTests;
 public sealed class DesignerCommandStateTests
 {
     [Fact]
+    public async Task OlderSnapshotPollCannotOverwriteForegroundModeResponse()
+    {
+        var pollStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releasePoll = new TaskCompletionSource<AgentSnapshotDto>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new ScriptedAgentClient(async (request, cancellationToken) =>
+        {
+            if (request.Kind == AgentRequestKind.GetSnapshot)
+            {
+                pollStarted.TrySetResult();
+                return AgentResponse.CreateSuccess(
+                    request.RequestId,
+                    await releasePoll.Task.WaitAsync(cancellationToken));
+            }
+
+            Assert.Equal(AgentRequestKind.SetMode, request.Kind);
+            Assert.Equal(GlobalOperatingModeDto.Enabled, request.Mode);
+            return AgentResponse.CreateSuccess(request.RequestId, Snapshot(GlobalOperatingModeDto.Enabled));
+        });
+        using var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        var poll = viewModel.TryRefreshAsync();
+        await pollStarted.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+
+        viewModel.EnableCommand.Execute(null);
+        await WaitUntilAsync(
+            () => viewModel.ModeChangeRequestCount == 1 && !viewModel.IsModeChangePending,
+            TestContext.Current.CancellationToken);
+        Assert.Equal("Enabled", viewModel.CurrentModeText);
+
+        releasePoll.SetResult(Snapshot(GlobalOperatingModeDto.Paused));
+        Assert.True(await poll);
+
+        Assert.Equal("Enabled", viewModel.CurrentModeText);
+        Assert.False(viewModel.IsForegroundRequestPending);
+        Assert.False(viewModel.IsSnapshotPollInFlight);
+    }
+
+    [Fact]
+    public async Task SnapshotPollingAllowsOnlyOneInFlightRequest()
+    {
+        var pollStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releasePoll = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new ScriptedAgentClient(async (request, cancellationToken) =>
+        {
+            Assert.Equal(AgentRequestKind.GetSnapshot, request.Kind);
+            pollStarted.TrySetResult();
+            await releasePoll.Task.WaitAsync(cancellationToken);
+            return AgentResponse.CreateSuccess(request.RequestId, Snapshot(GlobalOperatingModeDto.Enabled));
+        });
+        using var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        var firstPoll = viewModel.TryRefreshAsync();
+        await pollStarted.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        var skippedPoll = await viewModel.TryRefreshAsync();
+
+        Assert.True(skippedPoll);
+        Assert.Equal(1, client.RequestCount);
+        Assert.True(viewModel.IsSnapshotPollInFlight);
+
+        releasePoll.SetResult();
+        Assert.True(await firstPoll);
+        Assert.False(viewModel.IsSnapshotPollInFlight);
+    }
+
+    [Fact]
+    public async Task ForegroundFailureReleasesOwnershipAndPollingCanReconnect()
+    {
+        var client = new ScriptedAgentClient((request, _) => request.Kind switch
+        {
+            AgentRequestKind.SetMode => throw new IOException("simulated disconnect"),
+            AgentRequestKind.GetSnapshot => Task.FromResult(
+                AgentResponse.CreateSuccess(request.RequestId, Snapshot(GlobalOperatingModeDto.Enabled))),
+            _ => throw new InvalidOperationException($"Unexpected request: {request.Kind}"),
+        });
+        using var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        viewModel.PauseCommand.Execute(null);
+        await WaitUntilAsync(
+            () => viewModel.ModeChangeRequestCount == 1 && !viewModel.IsModeChangePending,
+            TestContext.Current.CancellationToken);
+
+        Assert.False(viewModel.IsAgentAvailable);
+        Assert.False(viewModel.IsForegroundRequestPending);
+        Assert.True(await viewModel.TryRefreshAsync());
+        Assert.True(viewModel.IsAgentAvailable);
+        Assert.Equal("Enabled", viewModel.CurrentModeText);
+    }
+
+    [Fact]
     public void BindingEditorCommandsFailClosedAndTrackInputLimits()
     {
         using var agentClient = new AgentClient();
@@ -121,5 +213,60 @@ public sealed class DesignerCommandStateTests
 
         Assert.True(command.CanExecute(null));
         Assert.Equal(1, Volatile.Read(ref invocationCount));
+    }
+
+    private static MainViewModel CreateViewModel(IAgentClient client) => new(
+        client,
+        new AgentProcessLauncher(),
+        new JsonKeyboardLayoutRepository());
+
+    private static AgentSnapshotDto Snapshot(GlobalOperatingModeDto mode) => new(
+        mode,
+        SelectedDeviceId: null,
+        IsCaptureActive: false,
+        CaptureExpiresAt: null,
+        CapturedKey: null,
+        Devices: [],
+        Bindings: [],
+        new DiagnosticDto(
+            AgentProcessId: 1,
+            InputRegistered: true,
+            QueueLength: 0,
+            DroppedInputEvents: 0,
+            ActionQueueLength: 0,
+            DroppedActions: 0,
+            LastKeyEvent: null,
+            PressedKeys: [],
+            InputSequence: 0,
+            LastNonRepeatKeyDownSequence: 0,
+            LastNonRepeatKeyDown: null,
+            LastActionResult: null,
+            RecentError: null));
+
+    private static async Task WaitUntilAsync(Func<bool> predicate, CancellationToken cancellationToken)
+    {
+        for (var attempt = 0; attempt < 100 && !predicate(); attempt++)
+        {
+            await Task.Delay(10, cancellationToken);
+        }
+
+        Assert.True(predicate());
+    }
+
+    private sealed class ScriptedAgentClient(
+        Func<AgentRequest, CancellationToken, Task<AgentResponse>> handler) : IAgentClient
+    {
+        private int requestCount;
+
+        public int RequestCount => Volatile.Read(ref requestCount);
+
+        public Task<AgentResponse> SendAsync(
+            AgentRequest request,
+            CancellationToken cancellationToken,
+            TimeSpan? timeoutOverride = null)
+        {
+            Interlocked.Increment(ref requestCount);
+            return handler(request, cancellationToken);
+        }
     }
 }

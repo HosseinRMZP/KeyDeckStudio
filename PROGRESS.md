@@ -96,6 +96,11 @@ Driver is present, and the App and Agent do not require elevation.
   older in-flight poll response. Selection and identification fail closed until
   the scan snapshot arrives. Identification is one non-restartable 15-second
   session; timeout or Agent loss clears it, and reconnect never restarts it.
+- Foreground Agent requests now own the App snapshot handshake while pending.
+  Snapshot polling is bounded to one in-flight request, older poll responses
+  cannot overwrite a newer mode, capture, binding, device-setting, scan, or
+  selection result, and foreground failure releases ownership so polling can
+  reconnect without replay.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -359,7 +364,7 @@ Driver is present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted ten Restore and ten Build `NU1900` warnings. Package
+  service and emitted ten Restore and eleven Build `NU1900` warnings. Package
   restore and compilation both completed successfully. The warnings were not
   suppressed; rerun Restore with working NuGet connectivity to refresh the
   audit result.
@@ -377,10 +382,10 @@ Executed from the repository root on 2026-07-22:
 ```
 
 - Restore: exit code 0; ten `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; ten `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; eleven `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 681 total, 681 passed, 0 failed, 0 skipped; duration
-  1 minute 24.849 seconds.
+- Test: exit code 0; 684 total, 684 passed, 0 failed, 0 skipped; duration
+  1 minute 27.372 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
@@ -391,9 +396,10 @@ closed without a runtime path. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
-device-settings, and scan/identify lifecycle audits are complete. Continue with
-the focused foreground-request/background-poll ordering audit in `NEXT_TASK.md`;
-all future feature flags must remain disabled until their gates pass.
+device-settings, scan/identify lifecycle, and foreground-request/background-poll
+ordering audits are complete. Continue with the focused shutdown, cancellation,
+timeout, and late-response lifecycle audit in `NEXT_TASK.md`; all future feature
+flags must remain disabled until their gates pass.
 
 ## Important project files
 

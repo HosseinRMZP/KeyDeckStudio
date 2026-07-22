@@ -17,7 +17,7 @@ namespace KeyDeckStudio.App.ViewModels;
 internal sealed class MainViewModel : ObservableObject, IDisposable
 {
     private static readonly TimeSpan SnapshotRequestTimeout = TimeSpan.FromMilliseconds(750);
-    private readonly AgentClient agentClient;
+    private readonly IAgentClient agentClient;
     private readonly AgentProcessLauncher agentLauncher;
     private readonly IKeyboardLayoutRepository layoutRepository;
     private readonly CancellationTokenSource lifetimeCancellation = new();
@@ -105,12 +105,24 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private long deviceScanRequestCount;
     private long deviceScanGeneration;
     private long identificationSessionCount;
+    private readonly object requestOrderingSync = new();
+    private long foregroundRequestGeneration;
+    private int foregroundRequestCount;
+    private bool isSnapshotPollInFlight;
     private int isDisposed;
 
     internal event Action<bool>? AgentAvailabilityChanged;
 
     public MainViewModel(
         AgentClient agentClient,
+        AgentProcessLauncher agentLauncher,
+        IKeyboardLayoutRepository layoutRepository)
+        : this((IAgentClient)agentClient, agentLauncher, layoutRepository)
+    {
+    }
+
+    internal MainViewModel(
+        IAgentClient agentClient,
         AgentProcessLauncher agentLauncher,
         IKeyboardLayoutRepository layoutRepository)
     {
@@ -285,6 +297,28 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     internal bool IsIdentifyingDevice => isIdentifyingDevice;
 
     internal long IdentificationSessionCount => Volatile.Read(ref identificationSessionCount);
+
+    internal bool IsForegroundRequestPending
+    {
+        get
+        {
+            lock (requestOrderingSync)
+            {
+                return foregroundRequestCount > 0;
+            }
+        }
+    }
+
+    internal bool IsSnapshotPollInFlight
+    {
+        get
+        {
+            lock (requestOrderingSync)
+            {
+                return isSnapshotPollInFlight;
+            }
+        }
+    }
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -758,8 +792,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private async Task<bool> TryRefreshAsync()
+    internal async Task<bool> TryRefreshAsync()
     {
+        if (!TryBeginSnapshotPoll(out var foregroundGeneration))
+        {
+            return IsAgentAvailable;
+        }
+
         var scanGeneration = Volatile.Read(ref deviceScanGeneration);
         try
         {
@@ -767,10 +806,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 CreateRequest(AgentRequestKind.GetSnapshot),
                 lifetimeCancellation.Token,
                 SnapshotRequestTimeout);
-            if (!isDeviceScanPending && scanGeneration == Volatile.Read(ref deviceScanGeneration))
-            {
-                ApplyResponse(response);
-            }
+            TryApplySnapshotPoll(response, foregroundGeneration, scanGeneration);
             return response.IsSuccess;
         }
         catch (Exception exception) when (
@@ -778,11 +814,92 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {
-                RecentErrorText = L("Cannot reach the local Agent.", "ارتباط با Agent محلی برقرار نشد.");
-                SetAgentAvailability(isAvailable: false);
+                TryApplySnapshotPollFailure(foregroundGeneration);
             }
 
             return false;
+        }
+        finally
+        {
+            EndSnapshotPoll();
+        }
+    }
+
+    private bool TryBeginSnapshotPoll(out long foregroundGeneration)
+    {
+        lock (requestOrderingSync)
+        {
+            foregroundGeneration = foregroundRequestGeneration;
+            if (foregroundRequestCount > 0 || isSnapshotPollInFlight)
+            {
+                return false;
+            }
+
+            isSnapshotPollInFlight = true;
+            return true;
+        }
+    }
+
+    private void TryApplySnapshotPoll(
+        AgentResponse response,
+        long foregroundGeneration,
+        long scanGeneration)
+    {
+        lock (requestOrderingSync)
+        {
+            if (foregroundRequestCount != 0 ||
+                foregroundRequestGeneration != foregroundGeneration ||
+                isDeviceScanPending ||
+                scanGeneration != Volatile.Read(ref deviceScanGeneration))
+            {
+                return;
+            }
+
+            ApplyResponse(response);
+        }
+    }
+
+    private void TryApplySnapshotPollFailure(long foregroundGeneration)
+    {
+        lock (requestOrderingSync)
+        {
+            if (foregroundRequestCount != 0 || foregroundRequestGeneration != foregroundGeneration)
+            {
+                return;
+            }
+
+            RecentErrorText = L("Cannot reach the local Agent.", "ارتباط با Agent محلی برقرار نشد.");
+            SetAgentAvailability(isAvailable: false);
+        }
+    }
+
+    private void EndSnapshotPoll()
+    {
+        lock (requestOrderingSync)
+        {
+            isSnapshotPollInFlight = false;
+        }
+    }
+
+    private void BeginForegroundRequest()
+    {
+        lock (requestOrderingSync)
+        {
+            foregroundRequestGeneration++;
+            foregroundRequestCount++;
+        }
+    }
+
+    private void EndForegroundRequest()
+    {
+        lock (requestOrderingSync)
+        {
+            if (foregroundRequestCount <= 0)
+            {
+                throw new InvalidOperationException("Foreground Agent request ownership is unbalanced.");
+            }
+
+            foregroundRequestCount--;
         }
     }
 
@@ -839,6 +956,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        BeginForegroundRequest();
         try
         {
             var request = CreateRequest(AgentRequestKind.SelectDevice) with { DeviceId = device.Id };
@@ -878,6 +996,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     "انتخاب کیبورد برای Agent ارسال نشد.");
                 SetAgentAvailability(isAvailable: false);
             }
+        }
+        finally
+        {
+            EndForegroundRequest();
         }
     }
 
@@ -963,6 +1085,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     private async Task<bool> ExecuteRequestAsync(AgentRequest request)
     {
+        BeginForegroundRequest();
         try
         {
             var response = await agentClient.SendAsync(request, lifetimeCancellation.Token);
@@ -981,6 +1104,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             }
 
             return false;
+        }
+        finally
+        {
+            EndForegroundRequest();
         }
     }
 

@@ -93,6 +93,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private bool? lastAgentAvailability;
     private bool isModeChangePending;
     private long modeChangeRequestCount;
+    private bool isCaptureCommandPending;
+    private long captureCommandRequestCount;
     private int isDisposed;
 
     internal event Action<bool>? AgentAvailabilityChanged;
@@ -117,12 +119,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             _ => IsAgentAvailable && !isModeChangePending);
         RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
         startCaptureCommand = new AsyncRelayCommand(
-            _ => SendCommandAsync(AgentRequestKind.BeginCapture),
-            _ => HasConfirmedSelectedDevice && snapshot?.IsCaptureActive != true);
+            _ => SetCaptureStateAsync(AgentRequestKind.BeginCapture),
+            _ => !isCaptureCommandPending && HasConfirmedSelectedDevice && snapshot?.IsCaptureActive != true);
         StartCaptureCommand = startCaptureCommand;
         cancelCaptureCommand = new AsyncRelayCommand(
-            _ => SendCommandAsync(AgentRequestKind.CancelCapture),
-            _ => IsAgentAvailable && snapshot?.IsCaptureActive == true);
+            _ => SetCaptureStateAsync(AgentRequestKind.CancelCapture),
+            _ => !isCaptureCommandPending && IsAgentAvailable && snapshot?.IsCaptureActive == true);
         CancelCaptureCommand = cancelCaptureCommand;
         saveBindingCommand = new AsyncRelayCommand(
             _ => SaveBindingAsync(),
@@ -245,6 +247,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     internal bool IsModeChangePending => isModeChangePending;
 
     internal long ModeChangeRequestCount => Volatile.Read(ref modeChangeRequestCount);
+
+    internal bool IsCaptureCommandPending => isCaptureCommandPending;
+
+    internal long CaptureCommandRequestCount => Volatile.Read(ref captureCommandRequestCount);
+
+    internal bool IsCaptureActive => snapshot?.IsCaptureActive == true;
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -581,7 +589,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public double KeyboardCanvasHeight { get => keyboardCanvasHeight; private set => SetProperty(ref keyboardCanvasHeight, value); }
 
-    public string CaptureCountdownText => snapshot?.IsCaptureActive == true && snapshot.CaptureExpiresAt is { } deadline
+    public string CaptureCountdownText => !IsAgentAvailable
+        ? L("Capture unavailable until the Agent reconnects.", "دریافت تا اتصال دوبارهٔ Agent در دسترس نیست.")
+        : snapshot?.IsCaptureActive == true && snapshot.CaptureExpiresAt is { } deadline
         ? isPersian
             ? $"در حال دریافت · {Math.Max(0, Math.Ceiling((deadline - DateTimeOffset.UtcNow).TotalSeconds))} ثانیه · Esc لغو می‌کند"
             : $"Listening · {Math.Max(0, Math.Ceiling((deadline - DateTimeOffset.UtcNow).TotalSeconds))}s · Esc cancels"
@@ -736,6 +746,30 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             isModeChangePending = false;
             RaiseDeviceDependentCommandStates();
+        }
+    }
+
+    private async Task SetCaptureStateAsync(AgentRequestKind kind)
+    {
+        if (isCaptureCommandPending || !IsAgentAvailable ||
+            kind is not (AgentRequestKind.BeginCapture or AgentRequestKind.CancelCapture))
+        {
+            return;
+        }
+
+        isCaptureCommandPending = true;
+        Interlocked.Increment(ref captureCommandRequestCount);
+        startCaptureCommand.RaiseCanExecuteChanged();
+        cancelCaptureCommand.RaiseCanExecuteChanged();
+        try
+        {
+            await ExecuteRequestAsync(CreateRequest(kind));
+        }
+        finally
+        {
+            isCaptureCommandPending = false;
+            startCaptureCommand.RaiseCanExecuteChanged();
+            cancelCaptureCommand.RaiseCanExecuteChanged();
         }
     }
 
@@ -1115,6 +1149,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             DeviceIdentificationText = L(
                 "Press identify, then press one key on the keyboard you want to use.",
                 "شناسایی را بزنید، سپس روی کیبورد موردنظر یک کلید فشار دهید.");
+            CaptureSummary = L(
+                "Capture unavailable until the Agent reconnects.",
+                "دریافت تا اتصال دوبارهٔ Agent در دسترس نیست.");
             OnPropertyChanged(nameof(SelectedDevice));
             OnPropertyChanged(nameof(SelectedDeviceDetail));
             OnPropertyChanged(nameof(DeviceSelectionStatusText));

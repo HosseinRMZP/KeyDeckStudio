@@ -14,7 +14,8 @@ internal static class UiSmokeVerifier
         string DeviceId,
         long SelectionAttemptCount,
         string ModeText,
-        long ModeRequestCount);
+        long ModeRequestCount,
+        long CaptureRequestCount);
 
     internal static void VerifyMinimumLayoutAndFocus(MainWindow window, FrameworkElement designerView)
     {
@@ -452,7 +453,8 @@ internal static class UiSmokeVerifier
             candidate.Id,
             viewModel.DeviceSelectionAttemptCount,
             viewModel.CurrentModeText,
-            viewModel.ModeChangeRequestCount);
+            viewModel.ModeChangeRequestCount,
+            viewModel.CaptureCommandRequestCount);
     }
 
     internal static async Task PrepareAppCloseLifecycleAsync(FrameworkElement designerView)
@@ -475,12 +477,15 @@ internal static class UiSmokeVerifier
             viewModel.HasConfirmedSelectedDevice ||
             viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
             viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
+            viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
             !string.Equals(viewModel.CurrentModeText, checkpoint.ModeText, StringComparison.Ordinal) ||
+            !viewModel.CaptureCountdownText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
             !viewModel.DeviceSelectionStatusText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
             viewModel.EnableCommand.CanExecute(null) ||
             viewModel.PauseCommand.CanExecute(null) ||
             viewModel.DisableCommand.CanExecute(null) ||
             viewModel.StartCaptureCommand.CanExecute(null) ||
+            viewModel.CancelCaptureCommand.CanExecute(null) ||
             viewModel.RenameDeviceCommand.CanExecute(null) ||
             viewModel.AssignLayoutCommand.CanExecute(null) ||
             viewModel.IdentifyDeviceCommand.CanExecute(null) ||
@@ -500,14 +505,116 @@ internal static class UiSmokeVerifier
             !string.Equals(viewModel.SelectedDevice?.Id, checkpoint.DeviceId, StringComparison.Ordinal) ||
             viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
             viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
+            viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
             !viewModel.DeviceSelectionStatusText.Contains("confirmed", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(viewModel.RecentErrorText, "None", StringComparison.Ordinal) ||
+            viewModel.IsCaptureActive ||
             !viewModel.StartCaptureCommand.CanExecute(null) ||
+            viewModel.CancelCaptureCommand.CanExecute(null) ||
+            !viewModel.CaptureCountdownText.Contains("idle", StringComparison.OrdinalIgnoreCase) ||
             !viewModel.RenameDeviceCommand.CanExecute(null) ||
             !viewModel.AssignLayoutCommand.CanExecute(null))
         {
             throw new InvalidOperationException(
                 "Keyboard Designer did not restore its confirmed state after Agent reconnect.");
+        }
+    }
+
+    internal static async Task<AgentReconnectCheckpoint> PrepareActiveCaptureForReconnectAsync(
+        FrameworkElement root,
+        AgentReconnectCheckpoint checkpoint)
+    {
+        var viewModel = (MainViewModel)root.DataContext;
+        await StartCaptureAndVerifyPendingAsync(viewModel, root);
+        if (!viewModel.IsCaptureActive || !viewModel.CancelCaptureCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Reconnect smoke could not establish active capture.");
+        }
+
+        return checkpoint with { CaptureRequestCount = viewModel.CaptureCommandRequestCount };
+    }
+
+    internal static async Task VerifyCaptureCommandHandshakeAsync(FrameworkElement root)
+    {
+        _ = await PrepareAgentReconnectStateAsync(root);
+        var viewModel = (MainViewModel)root.DataContext;
+        await StartCaptureAndVerifyPendingAsync(viewModel, root);
+
+        var requestCount = viewModel.CaptureCommandRequestCount;
+        viewModel.CancelCaptureCommand.Execute(null);
+        if (!viewModel.IsCaptureCommandPending ||
+            viewModel.StartCaptureCommand.CanExecute(null) ||
+            viewModel.CancelCaptureCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Capture commands did not lock together while cancel was pending.");
+        }
+
+        viewModel.CancelCaptureCommand.Execute(null);
+        viewModel.StartCaptureCommand.Execute(null);
+        if (viewModel.CaptureCommandRequestCount != requestCount + 1)
+        {
+            throw new InvalidOperationException("Rapid capture clicks queued a stale start/cancel request.");
+        }
+
+        for (var attempt = 0;
+             attempt < 60 && (viewModel.IsCaptureCommandPending || viewModel.IsCaptureActive ||
+                              !viewModel.StartCaptureCommand.CanExecute(null));
+             attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsCaptureCommandPending || viewModel.IsCaptureActive ||
+            viewModel.CaptureCommandRequestCount != requestCount + 1 ||
+            !viewModel.StartCaptureCommand.CanExecute(null) ||
+            viewModel.CancelCaptureCommand.CanExecute(null) ||
+            !viewModel.CaptureCountdownText.Contains("idle", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Agent-confirmed capture cancel did not restore idle state.");
+        }
+    }
+
+    private static async Task StartCaptureAndVerifyPendingAsync(
+        MainViewModel viewModel,
+        FrameworkElement root)
+    {
+        var requestCount = viewModel.CaptureCommandRequestCount;
+        if (!viewModel.StartCaptureCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Capture start was unavailable after confirmed selection.");
+        }
+
+        viewModel.StartCaptureCommand.Execute(null);
+        if (!viewModel.IsCaptureCommandPending ||
+            viewModel.StartCaptureCommand.CanExecute(null) ||
+            viewModel.CancelCaptureCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Capture commands did not fail closed while start was pending.");
+        }
+
+        viewModel.StartCaptureCommand.Execute(null);
+        viewModel.CancelCaptureCommand.Execute(null);
+        if (viewModel.CaptureCommandRequestCount != requestCount + 1)
+        {
+            throw new InvalidOperationException("Rapid capture start queued more than one Agent request.");
+        }
+
+        for (var attempt = 0;
+             attempt < 60 && (viewModel.IsCaptureCommandPending || !viewModel.IsCaptureActive ||
+                              !viewModel.CancelCaptureCommand.CanExecute(null));
+             attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsCaptureCommandPending || !viewModel.IsCaptureActive ||
+            viewModel.CaptureCommandRequestCount != requestCount + 1 ||
+            viewModel.StartCaptureCommand.CanExecute(null) ||
+            !viewModel.CancelCaptureCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Agent-confirmed capture start did not become active.");
         }
     }
 

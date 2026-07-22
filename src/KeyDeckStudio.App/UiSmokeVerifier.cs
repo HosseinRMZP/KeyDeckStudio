@@ -434,6 +434,18 @@ internal static class UiSmokeVerifier
         return new AgentReconnectCheckpoint(candidate.Id, viewModel.DeviceSelectionAttemptCount);
     }
 
+    internal static async Task PrepareAppCloseLifecycleAsync(FrameworkElement designerView)
+    {
+        _ = await PrepareAgentReconnectStateAsync(designerView);
+        var viewModel = (MainViewModel)designerView.DataContext;
+        viewModel.RefreshCommand.Execute(null);
+        if (viewModel.RefreshCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException(
+                "App-close smoke could not establish an in-flight Agent refresh.");
+        }
+    }
+
     internal static void VerifyAgentDisconnectedState(
         MainViewModel viewModel,
         AgentReconnectCheckpoint checkpoint)

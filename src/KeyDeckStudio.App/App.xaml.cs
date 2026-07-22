@@ -17,12 +17,15 @@ public partial class App : System.Windows.Application
 {
     private const string UiSmokeEventEnvironmentVariable = "KEYDECKSTUDIO_UI_SMOKE_EVENT";
     private const string ReconnectSmokeArgument = "--smoke-observe-agent-reconnect";
+    private const string AppCloseLifecycleSmokeArgument = "--smoke-verify-app-close-lifecycle";
     private const string AgentDisconnectedSmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_AGENT_DISCONNECTED_SMOKE_EVENT";
     private const string AgentReconnectedSmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_AGENT_RECONNECTED_SMOKE_EVENT";
     private const string AgentReconnectReadySmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_AGENT_RECONNECT_READY_SMOKE_EVENT";
+    private const string AppCloseSmokeEventEnvironmentVariable =
+        "KEYDECKSTUDIO_APP_CLOSE_SMOKE_EVENT";
     private const string UiSmokeEventPrefix = "Local\\KeyDeckStudio.UiSmoke.";
     private IHost? host;
     private Mutex? singleInstanceMutex;
@@ -93,6 +96,19 @@ public partial class App : System.Windows.Application
             recordReconnectCheckpoint(checkpoint);
             SignalUiSmokeEvent(AgentReconnectReadySmokeEventEnvironmentVariable);
         }
+
+        if (e.Args.Contains(AppCloseLifecycleSmokeArgument, StringComparer.Ordinal))
+        {
+            await window.OpenKeyboardDesignerForSmokeTestAsync();
+            if (window.KeyboardDesignerTab.Content is not System.Windows.FrameworkElement designerView)
+            {
+                throw new InvalidOperationException("Keyboard Designer content was not created.");
+            }
+
+            ObserveAppCloseSmokeRequest(window);
+            await UiSmokeVerifier.PrepareAppCloseLifecycleAsync(designerView);
+            SignalUiSmokeReady();
+        }
     }
 
     private static void SignalUiSmokeReady()
@@ -152,6 +168,33 @@ public partial class App : System.Windows.Application
 
         using var readyEvent = EventWaitHandle.OpenExisting(eventName);
         readyEvent.Set();
+    }
+
+    private static void ObserveAppCloseSmokeRequest(MainWindow window)
+    {
+        var eventName = Environment.GetEnvironmentVariable(AppCloseSmokeEventEnvironmentVariable);
+        if (string.IsNullOrWhiteSpace(eventName) ||
+            eventName.Length > 160 ||
+            !eventName.StartsWith(UiSmokeEventPrefix, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"The UI smoke event name for {AppCloseSmokeEventEnvironmentVariable} is missing or invalid.");
+        }
+
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                using var closeEvent = EventWaitHandle.OpenExisting(eventName);
+                closeEvent.WaitOne();
+                _ = window.Dispatcher.BeginInvoke((Action)window.Close);
+            }
+            catch (Exception exception) when (
+                exception is WaitHandleCannotBeOpenedException or InvalidOperationException or TaskCanceledException)
+            {
+                // Smoke infrastructure failure is detected by the bounded process test.
+            }
+        });
     }
 
     protected override void OnExit(System.Windows.ExitEventArgs e)

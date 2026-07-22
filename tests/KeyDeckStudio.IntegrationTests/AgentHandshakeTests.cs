@@ -106,6 +106,119 @@ public sealed class AgentHandshakeTests
         Assert.Fail("Keyboard Designer did not finish loading in smoke-test mode.");
     }
 
+    [Fact(Timeout = 60_000)]
+    public async Task ClosingAndReopeningAppKeepsOriginalAgentAlive()
+    {
+        var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
+        var instanceId = $"app_close_test_{Guid.NewGuid():N}";
+        var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "app-close-test-data", Guid.NewGuid().ToString("N"));
+        var readyEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        var closeEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, readyEventName);
+        using var closeRequest = new EventWaitHandle(false, EventResetMode.AutoReset, closeEventName);
+        Directory.CreateDirectory(dataRoot);
+        Process? firstApp = null;
+        Process? reopenedApp = null;
+        Process? agentProcess = null;
+
+        Process StartApp() => Process.Start(new ProcessStartInfo
+        {
+            FileName = appExecutable,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(appExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_UI_SMOKE_EVENT"] = readyEventName,
+                ["KEYDECKSTUDIO_APP_CLOSE_SMOKE_EVENT"] = closeEventName,
+            },
+            ArgumentList =
+            {
+                "--smoke-verify-app-close-lifecycle",
+            },
+        }) ?? throw new InvalidOperationException("The App process could not be started.");
+
+        try
+        {
+            firstApp = StartApp();
+            await WaitForSmokeEventAsync(ready, firstApp, "App-close lifecycle preparation");
+            var initial = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(initial.IsSuccess, initial.ErrorMessage);
+            Assert.NotNull(initial.Snapshot!.SelectedDeviceId);
+            var selectedDeviceId = initial.Snapshot.SelectedDeviceId;
+            var agentProcessId = initial.Snapshot.Diagnostics.AgentProcessId;
+            agentProcess = Process.GetProcessById(agentProcessId);
+
+            closeRequest.Set();
+            using (var closeTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+            {
+                try
+                {
+                    await firstApp.WaitForExitAsync(closeTimeout.Token);
+                }
+                catch (OperationCanceledException exception)
+                {
+                    firstApp.Refresh();
+                    throw new InvalidOperationException(
+                        $"The App did not exit after its close request; handle={firstApp.MainWindowHandle}, responding={firstApp.Responding}.",
+                        exception);
+                }
+            }
+
+            var surviving = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(surviving.IsSuccess, surviving.ErrorMessage);
+            Assert.Equal(agentProcessId, surviving.Snapshot!.Diagnostics.AgentProcessId);
+            Assert.Equal(selectedDeviceId, surviving.Snapshot.SelectedDeviceId);
+
+            ready.Reset();
+            reopenedApp = StartApp();
+            await WaitForSmokeEventAsync(ready, reopenedApp, "reopened App lifecycle preparation");
+            var reconnected = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(reconnected.IsSuccess, reconnected.ErrorMessage);
+            Assert.Equal(agentProcessId, reconnected.Snapshot!.Diagnostics.AgentProcessId);
+            Assert.Equal(selectedDeviceId, reconnected.Snapshot.SelectedDeviceId);
+            Assert.False(agentProcess.HasExited);
+
+            closeRequest.Set();
+            using var reopenedCloseTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await reopenedApp.WaitForExitAsync(reopenedCloseTimeout.Token);
+        }
+        finally
+        {
+            foreach (var appProcess in new[] { firstApp, reopenedApp })
+            {
+                if (appProcess is null)
+                {
+                    continue;
+                }
+
+                if (!appProcess.HasExited)
+                {
+                    _ = appProcess.CloseMainWindow();
+                    using var exitTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                    try
+                    {
+                        await appProcess.WaitForExitAsync(exitTimeout.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        appProcess.Kill(entireProcessTree: true);
+                        await appProcess.WaitForExitAsync(TestContext.Current.CancellationToken);
+                    }
+                }
+
+                appProcess.Dispose();
+            }
+
+            agentProcess ??= await TryFindOwnedAgentAsync(pipeName);
+            await StopOwnedAgentAsync(pipeName, agentProcess);
+            agentProcess?.Dispose();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
     [Fact(Timeout = 45_000)]
     public async Task AppAccessibilityLayoutLocalizationAndDeviceSelectionSmokeCheckPasses()
     {

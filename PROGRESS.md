@@ -61,6 +61,10 @@ Driver is present, and the App and Agent do not require elevation.
   Agent-dependent commands are disabled. The real-process reconnect smoke keeps
   Designer open, restarts the Agent, restores the persisted confirmed device,
   clears the transient error, and proves no duplicate selection request occurs.
+- Closing the App now has explicit main-window shutdown ownership. A real-process
+  smoke closes Keyboard Designer during an in-flight device refresh, verifies the
+  original Agent and selected device survive, then reopens the App and confirms
+  the same Agent process is reused without a duplicate owner.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -344,8 +348,8 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 673 total, 673 passed, 0 failed, 0 skipped; duration
-  57.233 seconds.
+- Test: exit code 0; 674 total, 674 passed, 0 failed, 0 skipped; duration
+  62.584 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
@@ -354,9 +358,10 @@ Executed from the repository root on 2026-07-22:
 Phase 1 remains accepted and the disabled Phase C Soundboard contract slice is
 closed without a runtime path. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
-device-selection feedback and Agent reconnect audits are complete. Continue
-with the focused App-close/Agent-survival lifecycle audit in `NEXT_TASK.md`; all
-future feature flags must remain disabled until their gates pass.
+device-selection feedback, Agent reconnect, and App-close/Agent-survival audits
+are complete. Continue with the focused simultaneous-launch single-instance
+audit in `NEXT_TASK.md`; all future feature flags must remain disabled until
+their gates pass.
 
 ## Important project files
 

@@ -414,9 +414,22 @@ internal static class UiSmokeVerifier
             throw new InvalidOperationException("Keyboard Designer has no initialized view model.");
         }
 
-        var candidate = viewModel.Devices.FirstOrDefault(device => device.IsConnected && !device.IsAuxiliary) ??
-            viewModel.Devices.FirstOrDefault(device => device.IsConnected) ??
+        DeviceViewModel? candidate = null;
+        for (var attempt = 0; attempt < 60 && candidate is null; attempt++)
+        {
+            candidate = viewModel.Devices.FirstOrDefault(device => device.IsConnected && !device.IsAuxiliary) ??
+                viewModel.Devices.FirstOrDefault(device => device.IsConnected);
+            if (candidate is null)
+            {
+                await Task.Delay(100);
+                await RefreshLayoutAsync(designerView);
+            }
+        }
+
+        if (candidate is null)
+        {
             throw new InvalidOperationException("Reconnect smoke requires one Agent-reported keyboard.");
+        }
         if (!viewModel.HasConfirmedSelectedDevice ||
             !string.Equals(viewModel.SelectedDevice?.Id, candidate.Id, StringComparison.Ordinal))
         {
@@ -484,6 +497,31 @@ internal static class UiSmokeVerifier
         {
             throw new InvalidOperationException(
                 "Keyboard Designer did not restore its confirmed state after Agent reconnect.");
+        }
+    }
+
+    internal static void VerifyColdStartUnavailableState(MainViewModel viewModel)
+    {
+        if (viewModel.IsAgentAvailable || viewModel.HasConfirmedSelectedDevice ||
+            !viewModel.AgentConnectionText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
+            !viewModel.RecentErrorText.Contains("Cannot reach", StringComparison.OrdinalIgnoreCase) ||
+            viewModel.EnableCommand.CanExecute(null) ||
+            viewModel.StartCaptureCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException(
+                "Cold-start UI did not expose a complete fail-closed unavailable state.");
+        }
+    }
+
+    internal static void VerifyColdStartRecoveredState(MainViewModel viewModel)
+    {
+        if (!viewModel.IsAgentAvailable ||
+            !viewModel.AgentConnectionText.Contains("connected", StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(viewModel.RecentErrorText, "None", StringComparison.Ordinal) ||
+            !viewModel.EnableCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException(
+                "Cold-start UI retained unavailable state after the Agent recovered.");
         }
     }
 

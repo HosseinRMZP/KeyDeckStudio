@@ -18,6 +18,7 @@ public partial class App : System.Windows.Application
     private const string UiSmokeEventEnvironmentVariable = "KEYDECKSTUDIO_UI_SMOKE_EVENT";
     private const string ReconnectSmokeArgument = "--smoke-observe-agent-reconnect";
     private const string AppCloseLifecycleSmokeArgument = "--smoke-verify-app-close-lifecycle";
+    private const string ColdStartSmokeArgument = "--smoke-observe-cold-start";
     private const string AgentDisconnectedSmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_AGENT_DISCONNECTED_SMOKE_EVENT";
     private const string AgentReconnectedSmokeEventEnvironmentVariable =
@@ -26,6 +27,10 @@ public partial class App : System.Windows.Application
         "KEYDECKSTUDIO_AGENT_RECONNECT_READY_SMOKE_EVENT";
     private const string AppCloseSmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_APP_CLOSE_SMOKE_EVENT";
+    private const string ColdStartUnavailableSmokeEventEnvironmentVariable =
+        "KEYDECKSTUDIO_COLD_START_UNAVAILABLE_SMOKE_EVENT";
+    private const string ColdStartRecoveredSmokeEventEnvironmentVariable =
+        "KEYDECKSTUDIO_COLD_START_RECOVERED_SMOKE_EVENT";
     private const string UiSmokeEventPrefix = "Local\\KeyDeckStudio.UiSmoke.";
     private IHost? host;
     private Mutex? singleInstanceMutex;
@@ -57,10 +62,16 @@ public partial class App : System.Windows.Application
 
         mainViewModel = host.Services.GetRequiredService<MainViewModel>();
         var recordReconnectCheckpoint = ConfigureReconnectSmokeObserver(e.Args, mainViewModel);
+        var coldStartSmokeRequested = e.Args.Contains(ColdStartSmokeArgument, StringComparer.Ordinal);
+        ConfigureColdStartSmokeObserver(coldStartSmokeRequested, mainViewModel);
         var window = host.Services.GetRequiredService<MainWindow>();
         window.DataContext = mainViewModel;
         MainWindow = window;
         window.Show();
+        if (coldStartSmokeRequested)
+        {
+            ObserveAppCloseSmokeRequest(window);
+        }
         if (e.Args.Contains(
                 global::KeyDeckStudio.App.MainWindow.KeyboardDesignerSmokeArgument,
                 StringComparer.Ordinal))
@@ -74,14 +85,14 @@ public partial class App : System.Windows.Application
                 StringComparer.Ordinal);
         if (accessibilitySmokeRequested)
         {
-            await mainViewModel.InitializeAsync();
+            await mainViewModel.InitializeAsync(allowAgentLaunch: !coldStartSmokeRequested);
             await window.VerifyAccessibilityLayoutForSmokeTestAsync();
             SignalUiSmokeReady();
         }
 
         if (!accessibilitySmokeRequested)
         {
-            await mainViewModel.InitializeAsync();
+            await mainViewModel.InitializeAsync(allowAgentLaunch: !coldStartSmokeRequested);
         }
 
         if (recordReconnectCheckpoint is not null)
@@ -153,6 +164,31 @@ public partial class App : System.Windows.Application
         {
             checkpoint = value;
             isPrepared = true;
+        };
+    }
+
+    private static void ConfigureColdStartSmokeObserver(bool isRequested, MainViewModel viewModel)
+    {
+        if (!isRequested)
+        {
+            return;
+        }
+
+        var sawUnavailable = false;
+        viewModel.AgentAvailabilityChanged += isAvailable =>
+        {
+            if (!isAvailable)
+            {
+                UiSmokeVerifier.VerifyColdStartUnavailableState(viewModel);
+                sawUnavailable = true;
+                SignalUiSmokeEvent(ColdStartUnavailableSmokeEventEnvironmentVariable);
+            }
+            else if (sawUnavailable)
+            {
+                UiSmokeVerifier.VerifyColdStartRecoveredState(viewModel);
+                sawUnavailable = false;
+                SignalUiSmokeEvent(ColdStartRecoveredSmokeEventEnvironmentVariable);
+            }
         };
     }
 

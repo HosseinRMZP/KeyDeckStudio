@@ -87,6 +87,96 @@ public sealed class AgentHandshakeTests
         }
     }
 
+    [Fact(Timeout = 45_000)]
+    public async Task ColdStartStaysResponsiveAndRecoversWhenAgentStartsLater()
+    {
+        var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
+        var agentExecutable = LocateSiblingExecutable("KeyDeckStudio.Agent", "KeyDeckStudio.Agent.exe");
+        var instanceId = $"cold_start_test_{Guid.NewGuid():N}";
+        var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "cold-start-test-data", Guid.NewGuid().ToString("N"));
+        var unavailableEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        var recoveredEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        var closeEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var unavailable = new EventWaitHandle(false, EventResetMode.ManualReset, unavailableEventName);
+        using var recovered = new EventWaitHandle(false, EventResetMode.ManualReset, recoveredEventName);
+        using var closeRequest = new EventWaitHandle(false, EventResetMode.AutoReset, closeEventName);
+        Directory.CreateDirectory(dataRoot);
+        Process? agentProcess = null;
+        var startupTimer = Stopwatch.StartNew();
+        using var appProcess = Process.Start(new ProcessStartInfo
+        {
+            FileName = appExecutable,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(appExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_COLD_START_UNAVAILABLE_SMOKE_EVENT"] = unavailableEventName,
+                ["KEYDECKSTUDIO_COLD_START_RECOVERED_SMOKE_EVENT"] = recoveredEventName,
+                ["KEYDECKSTUDIO_APP_CLOSE_SMOKE_EVENT"] = closeEventName,
+            },
+            ArgumentList =
+            {
+                "--smoke-observe-cold-start",
+            },
+        });
+        Assert.NotNull(appProcess);
+
+        try
+        {
+            await WaitForSmokeEventAsync(unavailable, appProcess, "bounded unavailable cold start");
+            Assert.True(
+                startupTimer.Elapsed < TimeSpan.FromSeconds(5),
+                $"Unavailable startup took {startupTimer.Elapsed.TotalSeconds:F2} seconds.");
+            appProcess.Refresh();
+            Assert.False(appProcess.HasExited);
+            Assert.True(appProcess.Responding);
+            Assert.NotEqual(nint.Zero, appProcess.MainWindowHandle);
+
+            agentProcess = Process.Start(new ProcessStartInfo
+            {
+                FileName = agentExecutable,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = Path.GetDirectoryName(agentExecutable)!,
+                Environment =
+                {
+                    [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                    [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                },
+            });
+            Assert.NotNull(agentProcess);
+
+            await WaitForSmokeEventAsync(recovered, appProcess, "delayed Agent recovery");
+            var snapshot = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(snapshot.IsSuccess, snapshot.ErrorMessage);
+            Assert.Equal(agentProcess.Id, snapshot.Snapshot!.Diagnostics.AgentProcessId);
+            appProcess.Refresh();
+            Assert.False(appProcess.HasExited);
+            Assert.True(appProcess.Responding);
+
+            closeRequest.Set();
+            using var closeTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await appProcess.WaitForExitAsync(closeTimeout.Token);
+        }
+        finally
+        {
+            agentProcess ??= await TryFindOwnedAgentAsync(pipeName);
+            await StopOwnedAgentAsync(pipeName, agentProcess);
+            agentProcess?.Dispose();
+
+            if (!appProcess.HasExited)
+            {
+                appProcess.Kill(entireProcessTree: true);
+                await appProcess.WaitForExitAsync(TestContext.Current.CancellationToken);
+            }
+
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
     private static async Task OpenKeyboardDesignerAsync(
         Process process,
         EventWaitHandle uiSmokeReady)

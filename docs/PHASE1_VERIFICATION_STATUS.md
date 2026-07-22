@@ -6,7 +6,7 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
 ## Automated evidence
 
 - Release build succeeds with zero compiler/analyzer warnings and zero errors.
-- All 675 automated tests pass on Windows x64.
+- All 676 automated tests pass on Windows x64.
 - The process integration suite starts the real App and Agent in isolated instances, opens
   Keyboard Designer through the App smoke path, verifies same-user IPC, and cleans up its processes.
 - A process-level restart test starts the Agent twice against one repository-local SQLite store.
@@ -61,6 +61,10 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
 - Single-instance ownership is process-tested under contention. Two near-simultaneous Agent
   launches produce exactly one responsive pipe/persistence owner, while a duplicate App exits
   within the bound and leaves the visible primary App and authoritative Agent snapshot unchanged.
+- Cold start no longer chains up to twenty four-second connection attempts. Snapshot probes are
+  capped at 750 ms, the responsive App exposes a complete unavailable state, and background polling
+  discovers a deliberately delayed Agent, clears the transient error and confirms its process ID
+  without restarting the App or launching a duplicate.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

@@ -2,24 +2,24 @@
 
 ## Objective
 
-Return to Phase 1 and perform a focused cold-start/unavailable-Agent retry audit;
-add no new product feature.
+Return to Phase 1 and perform a focused global operating-mode command handshake
+audit; add no new product feature.
 
 ## First scope
 
-- Verify the App window remains responsive while the initial Agent connection
-  is unavailable and startup retries are in progress.
-- Verify retry timing has a clear upper bound and the UI exposes unavailable and
-  recovered states without retaining a stale error.
-- Verify a delayed Agent start is discovered without restarting the App or
-  launching duplicate Agents.
-- Fix only confirmed startup/retry defects; do not execute bindings or change
-  physical device state during automated verification.
+- Verify `Enable`, `Pause`, and `Disable` are mutually fail-closed while one mode
+  request is pending and cannot queue contradictory requests through rapid clicks.
+- Verify the displayed mode changes only from an Agent-confirmed snapshot and a
+  failed/disconnected request preserves the last authoritative state.
+- Verify reconnect restores command availability without replaying a stale mode
+  request; keep emergency-chord behavior unchanged.
+- Fix only confirmed command-handshake defects; do not execute bindings or
+  change physical device state during automated verification.
 
 ## Acceptance criteria
 
-- Cold start and delayed Agent availability remain responsive, bounded, and
-  recover to one authoritative Agent without stale UI state.
+- Mode commands serialize as one logical operation, fail closed while pending or
+  disconnected, and recover from the next authoritative Agent snapshot.
 - No Phase 2+, Community runtime, Driver, elevation or system change is added.
 - Release Build succeeds and all current tests pass.
 

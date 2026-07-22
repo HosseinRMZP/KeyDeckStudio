@@ -69,6 +69,10 @@ Driver is present, and the App and Agent do not require elevation.
   near-simultaneous Agent launches leave exactly one pipe/persistence owner, and
   a duplicate App exits promptly without changing the primary App or Agent
   snapshot.
+- Cold start now performs one 750-ms-capped snapshot probe instead of chaining
+  up to twenty four-second attempts. The App remains responsive, reports a
+  complete unavailable state, and background polling discovers a deliberately
+  delayed Agent and clears the transient error without restart or duplication.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -352,8 +356,8 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 675 total, 675 passed, 0 failed, 0 skipped; duration
-  68.841 seconds.
+- Test: exit code 0; 676 total, 676 passed, 0 failed, 0 skipped; duration
+  60.279 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
@@ -363,9 +367,10 @@ Phase 1 remains accepted and the disabled Phase C Soundboard contract slice is
 closed without a runtime path. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
-single-instance contention audits are complete. Continue with the focused
-cold-start/unavailable-Agent retry audit in `NEXT_TASK.md`; all future feature
-flags must remain disabled until their gates pass.
+single-instance contention and cold-start recovery audits are complete.
+Continue with the focused global-mode command handshake audit in
+`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
+pass.
 
 ## Important project files
 

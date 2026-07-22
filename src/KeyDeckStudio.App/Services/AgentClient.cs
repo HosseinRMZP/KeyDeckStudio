@@ -9,13 +9,24 @@ internal sealed class AgentClient : IDisposable
     private static readonly TimeSpan OperationTimeout = TimeSpan.FromSeconds(4);
     private readonly SemaphoreSlim requestGate = new(1, 1);
 
-    public async Task<AgentResponse> SendAsync(AgentRequest request, CancellationToken cancellationToken)
+    public async Task<AgentResponse> SendAsync(
+        AgentRequest request,
+        CancellationToken cancellationToken,
+        TimeSpan? timeoutOverride = null)
     {
+        var operationTimeout = timeoutOverride ?? OperationTimeout;
+        if (operationTimeout <= TimeSpan.Zero || operationTimeout > OperationTimeout)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(timeoutOverride),
+                "The Agent timeout must be positive and cannot exceed four seconds.");
+        }
+
         await requestGate.WaitAsync(cancellationToken);
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(OperationTimeout);
+            timeout.CancelAfter(operationTimeout);
             await using var pipe = new NamedPipeClientStream(
                 ".",
                 LocalInstanceNames.ResolvePipeName(),

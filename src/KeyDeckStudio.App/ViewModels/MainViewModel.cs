@@ -16,6 +16,7 @@ namespace KeyDeckStudio.App.ViewModels;
 
 internal sealed class MainViewModel : ObservableObject, IDisposable
 {
+    private static readonly TimeSpan SnapshotRequestTimeout = TimeSpan.FromMilliseconds(750);
     private readonly AgentClient agentClient;
     private readonly AgentProcessLauncher agentLauncher;
     private readonly IKeyboardLayoutRepository layoutRepository;
@@ -629,25 +630,19 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             $"TARGET · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}",
             $"کلید مقصد · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}");
 
-    public async Task InitializeAsync()
+    public async Task InitializeAsync(bool allowAgentLaunch = true)
     {
         try
         {
             await LoadLayoutsAsync();
             if (!await TryRefreshAsync())
             {
-                _ = agentLauncher.TryStartBuiltAgent(out var launchError);
-                if (launchError is not null)
+                if (allowAgentLaunch)
                 {
-                    RecentErrorText = launchError;
-                }
-
-                for (var attempt = 0; attempt < 20 && !lifetimeCancellation.IsCancellationRequested; attempt++)
-                {
-                    await Task.Delay(TimeSpan.FromMilliseconds(250), lifetimeCancellation.Token);
-                    if (await TryRefreshAsync())
+                    _ = agentLauncher.TryStartBuiltAgent(out var launchError);
+                    if (launchError is not null)
                     {
-                        break;
+                        RecentErrorText = launchError;
                     }
                 }
             }
@@ -698,17 +693,18 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             var response = await agentClient.SendAsync(
                 CreateRequest(AgentRequestKind.GetSnapshot),
-                lifetimeCancellation.Token);
+                lifetimeCancellation.Token,
+                SnapshotRequestTimeout);
             ApplyResponse(response);
             return response.IsSuccess;
         }
         catch (Exception exception) when (
             exception is IOException or TimeoutException or OperationCanceledException or InvalidDataException or JsonException)
         {
-            SetAgentAvailability(isAvailable: false);
             if (!lifetimeCancellation.IsCancellationRequested)
             {
                 RecentErrorText = L("Cannot reach the local Agent.", "ارتباط با Agent محلی برقرار نشد.");
+                SetAgentAvailability(isAvailable: false);
             }
 
             return false;
@@ -762,10 +758,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {
-                SetAgentAvailability(isAvailable: false);
                 RecentErrorText = L(
                     "The keyboard selection could not be sent to the Agent.",
                     "انتخاب کیبورد برای Agent ارسال نشد.");
+                SetAgentAvailability(isAvailable: false);
             }
         }
     }
@@ -842,10 +838,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {
-                SetAgentAvailability(isAvailable: false);
                 RecentErrorText = L(
                     "The local Agent request could not be completed.",
                     "درخواست Agent محلی کامل نشد.");
+                SetAgentAvailability(isAvailable: false);
             }
 
             return false;

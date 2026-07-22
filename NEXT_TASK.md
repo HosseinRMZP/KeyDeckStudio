@@ -3,8 +3,8 @@
 ## Current state
 
 Phase 0 and Phase 1 remain accepted. The reviewed `HTTPS` website action is
-complete. Release Build passes with 0 errors/0 warnings and all 704 automated
-tests pass; see `PROGRESS.md` for exact commands and the offline-audit note.
+complete. Online NuGet audit and Release Build pass with 0 errors/0 warnings,
+and all 704 automated tests pass; see `PROGRESS.md` for exact commands.
 
 ## Next user-directed task
 

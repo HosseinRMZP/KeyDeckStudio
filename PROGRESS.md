@@ -376,10 +376,9 @@ the App and Agent do not require elevation.
 - Identical devices that expose no stable serial/container identity can remain
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
-- The final online NuGet vulnerability audit could not reach `api.nuget.org`.
-  The locked packages restored from the repository-local cache with
-  `NuGetAudit=false`; rerun Restore with working connectivity to refresh the
-  independent audit result.
+- The final online NuGet vulnerability audit completed successfully for all
+  projects after a forced no-cache Restore. No `NU1900` or package
+  vulnerability warning remains.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
 
@@ -388,13 +387,13 @@ the App and Agent do not require elevation.
 Executed from the repository root on 2026-07-23:
 
 ```powershell
-.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --property:Platform=x64 --property:NuGetAudit=false
-.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --configuration Release --no-restore --property:Platform=x64 --property:NuGetAudit=false
+.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --property:Platform=x64 --force --no-cache
+.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --configuration Release --no-restore --property:Platform=x64
 .\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --configuration Release --no-restore --no-build --property:Platform=x64 --no-progress
 ```
 
-- Restore: exit code 0 from the locked local cache; online vulnerability audit
-  explicitly disabled after the service was unreachable.
+- Restore: exit code 0; all 14 projects restored; online vulnerability audit
+  completed with 0 warnings.
 - Build: exit code 0; 0 errors; 0 warnings.
 - Test: exit code 0; 704 total, 704 passed, 0 failed, 0 skipped; duration
   1 minute 41.779 seconds.

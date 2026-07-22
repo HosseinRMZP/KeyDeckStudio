@@ -810,7 +810,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             return response.IsSuccess;
         }
         catch (Exception exception) when (
-            exception is IOException or TimeoutException or OperationCanceledException or InvalidDataException or JsonException)
+            exception is IOException or TimeoutException or OperationCanceledException or
+                ObjectDisposedException or InvalidDataException or JsonException)
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {
@@ -850,7 +851,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             if (foregroundRequestCount != 0 ||
                 foregroundRequestGeneration != foregroundGeneration ||
                 isDeviceScanPending ||
-                scanGeneration != Volatile.Read(ref deviceScanGeneration))
+                scanGeneration != Volatile.Read(ref deviceScanGeneration) ||
+                lifetimeCancellation.IsCancellationRequested)
             {
                 return;
             }
@@ -863,7 +865,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     {
         lock (requestOrderingSync)
         {
-            if (foregroundRequestCount != 0 || foregroundRequestGeneration != foregroundGeneration)
+            if (foregroundRequestCount != 0 ||
+                foregroundRequestGeneration != foregroundGeneration ||
+                lifetimeCancellation.IsCancellationRequested)
             {
                 return;
             }
@@ -961,6 +965,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             var request = CreateRequest(AgentRequestKind.SelectDevice) with { DeviceId = device.Id };
             var response = await agentClient.SendAsync(request, lifetimeCancellation.Token);
+            if (lifetimeCancellation.IsCancellationRequested)
+            {
+                return;
+            }
+
             if (attempt != Volatile.Read(ref deviceSelectionAttempt))
             {
                 return;
@@ -987,7 +996,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             }
         }
         catch (Exception exception) when (
-            exception is IOException or TimeoutException or OperationCanceledException or InvalidDataException or JsonException)
+            exception is IOException or TimeoutException or OperationCanceledException or
+                ObjectDisposedException or InvalidDataException or JsonException)
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {
@@ -1089,11 +1099,17 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             var response = await agentClient.SendAsync(request, lifetimeCancellation.Token);
+            if (lifetimeCancellation.IsCancellationRequested)
+            {
+                return false;
+            }
+
             ApplyResponse(response);
             return response.IsSuccess;
         }
         catch (Exception exception) when (
-            exception is IOException or TimeoutException or InvalidDataException or JsonException or OperationCanceledException)
+            exception is IOException or TimeoutException or InvalidDataException or JsonException or
+                OperationCanceledException or ObjectDisposedException)
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {

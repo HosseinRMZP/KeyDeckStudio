@@ -9,6 +9,135 @@ namespace KeyDeckStudio.IntegrationTests;
 public sealed class DesignerCommandStateTests
 {
     [Fact]
+    public async Task DisposingViewModelCancelsPendingPollWithoutFalseDisconnect()
+    {
+        var pollStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new ScriptedAgentClient(async (_, cancellationToken) =>
+        {
+            pollStarted.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            throw new InvalidOperationException("Cancellation should stop the request.");
+        });
+        var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        var poll = viewModel.TryRefreshAsync();
+        await pollStarted.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        viewModel.Dispose();
+
+        Assert.False(await poll);
+        Assert.True(viewModel.IsAgentAvailable);
+        Assert.Equal("None", viewModel.RecentErrorText);
+        Assert.False(viewModel.IsSnapshotPollInFlight);
+    }
+
+    [Fact]
+    public async Task LatePollResponseAfterViewModelDisposalIsIgnored()
+    {
+        var pollStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releasePoll = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new ScriptedAgentClient(async (request, _) =>
+        {
+            pollStarted.TrySetResult();
+            await releasePoll.Task;
+            return AgentResponse.CreateSuccess(request.RequestId, Snapshot(GlobalOperatingModeDto.Enabled));
+        });
+        var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        var poll = viewModel.TryRefreshAsync();
+        await pollStarted.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        viewModel.Dispose();
+        releasePoll.SetResult();
+
+        Assert.True(await poll);
+        Assert.Equal("Unknown", viewModel.CurrentModeText);
+        Assert.False(viewModel.IsSnapshotPollInFlight);
+    }
+
+    [Fact]
+    public async Task LateForegroundResponseAfterViewModelDisposalIsIgnored()
+    {
+        var requestStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseRequest = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new ScriptedAgentClient(async (request, _) =>
+        {
+            requestStarted.TrySetResult();
+            await releaseRequest.Task;
+            return AgentResponse.CreateSuccess(request.RequestId, Snapshot(GlobalOperatingModeDto.Enabled));
+        });
+        var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        viewModel.EnableCommand.Execute(null);
+        await requestStarted.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        viewModel.Dispose();
+        releaseRequest.SetResult();
+        await WaitUntilAsync(() => !viewModel.IsModeChangePending, TestContext.Current.CancellationToken);
+
+        Assert.Equal("Unknown", viewModel.CurrentModeText);
+        Assert.False(viewModel.IsForegroundRequestPending);
+    }
+
+    [Fact]
+    public async Task SnapshotTimeoutReleasesOwnershipAndLaterPollReconnects()
+    {
+        var requestCount = 0;
+        var client = new ScriptedAgentClient((request, _) =>
+        {
+            if (Interlocked.Increment(ref requestCount) == 1)
+            {
+                throw new TimeoutException("simulated snapshot timeout");
+            }
+
+            return Task.FromResult(
+                AgentResponse.CreateSuccess(request.RequestId, Snapshot(GlobalOperatingModeDto.Enabled)));
+        });
+        using var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        Assert.False(await viewModel.TryRefreshAsync());
+        Assert.False(viewModel.IsAgentAvailable);
+        Assert.False(viewModel.IsSnapshotPollInFlight);
+
+        Assert.True(await viewModel.TryRefreshAsync());
+        Assert.True(viewModel.IsAgentAvailable);
+        Assert.Equal("Enabled", viewModel.CurrentModeText);
+        Assert.Equal(2, requestCount);
+    }
+
+    [Fact]
+    public async Task AgentClientDisposalCancelsPendingConnectWithoutGateRace()
+    {
+        var previousInstanceId = Environment.GetEnvironmentVariable(LocalInstanceNames.InstanceIdEnvironmentVariable);
+        Environment.SetEnvironmentVariable(
+            LocalInstanceNames.InstanceIdEnvironmentVariable,
+            $"dispose_{Guid.NewGuid():N}");
+        var client = new AgentClient();
+        try
+        {
+            var request = new AgentRequest(
+                PipeProtocolConstants.CurrentVersion,
+                Guid.NewGuid(),
+                AgentRequestKind.GetSnapshot);
+            var pendingRequest = client.SendAsync(request, TestContext.Current.CancellationToken);
+            await Task.Yield();
+
+            client.Dispose();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await pendingRequest);
+            await Assert.ThrowsAsync<ObjectDisposedException>(
+                async () => await client.SendAsync(request, TestContext.Current.CancellationToken));
+            client.Dispose();
+        }
+        finally
+        {
+            client.Dispose();
+            Environment.SetEnvironmentVariable(LocalInstanceNames.InstanceIdEnvironmentVariable, previousInstanceId);
+        }
+    }
+
+    [Fact]
     public async Task OlderSnapshotPollCannotOverwriteForegroundModeResponse()
     {
         var pollStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

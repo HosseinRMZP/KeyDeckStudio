@@ -101,6 +101,10 @@ Driver is present, and the App and Agent do not require elevation.
   cannot overwrite a newer mode, capture, binding, device-setting, scan, or
   selection result, and foreground failure releases ownership so polling can
   reconnect without replay.
+- App shutdown now cancels queued and in-flight Agent work without applying a
+  late snapshot or reporting a false disconnect. Poll and foreground timeouts
+  release their transient ownership, later polling can reconnect, and
+  `AgentClient` disposal no longer races a pending request-gate release.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -384,8 +388,8 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; ten `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; eleven `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 684 total, 684 passed, 0 failed, 0 skipped; duration
-  1 minute 27.372 seconds.
+- Test: exit code 0; 689 total, 689 passed, 0 failed, 0 skipped; duration
+  1 minute 33.712 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
@@ -396,10 +400,11 @@ closed without a runtime path. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
-device-settings, scan/identify lifecycle, and foreground-request/background-poll
-ordering audits are complete. Continue with the focused shutdown, cancellation,
-timeout, and late-response lifecycle audit in `NEXT_TASK.md`; all future feature
-flags must remain disabled until their gates pass.
+device-settings, scan/identify lifecycle, foreground-request/background-poll
+ordering, and shutdown/cancellation/timeout lifecycle audits are complete.
+Continue with the final packaged Phase 1 regression and portable-launch smoke
+in `NEXT_TASK.md`; all future feature flags must remain disabled until their
+gates pass.
 
 ## Important project files
 

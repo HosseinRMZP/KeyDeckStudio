@@ -22,6 +22,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly IKeyboardLayoutRepository layoutRepository;
     private readonly CancellationTokenSource lifetimeCancellation = new();
     private readonly AsyncRelayCommand saveBindingCommand;
+    private readonly AsyncRelayCommand deleteBindingCommand;
     private readonly AsyncRelayCommand startCaptureCommand;
     private readonly AsyncRelayCommand cancelCaptureCommand;
     private readonly AsyncRelayCommand saveVisualBindingCommand;
@@ -95,6 +96,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private long modeChangeRequestCount;
     private bool isCaptureCommandPending;
     private long captureCommandRequestCount;
+    private bool isBindingMutationPending;
+    private long bindingMutationRequestCount;
     private int isDisposed;
 
     internal event Action<bool>? AgentAvailabilityChanged;
@@ -128,11 +131,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         CancelCaptureCommand = cancelCaptureCommand;
         saveBindingCommand = new AsyncRelayCommand(
             _ => SaveBindingAsync(),
-            _ => IsAgentAvailable && snapshot?.CapturedKey is not null);
+            _ => !isBindingMutationPending && IsAgentAvailable && snapshot?.CapturedKey is not null);
         SaveBindingCommand = saveBindingCommand;
-        DeleteBindingCommand = new AsyncRelayCommand(
+        deleteBindingCommand = new AsyncRelayCommand(
             DeleteBindingAsync,
-            parameter => IsAgentAvailable && parameter is BindingViewModel);
+            parameter => !isBindingMutationPending && IsAgentAvailable && parameter is BindingViewModel);
+        DeleteBindingCommand = deleteBindingCommand;
         ToggleLanguageCommand = new AsyncRelayCommand(_ => ToggleLanguageAsync());
         selectKeyboardKeyCommand = new RelayCommand(
             SelectKeyboardKey,
@@ -140,25 +144,25 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         SelectKeyboardKeyCommand = selectKeyboardKeyCommand;
         saveVisualBindingCommand = new AsyncRelayCommand(
             _ => SaveVisualBindingAsync(),
-            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
+            _ => !isBindingMutationPending && HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
         SaveVisualBindingCommand = saveVisualBindingCommand;
         saveApplicationBindingCommand = new AsyncRelayCommand(
             _ => ChooseAndSaveApplicationAsync(),
-            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
+            _ => !isBindingMutationPending && HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
         SaveApplicationBindingCommand = saveApplicationBindingCommand;
         saveAudioBindingCommand = new AsyncRelayCommand(
             _ => ChooseAndSaveAudioAsync(),
-            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
+            _ => !isBindingMutationPending && HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
         SaveAudioBindingCommand = saveAudioBindingCommand;
         saveTextBindingCommand = new AsyncRelayCommand(
             _ => SaveTextBindingAsync(),
-            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
+            _ => !isBindingMutationPending && HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
                  !string.IsNullOrWhiteSpace(TextToInsert) && TextToInsert.Length <= InsertTextAction.MaximumTextLength &&
                  !TextToInsert.Any(char.IsControl));
         SaveTextBindingCommand = saveTextBindingCommand;
         deleteVisualBindingCommand = new AsyncRelayCommand(
             _ => DeleteVisualBindingAsync(),
-            _ => IsAgentAvailable && FindSelectedBinding() is not null);
+            _ => !isBindingMutationPending && IsAgentAvailable && FindSelectedBinding() is not null);
         DeleteVisualBindingCommand = deleteVisualBindingCommand;
         renameDeviceCommand = new AsyncRelayCommand(
             _ => RenameDeviceAsync(),
@@ -186,7 +190,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         GenerateSmartActionCommand = generateSmartActionCommand;
         applySmartProposalCommand = new AsyncRelayCommand(
             _ => ApplySmartProposalAsync(),
-            _ => smartProposal is not null && HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
+            _ => !isBindingMutationPending && smartProposal is not null && HasConfirmedSelectedDevice &&
+                 selectedKeyboardKey is not null);
         ApplySmartProposalCommand = applySmartProposalCommand;
         addSequenceNotepadCommand = new RelayCommand(
             _ => AddSequenceStep(new SequenceActionDto(BindingActionKindDto.Notepad)),
@@ -219,7 +224,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         ClearSequenceCommand = clearSequenceCommand;
         saveSequenceCommand = new AsyncRelayCommand(
             _ => SaveSequenceBindingAsync(),
-            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
+            _ => !isBindingMutationPending && HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
                  SequenceSteps.Count is >= SequenceAction.MinimumActionCount and <= SequenceAction.MaximumActionCount);
         SaveSequenceCommand = saveSequenceCommand;
     }
@@ -253,6 +258,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     internal long CaptureCommandRequestCount => Volatile.Read(ref captureCommandRequestCount);
 
     internal bool IsCaptureActive => snapshot?.IsCaptureActive == true;
+
+    internal bool IsBindingMutationPending => isBindingMutationPending;
+
+    internal long BindingMutationRequestCount => Volatile.Read(ref bindingMutationRequestCount);
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -867,7 +876,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             IsEnabled: true,
             AllowRepeat: false);
         var request = CreateRequest(AgentRequestKind.SaveNotepadBinding) with { Binding = binding };
-        await ExecuteRequestAsync(request);
+        await ExecuteBindingMutationAsync(request);
     }
 
     private async Task DeleteBindingAsync(object? parameter)
@@ -878,7 +887,28 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         var request = CreateRequest(AgentRequestKind.DeleteBinding) with { BindingId = binding.Id };
-        await ExecuteRequestAsync(request);
+        await ExecuteBindingMutationAsync(request);
+    }
+
+    private async Task<bool> ExecuteBindingMutationAsync(AgentRequest request)
+    {
+        if (isBindingMutationPending || !IsAgentAvailable)
+        {
+            return false;
+        }
+
+        isBindingMutationPending = true;
+        Interlocked.Increment(ref bindingMutationRequestCount);
+        RaiseBindingMutationCommandStates();
+        try
+        {
+            return await ExecuteRequestAsync(request);
+        }
+        finally
+        {
+            isBindingMutationPending = false;
+            RaiseBindingMutationCommandStates();
+        }
     }
 
     private async Task<bool> ExecuteRequestAsync(AgentRequest request)
@@ -1099,20 +1129,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         ((AsyncRelayCommand)DisableCommand).RaiseCanExecuteChanged();
         startCaptureCommand.RaiseCanExecuteChanged();
         cancelCaptureCommand.RaiseCanExecuteChanged();
-        saveBindingCommand.RaiseCanExecuteChanged();
-        ((AsyncRelayCommand)DeleteBindingCommand).RaiseCanExecuteChanged();
-        saveVisualBindingCommand.RaiseCanExecuteChanged();
-        saveApplicationBindingCommand.RaiseCanExecuteChanged();
-        saveAudioBindingCommand.RaiseCanExecuteChanged();
-        saveTextBindingCommand.RaiseCanExecuteChanged();
-        deleteVisualBindingCommand.RaiseCanExecuteChanged();
+        RaiseBindingMutationCommandStates();
         renameDeviceCommand.RaiseCanExecuteChanged();
         assignLayoutCommand.RaiseCanExecuteChanged();
         identifyDeviceCommand.RaiseCanExecuteChanged();
         selectDeviceCardCommand.RaiseCanExecuteChanged();
         identifyDeviceCardCommand.RaiseCanExecuteChanged();
-        applySmartProposalCommand.RaiseCanExecuteChanged();
-        saveSequenceCommand.RaiseCanExecuteChanged();
     }
 
     internal void SetAgentAvailability(bool isAvailable)
@@ -1543,7 +1565,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             BindingActionKindDto.Sequence => AgentRequestKind.SaveSequenceBinding,
             _ => throw new InvalidOperationException("Unsupported binding action."),
         };
-        return await ExecuteRequestAsync(CreateRequest(requestKind) with { Binding = binding });
+        return await ExecuteBindingMutationAsync(CreateRequest(requestKind) with { Binding = binding });
     }
 
     private async Task DeleteVisualBindingAsync()
@@ -1553,7 +1575,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        await ExecuteRequestAsync(CreateRequest(AgentRequestKind.DeleteBinding) with { BindingId = binding.Id });
+        await ExecuteBindingMutationAsync(CreateRequest(AgentRequestKind.DeleteBinding) with { BindingId = binding.Id });
     }
 
     private BindingDto? FindSelectedBinding()
@@ -1703,6 +1725,19 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         applySmartProposalCommand.RaiseCanExecuteChanged();
+    }
+
+    private void RaiseBindingMutationCommandStates()
+    {
+        saveBindingCommand.RaiseCanExecuteChanged();
+        deleteBindingCommand.RaiseCanExecuteChanged();
+        saveVisualBindingCommand.RaiseCanExecuteChanged();
+        saveApplicationBindingCommand.RaiseCanExecuteChanged();
+        saveAudioBindingCommand.RaiseCanExecuteChanged();
+        saveTextBindingCommand.RaiseCanExecuteChanged();
+        deleteVisualBindingCommand.RaiseCanExecuteChanged();
+        applySmartProposalCommand.RaiseCanExecuteChanged();
+        saveSequenceCommand.RaiseCanExecuteChanged();
     }
 
     private async Task ApplySmartProposalAsync()

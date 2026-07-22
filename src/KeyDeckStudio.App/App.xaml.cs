@@ -21,6 +21,7 @@ public partial class App : System.Windows.Application
     private const string ColdStartSmokeArgument = "--smoke-observe-cold-start";
     private const string ModeHandshakeSmokeArgument = "--smoke-verify-mode-handshake";
     private const string CaptureHandshakeSmokeArgument = "--smoke-verify-capture-handshake";
+    private const string BindingMutationHandshakeSmokeArgument = "--smoke-verify-binding-mutation-handshake";
     private const string AgentDisconnectedSmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_AGENT_DISCONNECTED_SMOKE_EVENT";
     private const string AgentReconnectedSmokeEventEnvironmentVariable =
@@ -106,6 +107,7 @@ public partial class App : System.Windows.Application
             }
 
             var checkpoint = await UiSmokeVerifier.PrepareAgentReconnectStateAsync(designerView);
+            checkpoint = await UiSmokeVerifier.PrepareBindingForReconnectAsync(designerView, checkpoint);
             checkpoint = await UiSmokeVerifier.PrepareActiveCaptureForReconnectAsync(designerView, checkpoint);
             recordReconnectCheckpoint(checkpoint);
             SignalUiSmokeEvent(AgentReconnectReadySmokeEventEnvironmentVariable);
@@ -141,6 +143,19 @@ public partial class App : System.Windows.Application
 
             ObserveAppCloseSmokeRequest(window);
             await UiSmokeVerifier.VerifyCaptureCommandHandshakeAsync(designerView);
+            SignalUiSmokeReady();
+        }
+
+        if (e.Args.Contains(BindingMutationHandshakeSmokeArgument, StringComparer.Ordinal))
+        {
+            await window.OpenKeyboardDesignerForSmokeTestAsync();
+            if (window.KeyboardDesignerTab.Content is not System.Windows.FrameworkElement designerView)
+            {
+                throw new InvalidOperationException("Keyboard Designer content was not created.");
+            }
+
+            ObserveAppCloseSmokeRequest(window);
+            await UiSmokeVerifier.VerifyBindingMutationHandshakeAsync(designerView);
             SignalUiSmokeReady();
         }
     }

@@ -304,6 +304,70 @@ public sealed class AgentHandshakeTests
         }
     }
 
+    [Fact(Timeout = 45_000)]
+    public async Task RapidBindingSaveDeleteClicksProduceOneConfirmedMutation()
+    {
+        var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
+        var instanceId = $"binding_handshake_test_{Guid.NewGuid():N}";
+        var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "binding-handshake-test-data", Guid.NewGuid().ToString("N"));
+        var readyEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        var closeEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, readyEventName);
+        using var closeRequest = new EventWaitHandle(false, EventResetMode.AutoReset, closeEventName);
+        Directory.CreateDirectory(dataRoot);
+        Process? agentProcess = null;
+        using var appProcess = Process.Start(new ProcessStartInfo
+        {
+            FileName = appExecutable,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(appExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_UI_SMOKE_EVENT"] = readyEventName,
+                ["KEYDECKSTUDIO_APP_CLOSE_SMOKE_EVENT"] = closeEventName,
+            },
+            ArgumentList =
+            {
+                "--smoke-verify-binding-mutation-handshake",
+            },
+        });
+        Assert.NotNull(appProcess);
+
+        try
+        {
+            await WaitForSmokeEventAsync(ready, appProcess, "binding save/delete handshake");
+            var response = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(response.IsSuccess, response.ErrorMessage);
+            Assert.NotNull(response.Snapshot!.SelectedDeviceId);
+            Assert.Empty(response.Snapshot.Bindings);
+            agentProcess = Process.GetProcessById(response.Snapshot.Diagnostics.AgentProcessId);
+            appProcess.Refresh();
+            Assert.False(appProcess.HasExited);
+            Assert.True(appProcess.Responding);
+
+            closeRequest.Set();
+            using var closeTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await appProcess.WaitForExitAsync(closeTimeout.Token);
+        }
+        finally
+        {
+            agentProcess ??= await TryFindOwnedAgentAsync(pipeName);
+            await StopOwnedAgentAsync(pipeName, agentProcess);
+            agentProcess?.Dispose();
+
+            if (!appProcess.HasExited)
+            {
+                appProcess.Kill(entireProcessTree: true);
+                await appProcess.WaitForExitAsync(TestContext.Current.CancellationToken);
+            }
+
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
     private static async Task OpenKeyboardDesignerAsync(
         Process process,
         EventWaitHandle uiSmokeReady)

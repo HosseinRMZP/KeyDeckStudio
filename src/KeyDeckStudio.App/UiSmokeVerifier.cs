@@ -15,7 +15,9 @@ internal static class UiSmokeVerifier
         long SelectionAttemptCount,
         string ModeText,
         long ModeRequestCount,
-        long CaptureRequestCount);
+        long CaptureRequestCount,
+        Guid? BindingId,
+        long BindingMutationRequestCount);
 
     internal static void VerifyMinimumLayoutAndFocus(MainWindow window, FrameworkElement designerView)
     {
@@ -454,7 +456,9 @@ internal static class UiSmokeVerifier
             viewModel.DeviceSelectionAttemptCount,
             viewModel.CurrentModeText,
             viewModel.ModeChangeRequestCount,
-            viewModel.CaptureCommandRequestCount);
+            viewModel.CaptureCommandRequestCount,
+            BindingId: null,
+            BindingMutationRequestCount: viewModel.BindingMutationRequestCount);
     }
 
     internal static async Task PrepareAppCloseLifecycleAsync(FrameworkElement designerView)
@@ -478,6 +482,9 @@ internal static class UiSmokeVerifier
             viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
             viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
             viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
+            viewModel.BindingMutationRequestCount != checkpoint.BindingMutationRequestCount ||
+            checkpoint.BindingId is not { } bindingId ||
+            viewModel.Bindings.All(binding => binding.Id != bindingId) ||
             !string.Equals(viewModel.CurrentModeText, checkpoint.ModeText, StringComparison.Ordinal) ||
             !viewModel.CaptureCountdownText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
             !viewModel.DeviceSelectionStatusText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
@@ -486,6 +493,9 @@ internal static class UiSmokeVerifier
             viewModel.DisableCommand.CanExecute(null) ||
             viewModel.StartCaptureCommand.CanExecute(null) ||
             viewModel.CancelCaptureCommand.CanExecute(null) ||
+            viewModel.SaveVisualBindingCommand.CanExecute(null) ||
+            viewModel.DeleteVisualBindingCommand.CanExecute(null) ||
+            viewModel.DeleteBindingCommand.CanExecute(viewModel.Bindings.FirstOrDefault()) ||
             viewModel.RenameDeviceCommand.CanExecute(null) ||
             viewModel.AssignLayoutCommand.CanExecute(null) ||
             viewModel.IdentifyDeviceCommand.CanExecute(null) ||
@@ -506,18 +516,137 @@ internal static class UiSmokeVerifier
             viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
             viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
             viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
+            viewModel.BindingMutationRequestCount != checkpoint.BindingMutationRequestCount ||
+            checkpoint.BindingId is not { } bindingId ||
+            viewModel.Bindings.Count(binding => binding.Id == bindingId) != 1 ||
             !viewModel.DeviceSelectionStatusText.Contains("confirmed", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(viewModel.RecentErrorText, "None", StringComparison.Ordinal) ||
             viewModel.IsCaptureActive ||
             !viewModel.StartCaptureCommand.CanExecute(null) ||
             viewModel.CancelCaptureCommand.CanExecute(null) ||
             !viewModel.CaptureCountdownText.Contains("idle", StringComparison.OrdinalIgnoreCase) ||
+            !viewModel.DeleteBindingCommand.CanExecute(
+                viewModel.Bindings.First(binding => binding.Id == bindingId)) ||
             !viewModel.RenameDeviceCommand.CanExecute(null) ||
             !viewModel.AssignLayoutCommand.CanExecute(null))
         {
             throw new InvalidOperationException(
                 "Keyboard Designer did not restore its confirmed state after Agent reconnect.");
         }
+    }
+
+    internal static async Task<AgentReconnectCheckpoint> PrepareBindingForReconnectAsync(
+        FrameworkElement root,
+        AgentReconnectCheckpoint checkpoint)
+    {
+        var viewModel = (MainViewModel)root.DataContext;
+        var bindingId = await SaveBindingAndVerifyPendingAsync(viewModel, root);
+        return checkpoint with
+        {
+            BindingId = bindingId,
+            BindingMutationRequestCount = viewModel.BindingMutationRequestCount,
+        };
+    }
+
+    internal static async Task VerifyBindingMutationHandshakeAsync(FrameworkElement root)
+    {
+        _ = await PrepareAgentReconnectStateAsync(root);
+        var viewModel = (MainViewModel)root.DataContext;
+        var bindingId = await SaveBindingAndVerifyPendingAsync(viewModel, root);
+        var binding = viewModel.Bindings.Single(candidate => candidate.Id == bindingId);
+        var requestCount = viewModel.BindingMutationRequestCount;
+
+        viewModel.DeleteBindingCommand.Execute(binding);
+        if (!viewModel.IsBindingMutationPending ||
+            viewModel.SaveVisualBindingCommand.CanExecute(null) ||
+            viewModel.SaveApplicationBindingCommand.CanExecute(null) ||
+            viewModel.DeleteBindingCommand.CanExecute(binding) ||
+            viewModel.DeleteVisualBindingCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Binding mutation commands did not lock together while delete was pending.");
+        }
+
+        viewModel.DeleteBindingCommand.Execute(binding);
+        viewModel.SaveVisualBindingCommand.Execute(null);
+        if (viewModel.BindingMutationRequestCount != requestCount + 1)
+        {
+            throw new InvalidOperationException("Rapid binding delete/save clicks queued a stale mutation.");
+        }
+
+        for (var attempt = 0;
+             attempt < 60 && (viewModel.IsBindingMutationPending ||
+                              viewModel.Bindings.Any(candidate => candidate.Id == bindingId));
+             attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsBindingMutationPending ||
+            viewModel.BindingMutationRequestCount != requestCount + 1 ||
+            viewModel.Bindings.Any(candidate => candidate.Id == bindingId) ||
+            !viewModel.SaveVisualBindingCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Agent-confirmed binding delete did not restore authoritative state.");
+        }
+    }
+
+    private static async Task<Guid> SaveBindingAndVerifyPendingAsync(
+        MainViewModel viewModel,
+        FrameworkElement root)
+    {
+        for (var attempt = 0; attempt < 60 && viewModel.KeyboardKeys.Count == 0; attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        var key = viewModel.KeyboardKeys.FirstOrDefault() ??
+            throw new InvalidOperationException("Binding handshake smoke requires one initialized key.");
+        viewModel.SelectKeyboardKeyCommand.Execute(key);
+        var requestCount = viewModel.BindingMutationRequestCount;
+        var priorIds = viewModel.Bindings.Select(binding => binding.Id).ToHashSet();
+        if (!viewModel.SaveVisualBindingCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Binding save was unavailable after confirmed key selection.");
+        }
+
+        viewModel.SaveVisualBindingCommand.Execute(null);
+        if (!viewModel.IsBindingMutationPending ||
+            viewModel.SaveVisualBindingCommand.CanExecute(null) ||
+            viewModel.SaveApplicationBindingCommand.CanExecute(null) ||
+            viewModel.SaveAudioBindingCommand.CanExecute(null) ||
+            viewModel.DeleteBindingCommand.CanExecute(viewModel.Bindings.FirstOrDefault()))
+        {
+            throw new InvalidOperationException("Binding mutation commands did not fail closed while save was pending.");
+        }
+
+        viewModel.SaveVisualBindingCommand.Execute(null);
+        viewModel.DeleteVisualBindingCommand.Execute(null);
+        if (viewModel.BindingMutationRequestCount != requestCount + 1)
+        {
+            throw new InvalidOperationException("Rapid binding save/delete clicks queued more than one mutation.");
+        }
+
+        for (var attempt = 0;
+             attempt < 60 && (viewModel.IsBindingMutationPending ||
+                              viewModel.Bindings.All(binding => priorIds.Contains(binding.Id)));
+             attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        var added = viewModel.Bindings.Where(binding => !priorIds.Contains(binding.Id)).ToArray();
+        if (viewModel.IsBindingMutationPending ||
+            viewModel.BindingMutationRequestCount != requestCount + 1 ||
+            added.Length != 1 ||
+            !viewModel.DeleteBindingCommand.CanExecute(added[0]))
+        {
+            throw new InvalidOperationException("Agent-confirmed binding save did not update authoritative state once.");
+        }
+
+        return added[0].Id;
     }
 
     internal static async Task<AgentReconnectCheckpoint> PrepareActiveCaptureForReconnectAsync(

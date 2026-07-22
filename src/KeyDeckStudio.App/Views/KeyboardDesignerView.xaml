@@ -192,6 +192,11 @@
             <Button Content="{DynamicResource SaveNickname}" Command="{Binding RenameDeviceCommand}" Margin="0,0,0,8" />
             <Button Content="{DynamicResource ScanDevices}" Command="{Binding RefreshCommand}" Margin="0,0,0,8" />
             <Button Content="{DynamicResource IdentifyListen}" Command="{Binding IdentifyDeviceCommand}" Margin="0,0,0,8" />
+            <TextBlock x:Name="DeviceSelectionStatusText" Margin="0,0,0,8"
+                       Text="{Binding DeviceSelectionStatusText}" TextWrapping="Wrap"
+                       Foreground="{StaticResource CyanBrush}"
+                       AutomationProperties.Name="{DynamicResource DeviceSelectionStatus}"
+                       AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="DeviceIdentificationStatusText" Text="{Binding DeviceIdentificationText}" TextWrapping="Wrap"
                        Foreground="{StaticResource AccentBrush}"
                        AutomationProperties.Name="{DynamicResource DeviceIdentificationStatus}"

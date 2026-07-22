@@ -38,6 +38,8 @@ public sealed class DesignerCommandStateTests
             KeyboardType: "Windows keyboard",
             LastSeen: DateTimeOffset.UtcNow,
             IsConnected: true));
+        Assert.True(viewModel.IsDeviceSelectionPending);
+        Assert.Contains("Waiting for Agent confirmation", viewModel.DeviceSelectionStatusText, StringComparison.Ordinal);
         Assert.False(viewModel.StartCaptureCommand.CanExecute(null));
         Assert.False(viewModel.SaveVisualBindingCommand.CanExecute(null));
         Assert.False(viewModel.RenameDeviceCommand.CanExecute(null));

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using KeyDeckStudio.App.ViewModels;
+using KeyDeckStudio.Contracts;
 
 namespace KeyDeckStudio.App;
 
@@ -225,6 +226,10 @@ internal static class UiSmokeVerifier
             designerView,
             "DeviceIdentificationStatus");
         VerifyLiveRegion(
+            RequireNamedElement<TextBlock>(designerView, "DeviceSelectionStatusText"),
+            designerView,
+            "DeviceSelectionStatus");
+        VerifyLiveRegion(
             RequireNamedElement<TextBlock>(designerView, "CaptureStatusText"),
             designerView,
             "CaptureStatus");
@@ -346,6 +351,59 @@ internal static class UiSmokeVerifier
         VerifyAutomationName(triggerPicker, RequireDictionaryText(english, "TriggerLabel"));
     }
 
+    internal static async Task VerifyDeviceSelectionFeedbackAsync(FrameworkElement designerView)
+    {
+        if (designerView.DataContext is not MainViewModel viewModel)
+        {
+            throw new InvalidOperationException("Keyboard Designer has no initialized view model.");
+        }
+
+        var candidate = viewModel.Devices.FirstOrDefault(device => device.IsConnected && !device.IsAuxiliary) ??
+            viewModel.Devices.FirstOrDefault(device => device.IsConnected);
+        if (candidate is null)
+        {
+            return;
+        }
+
+        if (!viewModel.HasConfirmedSelectedDevice ||
+            !string.Equals(viewModel.SelectedDevice?.Id, candidate.Id, StringComparison.Ordinal))
+        {
+            viewModel.SelectedDevice = candidate;
+            VerifyPendingDeviceSelection(viewModel);
+            await WaitForDeviceSelectionAsync(viewModel, expectConfirmation: true, designerView);
+        }
+
+        var confirmedId = viewModel.SelectedDevice?.Id;
+        if (!viewModel.HasConfirmedSelectedDevice || string.IsNullOrWhiteSpace(confirmedId) ||
+            !viewModel.RenameDeviceCommand.CanExecute(null) ||
+            !viewModel.AssignLayoutCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException(
+                "Agent-confirmed device selection did not enable its dependent controls.");
+        }
+
+        viewModel.SelectedDevice = new DeviceViewModel(new DeviceDto(
+            "ui-smoke-unreported-device",
+            "Unavailable smoke keyboard",
+            Nickname: null,
+            LayoutId: "standalone-numpad",
+            VendorId: 0,
+            ProductId: 0,
+            SerialNumber: null,
+            KeyboardType: "Windows keyboard",
+            LastSeen: DateTimeOffset.UtcNow,
+            IsConnected: true));
+        VerifyPendingDeviceSelection(viewModel);
+        await WaitForDeviceSelectionAsync(viewModel, expectConfirmation: false, designerView);
+        if (!viewModel.HasConfirmedSelectedDevice ||
+            !string.Equals(viewModel.SelectedDevice?.Id, confirmedId, StringComparison.Ordinal) ||
+            !viewModel.DeviceSelectionStatusText.Contains("failed", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Failed device selection did not restore the last Agent-confirmed device.");
+        }
+    }
+
     private static void VerifyButtonFocusTemplate(FrameworkElement element)
     {
         var style = (Style)element.FindResource(typeof(Button));
@@ -380,6 +438,44 @@ internal static class UiSmokeVerifier
         {
             throw new InvalidOperationException(
                 $"Keyboard Designer control '{control.Name}' is not configured as a tab stop.");
+        }
+    }
+
+    private static void VerifyPendingDeviceSelection(MainViewModel viewModel)
+    {
+        if (!viewModel.IsDeviceSelectionPending || viewModel.HasConfirmedSelectedDevice ||
+            viewModel.RenameDeviceCommand.CanExecute(null) ||
+            viewModel.AssignLayoutCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException(
+                "Pending device selection did not fail closed before Agent confirmation.");
+        }
+    }
+
+    private static async Task WaitForDeviceSelectionAsync(
+        MainViewModel viewModel,
+        bool expectConfirmation,
+        FrameworkElement designerView)
+    {
+        for (var attempt = 0;
+             attempt < 80 && (viewModel.IsDeviceSelectionPending ||
+                              (!expectConfirmation && !viewModel.HasConfirmedSelectedDevice));
+             attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(designerView);
+        }
+
+        var reachedExpectedState = expectConfirmation
+            ? viewModel.HasConfirmedSelectedDevice
+            : viewModel.HasConfirmedSelectedDevice &&
+              viewModel.DeviceSelectionStatusText.Contains("failed", StringComparison.OrdinalIgnoreCase);
+        if (viewModel.IsDeviceSelectionPending || !reachedExpectedState)
+        {
+            throw new InvalidOperationException(
+                expectConfirmation
+                    ? "The Agent did not confirm device selection during the smoke check."
+                    : "Rejected device selection did not expose a failed status.");
         }
     }
 

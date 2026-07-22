@@ -37,6 +37,7 @@ public partial class MainWindow : System.Windows.Window
         await UiSmokeVerifier.VerifyKeyboardNavigationAsync(designerView);
         await UiSmokeVerifier.VerifyScreenReaderSemanticsAsync(this, designerView);
         await UiSmokeVerifier.VerifyLocalizationParityAsync(this, designerView);
+        await UiSmokeVerifier.VerifyDeviceSelectionFeedbackAsync(designerView);
         await VerifyResponsiveDesignerSizeAsync(designerView, width: 1920, height: 1080);
         var originalDirection = FlowDirection;
         FlowDirection = System.Windows.FlowDirection.RightToLeft;

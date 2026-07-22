@@ -74,6 +74,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private DateTimeOffset? lastHandledCaptureTimestamp;
     private int identifiedKeyCount;
     private string? lastLayoutDeviceId;
+    private string? pendingSelectedDeviceId;
+    private string? pendingSelectedDeviceName;
+    private long deviceSelectionAttempt;
+    private DeviceSelectionFeedbackState deviceSelectionFeedbackState;
+    private bool selectionFailureNeedsRefresh;
     private string smartActionPrompt = string.Empty;
     private string smartProposalTitle = "No action designed yet";
     private string smartProposalDetail =
@@ -214,8 +219,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<SequenceStepViewModel> SequenceSteps { get; } = [];
 
-    private bool HasConfirmedSelectedDevice => selectedDevice is not null &&
+    internal bool HasConfirmedSelectedDevice => !selectionFailureNeedsRefresh && selectedDevice is not null &&
         string.Equals(snapshot?.SelectedDeviceId, selectedDevice.Id, StringComparison.Ordinal);
+
+    internal bool IsDeviceSelectionPending =>
+        deviceSelectionFeedbackState == DeviceSelectionFeedbackState.Pending;
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -288,23 +296,39 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             if (SetProperty(ref selectedDevice, value))
             {
                 lastLayoutDeviceId = null;
+                var attempt = Interlocked.Increment(ref deviceSelectionAttempt);
+                pendingSelectedDeviceId = value?.Id;
+                pendingSelectedDeviceName = value?.DisplayText;
+                selectionFailureNeedsRefresh = false;
+                deviceSelectionFeedbackState = value is null
+                    ? DeviceSelectionFeedbackState.Idle
+                    : DeviceSelectionFeedbackState.Pending;
                 OnPropertyChanged(nameof(SelectedDeviceDetail));
-                startCaptureCommand.RaiseCanExecuteChanged();
-                saveVisualBindingCommand.RaiseCanExecuteChanged();
-                saveApplicationBindingCommand.RaiseCanExecuteChanged();
-                saveAudioBindingCommand.RaiseCanExecuteChanged();
-                saveTextBindingCommand.RaiseCanExecuteChanged();
-                renameDeviceCommand.RaiseCanExecuteChanged();
-                assignLayoutCommand.RaiseCanExecuteChanged();
-                applySmartProposalCommand.RaiseCanExecuteChanged();
-                saveSequenceCommand.RaiseCanExecuteChanged();
-                _ = SelectDeviceAsync(value);
+                OnPropertyChanged(nameof(DeviceSelectionStatusText));
+                RaiseDeviceDependentCommandStates();
+                _ = SelectDeviceAsync(value, attempt);
             }
         }
     }
 
     public string SelectedDeviceDetail => selectedDevice?.Detail ??
         L("Select one physical keyboard.", "یک کیبورد فیزیکی را انتخاب کنید.");
+
+    public string DeviceSelectionStatusText => deviceSelectionFeedbackState switch
+    {
+        DeviceSelectionFeedbackState.Pending => L(
+            $"Waiting for Agent confirmation: {pendingSelectedDeviceName}",
+            $"در انتظار تأیید Agent: {Technical(pendingSelectedDeviceName ?? string.Empty)}"),
+        DeviceSelectionFeedbackState.Confirmed when selectedDevice is not null => L(
+            $"Agent confirmed: {selectedDevice.DisplayText}",
+            $"Agent تأیید کرد: {Technical(selectedDevice.DisplayText)}"),
+        DeviceSelectionFeedbackState.Failed => L(
+            "Device selection failed. The last confirmed selection remains active.",
+            "انتخاب دستگاه ناموفق بود؛ آخرین انتخاب تأییدشده فعال می‌ماند."),
+        _ => L(
+            "Select a physical keyboard to continue.",
+            "برای ادامه یک کیبورد فیزیکی انتخاب کنید."),
+    };
 
     public bool ShowAuxiliaryDevices
     {
@@ -674,7 +698,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         await ExecuteRequestAsync(request);
     }
 
-    private async Task SelectDeviceAsync(DeviceViewModel? device)
+    private async Task SelectDeviceAsync(DeviceViewModel? device, long attempt)
     {
         if (device is null)
         {
@@ -684,15 +708,64 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             var request = CreateRequest(AgentRequestKind.SelectDevice) with { DeviceId = device.Id };
-            ApplyResponse(await agentClient.SendAsync(request, lifetimeCancellation.Token));
+            var response = await agentClient.SendAsync(request, lifetimeCancellation.Token);
+            if (attempt != Volatile.Read(ref deviceSelectionAttempt))
+            {
+                return;
+            }
+
+            if (!response.IsSuccess || response.Snapshot is null)
+            {
+                CompleteDeviceSelectionFailure(
+                    attempt,
+                    response.ErrorMessage ?? L(
+                        "The Agent rejected the keyboard selection.",
+                        "Agent انتخاب کیبورد را نپذیرفت."));
+                return;
+            }
+
+            ApplySnapshot(response.Snapshot);
+            if (!string.Equals(response.Snapshot.SelectedDeviceId, device.Id, StringComparison.Ordinal))
+            {
+                CompleteDeviceSelectionFailure(
+                    attempt,
+                    L(
+                        "The Agent did not confirm the requested keyboard.",
+                        "Agent کیبورد درخواستی را تأیید نکرد."));
+            }
         }
         catch (Exception exception) when (
             exception is IOException or TimeoutException or OperationCanceledException or InvalidDataException or JsonException)
         {
-            RecentErrorText = L(
-                "The keyboard selection could not be sent to the Agent.",
-                "انتخاب کیبورد برای Agent ارسال نشد.");
+            if (!lifetimeCancellation.IsCancellationRequested)
+            {
+                CompleteDeviceSelectionFailure(
+                    attempt,
+                    L(
+                        "The keyboard selection could not be sent to the Agent.",
+                        "انتخاب کیبورد برای Agent ارسال نشد."));
+            }
         }
+    }
+
+    private void CompleteDeviceSelectionFailure(long attempt, string errorMessage)
+    {
+        if (attempt != Volatile.Read(ref deviceSelectionAttempt))
+        {
+            return;
+        }
+
+        pendingSelectedDeviceId = null;
+        pendingSelectedDeviceName = null;
+        selectionFailureNeedsRefresh = true;
+        deviceSelectionFeedbackState = DeviceSelectionFeedbackState.Failed;
+        selectedDevice = Devices.FirstOrDefault(device =>
+            string.Equals(device.Id, snapshot?.SelectedDeviceId, StringComparison.Ordinal));
+        RecentErrorText = errorMessage;
+        OnPropertyChanged(nameof(SelectedDevice));
+        OnPropertyChanged(nameof(SelectedDeviceDetail));
+        OnPropertyChanged(nameof(DeviceSelectionStatusText));
+        RaiseDeviceDependentCommandStates();
     }
 
     private async Task SendCommandAsync(AgentRequestKind kind)
@@ -822,6 +895,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SequenceStatusText));
         OnPropertyChanged(nameof(CaptureCountdownText));
         OnPropertyChanged(nameof(DesignerStatusText));
+        OnPropertyChanged(nameof(DeviceSelectionStatusText));
         OnPropertyChanged(nameof(SmartSelectedKeyText));
         return Task.CompletedTask;
     }
@@ -854,6 +928,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         };
 
         RefreshVisibleDevices(next);
+        UpdateDeviceSelectionFeedback(next);
         OnPropertyChanged(nameof(SelectedDevice));
         OnPropertyChanged(nameof(SelectedDeviceDetail));
         if (selectedDevice is not null &&
@@ -894,15 +969,56 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             : L("None", "هیچ‌کدام");
         RecentErrorText = next.Diagnostics.RecentError ?? L("None", "هیچ‌کدام");
         ApplyDeviceIdentification(next);
-        startCaptureCommand.RaiseCanExecuteChanged();
+        RaiseDeviceDependentCommandStates();
         cancelCaptureCommand.RaiseCanExecuteChanged();
         identifyDeviceCommand.RaiseCanExecuteChanged();
         saveBindingCommand.RaiseCanExecuteChanged();
+        ApplyKeyboardSnapshot(next);
+        OnPropertyChanged(nameof(CaptureCountdownText));
+    }
+
+    private void UpdateDeviceSelectionFeedback(AgentSnapshotDto next)
+    {
+        if (selectionFailureNeedsRefresh)
+        {
+            selectionFailureNeedsRefresh = false;
+            OnPropertyChanged(nameof(DeviceSelectionStatusText));
+            return;
+        }
+
+        if (deviceSelectionFeedbackState == DeviceSelectionFeedbackState.Pending)
+        {
+            if (!string.Equals(next.SelectedDeviceId, pendingSelectedDeviceId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            pendingSelectedDeviceId = null;
+            pendingSelectedDeviceName = null;
+            deviceSelectionFeedbackState = DeviceSelectionFeedbackState.Confirmed;
+        }
+        else if (deviceSelectionFeedbackState is DeviceSelectionFeedbackState.Idle or
+                 DeviceSelectionFeedbackState.Confirmed)
+        {
+            deviceSelectionFeedbackState = selectedDevice is null
+                ? DeviceSelectionFeedbackState.Idle
+                : DeviceSelectionFeedbackState.Confirmed;
+        }
+
+        OnPropertyChanged(nameof(DeviceSelectionStatusText));
+    }
+
+    private void RaiseDeviceDependentCommandStates()
+    {
+        startCaptureCommand.RaiseCanExecuteChanged();
+        saveVisualBindingCommand.RaiseCanExecuteChanged();
         saveApplicationBindingCommand.RaiseCanExecuteChanged();
         saveAudioBindingCommand.RaiseCanExecuteChanged();
         saveTextBindingCommand.RaiseCanExecuteChanged();
-        ApplyKeyboardSnapshot(next);
-        OnPropertyChanged(nameof(CaptureCountdownText));
+        renameDeviceCommand.RaiseCanExecuteChanged();
+        assignLayoutCommand.RaiseCanExecuteChanged();
+        applySmartProposalCommand.RaiseCanExecuteChanged();
+        saveSequenceCommand.RaiseCanExecuteChanged();
     }
 
     private void SetAgentAvailability(bool isAvailable)
@@ -1532,13 +1648,15 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private void RefreshVisibleDevices(AgentSnapshotDto next)
     {
         var selectedId = next.SelectedDeviceId;
+        var presentedId = pendingSelectedDeviceId ?? selectedId;
         var visibleDevices = next.Devices
             .Where(device => ShowAuxiliaryDevices || !device.IsAuxiliary ||
-                             string.Equals(device.Id, selectedId, StringComparison.Ordinal))
+                             string.Equals(device.Id, selectedId, StringComparison.Ordinal) ||
+                             string.Equals(device.Id, presentedId, StringComparison.Ordinal))
             .ToArray();
         ReplaceDevices(visibleDevices);
         ApplyDeviceLayoutMetadata();
-        selectedDevice = Devices.FirstOrDefault(device => device.Id == selectedId);
+        selectedDevice = Devices.FirstOrDefault(device => device.Id == presentedId);
         OnPropertyChanged(nameof(SelectedDevice));
         OnPropertyChanged(nameof(SelectedDeviceDetail));
     }
@@ -1610,7 +1728,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     $"شناسایی و انتخاب شد: {Technical(identified.DisplayText)}");
                 if (!string.Equals(next.SelectedDeviceId, identified.Id, StringComparison.Ordinal))
                 {
-                    _ = SelectDeviceAsync(identified);
+                    SelectedDevice = identified;
                 }
             }
             else
@@ -1669,6 +1787,14 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private static string Technical(string value) => $"\u2066{value}\u2069";
 
     private static string ShortId(string value) => value.Length <= 12 ? value : value[..12] + "…";
+
+    private enum DeviceSelectionFeedbackState
+    {
+        Idle,
+        Pending,
+        Confirmed,
+        Failed,
+    }
 
     private static AgentRequest CreateRequest(AgentRequestKind kind) => new(
         PipeProtocolConstants.CurrentVersion,

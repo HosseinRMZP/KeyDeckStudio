@@ -45,6 +45,11 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
   now follow the current capture snapshot. Agent-dependent actions remain disabled until device
   selection is confirmed by the Agent rather than becoming briefly enabled during the selection
   race.
+- Device selection now exposes localized, polite live feedback for pending, confirmed, and failed
+  handshakes. A real App/Agent smoke confirms a reported device, rejects an unreported stale
+  device, keeps dependent commands closed while pending, and restores the last confirmed device
+  only after a fresh Agent snapshot. Superseded rapid-selection responses cannot reactivate stale
+  command state.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

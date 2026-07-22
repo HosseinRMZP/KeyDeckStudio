@@ -2,24 +2,24 @@
 
 ## Objective
 
-Return to Phase 1 and perform a focused device-selection handshake feedback
-audit in Keyboard Designer; add no new product feature.
+Return to Phase 1 and perform a focused Agent disconnect/reconnect state audit
+while Keyboard Designer is open; add no new product feature.
 
 ## First scope
 
-- Verify the UI distinguishes a locally clicked device from a selection that the
-  Agent has confirmed.
-- Verify pending, successful, and failed selection states provide clear,
-  localized, screen-reader-visible feedback.
-- Verify a failed selection cannot leave an apparently selected but unusable
-  device or enable Agent-dependent actions.
-- Fix only confirmed handshake-feedback defects; do not execute bindings or
-  change system device state during automated verification.
+- Verify Agent-dependent Designer commands disable promptly when the Agent
+  disconnects, including during a pending device selection.
+- Verify reconnect restores the Agent-confirmed selection, feedback, and command
+  states without duplicating a request or retaining a stale error.
+- Verify the App remains responsive and its existing reconnect loop stays
+  bounded throughout the transition.
+- Fix only confirmed lifecycle-state defects; do not execute bindings or change
+  physical device state during automated verification.
 
 ## Acceptance criteria
 
-- Pending and failed selection states are explicit, fail closed, and recover
-  deterministically after a confirmed Agent response.
+- Disconnect fails closed and reconnect restores the confirmed Designer state
+  without stale pending selection or enabled dead actions.
 - No Phase 2+, Community runtime, Driver, elevation or system change is added.
 - Release Build succeeds and all current tests pass.
 

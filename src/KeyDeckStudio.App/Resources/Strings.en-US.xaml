@@ -36,6 +36,7 @@
   <sys:String x:Key="BindingStatus">Selected key binding status</sys:String>
   <sys:String x:Key="DesignerStatus">Keyboard Designer status</sys:String>
   <sys:String x:Key="DeviceIdentificationStatus">Device identification status</sys:String>
+  <sys:String x:Key="DeviceSelectionStatus">Device selection status</sys:String>
   <sys:String x:Key="FitLabel">Fit</sys:String>
   <sys:String x:Key="AssignLayout">Assign layout</sys:String>
   <sys:String x:Key="PhysicalDevice">Physical device</sys:String>

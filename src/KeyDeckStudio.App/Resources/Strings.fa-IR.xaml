@@ -36,6 +36,7 @@
   <sys:String x:Key="BindingStatus">وضعیت اتصال کلید انتخاب‌شده</sys:String>
   <sys:String x:Key="DesignerStatus">وضعیت طراح کیبورد</sys:String>
   <sys:String x:Key="DeviceIdentificationStatus">وضعیت شناسایی دستگاه</sys:String>
+  <sys:String x:Key="DeviceSelectionStatus">وضعیت انتخاب دستگاه</sys:String>
   <sys:String x:Key="FitLabel">جا دادن</sys:String>
   <sys:String x:Key="AssignLayout">تخصیص چیدمان</sys:String>
   <sys:String x:Key="PhysicalDevice">دستگاه فیزیکی</sys:String>

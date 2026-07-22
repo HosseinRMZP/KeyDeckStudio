@@ -30,6 +30,11 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
   device panel, physical keycaps, and binding editor, verifies focused off-screen keycaps and the
   trigger picker scroll into view, and confirms save/delete controls remain configured as tab
   stops. The previously unreachable empty device list is now an explicit tab stop.
+- Screen-reader semantics now provide localized names for layout, zoom, device, action, delay,
+  trigger, and the icon-only sequence removal control. Agent connection, identification, capture,
+  sequence, selected binding, and Designer summary statuses are polite live regions. Physical
+  keycaps expose only their key label as their automation name; action text and device paths are
+  not copied into that name.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

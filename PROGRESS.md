@@ -40,6 +40,10 @@ Driver is present, and the App and Agent do not require elevation.
   the device panel, physical keycaps, and binding editor, and verifies focused
   off-screen controls scroll into view at 1366x768. The empty physical-device
   list was confirmed unreachable and is now an explicit tab stop.
+- Screen-reader semantics now give localized names to context-dependent and
+  icon-only Designer controls. Connection, identification, capture, sequence,
+  binding, and Designer summary statuses are polite live regions; keycaps expose
+  only their key label as the automation name rather than action text.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -324,17 +328,17 @@ Executed from the repository root on 2026-07-22:
 - Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
 - Test: exit code 0; 671 total, 671 passed, 0 failed, 0 skipped; duration
-  58.883 seconds.
+  51.561 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and the disabled Phase C Soundboard contract slice is
-closed without a runtime path. The responsive-layout and keyboard-navigation
-audits are complete. Continue with the focused Keyboard Designer screen-reader
-semantics audit in `NEXT_TASK.md`; all future feature flags must remain disabled
-until their gates pass.
+closed without a runtime path. The responsive-layout, keyboard-navigation, and
+screen-reader semantics audits are complete. Continue with the focused
+Keyboard Designer localization parity audit in `NEXT_TASK.md`; all future
+feature flags must remain disabled until their gates pass.
 
 ## Important project files
 

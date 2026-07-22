@@ -4,6 +4,7 @@
   <sys:String x:Key="AppTitle">KeyDeck Studio</sys:String>
   <sys:String x:Key="PhaseLabel">Phase 1 · per-device Numpad slice</sys:String>
   <sys:String x:Key="AgentStatus">Agent</sys:String>
+  <sys:String x:Key="AgentConnectionStatus">Agent connection status</sys:String>
   <sys:String x:Key="InputStatus">Raw Input</sys:String>
   <sys:String x:Key="ModeTitle">Global mode</sys:String>
   <sys:String x:Key="Enable">Enable</sys:String>
@@ -31,6 +32,10 @@
   <sys:String x:Key="ProfileLabel">Profile</sys:String>
   <sys:String x:Key="LocalProfile">Local profile</sys:String>
   <sys:String x:Key="ZoomLabel">Zoom</sys:String>
+  <sys:String x:Key="CaptureStatus">Key capture status</sys:String>
+  <sys:String x:Key="BindingStatus">Selected key binding status</sys:String>
+  <sys:String x:Key="DesignerStatus">Keyboard Designer status</sys:String>
+  <sys:String x:Key="DeviceIdentificationStatus">Device identification status</sys:String>
   <sys:String x:Key="FitLabel">Fit</sys:String>
   <sys:String x:Key="AssignLayout">Assign layout</sys:String>
   <sys:String x:Key="PhysicalDevice">Physical device</sys:String>
@@ -67,6 +72,9 @@
   <sys:String x:Key="InsertTextTooltip">Approved text inserted into the foreground application</sys:String>
   <sys:String x:Key="SequenceTitle">ACTION SEQUENCE // 2–8 STEPS</sys:String>
   <sys:String x:Key="SequenceHelp">Build a reviewed list. Steps run from top to bottom and stop on the first failure.</sys:String>
+  <sys:String x:Key="SequenceStatus">Action sequence status</sys:String>
+  <sys:String x:Key="RemoveSequenceStep">Remove sequence step</sys:String>
+  <sys:String x:Key="DelayLabel">Delay in milliseconds</sys:String>
   <sys:String x:Key="AddNotepad">+ NOTEPAD</sys:String>
   <sys:String x:Key="AddApplication">+ APPLICATION</sys:String>
   <sys:String x:Key="AddAudio">+ AUDIO</sys:String>

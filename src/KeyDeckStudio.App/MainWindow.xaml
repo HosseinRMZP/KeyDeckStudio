@@ -56,7 +56,9 @@
           <Border Style="{StaticResource ConnectionStatusPill}">
             <StackPanel Orientation="Horizontal">
               <Ellipse Width="8" Height="8" Style="{StaticResource ConnectionStatusDot}" Margin="0,0,9,0" />
-              <TextBlock Text="{Binding AgentConnectionText}" FontWeight="SemiBold" />
+              <TextBlock x:Name="AgentConnectionStatusText" Text="{Binding AgentConnectionText}" FontWeight="SemiBold"
+                         AutomationProperties.Name="{DynamicResource AgentConnectionStatus}"
+                         AutomationProperties.LiveSetting="Polite" />
             </StackPanel>
           </Border>
           <Button Margin="10,0,0,0" Padding="11,8" Content="{Binding LanguageButtonText}"

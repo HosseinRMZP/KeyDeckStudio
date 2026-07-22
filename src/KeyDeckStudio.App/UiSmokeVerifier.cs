@@ -1,7 +1,9 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using KeyDeckStudio.App.ViewModels;
 
 namespace KeyDeckStudio.App;
 
@@ -181,6 +183,102 @@ internal static class UiSmokeVerifier
         }
     }
 
+    internal static async Task VerifyScreenReaderSemanticsAsync(
+        MainWindow window,
+        FrameworkElement designerView)
+    {
+        VerifyAutomationName(
+            RequireNamedElement<TextBlock>(window, "AgentConnectionStatusText"),
+            window,
+            "AgentConnectionStatus");
+        VerifyAutomationName(
+            RequireNamedElement<ComboBox>(designerView, "LayoutPicker"),
+            designerView,
+            "LayoutLabel");
+        VerifyAutomationName(
+            RequireNamedElement<Slider>(designerView, "ZoomSlider"),
+            designerView,
+            "ZoomLabel");
+        VerifyAutomationName(
+            RequireNamedElement<ListBox>(designerView, "PhysicalDeviceList"),
+            designerView,
+            "PhysicalDevice");
+        VerifyAutomationName(
+            RequireNamedElement<TextBox>(designerView, "SelectedActionText"),
+            designerView,
+            "ActionLabel");
+        VerifyAutomationName(
+            RequireNamedElement<TextBox>(designerView, "SequenceDelayTextBox"),
+            designerView,
+            "DelayLabel");
+        VerifyAutomationName(
+            RequireNamedElement<ComboBox>(designerView, "TriggerPicker"),
+            designerView,
+            "TriggerLabel");
+
+        VerifyLiveRegion(
+            RequireNamedElement<TextBlock>(window, "AgentConnectionStatusText"),
+            window,
+            "AgentConnectionStatus");
+        VerifyLiveRegion(
+            RequireNamedElement<TextBlock>(designerView, "DeviceIdentificationStatusText"),
+            designerView,
+            "DeviceIdentificationStatus");
+        VerifyLiveRegion(
+            RequireNamedElement<TextBlock>(designerView, "CaptureStatusText"),
+            designerView,
+            "CaptureStatus");
+        VerifyLiveRegion(
+            RequireNamedElement<TextBlock>(designerView, "SequenceStatusText"),
+            designerView,
+            "SequenceStatus");
+        VerifyLiveRegion(
+            RequireNamedElement<TextBlock>(designerView, "BindingStatusText"),
+            designerView,
+            "BindingStatus");
+        VerifyLiveRegion(
+            RequireNamedElement<TextBlock>(designerView, "DesignerStatusText"),
+            designerView,
+            "DesignerStatus");
+
+        var keyboardScroller = RequireNamedElement<ScrollViewer>(designerView, "KeyboardScroller");
+        var keyButton = EnumerateVisualChildren<Button>(keyboardScroller).FirstOrDefault();
+        if (keyButton?.DataContext is not KeyboardKeyViewModel key ||
+            !string.Equals(AutomationProperties.GetName(keyButton), key.Label, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "Physical keycaps must expose only their key label as the automation name.");
+        }
+
+        if (designerView.DataContext is not MainViewModel viewModel)
+        {
+            throw new InvalidOperationException("Keyboard Designer has no initialized view model.");
+        }
+
+        viewModel.AddSequenceNotepadCommand.Execute(null);
+        try
+        {
+            await RefreshLayoutAsync(designerView);
+            var sequenceSteps = RequireNamedElement<ItemsControl>(designerView, "SequenceStepsList");
+            var expectedRemoveName = RequireResourceText(designerView, "RemoveSequenceStep");
+            var removeButton = EnumerateVisualChildren<Button>(sequenceSteps).FirstOrDefault(button =>
+                string.Equals(
+                    AutomationProperties.GetName(button),
+                    expectedRemoveName,
+                    StringComparison.Ordinal));
+            if (removeButton is null)
+            {
+                throw new InvalidOperationException(
+                    "The icon-only sequence remove button has no meaningful automation name.");
+            }
+        }
+        finally
+        {
+            viewModel.ClearSequenceCommand.Execute(null);
+            await RefreshLayoutAsync(designerView);
+        }
+    }
+
     private static void VerifyButtonFocusTemplate(FrameworkElement element)
     {
         var style = (Style)element.FindResource(typeof(Button));
@@ -216,6 +314,42 @@ internal static class UiSmokeVerifier
             throw new InvalidOperationException(
                 $"Keyboard Designer control '{control.Name}' is not configured as a tab stop.");
         }
+    }
+
+    private static void VerifyAutomationName(
+        FrameworkElement element,
+        FrameworkElement resourceOwner,
+        string resourceKey)
+    {
+        var expected = RequireResourceText(resourceOwner, resourceKey);
+        if (!string.Equals(AutomationProperties.GetName(element), expected, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Keyboard Designer element '{element.Name}' has no stable accessible name.");
+        }
+    }
+
+    private static void VerifyLiveRegion(
+        FrameworkElement element,
+        FrameworkElement resourceOwner,
+        string resourceKey)
+    {
+        VerifyAutomationName(element, resourceOwner, resourceKey);
+        if (AutomationProperties.GetLiveSetting(element) != AutomationLiveSetting.Polite)
+        {
+            throw new InvalidOperationException(
+                $"Keyboard Designer status '{element.Name}' is not a polite live region.");
+        }
+    }
+
+    private static string RequireResourceText(FrameworkElement owner, string resourceKey)
+    {
+        if (owner.FindResource(resourceKey) is not string value || string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException($"UI resource '{resourceKey}' is missing or empty.");
+        }
+
+        return value;
     }
 
     private static async Task RefreshLayoutAsync(FrameworkElement element)

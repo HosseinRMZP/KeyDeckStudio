@@ -25,7 +25,8 @@
         <TextBlock VerticalAlignment="Center" Text="{DynamicResource LayoutLabel}" Foreground="{StaticResource MutedTextBrush}" />
         <ComboBox x:Name="LayoutPicker" Grid.Column="1" Margin="10,0,0,0"
                   ItemsSource="{Binding KeyboardLayouts}"
-                  SelectedItem="{Binding SelectedLayout}">
+                  SelectedItem="{Binding SelectedLayout}"
+                  AutomationProperties.Name="{DynamicResource LayoutLabel}">
           <ComboBox.ItemTemplate>
             <DataTemplate>
               <TextBlock Text="{Binding DisplayName}" Foreground="#10131A" />
@@ -42,8 +43,9 @@
                   AutomationProperties.HelpText="{DynamicResource LiveInputHelp}" />
         <StackPanel x:Name="ToolbarActions" Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock Text="{DynamicResource ZoomLabel}" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" />
-          <Slider Width="130" Margin="10,0" Minimum="0.55" Maximum="1.8"
-                  Value="{Binding KeyboardZoom}" />
+          <Slider x:Name="ZoomSlider" Width="130" Margin="10,0" Minimum="0.55" Maximum="1.8"
+                  Value="{Binding KeyboardZoom}"
+                  AutomationProperties.Name="{DynamicResource ZoomLabel}" />
           <Button Content="{DynamicResource FitLabel}" Click="FitKeyboard_Click" />
           <Button Content="{DynamicResource AssignLayout}" Command="{Binding AssignLayoutCommand}" Margin="0" />
         </StackPanel>
@@ -76,6 +78,7 @@
           <ListBox x:Name="PhysicalDeviceList" Grid.Row="2" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
                    BorderThickness="0" Background="Transparent"
                    KeyboardNavigation.IsTabStop="True"
+                   AutomationProperties.Name="{DynamicResource PhysicalDevice}"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemContainerStyle>
               <Style TargetType="ListBoxItem">
@@ -189,8 +192,10 @@
             <Button Content="{DynamicResource SaveNickname}" Command="{Binding RenameDeviceCommand}" Margin="0,0,0,8" />
             <Button Content="{DynamicResource ScanDevices}" Command="{Binding RefreshCommand}" Margin="0,0,0,8" />
             <Button Content="{DynamicResource IdentifyListen}" Command="{Binding IdentifyDeviceCommand}" Margin="0,0,0,8" />
-            <TextBlock Text="{Binding DeviceIdentificationText}" TextWrapping="Wrap"
-                       Foreground="{StaticResource AccentBrush}" />
+            <TextBlock x:Name="DeviceIdentificationStatusText" Text="{Binding DeviceIdentificationText}" TextWrapping="Wrap"
+                       Foreground="{StaticResource AccentBrush}"
+                       AutomationProperties.Name="{DynamicResource DeviceIdentificationStatus}"
+                       AutomationProperties.LiveSetting="Polite" />
           </StackPanel>
         </Grid>
       </Border>
@@ -222,6 +227,7 @@
                     <Button Width="{Binding Width}" Height="{Binding Height}" Margin="0" Padding="4"
                             Command="{Binding DataContext.SelectKeyboardKeyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                             CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Label}"
                             AutomationProperties.HelpText="{Binding PhysicalIdentity}">
                       <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -291,7 +297,9 @@
           </ScrollViewer>
           <Border HorizontalAlignment="Center" VerticalAlignment="Top" Padding="10,5"
                   CornerRadius="10" Background="#CC121A26">
-            <TextBlock Text="{Binding CaptureCountdownText}" FontSize="12" />
+            <TextBlock x:Name="CaptureStatusText" Text="{Binding CaptureCountdownText}" FontSize="12"
+                       AutomationProperties.Name="{DynamicResource CaptureStatus}"
+                       AutomationProperties.LiveSetting="Polite" />
           </Border>
         </Grid>
       </Border>
@@ -321,7 +329,9 @@
               </Grid>
             </Border>
             <TextBlock Text="{DynamicResource ActionLabel}" Foreground="{StaticResource MutedTextBrush}" />
-            <TextBox Margin="0,5,0,8" Padding="9" Text="{Binding SelectedKeyActionText, Mode=OneWay}" IsReadOnly="True" />
+            <TextBox x:Name="SelectedActionText" Margin="0,5,0,8" Padding="9"
+                     Text="{Binding SelectedKeyActionText, Mode=OneWay}" IsReadOnly="True"
+                     AutomationProperties.Name="{DynamicResource ActionLabel}" />
             <Grid Margin="0,0,0,12">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -345,7 +355,7 @@
                        Foreground="{StaticResource CyanBrush}" />
             <TextBlock Margin="0,5,0,10" Text="{DynamicResource SequenceHelp}"
                        TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" FontSize="11" />
-            <ItemsControl ItemsSource="{Binding SequenceSteps}">
+            <ItemsControl x:Name="SequenceStepsList" ItemsSource="{Binding SequenceSteps}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border Margin="0,0,0,6" Padding="9,6" CornerRadius="5"
@@ -354,7 +364,8 @@
                     <DockPanel>
                       <Button DockPanel.Dock="Right" Padding="7,2" Margin="8,0,0,0" Content="×"
                               Command="{Binding DataContext.RemoveSequenceStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                              CommandParameter="{Binding}" />
+                              CommandParameter="{Binding}"
+                              AutomationProperties.Name="{DynamicResource RemoveSequenceStep}" />
                       <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
                   </Border>
@@ -372,13 +383,16 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBox Grid.Column="0" Margin="0,0,8,0" Padding="9" MaxLength="5"
+              <TextBox x:Name="SequenceDelayTextBox" Grid.Column="0" Margin="0,0,8,0" Padding="9" MaxLength="5"
                        Text="{Binding SequenceDelayText, UpdateSourceTrigger=PropertyChanged}"
-                       ToolTip="{DynamicResource DelayTooltip}" />
+                       ToolTip="{DynamicResource DelayTooltip}"
+                       AutomationProperties.Name="{DynamicResource DelayLabel}" />
               <Button Grid.Column="1" Content="{DynamicResource AddDelay}" Command="{Binding AddSequenceDelayCommand}" Margin="0" />
             </Grid>
-            <TextBlock Margin="0,0,0,8" Text="{Binding SequenceStatusText}" TextWrapping="Wrap"
-                       Foreground="{StaticResource MutedTextBrush}" FontSize="11" />
+            <TextBlock x:Name="SequenceStatusText" Margin="0,0,0,8" Text="{Binding SequenceStatusText}" TextWrapping="Wrap"
+                       Foreground="{StaticResource MutedTextBrush}" FontSize="11"
+                       AutomationProperties.Name="{DynamicResource SequenceStatus}"
+                       AutomationProperties.LiveSetting="Polite" />
             <Grid Margin="0,0,0,14">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*" />
@@ -390,7 +404,8 @@
             </Grid>
             <TextBlock Text="{DynamicResource TriggerLabel}" Foreground="{StaticResource MutedTextBrush}" />
             <ComboBox x:Name="TriggerPicker" Margin="0,5,0,12" ItemsSource="{Binding VisualTransitions}"
-                      SelectedItem="{Binding SelectedVisualTransition}">
+                      SelectedItem="{Binding SelectedVisualTransition}"
+                      AutomationProperties.Name="{DynamicResource TriggerLabel}">
               <ComboBox.ItemTemplate>
                 <DataTemplate>
                   <TextBlock Text="{Binding}" Foreground="#10131A" />
@@ -399,7 +414,9 @@
             </ComboBox>
             <CheckBox Content="{DynamicResource BindingEnabled}" IsChecked="{Binding IsVisualBindingEnabled}" Margin="0,0,0,14" />
             <Border Padding="10" CornerRadius="8" Background="{StaticResource SurfaceRaisedBrush}">
-              <TextBlock Text="{Binding SelectedKeyBindingText}" />
+              <TextBlock x:Name="BindingStatusText" Text="{Binding SelectedKeyBindingText}"
+                         AutomationProperties.Name="{DynamicResource BindingStatus}"
+                         AutomationProperties.LiveSetting="Polite" />
             </Border>
             <StackPanel Margin="0,14,0,0">
               <Button x:Name="DeleteBindingButton" Style="{StaticResource DangerButton}" Content="{DynamicResource DeleteBindingLabel}"
@@ -423,8 +440,10 @@
     <Border x:Name="DesignerStatusBar" Grid.Row="3" Margin="0,12,0,0" Padding="12,7" CornerRadius="8"
             Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
             FlowDirection="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=FlowDirection}">
-      <TextBlock Text="{Binding DesignerStatusText}" HorizontalAlignment="Center"
-                 Foreground="{StaticResource MutedTextBrush}" />
+      <TextBlock x:Name="DesignerStatusText" Text="{Binding DesignerStatusText}" HorizontalAlignment="Center"
+                 Foreground="{StaticResource MutedTextBrush}"
+                 AutomationProperties.Name="{DynamicResource DesignerStatus}"
+                 AutomationProperties.LiveSetting="Polite" />
     </Border>
   </Grid>
 </UserControl>

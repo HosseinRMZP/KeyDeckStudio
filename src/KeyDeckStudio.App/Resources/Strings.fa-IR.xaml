@@ -4,6 +4,7 @@
   <sys:String x:Key="AppTitle">KeyDeck Studio</sys:String>
   <sys:String x:Key="PhaseLabel">فاز ۱ · کنترل نام‌پد بر اساس دستگاه</sys:String>
   <sys:String x:Key="AgentStatus">عامل پس‌زمینه</sys:String>
+  <sys:String x:Key="AgentConnectionStatus">وضعیت اتصال عامل پس‌زمینه</sys:String>
   <sys:String x:Key="InputStatus">ورودی خام</sys:String>
   <sys:String x:Key="ModeTitle">وضعیت کلی</sys:String>
   <sys:String x:Key="Enable">فعال</sys:String>
@@ -31,6 +32,10 @@
   <sys:String x:Key="ProfileLabel">پروفایل</sys:String>
   <sys:String x:Key="LocalProfile">پروفایل محلی</sys:String>
   <sys:String x:Key="ZoomLabel">بزرگ‌نمایی</sys:String>
+  <sys:String x:Key="CaptureStatus">وضعیت دریافت کلید</sys:String>
+  <sys:String x:Key="BindingStatus">وضعیت اتصال کلید انتخاب‌شده</sys:String>
+  <sys:String x:Key="DesignerStatus">وضعیت طراح کیبورد</sys:String>
+  <sys:String x:Key="DeviceIdentificationStatus">وضعیت شناسایی دستگاه</sys:String>
   <sys:String x:Key="FitLabel">جا دادن</sys:String>
   <sys:String x:Key="AssignLayout">تخصیص چیدمان</sys:String>
   <sys:String x:Key="PhysicalDevice">دستگاه فیزیکی</sys:String>
@@ -67,6 +72,9 @@
   <sys:String x:Key="InsertTextTooltip">متن تأییدشده‌ای که در برنامهٔ جلویی درج می‌شود</sys:String>
   <sys:String x:Key="SequenceTitle">توالی عملیات // ۲ تا ۸ مرحله</sys:String>
   <sys:String x:Key="SequenceHelp">یک فهرست بازبینی‌شده بسازید؛ مراحل به‌ترتیب اجرا و با نخستین خطا متوقف می‌شوند.</sys:String>
+  <sys:String x:Key="SequenceStatus">وضعیت توالی عملیات</sys:String>
+  <sys:String x:Key="RemoveSequenceStep">حذف مرحلهٔ توالی</sys:String>
+  <sys:String x:Key="DelayLabel">تأخیر برحسب میلی‌ثانیه</sys:String>
   <sys:String x:Key="AddNotepad">+ یادداشت ویندوز</sys:String>
   <sys:String x:Key="AddApplication">+ برنامه</sys:String>
   <sys:String x:Key="AddAudio">+ صدا</sys:String>

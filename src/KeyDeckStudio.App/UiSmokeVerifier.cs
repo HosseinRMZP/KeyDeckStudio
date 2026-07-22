@@ -91,6 +91,96 @@ internal static class UiSmokeVerifier
         }
     }
 
+    internal static async Task VerifyKeyboardNavigationAsync(FrameworkElement designerView)
+    {
+        var layoutPicker = RequireNamedElement<ComboBox>(designerView, "LayoutPicker");
+        var deviceCard = RequireNamedElement<Border>(designerView, "PhysicalDeviceCard");
+        var deviceList = RequireNamedElement<ListBox>(designerView, "PhysicalDeviceList");
+        var keyboardScroller = RequireNamedElement<ScrollViewer>(designerView, "KeyboardScroller");
+        var bindingScroller = RequireNamedElement<ScrollViewer>(designerView, "BindingEditorScroller");
+        var triggerPicker = RequireNamedElement<ComboBox>(designerView, "TriggerPicker");
+        var configuredStops = new Control[]
+        {
+            deviceList,
+            RequireNamedElement<Button>(designerView, "SaveNotepadButton"),
+            RequireNamedElement<Button>(designerView, "AssignTextButton"),
+            RequireNamedElement<Button>(designerView, "SaveSequenceButton"),
+            triggerPicker,
+            RequireNamedElement<Button>(designerView, "DeleteBindingButton"),
+            RequireNamedElement<Button>(designerView, "CaptureFirstKeyButton"),
+        };
+        foreach (var control in configuredStops)
+        {
+            VerifyConfiguredTabStop(control);
+        }
+
+        var keyButtons = EnumerateVisualChildren<Button>(keyboardScroller).ToArray();
+        if (keyButtons.Length == 0)
+        {
+            throw new InvalidOperationException(
+                "Keyboard navigation smoke ran before the physical keycaps were loaded.");
+        }
+
+        keyboardScroller.ScrollToHome();
+        await RefreshLayoutAsync(designerView);
+        if (!keyButtons[^1].Focus())
+        {
+            throw new InvalidOperationException("The last physical keycap could not receive keyboard focus.");
+        }
+
+        await RefreshLayoutAsync(designerView);
+        VerifyWithinViewport(keyboardScroller, keyButtons[^1], "focused physical keycap");
+
+        bindingScroller.ScrollToTop();
+        await RefreshLayoutAsync(designerView);
+        if (!triggerPicker.Focus())
+        {
+            throw new InvalidOperationException("The binding trigger picker could not receive keyboard focus.");
+        }
+
+        await RefreshLayoutAsync(designerView);
+        VerifyWithinViewport(bindingScroller, triggerPicker, "focused binding trigger picker");
+
+        if (!layoutPicker.Focus())
+        {
+            throw new InvalidOperationException("Keyboard Designer could not start tab traversal.");
+        }
+
+        var reachedDevicePanel = false;
+        var reachedKeyboardCanvas = false;
+        var reachedBindingEditor = false;
+        for (var step = 0; step < 512; step++)
+        {
+            if (Keyboard.FocusedElement is not DependencyObject focused ||
+                !IsDescendantOrSelf(designerView, focused))
+            {
+                break;
+            }
+
+            reachedDevicePanel |= IsDescendantOrSelf(deviceCard, focused);
+            reachedKeyboardCanvas |= IsDescendantOrSelf(keyboardScroller, focused);
+            reachedBindingEditor |= IsDescendantOrSelf(bindingScroller, focused);
+            if (reachedDevicePanel && reachedKeyboardCanvas && reachedBindingEditor)
+            {
+                break;
+            }
+
+            if (Keyboard.FocusedElement is not UIElement current ||
+                !current.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)))
+            {
+                break;
+            }
+
+            await RefreshLayoutAsync(designerView);
+        }
+
+        if (!reachedDevicePanel || !reachedKeyboardCanvas || !reachedBindingEditor)
+        {
+            throw new InvalidOperationException(
+                "Tab traversal did not reach the device panel, keyboard canvas, and binding editor.");
+        }
+    }
+
     private static void VerifyButtonFocusTemplate(FrameworkElement element)
     {
         var style = (Style)element.FindResource(typeof(Button));
@@ -117,6 +207,52 @@ internal static class UiSmokeVerifier
         {
             throw new InvalidOperationException("Buttons do not expose the required keyboard-focus border.");
         }
+    }
+
+    private static void VerifyConfiguredTabStop(Control control)
+    {
+        if (!control.Focusable || !KeyboardNavigation.GetIsTabStop(control))
+        {
+            throw new InvalidOperationException(
+                $"Keyboard Designer control '{control.Name}' is not configured as a tab stop.");
+        }
+    }
+
+    private static async Task RefreshLayoutAsync(FrameworkElement element)
+    {
+        await element.Dispatcher.InvokeAsync(
+            element.UpdateLayout,
+            System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+    }
+
+    private static void VerifyWithinViewport(
+        FrameworkElement viewport,
+        FrameworkElement element,
+        string description)
+    {
+        var bounds = element.TransformToAncestor(viewport).TransformBounds(
+            new Rect(new Point(0, 0), element.RenderSize));
+        const double tolerance = 1;
+        if (bounds.Right < -tolerance || bounds.Bottom < -tolerance ||
+            bounds.Left > viewport.ActualWidth + tolerance ||
+            bounds.Top > viewport.ActualHeight + tolerance)
+        {
+            throw new InvalidOperationException(
+                $"Keyboard Designer {description} was not scrolled into view.");
+        }
+    }
+
+    private static bool IsDescendantOrSelf(DependencyObject ancestor, DependencyObject element)
+    {
+        for (var current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (ReferenceEquals(current, ancestor))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static TElement RequireNamedElement<TElement>(FrameworkElement root, string name)

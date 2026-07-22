@@ -64,15 +64,20 @@ public partial class App : System.Windows.Application
             SignalUiSmokeReady();
         }
 
-        if (e.Args.Contains(
+        var accessibilitySmokeRequested = e.Args.Contains(
                 global::KeyDeckStudio.App.MainWindow.AccessibilityLayoutSmokeArgument,
-                StringComparer.Ordinal))
+                StringComparer.Ordinal);
+        if (accessibilitySmokeRequested)
         {
+            await mainViewModel.InitializeAsync();
             await window.VerifyAccessibilityLayoutForSmokeTestAsync();
             SignalUiSmokeReady();
         }
 
-        await mainViewModel.InitializeAsync();
+        if (!accessibilitySmokeRequested)
+        {
+            await mainViewModel.InitializeAsync();
+        }
     }
 
     private static void SignalUiSmokeReady()

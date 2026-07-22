@@ -26,6 +26,10 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
   editor, and status bar remain contained and reachable at 1366x768 and 1920x1080 in both
   left-to-right and right-to-left window directions. No layout defect was confirmed, so the
   existing panel dimensions and visual theme were left unchanged.
+- The initialized Designer is also traversed by keyboard at 1366x768. The smoke check reaches the
+  device panel, physical keycaps, and binding editor, verifies focused off-screen keycaps and the
+  trigger picker scroll into view, and confirms save/delete controls remain configured as tab
+  stops. The previously unreachable empty device list is now an explicit tab stop.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

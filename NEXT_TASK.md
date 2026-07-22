@@ -2,24 +2,25 @@
 
 ## Objective
 
-Return to Phase 1 and perform a focused Agent disconnect/reconnect state audit
-while Keyboard Designer is open; add no new product feature.
+Return to Phase 1 and perform a focused App-close/Agent-survival lifecycle audit;
+add no new product feature.
 
 ## First scope
 
-- Verify Agent-dependent Designer commands disable promptly when the Agent
-  disconnects, including during a pending device selection.
-- Verify reconnect restores the Agent-confirmed selection, feedback, and command
-  states without duplicating a request or retaining a stale error.
-- Verify the App remains responsive and its existing reconnect loop stays
-  bounded throughout the transition.
-- Fix only confirmed lifecycle-state defects; do not execute bindings or change
+- Verify closing the App while Keyboard Designer is open exits promptly without
+  stopping the independently running Agent.
+- Verify the surviving Agent continues to answer snapshots with its last
+  committed selection and that reopening the App reconnects to the same Agent
+  instead of launching a duplicate.
+- Verify shutdown during polling or an in-flight request remains bounded and
+  does not surface an unobserved task failure.
+- Fix only confirmed lifecycle defects; do not execute bindings or change
   physical device state during automated verification.
 
 ## Acceptance criteria
 
-- Disconnect fails closed and reconnect restores the confirmed Designer state
-  without stale pending selection or enabled dead actions.
+- App close is bounded, Agent ownership survives, and a reopened App reconnects
+  to the original Agent process without stale UI state or a duplicate Agent.
 - No Phase 2+, Community runtime, Driver, elevation or system change is added.
 - Release Build succeeds and all current tests pass.
 

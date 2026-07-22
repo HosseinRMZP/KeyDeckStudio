@@ -10,6 +10,8 @@ namespace KeyDeckStudio.App;
 
 internal static class UiSmokeVerifier
 {
+    internal readonly record struct AgentReconnectCheckpoint(string DeviceId, long SelectionAttemptCount);
+
     internal static void VerifyMinimumLayoutAndFocus(MainWindow window, FrameworkElement designerView)
     {
         if (window.ActualWidth < window.MinWidth || window.ActualHeight < window.MinHeight)
@@ -401,6 +403,75 @@ internal static class UiSmokeVerifier
         {
             throw new InvalidOperationException(
                 "Failed device selection did not restore the last Agent-confirmed device.");
+        }
+    }
+
+    internal static async Task<AgentReconnectCheckpoint> PrepareAgentReconnectStateAsync(
+        FrameworkElement designerView)
+    {
+        if (designerView.DataContext is not MainViewModel viewModel)
+        {
+            throw new InvalidOperationException("Keyboard Designer has no initialized view model.");
+        }
+
+        var candidate = viewModel.Devices.FirstOrDefault(device => device.IsConnected && !device.IsAuxiliary) ??
+            viewModel.Devices.FirstOrDefault(device => device.IsConnected) ??
+            throw new InvalidOperationException("Reconnect smoke requires one Agent-reported keyboard.");
+        if (!viewModel.HasConfirmedSelectedDevice ||
+            !string.Equals(viewModel.SelectedDevice?.Id, candidate.Id, StringComparison.Ordinal))
+        {
+            viewModel.SelectedDevice = candidate;
+            VerifyPendingDeviceSelection(viewModel);
+            await WaitForDeviceSelectionAsync(viewModel, expectConfirmation: true, designerView);
+        }
+
+        if (!viewModel.HasConfirmedSelectedDevice || !viewModel.StartCaptureCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException(
+                "Reconnect smoke could not establish an Agent-confirmed device selection.");
+        }
+
+        return new AgentReconnectCheckpoint(candidate.Id, viewModel.DeviceSelectionAttemptCount);
+    }
+
+    internal static void VerifyAgentDisconnectedState(
+        MainViewModel viewModel,
+        AgentReconnectCheckpoint checkpoint)
+    {
+        if (viewModel.IsAgentAvailable || viewModel.IsDeviceSelectionPending ||
+            viewModel.HasConfirmedSelectedDevice ||
+            viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
+            !viewModel.DeviceSelectionStatusText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
+            viewModel.EnableCommand.CanExecute(null) ||
+            viewModel.PauseCommand.CanExecute(null) ||
+            viewModel.DisableCommand.CanExecute(null) ||
+            viewModel.StartCaptureCommand.CanExecute(null) ||
+            viewModel.RenameDeviceCommand.CanExecute(null) ||
+            viewModel.AssignLayoutCommand.CanExecute(null) ||
+            viewModel.IdentifyDeviceCommand.CanExecute(null) ||
+            viewModel.SelectDeviceCardCommand.CanExecute(viewModel.SelectedDevice))
+        {
+            throw new InvalidOperationException(
+                "Keyboard Designer did not fail closed after the Agent disconnected.");
+        }
+    }
+
+    internal static void VerifyAgentReconnectedState(
+        MainViewModel viewModel,
+        AgentReconnectCheckpoint checkpoint)
+    {
+        if (!viewModel.IsAgentAvailable || viewModel.IsDeviceSelectionPending ||
+            !viewModel.HasConfirmedSelectedDevice ||
+            !string.Equals(viewModel.SelectedDevice?.Id, checkpoint.DeviceId, StringComparison.Ordinal) ||
+            viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
+            !viewModel.DeviceSelectionStatusText.Contains("confirmed", StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(viewModel.RecentErrorText, "None", StringComparison.Ordinal) ||
+            !viewModel.StartCaptureCommand.CanExecute(null) ||
+            !viewModel.RenameDeviceCommand.CanExecute(null) ||
+            !viewModel.AssignLayoutCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException(
+                "Keyboard Designer did not restore its confirmed state after Agent reconnect.");
         }
     }
 

@@ -257,7 +257,7 @@ public sealed class AgentHandshakeTests
     }
 
     [Fact(Timeout = 60_000)]
-    public async Task AppObservesAgentDisconnectAndReconnectWithoutRestart()
+    public async Task KeyboardDesignerFailsClosedAndRestoresStateAcrossAgentReconnect()
     {
         var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
         var agentExecutable = LocateSiblingExecutable("KeyDeckStudio.Agent", "KeyDeckStudio.Agent.exe");
@@ -267,8 +267,10 @@ public sealed class AgentHandshakeTests
         var instanceId = $"reconnect_test_{Guid.NewGuid():N}";
         var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
         var dataRoot = Path.Combine(AppContext.BaseDirectory, "reconnect-test-data", Guid.NewGuid().ToString("N"));
+        var readyEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
         var disconnectedEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
         var reconnectedEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, readyEventName);
         using var disconnected = new EventWaitHandle(false, EventResetMode.ManualReset, disconnectedEventName);
         using var reconnected = new EventWaitHandle(false, EventResetMode.ManualReset, reconnectedEventName);
         Directory.CreateDirectory(dataRoot);
@@ -282,6 +284,7 @@ public sealed class AgentHandshakeTests
             {
                 [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
                 [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_AGENT_RECONNECT_READY_SMOKE_EVENT"] = readyEventName,
                 ["KEYDECKSTUDIO_AGENT_DISCONNECTED_SMOKE_EVENT"] = disconnectedEventName,
                 ["KEYDECKSTUDIO_AGENT_RECONNECTED_SMOKE_EVENT"] = reconnectedEventName,
             },
@@ -294,9 +297,11 @@ public sealed class AgentHandshakeTests
 
         try
         {
+            await WaitForSmokeEventAsync(ready, appProcess, "Keyboard Designer reconnect preparation");
             var initialResponse = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
             Assert.True(initialResponse.IsSuccess, initialResponse.ErrorMessage);
-            currentAgent = Process.GetProcessById(initialResponse.Snapshot!.Diagnostics.AgentProcessId);
+            Assert.NotNull(initialResponse.Snapshot!.SelectedDeviceId);
+            currentAgent = Process.GetProcessById(initialResponse.Snapshot.Diagnostics.AgentProcessId);
             var originalAgentProcessId = currentAgent.Id;
 
             await StopOwnedAgentAsync(pipeName, currentAgent);

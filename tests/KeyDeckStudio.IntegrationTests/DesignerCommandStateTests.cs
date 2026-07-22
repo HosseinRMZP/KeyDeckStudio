@@ -27,6 +27,7 @@ public sealed class DesignerCommandStateTests
         Assert.False(viewModel.SaveSequenceCommand.CanExecute(null));
         Assert.False(viewModel.ClearSequenceCommand.CanExecute(null));
 
+        viewModel.SetAgentAvailability(isAvailable: true);
         viewModel.SelectedDevice = new DeviceViewModel(new DeviceDto(
             "pending-device",
             "Pending keyboard",
@@ -44,6 +45,19 @@ public sealed class DesignerCommandStateTests
         Assert.False(viewModel.SaveVisualBindingCommand.CanExecute(null));
         Assert.False(viewModel.RenameDeviceCommand.CanExecute(null));
         Assert.False(viewModel.AssignLayoutCommand.CanExecute(null));
+
+        var pendingAttempt = viewModel.DeviceSelectionAttemptCount;
+        viewModel.SetAgentAvailability(isAvailable: false);
+        Assert.False(viewModel.IsAgentAvailable);
+        Assert.False(viewModel.IsDeviceSelectionPending);
+        Assert.False(viewModel.HasConfirmedSelectedDevice);
+        Assert.Equal(pendingAttempt + 1, viewModel.DeviceSelectionAttemptCount);
+        Assert.Contains("Agent unavailable", viewModel.DeviceSelectionStatusText, StringComparison.Ordinal);
+        Assert.False(viewModel.EnableCommand.CanExecute(null));
+        Assert.False(viewModel.PauseCommand.CanExecute(null));
+        Assert.False(viewModel.DisableCommand.CanExecute(null));
+        Assert.False(viewModel.IdentifyDeviceCommand.CanExecute(null));
+        Assert.False(viewModel.SelectDeviceCardCommand.CanExecute(viewModel.SelectedDevice));
 
         viewModel.SequenceDelayText = "49";
         Assert.False(viewModel.AddSequenceDelayCommand.CanExecute(null));

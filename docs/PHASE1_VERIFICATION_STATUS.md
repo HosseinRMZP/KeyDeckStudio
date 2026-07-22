@@ -50,6 +50,10 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
   device, keeps dependent commands closed while pending, and restores the last confirmed device
   only after a fresh Agent snapshot. Superseded rapid-selection responses cannot reactivate stale
   command state.
+- A real App/Agent lifecycle smoke now keeps Keyboard Designer open across Agent termination and
+  restart. Disconnect cancels pending selection presentation, clears stale pressed-key state and
+  disables every Agent-dependent command; reconnect restores the persisted confirmed device and
+  clears the transient error without sending another selection request.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

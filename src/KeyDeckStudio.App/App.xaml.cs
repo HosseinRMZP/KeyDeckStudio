@@ -21,6 +21,8 @@ public partial class App : System.Windows.Application
         "KEYDECKSTUDIO_AGENT_DISCONNECTED_SMOKE_EVENT";
     private const string AgentReconnectedSmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_AGENT_RECONNECTED_SMOKE_EVENT";
+    private const string AgentReconnectReadySmokeEventEnvironmentVariable =
+        "KEYDECKSTUDIO_AGENT_RECONNECT_READY_SMOKE_EVENT";
     private const string UiSmokeEventPrefix = "Local\\KeyDeckStudio.UiSmoke.";
     private IHost? host;
     private Mutex? singleInstanceMutex;
@@ -51,7 +53,7 @@ public partial class App : System.Windows.Application
         await host.StartAsync();
 
         mainViewModel = host.Services.GetRequiredService<MainViewModel>();
-        ConfigureReconnectSmokeObserver(e.Args, mainViewModel);
+        var recordReconnectCheckpoint = ConfigureReconnectSmokeObserver(e.Args, mainViewModel);
         var window = host.Services.GetRequiredService<MainWindow>();
         window.DataContext = mainViewModel;
         MainWindow = window;
@@ -78,6 +80,19 @@ public partial class App : System.Windows.Application
         {
             await mainViewModel.InitializeAsync();
         }
+
+        if (recordReconnectCheckpoint is not null)
+        {
+            await window.OpenKeyboardDesignerForSmokeTestAsync();
+            if (window.KeyboardDesignerTab.Content is not System.Windows.FrameworkElement designerView)
+            {
+                throw new InvalidOperationException("Keyboard Designer content was not created.");
+            }
+
+            var checkpoint = await UiSmokeVerifier.PrepareAgentReconnectStateAsync(designerView);
+            recordReconnectCheckpoint(checkpoint);
+            SignalUiSmokeEvent(AgentReconnectReadySmokeEventEnvironmentVariable);
+        }
     }
 
     private static void SignalUiSmokeReady()
@@ -85,25 +100,43 @@ public partial class App : System.Windows.Application
         SignalUiSmokeEvent(UiSmokeEventEnvironmentVariable);
     }
 
-    private static void ConfigureReconnectSmokeObserver(string[] arguments, MainViewModel viewModel)
+    private static Action<UiSmokeVerifier.AgentReconnectCheckpoint>? ConfigureReconnectSmokeObserver(
+        string[] arguments,
+        MainViewModel viewModel)
     {
         if (!arguments.Contains(ReconnectSmokeArgument, StringComparer.Ordinal))
         {
-            return;
+            return null;
         }
 
+        var isPrepared = false;
         var sawUnavailable = false;
+        var checkpoint = default(UiSmokeVerifier.AgentReconnectCheckpoint);
         viewModel.AgentAvailabilityChanged += isAvailable =>
         {
+            if (!isPrepared)
+            {
+                return;
+            }
+
             if (!isAvailable)
             {
+                UiSmokeVerifier.VerifyAgentDisconnectedState(viewModel, checkpoint);
                 sawUnavailable = true;
                 SignalUiSmokeEvent(AgentDisconnectedSmokeEventEnvironmentVariable);
             }
             else if (sawUnavailable)
             {
+                UiSmokeVerifier.VerifyAgentReconnectedState(viewModel, checkpoint);
+                sawUnavailable = false;
                 SignalUiSmokeEvent(AgentReconnectedSmokeEventEnvironmentVariable);
             }
+        };
+
+        return value =>
+        {
+            checkpoint = value;
+            isPrepared = true;
         };
     }
 

@@ -103,9 +103,15 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         this.agentLauncher = agentLauncher;
         this.layoutRepository = layoutRepository;
 
-        EnableCommand = new AsyncRelayCommand(_ => SetModeAsync(GlobalOperatingModeDto.Enabled));
-        PauseCommand = new AsyncRelayCommand(_ => SetModeAsync(GlobalOperatingModeDto.Paused));
-        DisableCommand = new AsyncRelayCommand(_ => SetModeAsync(GlobalOperatingModeDto.Disabled));
+        EnableCommand = new AsyncRelayCommand(
+            _ => SetModeAsync(GlobalOperatingModeDto.Enabled),
+            _ => IsAgentAvailable);
+        PauseCommand = new AsyncRelayCommand(
+            _ => SetModeAsync(GlobalOperatingModeDto.Paused),
+            _ => IsAgentAvailable);
+        DisableCommand = new AsyncRelayCommand(
+            _ => SetModeAsync(GlobalOperatingModeDto.Disabled),
+            _ => IsAgentAvailable);
         RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
         startCaptureCommand = new AsyncRelayCommand(
             _ => SendCommandAsync(AgentRequestKind.BeginCapture),
@@ -113,11 +119,15 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         StartCaptureCommand = startCaptureCommand;
         cancelCaptureCommand = new AsyncRelayCommand(
             _ => SendCommandAsync(AgentRequestKind.CancelCapture),
-            _ => snapshot?.IsCaptureActive == true);
+            _ => IsAgentAvailable && snapshot?.IsCaptureActive == true);
         CancelCaptureCommand = cancelCaptureCommand;
-        saveBindingCommand = new AsyncRelayCommand(_ => SaveBindingAsync(), _ => snapshot?.CapturedKey is not null);
+        saveBindingCommand = new AsyncRelayCommand(
+            _ => SaveBindingAsync(),
+            _ => IsAgentAvailable && snapshot?.CapturedKey is not null);
         SaveBindingCommand = saveBindingCommand;
-        DeleteBindingCommand = new AsyncRelayCommand(DeleteBindingAsync, parameter => parameter is BindingViewModel);
+        DeleteBindingCommand = new AsyncRelayCommand(
+            DeleteBindingAsync,
+            parameter => IsAgentAvailable && parameter is BindingViewModel);
         ToggleLanguageCommand = new AsyncRelayCommand(_ => ToggleLanguageAsync());
         selectKeyboardKeyCommand = new RelayCommand(
             SelectKeyboardKey,
@@ -143,7 +153,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         SaveTextBindingCommand = saveTextBindingCommand;
         deleteVisualBindingCommand = new AsyncRelayCommand(
             _ => DeleteVisualBindingAsync(),
-            _ => FindSelectedBinding() is not null);
+            _ => IsAgentAvailable && FindSelectedBinding() is not null);
         DeleteVisualBindingCommand = deleteVisualBindingCommand;
         renameDeviceCommand = new AsyncRelayCommand(
             _ => RenameDeviceAsync(),
@@ -153,15 +163,17 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             _ => AssignLayoutAsync(),
             _ => HasConfirmedSelectedDevice && selectedLayout is not null);
         AssignLayoutCommand = assignLayoutCommand;
-        identifyDeviceCommand = new RelayCommand(_ => BeginDeviceIdentification(), _ => snapshot is not null);
+        identifyDeviceCommand = new RelayCommand(
+            _ => BeginDeviceIdentification(),
+            _ => IsAgentAvailable && snapshot is not null);
         IdentifyDeviceCommand = identifyDeviceCommand;
         selectDeviceCardCommand = new RelayCommand(
             parameter => SelectedDevice = (DeviceViewModel)parameter!,
-            parameter => parameter is DeviceViewModel);
+            parameter => IsAgentAvailable && parameter is DeviceViewModel);
         SelectDeviceCardCommand = selectDeviceCardCommand;
         identifyDeviceCardCommand = new RelayCommand(
             IdentifyDeviceCard,
-            parameter => parameter is DeviceViewModel && snapshot is not null);
+            parameter => IsAgentAvailable && parameter is DeviceViewModel && snapshot is not null);
         IdentifyDeviceCardCommand = identifyDeviceCardCommand;
         generateSmartActionCommand = new RelayCommand(
             _ => GenerateSmartActionProposal(),
@@ -219,11 +231,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<SequenceStepViewModel> SequenceSteps { get; } = [];
 
-    internal bool HasConfirmedSelectedDevice => !selectionFailureNeedsRefresh && selectedDevice is not null &&
+    internal bool HasConfirmedSelectedDevice => IsAgentAvailable && !selectionFailureNeedsRefresh && selectedDevice is not null &&
         string.Equals(snapshot?.SelectedDeviceId, selectedDevice.Id, StringComparison.Ordinal);
 
     internal bool IsDeviceSelectionPending =>
         deviceSelectionFeedbackState == DeviceSelectionFeedbackState.Pending;
+
+    internal long DeviceSelectionAttemptCount => Volatile.Read(ref deviceSelectionAttempt);
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -293,6 +307,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         get => selectedDevice;
         set
         {
+            if (!IsAgentAvailable)
+            {
+                OnPropertyChanged(nameof(SelectedDevice));
+                return;
+            }
+
             if (SetProperty(ref selectedDevice, value))
             {
                 lastLayoutDeviceId = null;
@@ -325,6 +345,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         DeviceSelectionFeedbackState.Failed => L(
             "Device selection failed. The last confirmed selection remains active.",
             "انتخاب دستگاه ناموفق بود؛ آخرین انتخاب تأییدشده فعال می‌ماند."),
+        DeviceSelectionFeedbackState.Unavailable => L(
+            "Agent unavailable. Selection will be restored after reconnect.",
+            "Agent در دسترس نیست؛ انتخاب دستگاه پس از اتصال دوباره بازیابی می‌شود."),
         _ => L(
             "Select a physical keyboard to continue.",
             "برای ادامه یک کیبورد فیزیکی انتخاب کنید."),
@@ -739,11 +762,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!lifetimeCancellation.IsCancellationRequested)
             {
-                CompleteDeviceSelectionFailure(
-                    attempt,
-                    L(
-                        "The keyboard selection could not be sent to the Agent.",
-                        "انتخاب کیبورد برای Agent ارسال نشد."));
+                SetAgentAvailability(isAvailable: false);
+                RecentErrorText = L(
+                    "The keyboard selection could not be sent to the Agent.",
+                    "انتخاب کیبورد برای Agent ارسال نشد.");
             }
         }
     }
@@ -858,7 +880,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             : "Per-device non-exclusive input · no driver · no administrator access";
         if (snapshot is not null)
         {
-            ApplySnapshot(snapshot);
+            ApplySnapshot(snapshot, confirmsAgentAvailability: false);
         }
         else
         {
@@ -912,10 +934,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         ApplySnapshot(response.Snapshot);
     }
 
-    private void ApplySnapshot(AgentSnapshotDto next)
+    private void ApplySnapshot(AgentSnapshotDto next, bool confirmsAgentAvailability = true)
     {
         snapshot = next;
-        SetAgentAvailability(isAvailable: true);
         InputStatusText = next.Diagnostics.InputRegistered
             ? L("Registered", "ثبت‌شده")
             : L("Not registered", "ثبت‌نشده");
@@ -928,7 +949,14 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         };
 
         RefreshVisibleDevices(next);
-        UpdateDeviceSelectionFeedback(next);
+        if (confirmsAgentAvailability)
+        {
+            UpdateDeviceSelectionFeedback(next);
+        }
+        else
+        {
+            OnPropertyChanged(nameof(DeviceSelectionStatusText));
+        }
         OnPropertyChanged(nameof(SelectedDevice));
         OnPropertyChanged(nameof(SelectedDeviceDetail));
         if (selectedDevice is not null &&
@@ -975,6 +1003,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         saveBindingCommand.RaiseCanExecuteChanged();
         ApplyKeyboardSnapshot(next);
         OnPropertyChanged(nameof(CaptureCountdownText));
+        if (confirmsAgentAvailability)
+        {
+            SetAgentAvailability(isAvailable: true);
+        }
     }
 
     private void UpdateDeviceSelectionFeedback(AgentSnapshotDto next)
@@ -998,7 +1030,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             deviceSelectionFeedbackState = DeviceSelectionFeedbackState.Confirmed;
         }
         else if (deviceSelectionFeedbackState is DeviceSelectionFeedbackState.Idle or
-                 DeviceSelectionFeedbackState.Confirmed)
+                 DeviceSelectionFeedbackState.Confirmed or DeviceSelectionFeedbackState.Unavailable)
         {
             deviceSelectionFeedbackState = selectedDevice is null
                 ? DeviceSelectionFeedbackState.Idle
@@ -1010,18 +1042,28 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     private void RaiseDeviceDependentCommandStates()
     {
+        ((AsyncRelayCommand)EnableCommand).RaiseCanExecuteChanged();
+        ((AsyncRelayCommand)PauseCommand).RaiseCanExecuteChanged();
+        ((AsyncRelayCommand)DisableCommand).RaiseCanExecuteChanged();
         startCaptureCommand.RaiseCanExecuteChanged();
+        cancelCaptureCommand.RaiseCanExecuteChanged();
+        saveBindingCommand.RaiseCanExecuteChanged();
+        ((AsyncRelayCommand)DeleteBindingCommand).RaiseCanExecuteChanged();
         saveVisualBindingCommand.RaiseCanExecuteChanged();
         saveApplicationBindingCommand.RaiseCanExecuteChanged();
         saveAudioBindingCommand.RaiseCanExecuteChanged();
         saveTextBindingCommand.RaiseCanExecuteChanged();
+        deleteVisualBindingCommand.RaiseCanExecuteChanged();
         renameDeviceCommand.RaiseCanExecuteChanged();
         assignLayoutCommand.RaiseCanExecuteChanged();
+        identifyDeviceCommand.RaiseCanExecuteChanged();
+        selectDeviceCardCommand.RaiseCanExecuteChanged();
+        identifyDeviceCardCommand.RaiseCanExecuteChanged();
         applySmartProposalCommand.RaiseCanExecuteChanged();
         saveSequenceCommand.RaiseCanExecuteChanged();
     }
 
-    private void SetAgentAvailability(bool isAvailable)
+    internal void SetAgentAvailability(bool isAvailable)
     {
         IsAgentAvailable = isAvailable;
         AgentConnectionText = isAvailable
@@ -1033,6 +1075,35 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         lastAgentAvailability = isAvailable;
+        if (!isAvailable)
+        {
+            if (deviceSelectionFeedbackState == DeviceSelectionFeedbackState.Pending)
+            {
+                Interlocked.Increment(ref deviceSelectionAttempt);
+            }
+
+            pendingSelectedDeviceId = null;
+            pendingSelectedDeviceName = null;
+            selectionFailureNeedsRefresh = false;
+            deviceSelectionFeedbackState = DeviceSelectionFeedbackState.Unavailable;
+            selectedDevice = Devices.FirstOrDefault(device =>
+                string.Equals(device.Id, snapshot?.SelectedDeviceId, StringComparison.Ordinal));
+            isIdentifyingDevice = false;
+            foreach (var key in KeyboardKeys)
+            {
+                key.IsPressed = false;
+            }
+
+            DeviceIdentificationText = L(
+                "Press identify, then press one key on the keyboard you want to use.",
+                "شناسایی را بزنید، سپس روی کیبورد موردنظر یک کلید فشار دهید.");
+            OnPropertyChanged(nameof(SelectedDevice));
+            OnPropertyChanged(nameof(SelectedDeviceDetail));
+            OnPropertyChanged(nameof(DeviceSelectionStatusText));
+            OnPropertyChanged(nameof(CaptureCountdownText));
+        }
+
+        RaiseDeviceDependentCommandStates();
         AgentAvailabilityChanged?.Invoke(isAvailable);
     }
 
@@ -1794,6 +1865,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         Pending,
         Confirmed,
         Failed,
+        Unavailable,
     }
 
     private static AgentRequest CreateRequest(AgentRequestKind kind) => new(

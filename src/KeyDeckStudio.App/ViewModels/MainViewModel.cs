@@ -777,6 +777,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             : L(
                 "Press identify, then press one key on the keyboard you want to use.",
                 "شناسایی را بزنید، سپس روی کیبورد موردنظر یک کلید فشار دهید.");
+        ReplaceSequenceSteps(SequenceSteps.Select(step => step.Action).ToArray());
         if (string.IsNullOrWhiteSpace(SmartActionPrompt))
         {
             SmartProposalTitle = L("No action designed yet", "هنوز عملیاتی طراحی نشده است");
@@ -1162,7 +1163,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         SequenceSteps.Clear();
         for (var index = 0; index < actionArray.Length; index++)
         {
-            SequenceSteps.Add(new SequenceStepViewModel(index + 1, actionArray[index]));
+            SequenceSteps.Add(new SequenceStepViewModel(
+                index + 1,
+                actionArray[index],
+                FormatSequenceAction(actionArray[index])));
         }
 
         OnPropertyChanged(nameof(SequenceStatusText));
@@ -1173,6 +1177,35 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         addSequenceDelayCommand.RaiseCanExecuteChanged();
         clearSequenceCommand.RaiseCanExecuteChanged();
         saveSequenceCommand.RaiseCanExecuteChanged();
+    }
+
+    private string FormatSequenceAction(SequenceActionDto action) => action.ActionKind switch
+    {
+        BindingActionKindDto.Notepad => L("Open Notepad", "باز کردن Notepad"),
+        BindingActionKindDto.Application => L(
+            $"Open {Path.GetFileNameWithoutExtension(action.ExecutablePath)}",
+            $"باز کردن {Technical(Path.GetFileNameWithoutExtension(action.ExecutablePath) ?? string.Empty)}"),
+        BindingActionKindDto.Audio => L(
+            $"Play {Path.GetFileName(action.AudioFilePath)}",
+            $"پخش {Technical(Path.GetFileName(action.AudioFilePath) ?? string.Empty)}"),
+        BindingActionKindDto.Text => L(
+            $"Type: {CreateSequenceTextPreview(action.TextValue)}",
+            $"نوشتن: {CreateSequenceTextPreview(action.TextValue)}"),
+        BindingActionKindDto.Delay => L(
+            $"Wait {action.DelayMilliseconds} ms",
+            $"انتظار {Technical($"{action.DelayMilliseconds} ms")}"),
+        _ => L("Unsupported action", "عملیات پشتیبانی‌نشده"),
+    };
+
+    private static string CreateSequenceTextPreview(string? value)
+    {
+        const int maximumPreviewLength = 42;
+        if (string.IsNullOrEmpty(value) || value.Length <= maximumPreviewLength)
+        {
+            return value ?? string.Empty;
+        }
+
+        return value[..maximumPreviewLength] + "…";
     }
 
     private async Task<bool> SaveSequenceBindingAsync()

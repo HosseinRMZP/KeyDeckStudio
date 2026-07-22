@@ -107,7 +107,7 @@ public sealed class AgentHandshakeTests
     }
 
     [Fact(Timeout = 45_000)]
-    public async Task AppAccessibilityResponsiveLayoutKeyboardAndScreenReaderSmokeCheckPasses()
+    public async Task AppAccessibilityLayoutKeyboardScreenReaderAndLocalizationSmokeCheckPasses()
     {
         var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
         Assert.True(File.Exists(appExecutable), $"App executable not found at {appExecutable}");

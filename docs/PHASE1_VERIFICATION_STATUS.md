@@ -35,6 +35,10 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
   sequence, selected binding, and Designer summary statuses are polite live regions. Physical
   keycaps expose only their key label as their automation name; action text and device paths are
   not copied into that name.
+- English and Persian resource dictionaries are verified to contain identical key sets. The live
+  language smoke switches the real App in both directions, verifies localized automation names,
+  keeps the physical key canvas left-to-right, and proves existing sequence-step descriptions are
+  immediately rebuilt in the active language instead of retaining stale English text.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

@@ -279,6 +279,73 @@ internal static class UiSmokeVerifier
         }
     }
 
+    internal static async Task VerifyLocalizationParityAsync(
+        MainWindow window,
+        FrameworkElement designerView)
+    {
+        var english = LoadLanguageDictionary("Resources/Strings.en-US.xaml");
+        var persian = LoadLanguageDictionary("Resources/Strings.fa-IR.xaml");
+        var englishKeys = english.Keys.Cast<object>().Select(key => key.ToString()).ToHashSet(StringComparer.Ordinal);
+        var persianKeys = persian.Keys.Cast<object>().Select(key => key.ToString()).ToHashSet(StringComparer.Ordinal);
+        if (!englishKeys.SetEquals(persianKeys))
+        {
+            var missingFromPersian = englishKeys.Except(persianKeys).Order(StringComparer.Ordinal);
+            var missingFromEnglish = persianKeys.Except(englishKeys).Order(StringComparer.Ordinal);
+            throw new InvalidOperationException(
+                $"Localization resource keys differ. Missing from Persian: {string.Join(", ", missingFromPersian)}; " +
+                $"missing from English: {string.Join(", ", missingFromEnglish)}.");
+        }
+
+        if (designerView.DataContext is not MainViewModel viewModel)
+        {
+            throw new InvalidOperationException("Keyboard Designer has no initialized view model.");
+        }
+
+        var layoutPicker = RequireNamedElement<ComboBox>(designerView, "LayoutPicker");
+        var triggerPicker = RequireNamedElement<ComboBox>(designerView, "TriggerPicker");
+        viewModel.AddSequenceNotepadCommand.Execute(null);
+        var englishStep = viewModel.SequenceSteps.Single().DisplayText;
+        try
+        {
+            viewModel.ToggleLanguageCommand.Execute(null);
+            await RefreshLayoutAsync(designerView);
+            if (window.FlowDirection != FlowDirection.RightToLeft ||
+                designerView.FlowDirection != FlowDirection.LeftToRight)
+            {
+                throw new InvalidOperationException(
+                    "Persian language switching did not preserve the physical canvas direction.");
+            }
+
+            VerifyAutomationName(layoutPicker, RequireDictionaryText(persian, "LayoutLabel"));
+            VerifyAutomationName(triggerPicker, RequireDictionaryText(persian, "TriggerLabel"));
+            var persianStep = viewModel.SequenceSteps.Single().DisplayText;
+            if (string.Equals(englishStep, persianStep, StringComparison.Ordinal) ||
+                !persianStep.Contains("باز کردن", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Existing sequence steps were not refreshed for the Persian interface.");
+            }
+        }
+        finally
+        {
+            if (window.FlowDirection == FlowDirection.RightToLeft)
+            {
+                viewModel.ToggleLanguageCommand.Execute(null);
+                await RefreshLayoutAsync(designerView);
+            }
+
+            viewModel.ClearSequenceCommand.Execute(null);
+        }
+
+        if (window.FlowDirection != FlowDirection.LeftToRight)
+        {
+            throw new InvalidOperationException("Localization smoke did not restore the English interface.");
+        }
+
+        VerifyAutomationName(layoutPicker, RequireDictionaryText(english, "LayoutLabel"));
+        VerifyAutomationName(triggerPicker, RequireDictionaryText(english, "TriggerLabel"));
+    }
+
     private static void VerifyButtonFocusTemplate(FrameworkElement element)
     {
         var style = (Style)element.FindResource(typeof(Button));
@@ -329,6 +396,15 @@ internal static class UiSmokeVerifier
         }
     }
 
+    private static void VerifyAutomationName(FrameworkElement element, string expected)
+    {
+        if (!string.Equals(AutomationProperties.GetName(element), expected, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Keyboard Designer element '{element.Name}' did not update its localized accessible name.");
+        }
+    }
+
     private static void VerifyLiveRegion(
         FrameworkElement element,
         FrameworkElement resourceOwner,
@@ -347,6 +423,21 @@ internal static class UiSmokeVerifier
         if (owner.FindResource(resourceKey) is not string value || string.IsNullOrWhiteSpace(value))
         {
             throw new InvalidOperationException($"UI resource '{resourceKey}' is missing or empty.");
+        }
+
+        return value;
+    }
+
+    private static ResourceDictionary LoadLanguageDictionary(string source) => new()
+    {
+        Source = new Uri(source, UriKind.Relative),
+    };
+
+    private static string RequireDictionaryText(ResourceDictionary dictionary, string resourceKey)
+    {
+        if (dictionary[resourceKey] is not string value || string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException($"Localization resource '{resourceKey}' is missing or empty.");
         }
 
         return value;

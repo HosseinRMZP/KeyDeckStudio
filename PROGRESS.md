@@ -87,6 +87,11 @@ Driver is present, and the App and Agent do not require elevation.
   changes only from the Agent snapshot, and all conflicting editor controls fail
   closed while pending or disconnected. Real-process smoke coverage also proves
   a saved binding survives Agent restart without replay or duplication.
+- Device nickname and layout mutations now share one pending handshake. Rapid
+  repeated or contradictory clicks send one request, both controls fail closed
+  until the Agent snapshot confirms the result, and real-process restart
+  coverage restores the persisted nickname/layout without replay or duplication.
+  Nicknames are also bounded to the existing 64-character contract before IPC.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -370,8 +375,8 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; ten `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; ten `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 679 total, 679 passed, 0 failed, 0 skipped; duration
-  1 minute 15.968 seconds.
+- Test: exit code 0; 680 total, 680 passed, 0 failed, 0 skipped; duration
+  1 minute 20.478 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
@@ -381,10 +386,10 @@ Phase 1 remains accepted and the disabled Phase C Soundboard contract slice is
 closed without a runtime path. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
-single-instance contention, cold-start recovery, global-mode, capture, and
-binding-mutation handshake audits are complete. Continue with the focused
-device rename/layout handshake audit in `NEXT_TASK.md`; all future feature
-flags must remain disabled until their gates pass.
+single-instance contention, cold-start recovery, global-mode, capture, binding,
+and device-settings mutation handshake audits are complete. Continue with the
+focused device scan/identify lifecycle audit in `NEXT_TASK.md`; all future
+feature flags must remain disabled until their gates pass.
 
 ## Important project files
 

@@ -186,7 +186,8 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <StackPanel Grid.Row="3">
-            <TextBox Margin="0,0,0,8" Padding="8" Text="{Binding SelectedDevice.Nickname, UpdateSourceTrigger=PropertyChanged}"
+            <TextBox Margin="0,0,0,8" Padding="8" MaxLength="64"
+                     Text="{Binding SelectedDevice.Nickname, UpdateSourceTrigger=PropertyChanged}"
                      ToolTip="{DynamicResource OptionalNicknameTooltip}"
                      AutomationProperties.Name="{DynamicResource NicknameLabel}" />
             <Button Content="{DynamicResource SaveNickname}" Command="{Binding RenameDeviceCommand}" Margin="0,0,0,8" />

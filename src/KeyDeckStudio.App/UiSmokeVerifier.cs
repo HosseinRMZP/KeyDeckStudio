@@ -17,7 +17,10 @@ internal static class UiSmokeVerifier
         long ModeRequestCount,
         long CaptureRequestCount,
         Guid? BindingId,
-        long BindingMutationRequestCount);
+        long BindingMutationRequestCount,
+        string? DeviceNickname,
+        string DeviceLayoutId,
+        long DeviceSettingsMutationRequestCount);
 
     internal static void VerifyMinimumLayoutAndFocus(MainWindow window, FrameworkElement designerView)
     {
@@ -458,7 +461,10 @@ internal static class UiSmokeVerifier
             viewModel.ModeChangeRequestCount,
             viewModel.CaptureCommandRequestCount,
             BindingId: null,
-            BindingMutationRequestCount: viewModel.BindingMutationRequestCount);
+            BindingMutationRequestCount: viewModel.BindingMutationRequestCount,
+            DeviceNickname: candidate.Nickname,
+            DeviceLayoutId: candidate.LayoutId,
+            DeviceSettingsMutationRequestCount: viewModel.DeviceSettingsMutationRequestCount);
     }
 
     internal static async Task PrepareAppCloseLifecycleAsync(FrameworkElement designerView)
@@ -483,8 +489,11 @@ internal static class UiSmokeVerifier
             viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
             viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
             viewModel.BindingMutationRequestCount != checkpoint.BindingMutationRequestCount ||
+            viewModel.DeviceSettingsMutationRequestCount != checkpoint.DeviceSettingsMutationRequestCount ||
             checkpoint.BindingId is not { } bindingId ||
             viewModel.Bindings.All(binding => binding.Id != bindingId) ||
+            !string.Equals(viewModel.SelectedDevice?.Nickname, checkpoint.DeviceNickname, StringComparison.Ordinal) ||
+            !string.Equals(viewModel.SelectedDevice?.LayoutId, checkpoint.DeviceLayoutId, StringComparison.Ordinal) ||
             !string.Equals(viewModel.CurrentModeText, checkpoint.ModeText, StringComparison.Ordinal) ||
             !viewModel.CaptureCountdownText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
             !viewModel.DeviceSelectionStatusText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
@@ -517,8 +526,11 @@ internal static class UiSmokeVerifier
             viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
             viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
             viewModel.BindingMutationRequestCount != checkpoint.BindingMutationRequestCount ||
+            viewModel.DeviceSettingsMutationRequestCount != checkpoint.DeviceSettingsMutationRequestCount ||
             checkpoint.BindingId is not { } bindingId ||
             viewModel.Bindings.Count(binding => binding.Id == bindingId) != 1 ||
+            !string.Equals(viewModel.SelectedDevice?.Nickname, checkpoint.DeviceNickname, StringComparison.Ordinal) ||
+            !string.Equals(viewModel.SelectedDevice?.LayoutId, checkpoint.DeviceLayoutId, StringComparison.Ordinal) ||
             !viewModel.DeviceSelectionStatusText.Contains("confirmed", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(viewModel.RecentErrorText, "None", StringComparison.Ordinal) ||
             viewModel.IsCaptureActive ||
@@ -533,6 +545,124 @@ internal static class UiSmokeVerifier
             throw new InvalidOperationException(
                 "Keyboard Designer did not restore its confirmed state after Agent reconnect.");
         }
+    }
+
+    internal static async Task<AgentReconnectCheckpoint> PrepareDeviceSettingsForReconnectAsync(
+        FrameworkElement root,
+        AgentReconnectCheckpoint checkpoint)
+    {
+        var viewModel = (MainViewModel)root.DataContext;
+        var settings = await MutateDeviceSettingsAndVerifyAsync(viewModel, root);
+        return checkpoint with
+        {
+            DeviceNickname = settings.Nickname,
+            DeviceLayoutId = settings.LayoutId,
+            DeviceSettingsMutationRequestCount = viewModel.DeviceSettingsMutationRequestCount,
+        };
+    }
+
+    internal static async Task VerifyDeviceSettingsMutationHandshakeAsync(FrameworkElement root)
+    {
+        _ = await PrepareAgentReconnectStateAsync(root);
+        var viewModel = (MainViewModel)root.DataContext;
+        _ = await MutateDeviceSettingsAndVerifyAsync(viewModel, root);
+    }
+
+    private static async Task<(string Nickname, string LayoutId)> MutateDeviceSettingsAndVerifyAsync(
+        MainViewModel viewModel,
+        FrameworkElement root)
+    {
+        var device = viewModel.SelectedDevice ??
+            throw new InvalidOperationException("Device-settings smoke requires a selected device.");
+        const string nickname = "Handshake smoke keyboard";
+        var requestCount = viewModel.DeviceSettingsMutationRequestCount;
+        device.Nickname = new string('x', 65);
+        if (viewModel.RenameDeviceCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("An invalid nickname remained actionable.");
+        }
+
+        viewModel.RenameDeviceCommand.Execute(null);
+        if (viewModel.DeviceSettingsMutationRequestCount != requestCount)
+        {
+            throw new InvalidOperationException("An invalid nickname reached the Agent.");
+        }
+
+        device.Nickname = nickname;
+        if (!viewModel.RenameDeviceCommand.CanExecute(null) ||
+            !viewModel.AssignLayoutCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Device-settings commands were unavailable after confirmed selection.");
+        }
+
+        viewModel.RenameDeviceCommand.Execute(null);
+        if (!viewModel.IsDeviceSettingsMutationPending ||
+            viewModel.RenameDeviceCommand.CanExecute(null) ||
+            viewModel.AssignLayoutCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Device-settings commands did not lock together while rename was pending.");
+        }
+
+        viewModel.RenameDeviceCommand.Execute(null);
+        viewModel.AssignLayoutCommand.Execute(null);
+        if (viewModel.DeviceSettingsMutationRequestCount != requestCount + 1)
+        {
+            throw new InvalidOperationException("Rapid rename/layout clicks queued more than one mutation.");
+        }
+
+        for (var attempt = 0; attempt < 60 && viewModel.IsDeviceSettingsMutationPending; attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsDeviceSettingsMutationPending ||
+            viewModel.DeviceSettingsMutationRequestCount != requestCount + 1 ||
+            !string.Equals(viewModel.SelectedDevice?.Nickname, nickname, StringComparison.Ordinal) ||
+            !viewModel.RenameDeviceCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Agent-confirmed rename did not restore authoritative command state.");
+        }
+
+        var layout = viewModel.KeyboardLayouts.FirstOrDefault(candidate =>
+            !string.Equals(candidate.Id, device.LayoutId, StringComparison.Ordinal)) ??
+            throw new InvalidOperationException("Device-settings smoke requires an alternate layout.");
+        viewModel.SelectedLayout = layout;
+        requestCount = viewModel.DeviceSettingsMutationRequestCount;
+        viewModel.AssignLayoutCommand.Execute(null);
+        if (!viewModel.IsDeviceSettingsMutationPending ||
+            viewModel.RenameDeviceCommand.CanExecute(null) ||
+            viewModel.AssignLayoutCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Device-settings commands did not lock together while layout was pending.");
+        }
+
+        viewModel.AssignLayoutCommand.Execute(null);
+        viewModel.RenameDeviceCommand.Execute(null);
+        if (viewModel.DeviceSettingsMutationRequestCount != requestCount + 1)
+        {
+            throw new InvalidOperationException("Rapid layout/rename clicks queued more than one mutation.");
+        }
+
+        for (var attempt = 0;
+             attempt < 60 && (viewModel.IsDeviceSettingsMutationPending ||
+                              !string.Equals(viewModel.SelectedDevice?.LayoutId, layout.Id, StringComparison.Ordinal));
+             attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsDeviceSettingsMutationPending ||
+            viewModel.DeviceSettingsMutationRequestCount != requestCount + 1 ||
+            !string.Equals(viewModel.SelectedDevice?.LayoutId, layout.Id, StringComparison.Ordinal) ||
+            !viewModel.RenameDeviceCommand.CanExecute(null) ||
+            !viewModel.AssignLayoutCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Agent-confirmed layout did not restore authoritative command state.");
+        }
+
+        return (nickname, layout.Id);
     }
 
     internal static async Task<AgentReconnectCheckpoint> PrepareBindingForReconnectAsync(

@@ -98,6 +98,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private long captureCommandRequestCount;
     private bool isBindingMutationPending;
     private long bindingMutationRequestCount;
+    private bool isDeviceSettingsMutationPending;
+    private long deviceSettingsMutationRequestCount;
     private int isDisposed;
 
     internal event Action<bool>? AgentAvailabilityChanged;
@@ -166,11 +168,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         DeleteVisualBindingCommand = deleteVisualBindingCommand;
         renameDeviceCommand = new AsyncRelayCommand(
             _ => RenameDeviceAsync(),
-            _ => HasConfirmedSelectedDevice);
+            _ => !isDeviceSettingsMutationPending && CanRenameSelectedDevice());
         RenameDeviceCommand = renameDeviceCommand;
         assignLayoutCommand = new AsyncRelayCommand(
             _ => AssignLayoutAsync(),
-            _ => HasConfirmedSelectedDevice && selectedLayout is not null);
+            _ => !isDeviceSettingsMutationPending && HasConfirmedSelectedDevice && selectedLayout is not null);
         AssignLayoutCommand = assignLayoutCommand;
         identifyDeviceCommand = new RelayCommand(
             _ => BeginDeviceIdentification(),
@@ -262,6 +264,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     internal bool IsBindingMutationPending => isBindingMutationPending;
 
     internal long BindingMutationRequestCount => Volatile.Read(ref bindingMutationRequestCount);
+
+    internal bool IsDeviceSettingsMutationPending => isDeviceSettingsMutationPending;
+
+    internal long DeviceSettingsMutationRequestCount => Volatile.Read(ref deviceSettingsMutationRequestCount);
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -1130,8 +1136,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         startCaptureCommand.RaiseCanExecuteChanged();
         cancelCaptureCommand.RaiseCanExecuteChanged();
         RaiseBindingMutationCommandStates();
-        renameDeviceCommand.RaiseCanExecuteChanged();
-        assignLayoutCommand.RaiseCanExecuteChanged();
+        RaiseDeviceSettingsMutationCommandStates();
         identifyDeviceCommand.RaiseCanExecuteChanged();
         selectDeviceCardCommand.RaiseCanExecuteChanged();
         identifyDeviceCardCommand.RaiseCanExecuteChanged();
@@ -1740,6 +1745,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         saveSequenceCommand.RaiseCanExecuteChanged();
     }
 
+    private void RaiseDeviceSettingsMutationCommandStates()
+    {
+        renameDeviceCommand.RaiseCanExecuteChanged();
+        assignLayoutCommand.RaiseCanExecuteChanged();
+    }
+
     private async Task ApplySmartProposalAsync()
     {
         if (smartProposal is not { } proposal)
@@ -1918,11 +1929,22 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        await ExecuteRequestAsync(CreateRequest(AgentRequestKind.RenameDevice) with
+        await ExecuteDeviceSettingsMutationAsync(CreateRequest(AgentRequestKind.RenameDevice) with
         {
             DeviceId = device.Id,
             Nickname = device.Nickname,
         });
+    }
+
+    private bool CanRenameSelectedDevice()
+    {
+        if (!HasConfirmedSelectedDevice || SelectedDevice is not { } device)
+        {
+            return false;
+        }
+
+        return device.Nickname is not { } nickname ||
+               nickname.Length <= 64 && !nickname.Any(char.IsControl);
     }
 
     private async Task AssignLayoutAsync()
@@ -1932,11 +1954,32 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        await ExecuteRequestAsync(CreateRequest(AgentRequestKind.SetDeviceLayout) with
+        await ExecuteDeviceSettingsMutationAsync(CreateRequest(AgentRequestKind.SetDeviceLayout) with
         {
             DeviceId = device.Id,
             LayoutId = layout.Id,
         });
+    }
+
+    private async Task<bool> ExecuteDeviceSettingsMutationAsync(AgentRequest request)
+    {
+        if (isDeviceSettingsMutationPending || !HasConfirmedSelectedDevice)
+        {
+            return false;
+        }
+
+        isDeviceSettingsMutationPending = true;
+        Interlocked.Increment(ref deviceSettingsMutationRequestCount);
+        RaiseDeviceSettingsMutationCommandStates();
+        try
+        {
+            return await ExecuteRequestAsync(request);
+        }
+        finally
+        {
+            isDeviceSettingsMutationPending = false;
+            RaiseDeviceSettingsMutationCommandStates();
+        }
     }
 
     private static string FormatKey(NormalizedKeyEventDto keyEvent) => Technical(

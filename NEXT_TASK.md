@@ -2,24 +2,24 @@
 
 ## Objective
 
-Return to Phase 1 and perform a focused simultaneous-launch single-instance
-audit for App and Agent; add no new product feature.
+Return to Phase 1 and perform a focused cold-start/unavailable-Agent retry audit;
+add no new product feature.
 
 ## First scope
 
-- Verify a second App launched for the same user/session exits promptly without
-  altering or closing the visible first App.
-- Verify a second Agent launch exits promptly without replacing the original
-  input/persistence owner or changing its process identifier and snapshot.
-- Verify near-simultaneous startup remains bounded and does not leave an orphan
-  or duplicate owner after the rejected process exits.
-- Fix only confirmed single-instance lifecycle defects; do not execute bindings
-  or change physical device state during automated verification.
+- Verify the App window remains responsive while the initial Agent connection
+  is unavailable and startup retries are in progress.
+- Verify retry timing has a clear upper bound and the UI exposes unavailable and
+  recovered states without retaining a stale error.
+- Verify a delayed Agent start is discovered without restarting the App or
+  launching duplicate Agents.
+- Fix only confirmed startup/retry defects; do not execute bindings or change
+  physical device state during automated verification.
 
 ## Acceptance criteria
 
-- Duplicate App and Agent launches fail closed while the original processes stay
-  responsive and authoritative.
+- Cold start and delayed Agent availability remain responsive, bounded, and
+  recover to one authoritative Agent without stale UI state.
 - No Phase 2+, Community runtime, Driver, elevation or system change is added.
 - Release Build succeeds and all current tests pass.
 

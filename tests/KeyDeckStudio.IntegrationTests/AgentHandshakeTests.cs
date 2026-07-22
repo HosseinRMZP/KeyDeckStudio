@@ -219,6 +219,130 @@ public sealed class AgentHandshakeTests
         }
     }
 
+    [Fact(Timeout = 60_000)]
+    public async Task SimultaneousLaunchesKeepOneAppAndOneAuthoritativeAgent()
+    {
+        var appExecutable = LocateSiblingExecutable("KeyDeckStudio.App", "KeyDeckStudio.App.exe");
+        var agentExecutable = LocateSiblingExecutable("KeyDeckStudio.Agent", "KeyDeckStudio.Agent.exe");
+        var instanceId = $"single_instance_test_{Guid.NewGuid():N}";
+        var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "single-instance-test-data", Guid.NewGuid().ToString("N"));
+        var readyEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        var closeEventName = $"Local\\KeyDeckStudio.UiSmoke.{Guid.NewGuid():N}";
+        using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, readyEventName);
+        using var closeRequest = new EventWaitHandle(false, EventResetMode.AutoReset, closeEventName);
+        Directory.CreateDirectory(dataRoot);
+        Process? firstAgentCandidate = null;
+        Process? secondAgentCandidate = null;
+        Process? authoritativeAgent = null;
+        Process? primaryApp = null;
+        Process? duplicateApp = null;
+
+        Process StartAgent() => Process.Start(new ProcessStartInfo
+        {
+            FileName = agentExecutable,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(agentExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+            },
+        }) ?? throw new InvalidOperationException("The Agent process could not be started.");
+
+        Process StartApp() => Process.Start(new ProcessStartInfo
+        {
+            FileName = appExecutable,
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(appExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+                ["KEYDECKSTUDIO_UI_SMOKE_EVENT"] = readyEventName,
+                ["KEYDECKSTUDIO_APP_CLOSE_SMOKE_EVENT"] = closeEventName,
+            },
+            ArgumentList =
+            {
+                "--smoke-verify-app-close-lifecycle",
+            },
+        }) ?? throw new InvalidOperationException("The App process could not be started.");
+
+        try
+        {
+            firstAgentCandidate = StartAgent();
+            secondAgentCandidate = StartAgent();
+            var initial = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(initial.IsSuccess, initial.ErrorMessage);
+            var authoritativeProcessId = initial.Snapshot!.Diagnostics.AgentProcessId;
+            authoritativeAgent = Process.GetProcessById(authoritativeProcessId);
+            var rejectedAgent = firstAgentCandidate.Id == authoritativeProcessId
+                ? secondAgentCandidate
+                : firstAgentCandidate;
+            Assert.Contains(authoritativeProcessId, new[] { firstAgentCandidate.Id, secondAgentCandidate.Id });
+            using (var rejectedAgentTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+            {
+                await rejectedAgent.WaitForExitAsync(rejectedAgentTimeout.Token);
+            }
+
+            Assert.Equal(0, rejectedAgent.ExitCode);
+            Assert.False(authoritativeAgent.HasExited);
+
+            primaryApp = StartApp();
+            await WaitForSmokeEventAsync(ready, primaryApp, "primary App single-instance preparation");
+            primaryApp.Refresh();
+            Assert.False(primaryApp.HasExited);
+            Assert.NotEqual(nint.Zero, primaryApp.MainWindowHandle);
+
+            duplicateApp = StartApp();
+            using (var duplicateAppTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+            {
+                await duplicateApp.WaitForExitAsync(duplicateAppTimeout.Token);
+            }
+
+            Assert.Equal(0, duplicateApp.ExitCode);
+            primaryApp.Refresh();
+            Assert.False(primaryApp.HasExited);
+            Assert.NotEqual(nint.Zero, primaryApp.MainWindowHandle);
+
+            var final = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(final.IsSuccess, final.ErrorMessage);
+            Assert.Equal(authoritativeProcessId, final.Snapshot!.Diagnostics.AgentProcessId);
+            Assert.Equal(initial.Snapshot.Mode, final.Snapshot.Mode);
+            Assert.False(authoritativeAgent.HasExited);
+
+            closeRequest.Set();
+            using var primaryCloseTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await primaryApp.WaitForExitAsync(primaryCloseTimeout.Token);
+        }
+        finally
+        {
+            foreach (var appProcess in new[] { primaryApp, duplicateApp })
+            {
+                if (appProcess is null)
+                {
+                    continue;
+                }
+
+                if (!appProcess.HasExited)
+                {
+                    appProcess.Kill(entireProcessTree: true);
+                    await appProcess.WaitForExitAsync(TestContext.Current.CancellationToken);
+                }
+
+                appProcess.Dispose();
+            }
+
+            authoritativeAgent ??= await TryFindOwnedAgentAsync(pipeName);
+            await StopOwnedAgentAsync(pipeName, authoritativeAgent);
+            authoritativeAgent?.Dispose();
+            firstAgentCandidate?.Dispose();
+            secondAgentCandidate?.Dispose();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
     [Fact(Timeout = 45_000)]
     public async Task AppAccessibilityLayoutLocalizationAndDeviceSelectionSmokeCheckPasses()
     {

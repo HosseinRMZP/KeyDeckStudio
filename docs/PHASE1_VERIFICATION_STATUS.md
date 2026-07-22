@@ -6,7 +6,7 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
 ## Automated evidence
 
 - Release build succeeds with zero compiler/analyzer warnings and zero errors.
-- All 671 automated tests pass on Windows x64.
+- All 673 automated tests pass on Windows x64.
 - The process integration suite starts the real App and Agent in isolated instances, opens
   Keyboard Designer through the App smoke path, verifies same-user IPC, and cleans up its processes.
 - A process-level restart test starts the Agent twice against one repository-local SQLite store.
@@ -39,6 +39,12 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
   language smoke switches the real App in both directions, verifies localized automation names,
   keeps the physical key canvas left-to-right, and proves existing sequence-step descriptions are
   immediately rebuilt in the active language instead of retaining stale English text.
+- Binding-editor command-state tests prove capture cancellation is disabled while idle, invalid
+  text/delay values fail closed with live guidance, sequence commands respect their 2–8 action
+  bounds, and repeated async invocation is accepted only once. Capture start/cancel predicates
+  now follow the current capture snapshot. Agent-dependent actions remain disabled until device
+  selection is confirmed by the Agent rather than becoming briefly enabled during the selection
+  race.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

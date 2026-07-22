@@ -22,6 +22,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly CancellationTokenSource lifetimeCancellation = new();
     private readonly AsyncRelayCommand saveBindingCommand;
     private readonly AsyncRelayCommand startCaptureCommand;
+    private readonly AsyncRelayCommand cancelCaptureCommand;
     private readonly AsyncRelayCommand saveVisualBindingCommand;
     private readonly AsyncRelayCommand saveApplicationBindingCommand;
     private readonly AsyncRelayCommand saveAudioBindingCommand;
@@ -103,9 +104,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
         startCaptureCommand = new AsyncRelayCommand(
             _ => SendCommandAsync(AgentRequestKind.BeginCapture),
-            _ => selectedDevice is not null);
+            _ => HasConfirmedSelectedDevice && snapshot?.IsCaptureActive != true);
         StartCaptureCommand = startCaptureCommand;
-        CancelCaptureCommand = new AsyncRelayCommand(_ => SendCommandAsync(AgentRequestKind.CancelCapture));
+        cancelCaptureCommand = new AsyncRelayCommand(
+            _ => SendCommandAsync(AgentRequestKind.CancelCapture),
+            _ => snapshot?.IsCaptureActive == true);
+        CancelCaptureCommand = cancelCaptureCommand;
         saveBindingCommand = new AsyncRelayCommand(_ => SaveBindingAsync(), _ => snapshot?.CapturedKey is not null);
         SaveBindingCommand = saveBindingCommand;
         DeleteBindingCommand = new AsyncRelayCommand(DeleteBindingAsync, parameter => parameter is BindingViewModel);
@@ -116,19 +120,19 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         SelectKeyboardKeyCommand = selectKeyboardKeyCommand;
         saveVisualBindingCommand = new AsyncRelayCommand(
             _ => SaveVisualBindingAsync(),
-            _ => selectedDevice is not null && selectedKeyboardKey is not null);
+            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
         SaveVisualBindingCommand = saveVisualBindingCommand;
         saveApplicationBindingCommand = new AsyncRelayCommand(
             _ => ChooseAndSaveApplicationAsync(),
-            _ => selectedDevice is not null && selectedKeyboardKey is not null);
+            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
         SaveApplicationBindingCommand = saveApplicationBindingCommand;
         saveAudioBindingCommand = new AsyncRelayCommand(
             _ => ChooseAndSaveAudioAsync(),
-            _ => selectedDevice is not null && selectedKeyboardKey is not null);
+            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
         SaveAudioBindingCommand = saveAudioBindingCommand;
         saveTextBindingCommand = new AsyncRelayCommand(
             _ => SaveTextBindingAsync(),
-            _ => selectedDevice is not null && selectedKeyboardKey is not null &&
+            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
                  !string.IsNullOrWhiteSpace(TextToInsert) && TextToInsert.Length <= InsertTextAction.MaximumTextLength &&
                  !TextToInsert.Any(char.IsControl));
         SaveTextBindingCommand = saveTextBindingCommand;
@@ -138,11 +142,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         DeleteVisualBindingCommand = deleteVisualBindingCommand;
         renameDeviceCommand = new AsyncRelayCommand(
             _ => RenameDeviceAsync(),
-            _ => selectedDevice is not null);
+            _ => HasConfirmedSelectedDevice);
         RenameDeviceCommand = renameDeviceCommand;
         assignLayoutCommand = new AsyncRelayCommand(
             _ => AssignLayoutAsync(),
-            _ => selectedDevice is not null && selectedLayout is not null);
+            _ => HasConfirmedSelectedDevice && selectedLayout is not null);
         AssignLayoutCommand = assignLayoutCommand;
         identifyDeviceCommand = new RelayCommand(_ => BeginDeviceIdentification(), _ => snapshot is not null);
         IdentifyDeviceCommand = identifyDeviceCommand;
@@ -160,7 +164,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         GenerateSmartActionCommand = generateSmartActionCommand;
         applySmartProposalCommand = new AsyncRelayCommand(
             _ => ApplySmartProposalAsync(),
-            _ => smartProposal is not null && selectedDevice is not null && selectedKeyboardKey is not null);
+            _ => smartProposal is not null && HasConfirmedSelectedDevice && selectedKeyboardKey is not null);
         ApplySmartProposalCommand = applySmartProposalCommand;
         addSequenceNotepadCommand = new RelayCommand(
             _ => AddSequenceStep(new SequenceActionDto(BindingActionKindDto.Notepad)),
@@ -193,7 +197,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         ClearSequenceCommand = clearSequenceCommand;
         saveSequenceCommand = new AsyncRelayCommand(
             _ => SaveSequenceBindingAsync(),
-            _ => selectedDevice is not null && selectedKeyboardKey is not null &&
+            _ => HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
                  SequenceSteps.Count is >= SequenceAction.MinimumActionCount and <= SequenceAction.MaximumActionCount);
         SaveSequenceCommand = saveSequenceCommand;
     }
@@ -209,6 +213,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<UnmappedKeyViewModel> UnmappedKeys { get; } = [];
 
     public ObservableCollection<SequenceStepViewModel> SequenceSteps { get; } = [];
+
+    private bool HasConfirmedSelectedDevice => selectedDevice is not null &&
+        string.Equals(snapshot?.SelectedDeviceId, selectedDevice.Id, StringComparison.Ordinal);
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -441,6 +448,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             {
                 saveTextBindingCommand.RaiseCanExecuteChanged();
                 addSequenceTextCommand.RaiseCanExecuteChanged();
+                OnPropertyChanged(nameof(SequenceStatusText));
             }
         }
     }
@@ -453,22 +461,43 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             if (SetProperty(ref sequenceDelayText, value))
             {
                 addSequenceDelayCommand.RaiseCanExecuteChanged();
+                OnPropertyChanged(nameof(SequenceStatusText));
             }
         }
     }
 
-    public string SequenceStatusText => SequenceSteps.Count switch
+    public string SequenceStatusText
     {
-        0 => isPersian
-            ? "بین ۲ تا ۸ عملیات اضافه کنید؛ به‌ترتیب اجرا می‌شوند."
-            : "Add 2–8 actions. They run from top to bottom.",
-        1 => isPersian
-            ? "پیش از ذخیره، حداقل یک عملیات دیگر اضافه کنید."
-            : "Add at least one more action before saving.",
-        _ => isPersian
-            ? $"{SequenceSteps.Count} عملیات آماده است · با اولین خطا متوقف می‌شود"
-            : $"{SequenceSteps.Count} actions ready · stops on the first failure",
-    };
+        get
+        {
+            if (TextToInsert.Length > 0 && !IsTextToInsertValid())
+            {
+                return L(
+                    "Typed text must contain 1–500 visible characters and no control characters.",
+                    "متن باید بین ۱ تا ۵۰۰ نویسهٔ قابل‌نمایش و بدون نویسهٔ کنترلی باشد.");
+            }
+
+            if (!TryGetSequenceDelay(out _))
+            {
+                return L(
+                    "Delay must be a whole number from 50 to 10000 milliseconds.",
+                    "تأخیر باید عددی صحیح بین ۵۰ تا ۱۰۰۰۰ میلی‌ثانیه باشد.");
+            }
+
+            return SequenceSteps.Count switch
+            {
+                0 => L(
+                    "Add 2–8 actions. They run from top to bottom.",
+                    "بین ۲ تا ۸ عملیات اضافه کنید؛ به‌ترتیب اجرا می‌شوند."),
+                1 => L(
+                    "Add at least one more action before saving.",
+                    "پیش از ذخیره، حداقل یک عملیات دیگر اضافه کنید."),
+                _ => L(
+                    $"{SequenceSteps.Count} actions ready · stops on the first failure",
+                    $"{SequenceSteps.Count} عملیات آماده است · با اولین خطا متوقف می‌شود"),
+            };
+        }
+    }
 
     public KeyTransitionDto SelectedVisualTransition
     {
@@ -866,6 +895,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         RecentErrorText = next.Diagnostics.RecentError ?? L("None", "هیچ‌کدام");
         ApplyDeviceIdentification(next);
         startCaptureCommand.RaiseCanExecuteChanged();
+        cancelCaptureCommand.RaiseCanExecuteChanged();
         identifyDeviceCommand.RaiseCanExecuteChanged();
         saveBindingCommand.RaiseCanExecuteChanged();
         saveApplicationBindingCommand.RaiseCanExecuteChanged();

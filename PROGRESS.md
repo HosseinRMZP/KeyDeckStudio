@@ -29,6 +29,9 @@ the App and Agent do not require elevation.
 - Reviewed website bindings accept only normalized credential-free `HTTPS`
   addresses, persist them with a versioned prefix, and delegate them to the
   Windows default browser without an App/Agent HTTP client.
+- ADR 0048 and the inert Core `AutomationProfile`/`AutomationLayer` model now
+  define bounded immutable layers and revision-checked fail-closed switching.
+  No persistence, IPC, Agent or UI path is enabled for profiles/layers yet.
 - Deterministic Persian/English smart-action proposal parsing. It only proposes
   supported Phase 1 actions for review; it does not generate or execute hidden
   arbitrary code.
@@ -381,6 +384,9 @@ the App and Agent do not require elevation.
   vulnerability warning remains.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
+- Local Profile/Layer runtime support remains staged: the domain model is
+  complete, but legacy-binding migration, SQLite ownership, Agent queue-epoch
+  invalidation, protocol messages and a working UI selector remain deferred.
 
 ## Latest Build and Test result
 
@@ -395,26 +401,27 @@ Executed from the repository root on 2026-07-23:
 - Restore: exit code 0; all 14 projects restored; online vulnerability audit
   completed with 0 warnings.
 - Build: exit code 0; 0 errors; 0 warnings.
-- Test: exit code 0; 704 total, 704 passed, 0 failed, 0 skipped; duration
-  1 minute 41.779 seconds.
+- Test: exit code 0; 717 total, 717 passed, 0 failed, 0 skipped; duration
+  1 minute 30.657 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
 
 ## Continue exactly from here
 
-Phase 1 remains accepted and the reviewed website-action slice is complete.
-Protocol v8, `HTTPS` validation, persistence, default-browser execution, UI,
-and focused tests are in place. The responsive-layout, keyboard-navigation,
+Phase 1 remains accepted, the reviewed website-action slice is complete, and
+the first inert Profile/Layer domain-model slice is complete. Protocol v8,
+`HTTPS` validation, persistence, default-browser execution, UI, and focused
+tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
 device-settings, scan/identify lifecycle, foreground-request/background-poll
 ordering, shutdown/cancellation/timeout lifecycle, packaged portable-launch,
 and final documentation/Git-cleanliness audits are complete. No Phase 1
-implementation task remains pending. Continue with the ADR/domain-model portion
-of local Profiles/Layers recorded in `NEXT_TASK.md`; do not expose a dead
-runtime button or enable unrelated future services.
+implementation task remains pending. Continue with repository-local Profile/Layer
+persistence and legacy-binding migration recorded in `NEXT_TASK.md`; do not
+expose a dead runtime button or enable unrelated future services.
 
 ## Important project files
 

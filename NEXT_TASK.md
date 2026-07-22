@@ -2,15 +2,19 @@
 
 ## Current state
 
-Phase 0 and Phase 1 remain accepted. The reviewed `HTTPS` website action is
-complete. Online NuGet audit and Release Build pass with 0 errors/0 warnings,
-and all 704 automated tests pass; see `PROGRESS.md` for exact commands.
+Phase 0 and Phase 1 remain accepted. The reviewed `HTTPS` website action and
+the inert `AutomationProfile`/`AutomationLayer` Core model are complete. Online
+NuGet audit and Release Build pass with 0 errors/0 warnings, and all 717
+automated tests pass; see `PROGRESS.md` for exact commands.
 
 ## Next user-directed task
 
-- After the website-action slice is committed, the next product slice is local
-  Profile/Layer modeling and switching. Start with an ADR and inert/domain
-  model; do not expose a dead runtime button.
+- Continue local Profile/Layer support at the persistence boundary. Add a
+  reviewed SQLite schema/migration and repository contract that places all
+  legacy bindings into one default local profile/layer without losing IDs,
+  triggers or actions.
+- Keep switching out of the UI until persistence, protocol, Agent atomic
+  selection and old-layer action-queue invalidation work end to end.
 - Before implementation, compare the requested work with `AGENTS.md`, the ADRs,
   and the existing Phase 1 non-exclusive input boundary.
 - Keep Phase 2+ or Community runtime behavior disabled until its documented

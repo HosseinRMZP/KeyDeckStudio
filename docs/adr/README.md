@@ -50,3 +50,5 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0044](0044-owner-safe-soundboard-projection.md) | exact-owner current-availability Soundboard projection | Accepted for disabled Community Phase C |
 | [0045](0045-private-soundboard-archive-lifecycle.md) | reversible exact-owner Soundboard archive lifecycle | Accepted for disabled Community Phase C |
 | [0046](0046-bounded-owner-soundboard-index.md) | bounded deterministic exact-owner Soundboard index | Accepted for disabled Community Phase C |
+| [0047](0047-reviewed-https-website-action.md) | reviewed credential-free HTTPS website action delegated to the default browser | Accepted |
+| [0048](0048-local-automation-profile-layer-model.md) | bounded local Automation Profile/Layer model with fail-closed revisioned switching | Accepted for staged local implementation |

@@ -46,6 +46,12 @@ feature defaults as disabled. The Application camera interfaces are inert
 provider seams; no provider is registered. These additive contracts do not
 change current persistence or App-Agent wire formats.
 
+Core now also contains the staged local `AutomationProfile`/`AutomationLayer`
+domain snapshot from ADR 0048. It bounds layers and bindings, preserves one
+physical-key binding per device inside each layer, and models a revision-checked
+fail-closed layer switch. It is not connected to SQLite, IPC, the Agent action
+queue or UI yet, so the accepted flat Phase 1 runtime remains unchanged.
+
 ## Input pipeline
 
 ```text

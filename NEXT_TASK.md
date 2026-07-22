@@ -1,29 +1,27 @@
 # Next task
 
-## Objective
+## Current state
 
-Perform the final Phase 1 documentation and Git-cleanliness handoff; add no new
-product feature and make no behavior change unless a release-blocking defect is
-confirmed.
+Phase 0 and Phase 1 are accepted, fully handed off, and have no pending
+implementation step. Release Build, all 689 automated tests, and the portable
+x64 App/Agent smoke pass. The working tree must remain clean.
 
-## First scope
+## Next user-directed task
 
-- Review the working tree, latest commits, ignored `.artifacts` outputs, and
-  Phase 1 verification documents for consistency with the completed audits.
-- Ensure `PROGRESS.md`, `NEXT_TASK.md`, and the Phase 1 verification status give
-  an exact final Build/Test/publish result and continuation point.
-- Confirm the portable bundle remains under `.artifacts/publish/phase1-x64`, no
-  process is left running, and no repository-external file was changed.
-- Commit documentation-only corrections and finish with a clean working tree.
+- Wait for an explicit product priority from the user; do not automatically
+  begin a new feature phase.
+- Before implementation, compare the requested work with `AGENTS.md`, the ADRs,
+  and the existing Phase 1 non-exclusive input boundary.
+- Keep Phase 2+ or Community runtime behavior disabled until its documented
+  gate is explicitly authorized and satisfied.
+- If a request requires exclusive per-device key suppression, treat it as a
+  separately reviewed Driver phase; never build or install a Driver incidentally.
 
-## Acceptance criteria
+## Stable handoff evidence
 
-- Git is clean, final evidence is internally consistent, and the latest commit
-  is reported for handoff.
-- No Phase 2+, Community runtime, Driver, elevation or system change is added.
-
-## Explicitly out of scope
-
-- New actions, UI redesign, physical hardware automation, refactoring, and
-  Phase D.
-- Driver, certificate, privileged helper or files outside the repository.
+- `PROGRESS.md` contains the final results, limitations, important files, and
+  App/Agent commands.
+- `docs/PHASE1_VERIFICATION_STATUS.md` contains automated and real-hardware
+  acceptance evidence.
+- The portable output is repository-local at
+  `.artifacts/publish/phase1-x64` and is intentionally ignored by Git.

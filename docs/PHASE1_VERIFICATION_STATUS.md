@@ -1,4 +1,4 @@
-# Phase 1 verification status — 2026-07-22
+# Phase 1 verification status — 2026-07-23
 
 This evidence ledger records full Phase 1 acceptance on the user's Windows 11 x64 hardware.
 The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` both pass.
@@ -6,7 +6,7 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
 ## Automated evidence
 
 - Release build succeeds with zero compiler/analyzer warnings and zero errors.
-- All 681 automated tests pass on Windows x64.
+- All 689 automated tests pass on Windows x64.
 - The process integration suite starts the real App and Agent in isolated instances, opens
   Keyboard Designer through the App smoke path, verifies same-user IPC, and cleans up its processes.
 - A process-level restart test starts the Agent twice against one repository-local SQLite store.
@@ -85,6 +85,15 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
 - Manual scan now admits one request, blocks selection/identification, suspends polling, and
   discards an older in-flight poll response. Identification is one bounded session that cannot be
   restarted by repeated clicks; timeout or Agent loss clears it, and reconnect does not replay it.
+- Snapshot polling is bounded to one in-flight request and an older poll cannot overwrite a newer
+  foreground mode, capture, binding, device-setting, scan, or selection result. Foreground failure
+  releases ownership and a later authoritative poll reconnects without replay.
+- Shutdown, cancellation, timeout, and late-response tests prove App disposal remains quiet,
+  transient ownership is always released, late snapshots are ignored, and `AgentClient` disposal
+  cannot race a pending request-gate release into an unobserved exception.
+- The freshly published portable x64 App starts its colocated Agent, reaches connected state, and
+  opens Dashboard, Keyboard Designer, and AI Action Lab through UI Automation without injected key
+  input. The App closes normally and the Agent accepts its validated `Shutdown` request and exits.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

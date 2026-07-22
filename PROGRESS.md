@@ -407,10 +407,11 @@ screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
 device-settings, scan/identify lifecycle, foreground-request/background-poll
-ordering, shutdown/cancellation/timeout lifecycle, and packaged portable-launch
-audits are complete. Continue with the documentation/Git cleanliness handoff in
-`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
-pass.
+ordering, shutdown/cancellation/timeout lifecycle, packaged portable-launch,
+and final documentation/Git-cleanliness audits are complete. No Phase 1
+implementation task remains pending. `NEXT_TASK.md` records the safe boundary
+for choosing future work; all future feature flags must remain disabled until
+their gates pass.
 
 ## Important project files
 

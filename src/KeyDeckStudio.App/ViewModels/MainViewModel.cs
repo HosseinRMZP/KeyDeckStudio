@@ -91,6 +91,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private bool showAuxiliaryDevices;
     private bool isLiveInputMonitoringEnabled = true;
     private bool? lastAgentAvailability;
+    private bool isModeChangePending;
+    private long modeChangeRequestCount;
     private int isDisposed;
 
     internal event Action<bool>? AgentAvailabilityChanged;
@@ -106,13 +108,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
         EnableCommand = new AsyncRelayCommand(
             _ => SetModeAsync(GlobalOperatingModeDto.Enabled),
-            _ => IsAgentAvailable);
+            _ => IsAgentAvailable && !isModeChangePending);
         PauseCommand = new AsyncRelayCommand(
             _ => SetModeAsync(GlobalOperatingModeDto.Paused),
-            _ => IsAgentAvailable);
+            _ => IsAgentAvailable && !isModeChangePending);
         DisableCommand = new AsyncRelayCommand(
             _ => SetModeAsync(GlobalOperatingModeDto.Disabled),
-            _ => IsAgentAvailable);
+            _ => IsAgentAvailable && !isModeChangePending);
         RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
         startCaptureCommand = new AsyncRelayCommand(
             _ => SendCommandAsync(AgentRequestKind.BeginCapture),
@@ -239,6 +241,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         deviceSelectionFeedbackState == DeviceSelectionFeedbackState.Pending;
 
     internal long DeviceSelectionAttemptCount => Volatile.Read(ref deviceSelectionAttempt);
+
+    internal bool IsModeChangePending => isModeChangePending;
+
+    internal long ModeChangeRequestCount => Volatile.Read(ref modeChangeRequestCount);
 
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
@@ -713,8 +719,24 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     private async Task SetModeAsync(GlobalOperatingModeDto mode)
     {
-        var request = CreateRequest(AgentRequestKind.SetMode) with { Mode = mode };
-        await ExecuteRequestAsync(request);
+        if (isModeChangePending || !IsAgentAvailable)
+        {
+            return;
+        }
+
+        isModeChangePending = true;
+        Interlocked.Increment(ref modeChangeRequestCount);
+        RaiseDeviceDependentCommandStates();
+        try
+        {
+            var request = CreateRequest(AgentRequestKind.SetMode) with { Mode = mode };
+            await ExecuteRequestAsync(request);
+        }
+        finally
+        {
+            isModeChangePending = false;
+            RaiseDeviceDependentCommandStates();
+        }
     }
 
     private async Task SelectDeviceAsync(DeviceViewModel? device, long attempt)

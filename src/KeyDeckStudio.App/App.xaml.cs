@@ -19,6 +19,7 @@ public partial class App : System.Windows.Application
     private const string ReconnectSmokeArgument = "--smoke-observe-agent-reconnect";
     private const string AppCloseLifecycleSmokeArgument = "--smoke-verify-app-close-lifecycle";
     private const string ColdStartSmokeArgument = "--smoke-observe-cold-start";
+    private const string ModeHandshakeSmokeArgument = "--smoke-verify-mode-handshake";
     private const string AgentDisconnectedSmokeEventEnvironmentVariable =
         "KEYDECKSTUDIO_AGENT_DISCONNECTED_SMOKE_EVENT";
     private const string AgentReconnectedSmokeEventEnvironmentVariable =
@@ -118,6 +119,13 @@ public partial class App : System.Windows.Application
 
             ObserveAppCloseSmokeRequest(window);
             await UiSmokeVerifier.PrepareAppCloseLifecycleAsync(designerView);
+            SignalUiSmokeReady();
+        }
+
+        if (e.Args.Contains(ModeHandshakeSmokeArgument, StringComparer.Ordinal))
+        {
+            ObserveAppCloseSmokeRequest(window);
+            await UiSmokeVerifier.VerifyModeCommandHandshakeAsync(window);
             SignalUiSmokeReady();
         }
     }

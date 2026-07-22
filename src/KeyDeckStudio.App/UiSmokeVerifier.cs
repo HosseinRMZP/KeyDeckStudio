@@ -10,7 +10,11 @@ namespace KeyDeckStudio.App;
 
 internal static class UiSmokeVerifier
 {
-    internal readonly record struct AgentReconnectCheckpoint(string DeviceId, long SelectionAttemptCount);
+    internal readonly record struct AgentReconnectCheckpoint(
+        string DeviceId,
+        long SelectionAttemptCount,
+        string ModeText,
+        long ModeRequestCount);
 
     internal static void VerifyMinimumLayoutAndFocus(MainWindow window, FrameworkElement designerView)
     {
@@ -444,7 +448,11 @@ internal static class UiSmokeVerifier
                 "Reconnect smoke could not establish an Agent-confirmed device selection.");
         }
 
-        return new AgentReconnectCheckpoint(candidate.Id, viewModel.DeviceSelectionAttemptCount);
+        return new AgentReconnectCheckpoint(
+            candidate.Id,
+            viewModel.DeviceSelectionAttemptCount,
+            viewModel.CurrentModeText,
+            viewModel.ModeChangeRequestCount);
     }
 
     internal static async Task PrepareAppCloseLifecycleAsync(FrameworkElement designerView)
@@ -466,6 +474,8 @@ internal static class UiSmokeVerifier
         if (viewModel.IsAgentAvailable || viewModel.IsDeviceSelectionPending ||
             viewModel.HasConfirmedSelectedDevice ||
             viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
+            viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
+            !string.Equals(viewModel.CurrentModeText, checkpoint.ModeText, StringComparison.Ordinal) ||
             !viewModel.DeviceSelectionStatusText.Contains("unavailable", StringComparison.OrdinalIgnoreCase) ||
             viewModel.EnableCommand.CanExecute(null) ||
             viewModel.PauseCommand.CanExecute(null) ||
@@ -489,6 +499,7 @@ internal static class UiSmokeVerifier
             !viewModel.HasConfirmedSelectedDevice ||
             !string.Equals(viewModel.SelectedDevice?.Id, checkpoint.DeviceId, StringComparison.Ordinal) ||
             viewModel.DeviceSelectionAttemptCount != checkpoint.SelectionAttemptCount ||
+            viewModel.ModeChangeRequestCount != checkpoint.ModeRequestCount ||
             !viewModel.DeviceSelectionStatusText.Contains("confirmed", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(viewModel.RecentErrorText, "None", StringComparison.Ordinal) ||
             !viewModel.StartCaptureCommand.CanExecute(null) ||
@@ -497,6 +508,66 @@ internal static class UiSmokeVerifier
         {
             throw new InvalidOperationException(
                 "Keyboard Designer did not restore its confirmed state after Agent reconnect.");
+        }
+    }
+
+    internal static async Task VerifyModeCommandHandshakeAsync(FrameworkElement root)
+    {
+        if (root.DataContext is not MainViewModel viewModel)
+        {
+            throw new InvalidOperationException("Mode-command smoke has no initialized view model.");
+        }
+
+        for (var attempt = 0; attempt < 60 && !viewModel.IsAgentAvailable; attempt++)
+        {
+            await Task.Delay(100);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (!viewModel.IsAgentAvailable ||
+            !viewModel.EnableCommand.CanExecute(null) ||
+            !viewModel.PauseCommand.CanExecute(null) ||
+            !viewModel.DisableCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Mode commands were not ready after Agent connection.");
+        }
+
+        var requestCount = viewModel.ModeChangeRequestCount;
+        viewModel.PauseCommand.Execute(null);
+        if (!viewModel.IsModeChangePending ||
+            viewModel.EnableCommand.CanExecute(null) ||
+            viewModel.PauseCommand.CanExecute(null) ||
+            viewModel.DisableCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Mode commands did not lock together while the request was pending.");
+        }
+
+        viewModel.DisableCommand.Execute(null);
+        viewModel.EnableCommand.Execute(null);
+        if (viewModel.ModeChangeRequestCount != requestCount + 1)
+        {
+            throw new InvalidOperationException("Rapid mode clicks queued contradictory Agent requests.");
+        }
+
+        for (var attempt = 0;
+             attempt < 60 && (viewModel.IsModeChangePending ||
+                              !viewModel.EnableCommand.CanExecute(null) ||
+                              !viewModel.PauseCommand.CanExecute(null) ||
+                              !viewModel.DisableCommand.CanExecute(null));
+             attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsModeChangePending ||
+            viewModel.ModeChangeRequestCount != requestCount + 1 ||
+            !string.Equals(viewModel.CurrentModeText, "Paused", StringComparison.Ordinal) ||
+            !viewModel.EnableCommand.CanExecute(null) ||
+            !viewModel.PauseCommand.CanExecute(null) ||
+            !viewModel.DisableCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Agent-confirmed mode did not restore all mode commands.");
         }
     }
 

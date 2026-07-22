@@ -21,6 +21,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly AgentProcessLauncher agentLauncher;
     private readonly IKeyboardLayoutRepository layoutRepository;
     private readonly CancellationTokenSource lifetimeCancellation = new();
+    private readonly AsyncRelayCommand refreshCommand;
     private readonly AsyncRelayCommand saveBindingCommand;
     private readonly AsyncRelayCommand deleteBindingCommand;
     private readonly AsyncRelayCommand startCaptureCommand;
@@ -100,6 +101,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private long bindingMutationRequestCount;
     private bool isDeviceSettingsMutationPending;
     private long deviceSettingsMutationRequestCount;
+    private bool isDeviceScanPending;
+    private long deviceScanRequestCount;
+    private long deviceScanGeneration;
+    private long identificationSessionCount;
     private int isDisposed;
 
     internal event Action<bool>? AgentAvailabilityChanged;
@@ -122,7 +127,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         DisableCommand = new AsyncRelayCommand(
             _ => SetModeAsync(GlobalOperatingModeDto.Disabled),
             _ => IsAgentAvailable && !isModeChangePending);
-        RefreshCommand = new AsyncRelayCommand(_ => RefreshAsync());
+        refreshCommand = new AsyncRelayCommand(
+            _ => RefreshAsync(),
+            _ => IsAgentAvailable && !isDeviceScanPending && !isIdentifyingDevice);
+        RefreshCommand = refreshCommand;
         startCaptureCommand = new AsyncRelayCommand(
             _ => SetCaptureStateAsync(AgentRequestKind.BeginCapture),
             _ => !isCaptureCommandPending && HasConfirmedSelectedDevice && snapshot?.IsCaptureActive != true);
@@ -176,15 +184,16 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         AssignLayoutCommand = assignLayoutCommand;
         identifyDeviceCommand = new RelayCommand(
             _ => BeginDeviceIdentification(),
-            _ => IsAgentAvailable && snapshot is not null);
+            _ => IsAgentAvailable && snapshot is not null && !isDeviceScanPending && !isIdentifyingDevice);
         IdentifyDeviceCommand = identifyDeviceCommand;
         selectDeviceCardCommand = new RelayCommand(
             parameter => SelectedDevice = (DeviceViewModel)parameter!,
-            parameter => IsAgentAvailable && parameter is DeviceViewModel);
+            parameter => IsAgentAvailable && !isDeviceScanPending && parameter is DeviceViewModel);
         SelectDeviceCardCommand = selectDeviceCardCommand;
         identifyDeviceCardCommand = new RelayCommand(
             IdentifyDeviceCard,
-            parameter => IsAgentAvailable && parameter is DeviceViewModel && snapshot is not null);
+            parameter => IsAgentAvailable && snapshot is not null && !isDeviceScanPending &&
+                         !isIdentifyingDevice && parameter is DeviceViewModel);
         IdentifyDeviceCardCommand = identifyDeviceCardCommand;
         generateSmartActionCommand = new RelayCommand(
             _ => GenerateSmartActionProposal(),
@@ -269,6 +278,14 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     internal long DeviceSettingsMutationRequestCount => Volatile.Read(ref deviceSettingsMutationRequestCount);
 
+    internal bool IsDeviceScanPending => isDeviceScanPending;
+
+    internal long DeviceScanRequestCount => Volatile.Read(ref deviceScanRequestCount);
+
+    internal bool IsIdentifyingDevice => isIdentifyingDevice;
+
+    internal long IdentificationSessionCount => Volatile.Read(ref identificationSessionCount);
+
     public IReadOnlyList<KeyTransitionDto> VisualTransitions { get; } =
         [KeyTransitionDto.Down, KeyTransitionDto.Up];
 
@@ -337,7 +354,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         get => selectedDevice;
         set
         {
-            if (!IsAgentAvailable)
+            if (!IsAgentAvailable || isDeviceScanPending)
             {
                 OnPropertyChanged(nameof(SelectedDevice));
                 return;
@@ -707,7 +724,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     ? TimeSpan.FromMilliseconds(90)
                     : TimeSpan.FromMilliseconds(750);
                 await Task.Delay(delay, cancellationToken);
-                _ = await TryRefreshAsync();
+                if (!isDeviceScanPending)
+                {
+                    _ = await TryRefreshAsync();
+                }
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -716,17 +736,41 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private async Task RefreshAsync() => await ExecuteRequestAsync(CreateRequest(AgentRequestKind.ScanDevices));
+    private async Task RefreshAsync()
+    {
+        if (isDeviceScanPending || isIdentifyingDevice || !IsAgentAvailable)
+        {
+            return;
+        }
+
+        isDeviceScanPending = true;
+        Interlocked.Increment(ref deviceScanRequestCount);
+        Interlocked.Increment(ref deviceScanGeneration);
+        RaiseDeviceScanCommandStates();
+        try
+        {
+            await ExecuteRequestAsync(CreateRequest(AgentRequestKind.ScanDevices));
+        }
+        finally
+        {
+            isDeviceScanPending = false;
+            RaiseDeviceScanCommandStates();
+        }
+    }
 
     private async Task<bool> TryRefreshAsync()
     {
+        var scanGeneration = Volatile.Read(ref deviceScanGeneration);
         try
         {
             var response = await agentClient.SendAsync(
                 CreateRequest(AgentRequestKind.GetSnapshot),
                 lifetimeCancellation.Token,
                 SnapshotRequestTimeout);
-            ApplyResponse(response);
+            if (!isDeviceScanPending && scanGeneration == Volatile.Read(ref deviceScanGeneration))
+            {
+                ApplyResponse(response);
+            }
             return response.IsSuccess;
         }
         catch (Exception exception) when (
@@ -1137,9 +1181,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         cancelCaptureCommand.RaiseCanExecuteChanged();
         RaiseBindingMutationCommandStates();
         RaiseDeviceSettingsMutationCommandStates();
-        identifyDeviceCommand.RaiseCanExecuteChanged();
-        selectDeviceCardCommand.RaiseCanExecuteChanged();
-        identifyDeviceCardCommand.RaiseCanExecuteChanged();
+        RaiseDeviceScanCommandStates();
     }
 
     internal void SetAgentAvailability(bool isAvailable)
@@ -1751,6 +1793,14 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         assignLayoutCommand.RaiseCanExecuteChanged();
     }
 
+    private void RaiseDeviceScanCommandStates()
+    {
+        refreshCommand.RaiseCanExecuteChanged();
+        identifyDeviceCommand.RaiseCanExecuteChanged();
+        selectDeviceCardCommand.RaiseCanExecuteChanged();
+        identifyDeviceCardCommand.RaiseCanExecuteChanged();
+    }
+
     private async Task ApplySmartProposalAsync()
     {
         if (smartProposal is not { } proposal)
@@ -1869,7 +1919,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     private void BeginDeviceIdentification()
     {
-        if (snapshot is null)
+        if (snapshot is null || isIdentifyingDevice || isDeviceScanPending || !IsAgentAvailable)
         {
             return;
         }
@@ -1877,6 +1927,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         identifyAfterKeyDownSequence = snapshot.Diagnostics.LastNonRepeatKeyDownSequence;
         identifyExpiresAt = DateTimeOffset.UtcNow.AddSeconds(15);
         isIdentifyingDevice = true;
+        Interlocked.Increment(ref identificationSessionCount);
+        RaiseDeviceScanCommandStates();
         DeviceIdentificationText = L(
             "Listening for any keyboard · press one key within 15 seconds.",
             "در حال شناسایی کیبورد · تا ۱۵ ثانیه یک کلید را فشار دهید.");
@@ -1893,6 +1945,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             next.Diagnostics.LastNonRepeatKeyDown is { } keyDown)
         {
             isIdentifyingDevice = false;
+            RaiseDeviceScanCommandStates();
             if (Devices.FirstOrDefault(device => device.Id == keyDown.DeviceId) is { } identified)
             {
                 DeviceIdentificationText = L(
@@ -1916,9 +1969,18 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         if (DateTimeOffset.UtcNow >= identifyExpiresAt)
         {
             isIdentifyingDevice = false;
+            RaiseDeviceScanCommandStates();
             DeviceIdentificationText = L(
                 "No key was detected. Start identification and try again.",
                 "کلیدی تشخیص داده نشد؛ شناسایی را دوباره شروع کنید.");
+        }
+    }
+
+    internal void ExpireDeviceIdentificationForSmokeTest()
+    {
+        if (isIdentifyingDevice)
+        {
+            identifyExpiresAt = DateTimeOffset.UtcNow.Subtract(TimeSpan.FromMilliseconds(1));
         }
     }
 

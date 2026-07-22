@@ -6,7 +6,7 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
 ## Automated evidence
 
 - Release build succeeds with zero compiler/analyzer warnings and zero errors.
-- All 680 automated tests pass on Windows x64.
+- All 681 automated tests pass on Windows x64.
 - The process integration suite starts the real App and Agent in isolated instances, opens
   Keyboard Designer through the App smoke path, verifies same-user IPC, and cleans up its processes.
 - A process-level restart test starts the Agent twice against one repository-local SQLite store.
@@ -82,6 +82,9 @@ The automated suite and the interactive exit gate in `MANUAL_TEST_PHASE1.md` bot
   confirms the result, and reconnect coverage restores the persisted nickname and layout once
   without replaying either mutation. Nicknames exceeding the existing 64-character contract are
   rejected locally and never reach IPC.
+- Manual scan now admits one request, blocks selection/identification, suspends polling, and
+  discards an older in-flight poll response. Identification is one bounded session that cannot be
+  restarted by repeated clicks; timeout or Agent loss clears it, and reconnect does not replay it.
 - The first premium-shell pass adds graphite/violet styling, persistent left navigation, a top
   connection context, and a bottom health strip without exposing deferred Phase 2+ controls.
 

@@ -92,6 +92,10 @@ Driver is present, and the App and Agent do not require elevation.
   until the Agent snapshot confirms the result, and real-process restart
   coverage restores the persisted nickname/layout without replay or duplication.
   Nicknames are also bounded to the existing 64-character contract before IPC.
+- Manual device scans now admit one request, suspend polling, and discard any
+  older in-flight poll response. Selection and identification fail closed until
+  the scan snapshot arrives. Identification is one non-restartable 15-second
+  session; timeout or Agent loss clears it, and reconnect never restarts it.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -375,8 +379,8 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; ten `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; ten `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 680 total, 680 passed, 0 failed, 0 skipped; duration
-  1 minute 20.478 seconds.
+- Test: exit code 0; 681 total, 681 passed, 0 failed, 0 skipped; duration
+  1 minute 24.849 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
@@ -387,9 +391,9 @@ closed without a runtime path. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
-and device-settings mutation handshake audits are complete. Continue with the
-focused device scan/identify lifecycle audit in `NEXT_TASK.md`; all future
-feature flags must remain disabled until their gates pass.
+device-settings, and scan/identify lifecycle audits are complete. Continue with
+the focused foreground-request/background-poll ordering audit in `NEXT_TASK.md`;
+all future feature flags must remain disabled until their gates pass.
 
 ## Important project files
 

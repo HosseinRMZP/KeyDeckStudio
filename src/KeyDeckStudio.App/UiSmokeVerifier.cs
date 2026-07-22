@@ -20,7 +20,9 @@ internal static class UiSmokeVerifier
         long BindingMutationRequestCount,
         string? DeviceNickname,
         string DeviceLayoutId,
-        long DeviceSettingsMutationRequestCount);
+        long DeviceSettingsMutationRequestCount,
+        long DeviceScanRequestCount,
+        long IdentificationSessionCount);
 
     internal static void VerifyMinimumLayoutAndFocus(MainWindow window, FrameworkElement designerView)
     {
@@ -464,7 +466,9 @@ internal static class UiSmokeVerifier
             BindingMutationRequestCount: viewModel.BindingMutationRequestCount,
             DeviceNickname: candidate.Nickname,
             DeviceLayoutId: candidate.LayoutId,
-            DeviceSettingsMutationRequestCount: viewModel.DeviceSettingsMutationRequestCount);
+            DeviceSettingsMutationRequestCount: viewModel.DeviceSettingsMutationRequestCount,
+            DeviceScanRequestCount: viewModel.DeviceScanRequestCount,
+            IdentificationSessionCount: viewModel.IdentificationSessionCount);
     }
 
     internal static async Task PrepareAppCloseLifecycleAsync(FrameworkElement designerView)
@@ -490,6 +494,9 @@ internal static class UiSmokeVerifier
             viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
             viewModel.BindingMutationRequestCount != checkpoint.BindingMutationRequestCount ||
             viewModel.DeviceSettingsMutationRequestCount != checkpoint.DeviceSettingsMutationRequestCount ||
+            viewModel.DeviceScanRequestCount != checkpoint.DeviceScanRequestCount ||
+            viewModel.IdentificationSessionCount != checkpoint.IdentificationSessionCount ||
+            viewModel.IsDeviceScanPending || viewModel.IsIdentifyingDevice ||
             checkpoint.BindingId is not { } bindingId ||
             viewModel.Bindings.All(binding => binding.Id != bindingId) ||
             !string.Equals(viewModel.SelectedDevice?.Nickname, checkpoint.DeviceNickname, StringComparison.Ordinal) ||
@@ -507,6 +514,7 @@ internal static class UiSmokeVerifier
             viewModel.DeleteBindingCommand.CanExecute(viewModel.Bindings.FirstOrDefault()) ||
             viewModel.RenameDeviceCommand.CanExecute(null) ||
             viewModel.AssignLayoutCommand.CanExecute(null) ||
+            viewModel.RefreshCommand.CanExecute(null) ||
             viewModel.IdentifyDeviceCommand.CanExecute(null) ||
             viewModel.SelectDeviceCardCommand.CanExecute(viewModel.SelectedDevice))
         {
@@ -527,6 +535,9 @@ internal static class UiSmokeVerifier
             viewModel.CaptureCommandRequestCount != checkpoint.CaptureRequestCount ||
             viewModel.BindingMutationRequestCount != checkpoint.BindingMutationRequestCount ||
             viewModel.DeviceSettingsMutationRequestCount != checkpoint.DeviceSettingsMutationRequestCount ||
+            viewModel.DeviceScanRequestCount != checkpoint.DeviceScanRequestCount ||
+            viewModel.IdentificationSessionCount != checkpoint.IdentificationSessionCount ||
+            viewModel.IsDeviceScanPending || viewModel.IsIdentifyingDevice ||
             checkpoint.BindingId is not { } bindingId ||
             viewModel.Bindings.Count(binding => binding.Id == bindingId) != 1 ||
             !string.Equals(viewModel.SelectedDevice?.Nickname, checkpoint.DeviceNickname, StringComparison.Ordinal) ||
@@ -540,10 +551,102 @@ internal static class UiSmokeVerifier
             !viewModel.DeleteBindingCommand.CanExecute(
                 viewModel.Bindings.First(binding => binding.Id == bindingId)) ||
             !viewModel.RenameDeviceCommand.CanExecute(null) ||
-            !viewModel.AssignLayoutCommand.CanExecute(null))
+            !viewModel.AssignLayoutCommand.CanExecute(null) ||
+            !viewModel.RefreshCommand.CanExecute(null) ||
+            !viewModel.IdentifyDeviceCommand.CanExecute(null))
         {
             throw new InvalidOperationException(
                 "Keyboard Designer did not restore its confirmed state after Agent reconnect.");
+        }
+    }
+
+    internal static AgentReconnectCheckpoint PrepareIdentificationForReconnect(
+        FrameworkElement root,
+        AgentReconnectCheckpoint checkpoint)
+    {
+        var viewModel = (MainViewModel)root.DataContext;
+        if (!viewModel.IdentifyDeviceCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Reconnect smoke could not start device identification.");
+        }
+
+        viewModel.IdentifyDeviceCommand.Execute(null);
+        if (!viewModel.IsIdentifyingDevice || viewModel.IdentifyDeviceCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Reconnect smoke did not establish one identification session.");
+        }
+
+        return checkpoint with { IdentificationSessionCount = viewModel.IdentificationSessionCount };
+    }
+
+    internal static async Task VerifyScanIdentifyLifecycleAsync(FrameworkElement root)
+    {
+        _ = await PrepareAgentReconnectStateAsync(root);
+        var viewModel = (MainViewModel)root.DataContext;
+        var selected = viewModel.SelectedDevice ??
+            throw new InvalidOperationException("Scan lifecycle smoke requires one selected device.");
+        var scanCount = viewModel.DeviceScanRequestCount;
+
+        viewModel.RefreshCommand.Execute(null);
+        if (!viewModel.IsDeviceScanPending || viewModel.RefreshCommand.CanExecute(null) ||
+            viewModel.IdentifyDeviceCommand.CanExecute(null) ||
+            viewModel.SelectDeviceCardCommand.CanExecute(selected))
+        {
+            throw new InvalidOperationException("Scan did not fail closed before its Agent response.");
+        }
+
+        viewModel.RefreshCommand.Execute(null);
+        viewModel.IdentifyDeviceCommand.Execute(null);
+        viewModel.SelectDeviceCardCommand.Execute(selected);
+        if (viewModel.DeviceScanRequestCount != scanCount + 1 || viewModel.IsIdentifyingDevice)
+        {
+            throw new InvalidOperationException("Rapid scan/identify input queued or consumed stale state.");
+        }
+
+        for (var attempt = 0; attempt < 60 && viewModel.IsDeviceScanPending; attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsDeviceScanPending || viewModel.DeviceScanRequestCount != scanCount + 1 ||
+            !viewModel.HasConfirmedSelectedDevice || !viewModel.RefreshCommand.CanExecute(null) ||
+            !viewModel.IdentifyDeviceCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Agent-confirmed scan did not restore authoritative state.");
+        }
+
+        var sessionCount = viewModel.IdentificationSessionCount;
+        viewModel.IdentifyDeviceCommand.Execute(null);
+        if (!viewModel.IsIdentifyingDevice ||
+            viewModel.IdentificationSessionCount != sessionCount + 1 ||
+            viewModel.IdentifyDeviceCommand.CanExecute(null) ||
+            viewModel.RefreshCommand.CanExecute(null))
+        {
+            throw new InvalidOperationException("Identification did not start as one bounded session.");
+        }
+
+        viewModel.IdentifyDeviceCommand.Execute(null);
+        viewModel.IdentifyDeviceCardCommand.Execute(selected);
+        if (viewModel.IdentificationSessionCount != sessionCount + 1)
+        {
+            throw new InvalidOperationException("Repeated identification input restarted the active session.");
+        }
+
+        viewModel.ExpireDeviceIdentificationForSmokeTest();
+        for (var attempt = 0; attempt < 60 && viewModel.IsIdentifyingDevice; attempt++)
+        {
+            await Task.Delay(50);
+            await RefreshLayoutAsync(root);
+        }
+
+        if (viewModel.IsIdentifyingDevice ||
+            viewModel.IdentificationSessionCount != sessionCount + 1 ||
+            !viewModel.IdentifyDeviceCommand.CanExecute(null) ||
+            !viewModel.RefreshCommand.CanExecute(null) ||
+            !viewModel.DeviceIdentificationText.Contains("No key", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Identification timeout did not restore a clear idle state.");
         }
     }
 

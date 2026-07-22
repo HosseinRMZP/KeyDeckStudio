@@ -2,24 +2,24 @@
 
 ## Objective
 
-Return to Phase 1 and perform a focused device scan/identify lifecycle audit;
-add no new product feature.
+Return to Phase 1 and perform a focused foreground-request/background-poll
+ordering audit; add no new product feature.
 
 ## First scope
 
-- Verify rapid repeated refresh clicks create one scan request and device
-  selection/identification cannot consume stale scan state while pending.
-- Verify identification has one bounded listening session, ignores superseded
-  observations, and returns to a clear idle state after timeout or cancel.
-- Verify disconnect clears active identification and reconnect does not restart
-  either scan or identification without an explicit user action.
-- Fix only confirmed scan/identify lifecycle defects; do not unplug devices or
+- Verify an older background `GetSnapshot` response cannot overwrite a newer
+  foreground mode, capture, binding, device-setting, scan, or selection result.
+- Keep polling bounded to one in-flight request and suppress or discard stale
+  poll responses while a foreground Agent request owns the UI handshake.
+- Verify failure, disconnect, and reconnect clear transient ownership without
+  replaying a foreground request or stopping future polling.
+- Fix only confirmed request-ordering defects; do not execute bindings or
   change physical device state during automated verification.
 
 ## Acceptance criteria
 
-- Scan/identify operations fail closed while pending or disconnected, reject
-  stale observations, and recover from the next authoritative snapshot.
+- Foreground responses remain authoritative over older polls, requests stay
+  bounded, and reconnect resumes polling without replay.
 - No Phase 2+, Community runtime, Driver, elevation or system change is added.
 - Release Build succeeds and all current tests pass.
 

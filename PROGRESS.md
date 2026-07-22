@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-22
+Last updated: 2026-07-23
 
 This is a stable Phase 0 / Phase 1 handoff. Phase 2+ work is not enabled, no
 Driver is present, and the App and Agent do not require elevation.
@@ -105,6 +105,11 @@ Driver is present, and the App and Agent do not require elevation.
   late snapshot or reporting a false disconnect. Poll and foreground timeouts
   release their transient ownership, later polling can reconnect, and
   `AgentClient` disposal no longer races a pending request-gate release.
+- The repository publish script now has fresh end-to-end evidence for the
+  portable x64 bundle. The packaged App started its colocated Agent, reached
+  connected state, opened Dashboard, Keyboard Designer, and AI Action Lab via
+  UI Automation without injected key input, and both processes exited cleanly
+  through the normal App close and Agent `Shutdown` request.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -368,7 +373,7 @@ Driver is present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted ten Restore and eleven Build `NU1900` warnings. Package
+  service and emitted ten Restore and ten Build `NU1900` warnings. Package
   restore and compilation both completed successfully. The warnings were not
   suppressed; rerun Restore with working NuGet connectivity to refresh the
   audit result.
@@ -386,12 +391,13 @@ Executed from the repository root on 2026-07-22:
 ```
 
 - Restore: exit code 0; ten `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; eleven `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; ten `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
 - Test: exit code 0; 689 total, 689 passed, 0 failed, 0 skipped; duration
-  1 minute 33.712 seconds.
-- Publish: exit code 0; the portable App started its colocated Agent and reached
-  the connected state without elevation.
+  2 minutes 6.630 seconds.
+- Publish: exit code 0; the portable App started its colocated Agent, reached
+  connected state, opened all three pages, and App/Agent exited cleanly without
+  elevation or injected keyboard input.
 
 ## Continue exactly from here
 
@@ -401,10 +407,10 @@ screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
 device-settings, scan/identify lifecycle, foreground-request/background-poll
-ordering, and shutdown/cancellation/timeout lifecycle audits are complete.
-Continue with the final packaged Phase 1 regression and portable-launch smoke
-in `NEXT_TASK.md`; all future feature flags must remain disabled until their
-gates pass.
+ordering, shutdown/cancellation/timeout lifecycle, and packaged portable-launch
+audits are complete. Continue with the documentation/Git cleanliness handoff in
+`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
+pass.
 
 ## Important project files
 

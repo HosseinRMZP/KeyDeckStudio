@@ -2,27 +2,28 @@
 
 ## Objective
 
-Run the final packaged Phase 1 end-to-end regression and portable-launch smoke;
-add no new product feature.
+Perform the final Phase 1 documentation and Git-cleanliness handoff; add no new
+product feature and make no behavior change unless a release-blocking defect is
+confirmed.
 
 ## First scope
 
-- Publish the existing portable x64 App and Agent under `.artifacts` using the
-  repository script and an isolated repository-local data root.
-- Verify the packaged App starts, reaches its colocated Agent, opens Dashboard,
-  Keyboard Designer, and AI Action Lab without crashing, and exits cleanly.
-- Verify the smoke does not execute a binding, alter physical device state, or
-  write outside the repository.
-- Fix only a confirmed packaging, launch, or navigation regression; avoid
-  refactoring and visual redesign.
+- Review the working tree, latest commits, ignored `.artifacts` outputs, and
+  Phase 1 verification documents for consistency with the completed audits.
+- Ensure `PROGRESS.md`, `NEXT_TASK.md`, and the Phase 1 verification status give
+  an exact final Build/Test/publish result and continuation point.
+- Confirm the portable bundle remains under `.artifacts/publish/phase1-x64`, no
+  process is left running, and no repository-external file was changed.
+- Commit documentation-only corrections and finish with a clean working tree.
 
 ## Acceptance criteria
 
-- Portable publish succeeds and the packaged App/Agent launch and close cleanly.
-- Release Build and all current automated tests remain successful.
+- Git is clean, final evidence is internally consistent, and the latest commit
+  is reported for handoff.
 - No Phase 2+, Community runtime, Driver, elevation or system change is added.
 
 ## Explicitly out of scope
 
-- New actions, UI redesign, physical hardware automation, and Phase D.
+- New actions, UI redesign, physical hardware automation, refactoring, and
+  Phase D.
 - Driver, certificate, privileged helper or files outside the repository.

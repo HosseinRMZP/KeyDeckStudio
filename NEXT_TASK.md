@@ -2,26 +2,26 @@
 
 ## Objective
 
-Close the disabled Community Phase C Soundboard contract slice with a focused
-cross-contract safety and integration audit; do not add a new product feature.
+Return to Phase 1 and perform a low-risk responsive-layout audit of Keyboard
+Designer at common laptop and desktop window sizes; add no new product feature.
 
 ## First scope
 
-- Verify draft save, server-owned eligibility, owner detail, archive/restore and
-  owner index invariants together.
-- Prove all future feature flags remain disabled and App/Agent have no Identity
-  reference or Phase C runtime path.
-- Add only missing focused invariant tests and correct documentation drift.
-- Run full Restore, Release Build and all tests.
+- Inspect the current XAML and existing UI Automation coverage before editing.
+- Verify 1366x768 and 1920x1080 layouts for clipped controls, nested scrollbars,
+  unusable panels and minimum-size behavior.
+- Fix only confirmed layout defects while preserving the current gaming theme,
+  commands, bindings and accessibility names.
+- Add or update focused UI/layout tests where deterministic.
 
 ## Acceptance criteria
 
-- Archived drafts cannot edit/detail-project but remain in the owner index.
-- Stale asset revisions never project available; archive never mutates assets.
-- No playback, route, database, network, storage, Driver or UI is introduced.
-- `PROGRESS.md` records Phase C slice closure and exact verification results.
+- Keyboard canvas, device list and binding editor remain reachable at both
+  target sizes without a crash.
+- No Phase 2+, Community runtime, Driver, elevation or system change is added.
+- Release Build succeeds and all current tests pass.
 
 ## Explicitly out of scope
 
-- Phase D, playback/delivery, publication, discovery and social behavior.
-- PostgreSQL, cloud sync, Driver, elevation or system installation.
+- Visual redesign, new actions, localization rewrite and Phase D.
+- Driver, certificate, privileged helper or files outside the repository.

@@ -241,6 +241,13 @@ Driver is present, and the App and Agent do not require elevation.
   drafts, rejects mixed owners and duplicate IDs, and sorts newest first with a
   stable collection-ID tie-breaker. It exposes only collection ID, name,
   Active/Archived status and update time, with no item or media details.
+- The disabled Phase C Soundboard contract slice passed a cross-contract closure
+  audit. Save, server eligibility, current owner detail, archive/restore and
+  owner index work coherently; archived drafts retain assets, reject edits and
+  detail reads, remain index-visible, and restore without making stale asset
+  revisions available. Every future feature flag remains false, while App and
+  Agent each have zero Identity project references and zero Phase C runtime
+  references. `docs/PHASE_C_SOUNDBOARD_STATUS.md` records the closed boundary.
 - The documented release-readiness workflow was re-audited: `Build.ps1`,
   `Test.ps1`, and `Run-Phase1.ps1` all completed successfully; the App opened,
   the Agent started, and generated runtime/build files remained ignored under
@@ -307,17 +314,17 @@ Executed from the repository root on 2026-07-22:
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
 - Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 668 total, 668 passed, 0 failed, 0 skipped; duration
-  52.265 seconds.
+- Test: exit code 0; 671 total, 671 passed, 0 failed, 0 skipped; duration
+  76.815 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
-Phase 1 remains accepted and local Guest Mode behavior is unchanged. Continue
-with the focused disabled Phase C Soundboard cross-contract closure audit in
-`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
-pass.
+Phase 1 remains accepted and the disabled Phase C Soundboard contract slice is
+closed without a runtime path. Continue with the Phase 1 Keyboard Designer
+responsive-layout audit in `NEXT_TASK.md`; all future feature flags must remain
+disabled until their gates pass.
 
 ## Important project files
 
@@ -373,6 +380,8 @@ pass.
 - `src/KeyDeckStudio.Identity/PrivateSoundboardOwnerIndexProjection.cs` -
   disabled bounded exact-owner Active/Archived index projection.
 - `docs/PHASE1_VERIFICATION_STATUS.md` - current verification evidence.
+- `docs/PHASE_C_SOUNDBOARD_STATUS.md` - closed disabled Soundboard contract
+  boundary and runtime-isolation evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and
   commands.

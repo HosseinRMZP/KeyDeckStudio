@@ -51,6 +51,9 @@
   <sys:String x:Key="ChooseApplication">برنامه…</sys:String>
   <sys:String x:Key="ChooseAudio">صدا…</sys:String>
   <sys:String x:Key="AssignText">تخصیص متن نوشته‌شده</sys:String>
+  <sys:String x:Key="WebsiteUrlLabel">نشانی وب‌سایت HTTPS</sys:String>
+  <sys:String x:Key="WebsiteUrlTooltip">نشانی کامل HTTPS را وارد کنید؛ برای نمونه https://example.com</sys:String>
+  <sys:String x:Key="AssignWebsite">تخصیص وب‌سایت</sys:String>
   <sys:String x:Key="TriggerLabel">محرک</sys:String>
   <sys:String x:Key="BindingEnabled">اتصال فعال باشد</sys:String>
   <sys:String x:Key="SaveNotepadBinding">ذخیره اتصال Notepad</sys:String>

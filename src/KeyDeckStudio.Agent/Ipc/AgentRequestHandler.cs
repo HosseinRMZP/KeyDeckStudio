@@ -105,6 +105,7 @@ internal sealed partial class AgentRequestHandler(
                 case AgentRequestKind.SaveAudioBinding:
                 case AgentRequestKind.SaveTextBinding:
                 case AgentRequestKind.SaveSequenceBinding:
+                case AgentRequestKind.SaveWebsiteBinding:
                     return await SaveBindingAsync(request, cancellationToken).ConfigureAwait(false);
 
                 case AgentRequestKind.DeleteBinding:
@@ -221,6 +222,11 @@ internal sealed partial class AgentRequestHandler(
             action = new InsertTextAction(
                 textValue,
                 InsertTextAction.IsCharacterProducingVirtualKey(proposed.Trigger.VirtualKey));
+        }
+        else if (proposed.ActionKind == BindingActionKindDto.Website &&
+                 ApprovedWebsitePolicy.TryNormalize(proposed.WebsiteUrl, out var websiteUrl))
+        {
+            action = new OpenWebsiteAction(websiteUrl);
         }
         else if (proposed.ActionKind == BindingActionKindDto.Sequence && proposed.SequenceActions is { } sequenceActions)
         {

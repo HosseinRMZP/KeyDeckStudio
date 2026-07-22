@@ -13,6 +13,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
 {
     private const string TextActionPrefix = "text-v1:";
     private const string SequenceActionPrefix = "sequence-v1:";
+    private const string WebsiteActionPrefix = "website-v1:";
     private const int MaximumPersistedActionLength = 8_192;
     /// <inheritdoc />
     public async Task<IReadOnlyList<KeyBinding>> GetForDeviceAsync(
@@ -190,6 +191,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             !string.Equals(entity.ExecutablePath, "notepad.exe", StringComparison.OrdinalIgnoreCase) &&
             !ApprovedExecutablePolicy.TryNormalize(entity.ExecutablePath, out _) &&
             !ApprovedAudioFilePolicy.TryNormalize(entity.ExecutablePath, out _) &&
+            !IsPersistedWebsiteAction(entity.ExecutablePath) &&
             !IsPersistedTextAction(entity.ExecutablePath) &&
             !IsPersistedSequenceAction(entity.ExecutablePath, (ushort)entity.VirtualKey))
         {
@@ -206,6 +208,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
     {
         PlayAudioAction => CreateBoundedName("Play ", Path.GetFileName(actionPath)),
         InsertTextAction => "Insert approved text",
+        OpenWebsiteAction website => CreateBoundedName("Open ", new Uri(website.Url).Host),
         SequenceAction sequence => $"Sequence ({sequence.Actions.Count} actions)",
         LaunchApplicationAction when string.Equals(actionPath, "notepad.exe", StringComparison.OrdinalIgnoreCase) =>
             "Open Notepad",
@@ -244,6 +247,11 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         if (action is InsertTextAction textAction)
         {
             return TextActionPrefix + textAction.Text;
+        }
+
+        if (action is OpenWebsiteAction websiteAction)
+        {
+            return WebsiteActionPrefix + websiteAction.Url;
         }
 
         if (action is SequenceAction sequenceAction)
@@ -291,6 +299,11 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
                 InsertTextAction.IsCharacterProducingVirtualKey(triggerVirtualKey));
         }
 
+        if (value.StartsWith(WebsiteActionPrefix, StringComparison.Ordinal))
+        {
+            return new OpenWebsiteAction(value[WebsiteActionPrefix.Length..]);
+        }
+
         if (value.StartsWith(SequenceActionPrefix, StringComparison.Ordinal))
         {
             return DeserializeSequence(value, triggerVirtualKey);
@@ -299,6 +312,17 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         return ApprovedAudioFilePolicy.TryNormalize(value, out var audioPath)
             ? new PlayAudioAction(audioPath)
             : new LaunchApplicationAction(value);
+    }
+
+    private static bool IsPersistedWebsiteAction(string value)
+    {
+        if (!value.StartsWith(WebsiteActionPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return ApprovedWebsitePolicy.TryNormalize(value[WebsiteActionPrefix.Length..], out var normalizedUrl) &&
+               string.Equals(value, WebsiteActionPrefix + normalizedUrl, StringComparison.Ordinal);
     }
 
     private static SequenceAction DeserializeSequence(string value, ushort triggerVirtualKey)

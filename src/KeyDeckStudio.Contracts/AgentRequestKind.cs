@@ -49,4 +49,7 @@ public enum AgentRequestKind
 
     /// <summary>Saves a bounded sequential-action binding.</summary>
     SaveSequenceBinding = 14,
+
+    /// <summary>Saves a binding that opens one reviewed HTTPS website.</summary>
+    SaveWebsiteBinding = 15,
 }

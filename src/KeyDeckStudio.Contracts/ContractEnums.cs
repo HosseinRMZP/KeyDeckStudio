@@ -46,7 +46,7 @@ public enum KeyModifiersDto
     NumLock = 1 << 4,
 }
 
-/// <summary>Serializable Phase 1 binding action kinds.</summary>
+/// <summary>Serializable reviewed binding action kinds.</summary>
 public enum BindingActionKindDto
 {
     /// <summary>Launches Windows Notepad.</summary>
@@ -66,6 +66,9 @@ public enum BindingActionKindDto
 
     /// <summary>Waits for a bounded interval inside a sequence.</summary>
     Delay = 5,
+
+    /// <summary>Opens one reviewed HTTPS address in the default browser.</summary>
+    Website = 6,
 }
 
 /// <summary>Serializable action execution statuses.</summary>

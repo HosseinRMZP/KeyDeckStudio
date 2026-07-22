@@ -2,14 +2,15 @@
 
 ## Current state
 
-Phase 0 and Phase 1 are accepted, fully handed off, and have no pending
-implementation step. Release Build, all 689 automated tests, and the portable
-x64 App/Agent smoke pass. The working tree must remain clean.
+Phase 0 and Phase 1 remain accepted. The reviewed `HTTPS` website action is
+complete. Release Build passes with 0 errors/0 warnings and all 704 automated
+tests pass; see `PROGRESS.md` for exact commands and the offline-audit note.
 
 ## Next user-directed task
 
-- Wait for an explicit product priority from the user; do not automatically
-  begin a new feature phase.
+- After the website-action slice is committed, the next product slice is local
+  Profile/Layer modeling and switching. Start with an ADR and inert/domain
+  model; do not expose a dead runtime button.
 - Before implementation, compare the requested work with `AGENTS.md`, the ADRs,
   and the existing Phase 1 non-exclusive input boundary.
 - Keep Phase 2+ or Community runtime behavior disabled until its documented

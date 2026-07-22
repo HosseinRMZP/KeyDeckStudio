@@ -356,6 +356,14 @@
                      AutomationProperties.Name="{DynamicResource AssignText}" />
             <Button x:Name="AssignTextButton" Content="{DynamicResource AssignText}" Command="{Binding SaveTextBindingCommand}"
                     Margin="0,0,0,12" />
+            <TextBlock Text="{DynamicResource WebsiteUrlLabel}" Margin="0,0,0,5"
+                       Foreground="{StaticResource MutedTextBrush}" />
+            <TextBox Margin="0,0,0,8" Padding="9" MaxLength="2048"
+                     Text="{Binding WebsiteUrl, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{DynamicResource WebsiteUrlTooltip}"
+                     AutomationProperties.Name="{DynamicResource WebsiteUrlLabel}" />
+            <Button x:Name="AssignWebsiteButton" Content="{DynamicResource AssignWebsite}"
+                    Command="{Binding SaveWebsiteBindingCommand}" Margin="0,0,0,12" />
             <Separator Margin="0,4,0,14" Background="{StaticResource BorderBrush}" />
             <TextBlock Text="{DynamicResource SequenceTitle}" FontWeight="Bold" FontSize="12"
                        Foreground="{StaticResource CyanBrush}" />

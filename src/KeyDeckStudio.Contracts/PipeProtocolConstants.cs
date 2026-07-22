@@ -6,10 +6,10 @@ namespace KeyDeckStudio.Contracts;
 public static class PipeProtocolConstants
 {
     /// <summary>Current IPC schema version.</summary>
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
 
     /// <summary>Stable base name for the current Agent pipe.</summary>
-    public const string PipeName = "KeyDeckStudio.Agent.v7";
+    public const string PipeName = "KeyDeckStudio.Agent.v8";
 
     /// <summary>Largest number of actions waiting for sequential execution.</summary>
     public const int MaximumPendingActions = 64;
@@ -28,6 +28,9 @@ public static class PipeProtocolConstants
 
     /// <summary>Largest accepted approved executable path.</summary>
     public const int MaximumExecutablePathLength = 1_024;
+
+    /// <summary>Largest accepted normalized website address.</summary>
+    public const int MaximumWebsiteUrlLength = 2_048;
 
     /// <summary>Largest accepted UTF-8 JSON message.</summary>
     public const int MaximumMessageBytes = 64 * 1024;

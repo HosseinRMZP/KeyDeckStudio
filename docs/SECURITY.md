@@ -2,7 +2,7 @@
 
 ## Security posture for Phase 0/1
 
-KeyDeck Studio runs unelevated in one Windows interactive session. Phase 1 performs local Raw Input observation, per-device binding evaluation, local persistence, `CurrentUserOnly` IPC with a session-derived name, and a constrained Notepad launch. The session name is isolation metadata rather than client-session authorization, and the pipe does not authenticate mutually distrusting applications that already run as the same Windows user. Phase 1 does not implement Community, online AI, pack import, arbitrary network actions, plugins, shell/PowerShell, global blocking hooks, or any Driver. No Driver or certificate is generated or installed.
+KeyDeck Studio runs unelevated in one Windows interactive session. Phase 1 performs local Raw Input observation, per-device binding evaluation, local persistence, `CurrentUserOnly` IPC with a session-derived name, and constrained local actions. The session name is isolation metadata rather than client-session authorization, and the pipe does not authenticate mutually distrusting applications that already run as the same Windows user. A reviewed extension can delegate a bounded credential-free `HTTPS` address to the default browser; KeyDeck Studio performs no network request itself. Community, online AI, pack import, arbitrary network actions, plugins, shell/PowerShell, global blocking hooks, and Drivers remain absent. No Driver or certificate is generated or installed.
 
 The program is not a keylogger. It does not translate input into typed text, retain raw keystroke history, or include typed content in diagnostics.
 
@@ -35,7 +35,7 @@ The local database is not trusted merely because it is local: malware or another
 | Named Pipe hijacking or confused deputy | unauthorized binding/action | `CurrentUserOnly`, session-scoped name, single Agent, version/length/schema validation, request IDs; same-user processes remain trusted peers |
 | Local database tampering | arbitrary or malformed action | validate on load, allow known Phase 1 action type, separate executable/arguments, transactional migrations, do not deserialize runtime types |
 | Command/process argument injection | unintended code execution | no shell concatenation, structured arguments, canonical executable validation, explicit user preview/consent |
-| Unsafe URI or malicious webhook (future) | credential theft, SSRF | scheme/host policy, HTTPS, DNS/IP checks where applicable, redirect cap, timeout, permission preview; absent in Phase 1 |
+| Unsafe URI or malicious webhook | credential theft, SSRF | the current website leaf accepts normalized credential-free HTTPS only and delegates it to the default browser without an in-process network client; webhooks and arbitrary network requests remain absent |
 | Secret leakage | account compromise | store secret reference only, Credential Manager/DPAPI, structured redaction, never log request headers/passwords |
 | Malicious pack/path traversal/zip bomb (future) | overwrite or denial of service | inert streaming inspection, canonical path containment, size/file/ratio caps, extension and hash checks, explicit permission preview |
 | Untrusted media (future) | parser exploit or resource exhaustion | type/size checks, isolated failure, bounded decode, no active content, patched platform decoders |
@@ -53,6 +53,7 @@ The local database is not trusted merely because it is local: malware or another
 - Named Pipe messages have a small explicit maximum frame size, protocol version, allowlisted message types, and validation before dispatch.
 - Normal UI/log messages do not include complete device interface paths or typed text; common password/API-key/token/authorization fragments are redacted before rolling-file persistence.
 - Network requests, once introduced, require cancellation, finite timeout, controlled redirects, and HTTPS for remote Community hosts.
+- Website bindings are bounded, normalized, credential-free absolute `HTTPS` URIs. They are validated at UI/Core, IPC, persistence-load, and execution boundaries and are never logged as typed input or fetched by the App/Agent.
 - The Agent and App must not request Administrator rights for normal operation.
 
 ## Future pack and Community boundary

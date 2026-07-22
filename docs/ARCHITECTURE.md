@@ -58,7 +58,7 @@ WM_INPUT / WM_INPUT_DEVICE_CHANGE
   -> SQLite binding repository
   -> bounded action channel (non-blocking scheduler write)
   -> sequential cancellable action worker
-  -> reviewed application/audio/text/sequence launcher
+  -> reviewed application/audio/text/website/sequence launcher
   -> typed ActionExecutionResult / current diagnostics
 ```
 
@@ -111,6 +111,12 @@ flat sequences in order. Delay steps are cancellable. Rich per-binding execution
 general permissions, process-lifetime cancellation, and parallel graphs remain later work.
 Failures become typed results and do not terminate either background loop.
 
+A website action is a separate reviewed leaf action. Core accepts only a bounded absolute
+`HTTPS` URI with a valid host and no embedded credentials. The Agent validates it again at
+the IPC and persistence boundaries; the Windows adapter delegates the normalized URI to the
+user's default browser. The App and Agent perform no HTTP request, DNS resolution, redirect
+handling, or download for this action. See ADR 0047.
+
 ## IPC
 
 App-Agent communication uses a versioned local Named Pipe protocol. The server and client use the .NET `CurrentUserOnly` option, the server caps frame length at 64 KiB, every DTO is validated, and responses must echo the request identifier. This is an OS current-user boundary, not authentication between mutually distrusting applications running as the same user. UI text is never trusted as an action command. See ADR 0006.
@@ -121,7 +127,8 @@ Connection loss is normal: interactive App requests have a four-second timeout, 
 
 SQLite through EF Core is the local durable store. Selected-device settings and typed
 bindings use relational rows; a flat sequence is encoded as bounded versioned metadata in
-the existing action column and is validated again on load. No general action-graph loader is
+the existing action column. Reviewed website actions use a distinct `website-v1:` prefix in
+that same bounded column. Both are validated again on load. No general action-graph loader is
 enabled. Writes are transactional and schema migrations live in the repository.
 
 The data root resolves in this order:

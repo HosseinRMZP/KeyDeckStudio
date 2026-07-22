@@ -6,7 +6,7 @@ using KeyDeckStudio.Core.Actions;
 namespace KeyDeckStudio.Windows.Processes;
 
 /// <summary>
-/// Starts a built-in or explicitly approved application directly in the interactive user session.
+/// Executes reviewed local actions in the interactive user session.
 /// </summary>
 public sealed class ProcessActionLauncher : IActionLauncher
 {
@@ -54,6 +54,7 @@ public sealed class ProcessActionLauncher : IActionLauncher
                 LaunchApplicationAsync(applicationAction, cancellationToken),
             PlayAudioAction audioAction => PlayAudioAsync(audioAction, cancellationToken),
             InsertTextAction textAction => Task.FromResult(InsertText(textAction, cancellationToken)),
+            OpenWebsiteAction websiteAction => OpenWebsiteAsync(websiteAction, cancellationToken),
             DelayAction delayAction => DelayAsync(delayAction, cancellationToken),
             SequenceAction sequenceAction => ExecuteSequenceAsync(sequenceAction, cancellationToken),
             _ => Task.FromResult(ActionExecutionResult.Failure(
@@ -166,6 +167,42 @@ public sealed class ProcessActionLauncher : IActionLauncher
         catch (InvalidOperationException)
         {
             return ActionExecutionResult.Failure("audio_playback_failed", "Windows could not play the audio file.");
+        }
+    }
+
+    private Task<ActionExecutionResult> OpenWebsiteAsync(
+        OpenWebsiteAction action,
+        CancellationToken cancellationToken)
+    {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromResult(ActionExecutionResult.Canceled());
+        }
+
+        if (!ApprovedWebsitePolicy.TryNormalize(action.Url, out var normalizedUrl))
+        {
+            return Task.FromResult(ActionExecutionResult.Failure(
+                "website_not_approved",
+                "The assigned website address is not permitted."));
+        }
+
+        try
+        {
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = normalizedUrl,
+                UseShellExecute = true,
+            };
+            return Task.FromResult(
+                _processStarter.Start(startInfo)
+                    ? ActionExecutionResult.Success("Website opened in the default browser.")
+                    : ActionExecutionResult.Failure("website_open_failed", "Windows did not open the website."));
+        }
+        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            return Task.FromResult(ActionExecutionResult.Failure(
+                "website_open_failed",
+                "Windows could not open the website."));
         }
     }
 

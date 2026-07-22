@@ -30,6 +30,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly AsyncRelayCommand saveApplicationBindingCommand;
     private readonly AsyncRelayCommand saveAudioBindingCommand;
     private readonly AsyncRelayCommand saveTextBindingCommand;
+    private readonly AsyncRelayCommand saveWebsiteBindingCommand;
     private readonly AsyncRelayCommand deleteVisualBindingCommand;
     private readonly RelayCommand selectKeyboardKeyCommand;
     private readonly AsyncRelayCommand renameDeviceCommand;
@@ -89,6 +90,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private string smartProposalStatus = "WAITING FOR REQUEST";
     private SmartActionProposal? smartProposal;
     private string textToInsert = string.Empty;
+    private string websiteUrl = string.Empty;
     private string sequenceDelayText = "500";
     private bool showAuxiliaryDevices;
     private bool isLiveInputMonitoringEnabled = true;
@@ -182,6 +184,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                  !string.IsNullOrWhiteSpace(TextToInsert) && TextToInsert.Length <= InsertTextAction.MaximumTextLength &&
                  !TextToInsert.Any(char.IsControl));
         SaveTextBindingCommand = saveTextBindingCommand;
+        saveWebsiteBindingCommand = new AsyncRelayCommand(
+            _ => SaveWebsiteBindingAsync(),
+            _parameter => !isBindingMutationPending && HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
+                 ApprovedWebsitePolicy.TryNormalize(WebsiteUrl, out _));
+        SaveWebsiteBindingCommand = saveWebsiteBindingCommand;
         deleteVisualBindingCommand = new AsyncRelayCommand(
             _ => DeleteVisualBindingAsync(),
             _ => !isBindingMutationPending && IsAgentAvailable && FindSelectedBinding() is not null);
@@ -350,6 +357,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public System.Windows.Input.ICommand SaveAudioBindingCommand { get; }
 
     public System.Windows.Input.ICommand SaveTextBindingCommand { get; }
+
+    public System.Windows.Input.ICommand SaveWebsiteBindingCommand { get; }
 
     public System.Windows.Input.ICommand DeleteVisualBindingCommand { get; }
 
@@ -544,6 +553,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 saveApplicationBindingCommand.RaiseCanExecuteChanged();
                 saveAudioBindingCommand.RaiseCanExecuteChanged();
                 saveTextBindingCommand.RaiseCanExecuteChanged();
+                saveWebsiteBindingCommand.RaiseCanExecuteChanged();
                 deleteVisualBindingCommand.RaiseCanExecuteChanged();
                 applySmartProposalCommand.RaiseCanExecuteChanged();
                 ReplaceSequenceSteps([]);
@@ -577,6 +587,18 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 saveTextBindingCommand.RaiseCanExecuteChanged();
                 addSequenceTextCommand.RaiseCanExecuteChanged();
                 OnPropertyChanged(nameof(SequenceStatusText));
+            }
+        }
+    }
+
+    public string WebsiteUrl
+    {
+        get => websiteUrl;
+        set
+        {
+            if (SetProperty(ref websiteUrl, value))
+            {
+                saveWebsiteBindingCommand.RaiseCanExecuteChanged();
             }
         }
     }
@@ -1542,6 +1564,27 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         return saved;
     }
 
+    private async Task<bool> SaveWebsiteBindingAsync()
+    {
+        if (!ApprovedWebsitePolicy.TryNormalize(WebsiteUrl, out var normalizedUrl))
+        {
+            return false;
+        }
+
+        var saved = await SaveVisualBindingAsync(
+            BindingActionKindDto.Website,
+            executablePath: null,
+            audioFilePath: null,
+            textValue: null,
+            websiteUrl: normalizedUrl);
+        if (saved)
+        {
+            WebsiteUrl = normalizedUrl;
+        }
+
+        return saved;
+    }
+
     private bool CanAddSequenceStep() => SequenceSteps.Count < SequenceAction.MaximumActionCount;
 
     private bool IsTextToInsertValid() =>
@@ -1722,7 +1765,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         string? audioFilePath,
         string? textValue,
         KeyTransitionDto? transitionOverride = null,
-        IReadOnlyList<SequenceActionDto>? sequenceActions = null)
+        IReadOnlyList<SequenceActionDto>? sequenceActions = null,
+        string? websiteUrl = null)
     {
         if (snapshot?.SelectedDeviceId is not { } deviceId || SelectedKeyboardKey is not { } key)
         {
@@ -1745,7 +1789,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             ExecutablePath: executablePath,
             AudioFilePath: audioFilePath,
             TextValue: textValue,
-            SequenceActions: sequenceActions);
+            SequenceActions: sequenceActions,
+            WebsiteUrl: websiteUrl);
         var requestKind = actionKind switch
         {
             BindingActionKindDto.Notepad => AgentRequestKind.SaveNotepadBinding,
@@ -1753,6 +1798,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             BindingActionKindDto.Audio => AgentRequestKind.SaveAudioBinding,
             BindingActionKindDto.Text => AgentRequestKind.SaveTextBinding,
             BindingActionKindDto.Sequence => AgentRequestKind.SaveSequenceBinding,
+            BindingActionKindDto.Website => AgentRequestKind.SaveWebsiteBinding,
             _ => throw new InvalidOperationException("Unsupported binding action."),
         };
         return await ExecuteBindingMutationAsync(CreateRequest(requestKind) with { Binding = binding });
@@ -1801,6 +1847,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     ? L($"Play {audioName}", $"پخش {Technical(audioName)}")
                     : L("selected audio", "صدای انتخاب‌شده"),
             BindingActionKindDto.Text => L("Insert approved text", "درج متن تأییدشده"),
+            BindingActionKindDto.Website =>
+                Uri.TryCreate(binding.WebsiteUrl, UriKind.Absolute, out var websiteUri)
+                    ? L($"Open {websiteUri.Host}", $"باز کردن {Technical(websiteUri.Host)}")
+                    : L("approved website", "وب‌سایت تأییدشده"),
             BindingActionKindDto.Sequence => L(
                 $"Sequence · {binding.SequenceActions?.Count ?? 0} actions",
                 $"توالی · {binding.SequenceActions?.Count ?? 0} عملیات"),
@@ -1828,6 +1878,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     : L("Application", "برنامه"),
             BindingActionKindDto.Audio => L("Audio", "صدا"),
             BindingActionKindDto.Text => L("Text", "متن"),
+            BindingActionKindDto.Website => L("Website", "وب‌سایت"),
             BindingActionKindDto.Sequence => L("Sequence", "توالی"),
             _ => L("Unsupported", "پشتیبانی‌نشده"),
         };
@@ -1925,6 +1976,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         saveApplicationBindingCommand.RaiseCanExecuteChanged();
         saveAudioBindingCommand.RaiseCanExecuteChanged();
         saveTextBindingCommand.RaiseCanExecuteChanged();
+        saveWebsiteBindingCommand.RaiseCanExecuteChanged();
         deleteVisualBindingCommand.RaiseCanExecuteChanged();
         applySmartProposalCommand.RaiseCanExecuteChanged();
         saveSequenceCommand.RaiseCanExecuteChanged();

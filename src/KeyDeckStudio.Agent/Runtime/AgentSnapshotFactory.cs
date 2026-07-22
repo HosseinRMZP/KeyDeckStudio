@@ -97,6 +97,7 @@ internal sealed class AgentSnapshotFactory(
             LaunchApplicationAction => BindingActionKindDto.Application,
             PlayAudioAction => BindingActionKindDto.Audio,
             InsertTextAction => BindingActionKindDto.Text,
+            OpenWebsiteAction => BindingActionKindDto.Website,
             SequenceAction => BindingActionKindDto.Sequence,
             _ => throw new InvalidDataException("Unsupported binding action."),
         };
@@ -123,6 +124,9 @@ internal sealed class AgentSnapshotFactory(
                 : null,
             actionKind == BindingActionKindDto.Sequence
                 ? ((SequenceAction)binding.Action).Actions.Select(ToSequenceActionDto).ToArray()
+                : null,
+            actionKind == BindingActionKindDto.Website
+                ? ((OpenWebsiteAction)binding.Action).Url
                 : null);
     }
 

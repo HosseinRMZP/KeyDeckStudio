@@ -171,6 +171,23 @@ public sealed class ProcessActionLauncherTests
     }
 
     [Fact]
+    public async Task LaunchAsyncApprovedWebsiteUsesDefaultBrowserAssociation()
+    {
+        var starter = new RecordingProcessStarter();
+        var launcher = new ProcessActionLauncher(starter);
+
+        var result = await launcher.LaunchAsync(
+            new OpenWebsiteAction("https://example.com/path"),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var startInfo = Assert.IsType<ProcessStartInfo>(starter.StartInfo);
+        Assert.Equal("https://example.com/path", startInfo.FileName);
+        Assert.True(startInfo.UseShellExecute);
+        Assert.Empty(startInfo.ArgumentList);
+    }
+
+    [Fact]
     public async Task LaunchAsyncSequenceExecutesReviewedStepsInOrder()
     {
         var audioPath = Path.Combine(AppContext.BaseDirectory, $"sequence-{Guid.NewGuid():N}.wav");

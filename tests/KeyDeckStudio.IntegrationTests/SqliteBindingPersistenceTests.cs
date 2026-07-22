@@ -180,6 +180,40 @@ public sealed class SqliteBindingPersistenceTests
     }
 
     [Fact]
+    public async Task ApprovedWebsiteBindingSurvivesFreshRepositoryAndContext()
+    {
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+
+        try
+        {
+            var firstFactory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(firstFactory).InitializeAsync(CancellationToken.None);
+            var expected = new KeyBinding(
+                Guid.NewGuid(),
+                "kbd_website_device",
+                new KeyTrigger(0x4D, 0x66, false, KeyTransition.Down, KeyModifiers.None),
+                new OpenWebsiteAction("https://example.com/path"));
+            await new BindingRepository(firstFactory).UpsertAsync(expected, CancellationToken.None);
+
+            var restored = await new BindingRepository(new KeyDeckDbContextFactory(new DataPathResolver()))
+                .GetForDeviceAsync(expected.DeviceId, 10, CancellationToken.None);
+
+            Assert.Equal(
+                "https://example.com/path",
+                Assert.IsType<OpenWebsiteAction>(Assert.Single(restored).Action).Url);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task SequenceBindingSurvivesFreshRepositoryAndContext()
     {
         var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));

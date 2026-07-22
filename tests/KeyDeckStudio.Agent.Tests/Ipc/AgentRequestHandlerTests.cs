@@ -183,6 +183,33 @@ public sealed class AgentRequestHandlerTests
     }
 
     [Fact]
+    public async Task SaveWebsiteBindingPersistsReviewedHttpsUrl()
+    {
+        const string url = "https://example.com/path";
+        await using var fixture = new HandlerFixture();
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var request = CreateRequest(AgentRequestKind.SaveWebsiteBinding) with
+        {
+            Binding = new BindingDto(
+                Guid.NewGuid(),
+                DeviceId,
+                new KeyTriggerDto(0x4D, 0x66, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                BindingActionKindDto.Website,
+                IsEnabled: true,
+                AllowRepeat: false,
+                WebsiteUrl: url),
+        };
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        Assert.Equal(url, Assert.IsType<OpenWebsiteAction>(Assert.Single(fixture.BindingRepository.Bindings).Action).Url);
+        var snapshotBinding = Assert.Single(response.Snapshot!.Bindings);
+        Assert.Equal(BindingActionKindDto.Website, snapshotBinding.ActionKind);
+        Assert.Equal(url, snapshotBinding.WebsiteUrl);
+    }
+
+    [Fact]
     public async Task SaveSequenceBindingPersistsReviewedOrderAndSnapshot()
     {
         await using var fixture = new HandlerFixture();

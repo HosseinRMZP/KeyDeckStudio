@@ -2,8 +2,9 @@
 
 Last updated: 2026-07-23
 
-This is a stable Phase 0 / Phase 1 handoff. Phase 2+ work is not enabled, no
-Driver is present, and the App and Agent do not require elevation.
+This is a stable Phase 0 / Phase 1 baseline with a narrowly reviewed website
+action extension. Phase 2+ services remain disabled, no Driver is present, and
+the App and Agent do not require elevation.
 
 ## Completed
 
@@ -25,6 +26,9 @@ Driver is present, and the App and Agent do not require elevation.
 - Safe Phase 1 actions for opening Notepad, opening an approved application,
   playing an approved audio file, inserting text, adding delays, and running a
   reviewed flat sequence of 2-8 actions.
+- Reviewed website bindings accept only normalized credential-free `HTTPS`
+  addresses, persist them with a versioned prefix, and delegate them to the
+  Windows default browser without an App/Agent HTTP client.
 - Deterministic Persian/English smart-action proposal parsing. It only proposes
   supported Phase 1 actions for review; it does not generate or execute hidden
   arbitrary code.
@@ -372,46 +376,46 @@ Driver is present, and the App and Agent do not require elevation.
 - Identical devices that expose no stable serial/container identity can remain
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
-- The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted ten Restore and ten Build `NU1900` warnings. Package
-  restore and compilation both completed successfully. The warnings were not
-  suppressed; rerun Restore with working NuGet connectivity to refresh the
-  audit result.
+- The final online NuGet vulnerability audit could not reach `api.nuget.org`.
+  The locked packages restored from the repository-local cache with
+  `NuGetAudit=false`; rerun Restore with working connectivity to refresh the
+  independent audit result.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
 
 ## Latest Build and Test result
 
-Executed from the repository root on 2026-07-22:
+Executed from the repository root on 2026-07-23:
 
 ```powershell
-.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --configfile NuGet.Config --property:WarningsNotAsErrors=NU1900
-.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --configuration Release --no-restore --property:WarningsNotAsErrors=NU1900
-.\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --configuration Release --no-restore --no-build --no-progress
+.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --property:Platform=x64 --property:NuGetAudit=false
+.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --configuration Release --no-restore --property:Platform=x64 --property:NuGetAudit=false
+.\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --configuration Release --no-restore --no-build --property:Platform=x64 --no-progress
 ```
 
-- Restore: exit code 0; ten `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; ten `NU1900` warnings from the unavailable
-  audit service; no compiler/analyzer warnings.
-- Test: exit code 0; 689 total, 689 passed, 0 failed, 0 skipped; duration
-  2 minutes 6.630 seconds.
+- Restore: exit code 0 from the locked local cache; online vulnerability audit
+  explicitly disabled after the service was unreachable.
+- Build: exit code 0; 0 errors; 0 warnings.
+- Test: exit code 0; 704 total, 704 passed, 0 failed, 0 skipped; duration
+  1 minute 41.779 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
 
 ## Continue exactly from here
 
-Phase 1 remains accepted and the disabled Phase C Soundboard contract slice is
-closed without a runtime path. The responsive-layout, keyboard-navigation,
+Phase 1 remains accepted and the reviewed website-action slice is complete.
+Protocol v8, `HTTPS` validation, persistence, default-browser execution, UI,
+and focused tests are in place. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
 device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
 device-settings, scan/identify lifecycle, foreground-request/background-poll
 ordering, shutdown/cancellation/timeout lifecycle, packaged portable-launch,
 and final documentation/Git-cleanliness audits are complete. No Phase 1
-implementation task remains pending. `NEXT_TASK.md` records the safe boundary
-for choosing future work; all future feature flags must remain disabled until
-their gates pass.
+implementation task remains pending. Continue with the ADR/domain-model portion
+of local Profiles/Layers recorded in `NEXT_TASK.md`; do not expose a dead
+runtime button or enable unrelated future services.
 
 ## Important project files
 

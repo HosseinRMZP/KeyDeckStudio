@@ -51,6 +51,9 @@
   <sys:String x:Key="ChooseApplication">Application…</sys:String>
   <sys:String x:Key="ChooseAudio">Audio…</sys:String>
   <sys:String x:Key="AssignText">Assign typed text</sys:String>
+  <sys:String x:Key="WebsiteUrlLabel">HTTPS website address</sys:String>
+  <sys:String x:Key="WebsiteUrlTooltip">Enter a complete HTTPS address, for example https://example.com</sys:String>
+  <sys:String x:Key="AssignWebsite">Assign website</sys:String>
   <sys:String x:Key="TriggerLabel">Trigger</sys:String>
   <sys:String x:Key="BindingEnabled">Binding enabled</sys:String>
   <sys:String x:Key="SaveNotepadBinding">Save Notepad binding</sys:String>

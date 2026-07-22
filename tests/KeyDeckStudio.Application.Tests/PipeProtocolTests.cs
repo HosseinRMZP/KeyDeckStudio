@@ -248,6 +248,27 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    public void WebsiteBindingRoundTripsWithNormalizedHttpsUrl()
+    {
+        var request = CreateWebsiteBindingRequest("https://example.com/path?q=1");
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal("https://example.com/path?q=1", roundTripped.Binding!.WebsiteUrl);
+    }
+
+    [Theory]
+    [InlineData("http://example.com/")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("https://user:secret@example.com/")]
+    [InlineData("https://example.com")]
+    public void UnapprovedOrUnnormalizedWebsiteUrlIsRejected(string url)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            PipeJsonProtocol.SerializeRequest(CreateWebsiteBindingRequest(url)));
+    }
+
+    [Fact]
     public void SequenceBindingRoundTripsWithReviewedLeafActions()
     {
         var request = CreateSequenceBindingRequest(
@@ -361,6 +382,19 @@ public sealed class PipeProtocolTests
             IsEnabled: true,
             AllowRepeat: false,
             SequenceActions: actions));
+
+    private static AgentRequest CreateWebsiteBindingRequest(string url) => new(
+        PipeProtocolConstants.CurrentVersion,
+        Guid.NewGuid(),
+        AgentRequestKind.SaveWebsiteBinding,
+        Binding: new BindingDto(
+            Guid.NewGuid(),
+            "kbd_website_test",
+            new KeyTriggerDto(0x4D, 0x66, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+            BindingActionKindDto.Website,
+            IsEnabled: true,
+            AllowRepeat: false,
+            WebsiteUrl: url));
 
     private sealed class SequenceActionDtoComparer : IEqualityComparer<SequenceActionDto>
     {

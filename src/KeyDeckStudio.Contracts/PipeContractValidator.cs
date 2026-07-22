@@ -114,6 +114,20 @@ public static class PipeContractValidator
                 }
 
                 break;
+            case AgentRequestKind.SaveWebsiteBinding:
+                RejectUnexpectedPayload(request, allowBinding: true);
+                if (request.Binding is null)
+                {
+                    throw new InvalidDataException("SaveWebsiteBinding requires a binding payload.");
+                }
+
+                ValidateBinding(request.Binding);
+                if (request.Binding.ActionKind != BindingActionKindDto.Website)
+                {
+                    throw new InvalidDataException("SaveWebsiteBinding requires a website action.");
+                }
+
+                break;
             case AgentRequestKind.DeleteBinding:
                 RejectUnexpectedPayload(request, allowBindingId: true);
                 if (request.BindingId.GetValueOrDefault() == Guid.Empty)
@@ -348,6 +362,7 @@ public static class PipeContractValidator
         if (binding.ActionKind == BindingActionKindDto.Sequence)
         {
             if (binding.ExecutablePath is not null || binding.AudioFilePath is not null || binding.TextValue is not null ||
+                binding.WebsiteUrl is not null ||
                 binding.SequenceActions is not { Count: >= 2 and <= PipeProtocolConstants.MaximumSequenceActions } sequenceActions)
             {
                 throw new InvalidDataException("A sequence binding requires two to eight leaf actions and no root payload.");
@@ -369,7 +384,8 @@ public static class PipeContractValidator
                     action.ExecutablePath,
                     action.AudioFilePath,
                     action.TextValue,
-                    action.DelayMilliseconds);
+                    action.DelayMilliseconds,
+                    websiteUrl: null);
                 if (action.ActionKind == BindingActionKindDto.Text)
                 {
                     textActionCount++;
@@ -406,7 +422,8 @@ public static class PipeContractValidator
                 binding.ExecutablePath,
                 binding.AudioFilePath,
                 binding.TextValue,
-                delayMilliseconds: null);
+                delayMilliseconds: null,
+                websiteUrl: binding.WebsiteUrl);
         }
 
         if (!Enum.IsDefined(binding.Trigger.Transition))
@@ -432,11 +449,13 @@ public static class PipeContractValidator
         string? executablePath,
         string? audioFilePath,
         string? textValue,
-        int? delayMilliseconds)
+        int? delayMilliseconds,
+        string? websiteUrl)
     {
         if (actionKind == BindingActionKindDto.Notepad)
         {
-            if (executablePath is not null || audioFilePath is not null || textValue is not null || delayMilliseconds is not null)
+            if (executablePath is not null || audioFilePath is not null || textValue is not null ||
+                delayMilliseconds is not null || websiteUrl is not null)
             {
                 throw new InvalidDataException("The built-in Notepad action cannot override its executable path.");
             }
@@ -444,7 +463,7 @@ public static class PipeContractValidator
         else if (actionKind == BindingActionKindDto.Application)
         {
             ValidateApprovedExecutablePath(executablePath);
-            if (audioFilePath is not null || textValue is not null || delayMilliseconds is not null)
+            if (audioFilePath is not null || textValue is not null || delayMilliseconds is not null || websiteUrl is not null)
             {
                 throw new InvalidDataException("An application action cannot contain an audio path.");
             }
@@ -452,7 +471,7 @@ public static class PipeContractValidator
         else if (actionKind == BindingActionKindDto.Audio)
         {
             ValidateApprovedAudioFilePath(audioFilePath);
-            if (executablePath is not null || textValue is not null || delayMilliseconds is not null)
+            if (executablePath is not null || textValue is not null || delayMilliseconds is not null || websiteUrl is not null)
             {
                 throw new InvalidDataException("An audio action cannot contain an executable path.");
             }
@@ -461,7 +480,7 @@ public static class PipeContractValidator
         {
             ValidateBoundedRequiredText(textValue, 500, "approved text value");
             if (textValue!.Any(char.IsControl) || executablePath is not null || audioFilePath is not null ||
-                delayMilliseconds is not null)
+                delayMilliseconds is not null || websiteUrl is not null)
             {
                 throw new InvalidDataException("The text action payload is invalid.");
             }
@@ -470,9 +489,18 @@ public static class PipeContractValidator
         {
             if (delayMilliseconds is < PipeProtocolConstants.MinimumDelayMilliseconds or
                     > PipeProtocolConstants.MaximumDelayMilliseconds ||
-                executablePath is not null || audioFilePath is not null || textValue is not null)
+                executablePath is not null || audioFilePath is not null || textValue is not null || websiteUrl is not null)
             {
                 throw new InvalidDataException("The delay action payload is invalid.");
+            }
+        }
+        else if (actionKind == BindingActionKindDto.Website)
+        {
+            ValidateApprovedWebsiteUrl(websiteUrl);
+            if (executablePath is not null || audioFilePath is not null || textValue is not null ||
+                delayMilliseconds is not null)
+            {
+                throw new InvalidDataException("A website action cannot contain another action payload.");
             }
         }
         else
@@ -527,6 +555,24 @@ public static class PipeContractValidator
              !extension.Equals(".wma", StringComparison.OrdinalIgnoreCase)))
         {
             throw new InvalidDataException("The approved audio path must identify a supported local audio file.");
+        }
+    }
+
+    private static void ValidateApprovedWebsiteUrl(string? websiteUrl)
+    {
+        ValidateBoundedRequiredText(
+            websiteUrl,
+            PipeProtocolConstants.MaximumWebsiteUrlLength,
+            "approved website URL");
+        if (websiteUrl!.Any(char.IsControl) ||
+            !Uri.TryCreate(websiteUrl, UriKind.Absolute, out var uri) ||
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+            string.IsNullOrWhiteSpace(uri.Host) ||
+            !string.IsNullOrEmpty(uri.UserInfo) ||
+            Uri.CheckHostName(uri.Host) == UriHostNameType.Unknown ||
+            !string.Equals(uri.AbsoluteUri, websiteUrl, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("The website URL must be normalized HTTPS without credentials.");
         }
     }
 

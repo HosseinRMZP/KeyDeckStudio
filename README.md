@@ -1,6 +1,6 @@
 # KeyDeck Studio
 
-KeyDeck Studio turns keys from a Windows keyboard, numpad, or a separate USB keyboard into device-scoped actions. Its documented long-term direction also includes creator media libraries and a moderated Community platform. The repository currently covers **Phase 0 documentation/scaffolding and the Phase 1 vertical slice only**. Community, online AI, media/overlay, OBS, pack import, global key blocking, and per-device exclusive input are not implemented in this phase.
+KeyDeck Studio turns keys from a Windows keyboard, numpad, or a separate USB keyboard into device-scoped actions. Its documented long-term direction also includes creator media libraries and a moderated Community platform. The repository contains the accepted **Phase 0 documentation/scaffolding and Phase 1 vertical slice**, plus narrowly reviewed local action extensions. Community, online AI, media/overlay, OBS, pack import, global key blocking, and per-device exclusive input are not implemented.
 
 ## Phase 1 vertical slice
 
@@ -15,6 +15,8 @@ The Phase 1 target is deliberately narrow and real:
 - preserve the binding after an App/Agent restart.
 
 The default input mode is `NonExclusivePerDevice`: KeyDeck Studio can identify the originating keyboard and restrict its own binding, but **does not consume the key**. The same keystroke can still reach the foreground application. No Driver is generated or installed, no certificate is installed, and normal use does not require Administrator privileges.
+
+The Designer can also assign a user-reviewed absolute `HTTPS` address. The Agent validates and persists the normalized address, then asks Windows to open it with the default browser. KeyDeck Studio does not fetch the page, follow redirects, resolve DNS, or accept credentials/non-HTTPS schemes itself. See [ADR 0047](docs/adr/0047-reviewed-https-website-action.md).
 
 ## Requirements
 

@@ -244,6 +244,7 @@ public sealed class DesignerCommandStateTests
         Assert.False(viewModel.SaveApplicationBindingCommand.CanExecute(null));
         Assert.False(viewModel.SaveAudioBindingCommand.CanExecute(null));
         Assert.False(viewModel.SaveTextBindingCommand.CanExecute(null));
+        Assert.False(viewModel.SaveWebsiteBindingCommand.CanExecute(null));
         Assert.False(viewModel.DeleteVisualBindingCommand.CanExecute(null));
         Assert.False(viewModel.SaveSequenceCommand.CanExecute(null));
         Assert.False(viewModel.ClearSequenceCommand.CanExecute(null));
@@ -292,6 +293,8 @@ public sealed class DesignerCommandStateTests
         Assert.Contains("no control characters", viewModel.SequenceStatusText, StringComparison.Ordinal);
         viewModel.TextToInsert = "approved text";
         Assert.True(viewModel.AddSequenceTextCommand.CanExecute(null));
+        viewModel.WebsiteUrl = "http://example.com/";
+        Assert.False(viewModel.SaveWebsiteBindingCommand.CanExecute(null));
 
         for (var index = 0; index < 8; index++)
         {

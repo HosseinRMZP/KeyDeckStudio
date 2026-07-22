@@ -51,6 +51,46 @@ internal static class UiSmokeVerifier
         }
     }
 
+    internal static void VerifyResponsiveDesignerLayout(
+        MainWindow window,
+        FrameworkElement designerView,
+        double requestedWidth,
+        double requestedHeight)
+    {
+        if (Math.Abs(window.ActualWidth - requestedWidth) > 1 ||
+            Math.Abs(window.ActualHeight - requestedHeight) > 1)
+        {
+            throw new InvalidOperationException(
+                $"Responsive smoke size was not applied: requested={requestedWidth}x{requestedHeight}, " +
+                $"actual={window.ActualWidth:F0}x{window.ActualHeight:F0}.");
+        }
+
+        var topToolbar = RequireNamedElement<Border>(designerView, "DesignerTopToolbar");
+        var toolbarActions = RequireNamedElement<StackPanel>(designerView, "ToolbarActions");
+        var deviceCard = RequireNamedElement<Border>(designerView, "PhysicalDeviceCard");
+        var deviceList = RequireNamedElement<ListBox>(designerView, "PhysicalDeviceList");
+        var keyboardCard = RequireNamedElement<Border>(designerView, "KeyboardCanvasCard");
+        var keyboardScroller = RequireNamedElement<ScrollViewer>(designerView, "KeyboardScroller");
+        var bindingCard = RequireNamedElement<Border>(designerView, "BindingEditorCard");
+        var bindingScroller = RequireNamedElement<ScrollViewer>(designerView, "BindingEditorScroller");
+        var statusBar = RequireNamedElement<Border>(designerView, "DesignerStatusBar");
+
+        VerifyContained(designerView, topToolbar, "top toolbar");
+        VerifyContained(designerView, deviceCard, "device card");
+        VerifyContained(designerView, keyboardCard, "keyboard canvas card");
+        VerifyContained(designerView, bindingCard, "binding editor card");
+        VerifyContained(designerView, statusBar, "designer status bar");
+        VerifyContained(topToolbar, toolbarActions, "toolbar actions");
+
+        if (deviceList.ActualHeight <= 0 ||
+            keyboardScroller.ViewportWidth <= 0 || keyboardScroller.ViewportHeight <= 0 ||
+            bindingScroller.ViewportWidth <= 0 || bindingScroller.ViewportHeight <= 0)
+        {
+            throw new InvalidOperationException(
+                $"Keyboard Designer contains an unreachable pane at {requestedWidth}x{requestedHeight}.");
+        }
+    }
+
     private static void VerifyButtonFocusTemplate(FrameworkElement element)
     {
         var style = (Style)element.FindResource(typeof(Button));
@@ -76,6 +116,36 @@ internal static class UiSmokeVerifier
         if (!hasAccentBorder || !hasThickBorder)
         {
             throw new InvalidOperationException("Buttons do not expose the required keyboard-focus border.");
+        }
+    }
+
+    private static TElement RequireNamedElement<TElement>(FrameworkElement root, string name)
+        where TElement : FrameworkElement
+    {
+        if (root.FindName(name) is not TElement element || !element.IsVisible ||
+            element.ActualWidth <= 0 || element.ActualHeight <= 0)
+        {
+            throw new InvalidOperationException($"Keyboard Designer element '{name}' is not visible or measurable.");
+        }
+
+        return element;
+    }
+
+    private static void VerifyContained(
+        FrameworkElement container,
+        FrameworkElement element,
+        string description)
+    {
+        var bounds = element.TransformToAncestor(container).TransformBounds(
+            new Rect(new Point(0, 0), element.RenderSize));
+        const double tolerance = 1;
+        if (bounds.Left < -tolerance || bounds.Top < -tolerance ||
+            bounds.Right > container.ActualWidth + tolerance ||
+            bounds.Bottom > container.ActualHeight + tolerance)
+        {
+            throw new InvalidOperationException(
+                $"Keyboard Designer {description} is clipped: bounds={bounds}, " +
+                $"container={container.ActualWidth:F0}x{container.ActualHeight:F0}.");
         }
     }
 

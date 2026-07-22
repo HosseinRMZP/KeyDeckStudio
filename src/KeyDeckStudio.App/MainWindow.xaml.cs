@@ -33,12 +33,26 @@ public partial class MainWindow : System.Windows.Window
         }
 
         UiSmokeVerifier.VerifyMinimumLayoutAndFocus(this, designerView);
+        await VerifyResponsiveDesignerSizeAsync(designerView, width: 1366, height: 768);
+        await VerifyResponsiveDesignerSizeAsync(designerView, width: 1920, height: 1080);
         var originalDirection = FlowDirection;
         FlowDirection = System.Windows.FlowDirection.RightToLeft;
+        await VerifyResponsiveDesignerSizeAsync(designerView, width: 1366, height: 768);
+        await VerifyResponsiveDesignerSizeAsync(designerView, width: 1920, height: 1080);
+        UiSmokeVerifier.VerifyPhysicalCanvasDirection(designerView);
+        FlowDirection = originalDirection;
+    }
+
+    private async Task VerifyResponsiveDesignerSizeAsync(
+        System.Windows.FrameworkElement designerView,
+        double width,
+        double height)
+    {
+        Width = width;
+        Height = height;
         await Dispatcher.InvokeAsync(
             UpdateLayout,
             System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-        UiSmokeVerifier.VerifyPhysicalCanvasDirection(designerView);
-        FlowDirection = originalDirection;
+        UiSmokeVerifier.VerifyResponsiveDesignerLayout(this, designerView, width, height);
     }
 }

@@ -31,6 +31,11 @@ Driver is present, and the App and Agent do not require elevation.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
+- Keyboard Designer responsive smoke coverage now verifies its toolbar, device
+  list, keyboard canvas, binding editor, and status bar at 1366x768 and
+  1920x1080 in both left-to-right and right-to-left window directions. No
+  clipping or unreachable-pane defect was confirmed, so visual dimensions were
+  not changed.
 - Dark gaming-oriented UI shell, Persian/English resources, focus/contrast
   smoke checks, and restart/reconnect/privacy integration coverage.
 - `tools/scripts/Run-Phase1.ps1` now runs the existing Release build, matching
@@ -294,7 +299,7 @@ Driver is present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - The final Restore and Build could not reach NuGet's vulnerability-audit
-  service and emitted eight Restore and nine Build `NU1900` warnings. Package
+  service and emitted eight Restore and eight Build `NU1900` warnings. Package
   restore and compilation both completed successfully. The warnings were not
   suppressed; rerun Restore with working NuGet connectivity to refresh the
   audit result.
@@ -312,19 +317,20 @@ Executed from the repository root on 2026-07-22:
 ```
 
 - Restore: exit code 0; eight `NU1900` audit-service warnings.
-- Build: exit code 0; 0 errors; nine `NU1900` warnings from the unavailable
+- Build: exit code 0; 0 errors; eight `NU1900` warnings from the unavailable
   audit service; no compiler/analyzer warnings.
 - Test: exit code 0; 671 total, 671 passed, 0 failed, 0 skipped; duration
-  76.815 seconds.
+  67.709 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent and reached
   the connected state without elevation.
 
 ## Continue exactly from here
 
 Phase 1 remains accepted and the disabled Phase C Soundboard contract slice is
-closed without a runtime path. Continue with the Phase 1 Keyboard Designer
-responsive-layout audit in `NEXT_TASK.md`; all future feature flags must remain
-disabled until their gates pass.
+closed without a runtime path. The responsive-layout audit is complete.
+Continue with the focused Keyboard Designer keyboard-navigation audit in
+`NEXT_TASK.md`; all future feature flags must remain disabled until their gates
+pass.
 
 ## Important project files
 

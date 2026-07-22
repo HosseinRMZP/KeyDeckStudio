@@ -10,7 +10,7 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="14"
+    <Border x:Name="DesignerTopToolbar" Grid.Row="0" Style="{StaticResource CardBorder}" Padding="14"
             FlowDirection="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=FlowDirection}">
       <Grid>
         <Grid.ColumnDefinitions>
@@ -40,7 +40,7 @@
                   Content="{DynamicResource LiveInputMonitoring}"
                   IsChecked="{Binding IsLiveInputMonitoringEnabled, Mode=TwoWay}"
                   AutomationProperties.HelpText="{DynamicResource LiveInputHelp}" />
-        <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel x:Name="ToolbarActions" Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock Text="{DynamicResource ZoomLabel}" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" />
           <Slider Width="130" Margin="10,0" Minimum="0.55" Maximum="1.8"
                   Value="{Binding KeyboardZoom}" />
@@ -59,7 +59,7 @@
         <ColumnDefinition Width="330" />
       </Grid.ColumnDefinitions>
 
-      <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="14"
+      <Border x:Name="PhysicalDeviceCard" Grid.Column="0" Style="{StaticResource CardBorder}" Padding="14"
               FlowDirection="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=FlowDirection}">
         <Grid>
           <Grid.RowDefinitions>
@@ -73,7 +73,7 @@
           <TextBlock Grid.Row="1" Margin="0,5,0,12" TextWrapping="Wrap"
                      Foreground="{StaticResource MutedTextBrush}"
                      Text="{DynamicResource DeviceIsolationHelp}" />
-          <ListBox Grid.Row="2" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+          <ListBox x:Name="PhysicalDeviceList" Grid.Row="2" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
                    BorderThickness="0" Background="Transparent"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemContainerStyle>
@@ -194,7 +194,7 @@
         </Grid>
       </Border>
 
-      <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="10" ClipToBounds="True">
+      <Border x:Name="KeyboardCanvasCard" Grid.Column="2" Style="{StaticResource CardBorder}" Padding="10" ClipToBounds="True">
         <Grid>
           <ScrollViewer x:Name="KeyboardScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                         CanContentScroll="False">
@@ -295,9 +295,9 @@
         </Grid>
       </Border>
 
-      <Border Grid.Column="4" Style="{StaticResource CardBorder}" Padding="16"
+      <Border x:Name="BindingEditorCard" Grid.Column="4" Style="{StaticResource CardBorder}" Padding="16"
               FlowDirection="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=FlowDirection}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="BindingEditorScroller" VerticalScrollBarVisibility="Auto">
           <StackPanel>
             <TextBlock Text="{DynamicResource BindingEditor}" FontSize="18" FontWeight="SemiBold" />
             <Border Margin="0,15,0,16" Padding="12" CornerRadius="12" Background="#151925"
@@ -419,7 +419,7 @@
       </Border>
     </Grid>
 
-    <Border Grid.Row="3" Margin="0,12,0,0" Padding="12,7" CornerRadius="8"
+    <Border x:Name="DesignerStatusBar" Grid.Row="3" Margin="0,12,0,0" Padding="12,7" CornerRadius="8"
             Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
             FlowDirection="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=FlowDirection}">
       <TextBlock Text="{Binding DesignerStatusText}" HorizontalAlignment="Center"

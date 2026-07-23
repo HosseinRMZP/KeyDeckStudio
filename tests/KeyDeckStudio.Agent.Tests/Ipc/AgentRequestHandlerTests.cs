@@ -464,7 +464,7 @@ public sealed class AgentRequestHandlerTests
                         []),
                 ],
                 AutomationExecutionPolicyDto.IgnoreWhileRunningAndStopOnFailure,
-                [],
+                [AutomationPermissionRequirementDto.LaunchApplication],
                 [],
                 [AutomationPlanWarningDto.ForegroundKeyNotSuppressed],
                 1m,

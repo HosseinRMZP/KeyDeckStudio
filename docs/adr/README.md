@@ -73,3 +73,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0067](0067-production-disabled-local-automation-workflow.md) | ordered explicit approval-to-assignment facade with production wiring disabled | Accepted for staged Phase 2B |
 | [0068](0068-self-versioned-local-workflow-agent-command.md) | bounded self-versioned workflow command on compatible IPC v9 with fail-closed Agent gate | Accepted for staged Phase 2B |
 | [0069](0069-gated-agent-local-workflow-service.md) | strict contract mapping and Agent-owned workflow composition after the disabled gate | Accepted for staged Phase 2B |
+| [0070](0070-disabled-app-workflow-submission-coordinator.md) | exact reviewed-proposal App submission lifecycle behind two disabled gates | Accepted for staged Phase 2B |

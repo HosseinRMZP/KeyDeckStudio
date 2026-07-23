@@ -188,6 +188,16 @@ and Agent do not require elevation.
   promotion-receipt and live-binding tables remain empty, the transient intent
   marker is absent from the Agent log, and a subsequent ordinary protocol-v9
   snapshot still succeeds.
+- An internal App submission coordinator now accepts only one exact reviewed
+  ready proposal and builds the existing self-versioned command with
+  caller-owned identifiers and initial revisions. Both future gates must be
+  explicitly enabled; production defaults send zero requests. Proposal changes
+  cancel stale work, concurrent submits are suppressed, terminal results
+  release transient intent state, and Agent/transport failures map to closed
+  safe statuses. It is not connected to XAML or a visible command.
+- Workflow contract permission validation now matches the domain analyzer:
+  built-in Notepad and reviewed application steps both require the explicit
+  launch-application permission.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -569,6 +579,10 @@ Executed from the repository root on 2026-07-23:
 - Post-change low-resource verification: the IntegrationTests project built
   with one MSBuild worker, 0 errors and only three `NU1900` audit warnings; the
   new real-process workflow-gate test passed alone in 6.160 seconds.
+- Latest low-resource verification: the coordinator's 12 focused tests, 36 IPC
+  contract tests and 23 Agent-handler tests all passed. Each affected project
+  built with one MSBuild worker, 0 errors and only the existing `NU1900`
+  vulnerability-endpoint warnings.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -586,12 +600,13 @@ are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. The
 self-versioned, default-disabled Agent command contract, strict domain mapper,
-Agent-owned workflow service and real-process production-gate regression are
-also complete while preserving protocol v9. Continue with an App-side inert
-submission coordinator that builds this command only from the exact currently
-reviewed proposal and delegates through `IAgentClient` behind both disabled
-workflow/preview gates. Do not expose a visible submit control or enable media
-playback yet. Protocol v9,
+Agent-owned workflow service, real-process production-gate regression and
+disabled App submission coordinator are also complete while preserving
+protocol v9. Continue by connecting the preview's validated proposal lifecycle
+to this coordinator inside `MainViewModel`, still behind both false production
+gates and without exposing a visible submit control. Prompt/key changes must
+clear or supersede the coordinator state. Do not enable media playback.
+Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -648,8 +663,12 @@ or acceptance task remains pending. Do not enable unrelated future services.
   additive workflow command preserving protocol v9.
 - `docs/adr/0069-gated-agent-local-workflow-service.md` - strict mapping and
   Agent-owned composition after the production-disabled gate.
+- `docs/adr/0070-disabled-app-workflow-submission-coordinator.md` - exact
+  reviewed-proposal submission lifecycle behind two disabled gates.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
+- `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`
+  - inert App request construction, cancellation and transient-state boundary.
 - `src/KeyDeckStudio.Application/AutomationPlans/LocalAutomationWorkflow.cs` -
   production-disabled safe orchestration facade.
 - `src/KeyDeckStudio.Application/AutomationPlans/AutomationPlanAssignmentService.cs`

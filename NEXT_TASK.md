@@ -32,21 +32,25 @@ proves the production Agent returns `FEATURE_DISABLED`, performs no workflow
 database write, does not log transient intent and remains healthy for protocol
 v9 snapshots. The latest full suite has 874 passing tests; the new focused
 process test also passes.
+The internal App coordinator now builds and submits the exact reviewed proposal
+only when both future gates are enabled. Stale preview cancellation,
+double-submit suppression, closed failure mapping and transient-state release
+have focused passing coverage; no XAML control uses it.
 
 ## Next user-directed task
 
-Add an inert App-side local-workflow submission coordinator. It must accept only
-the exact currently reviewed proposal, create caller-owned plan/binding/
-operation IDs and revisions, build the existing self-versioned command, and
-delegate through `IAgentClient` only when both dedicated future gates are
-explicitly enabled. Cover stale preview cancellation, double-submit suppression,
-safe Agent failure mapping and transient-text lifetime. Keep both production
-gates false, add no visible submit control, and do not enable media playback.
+Connect the validated proposal lifecycle in
+`AutomationComposerPreviewViewModel` to the submission coordinator owned by
+`MainViewModel`. A newly validated preview should become the sole reviewed
+proposal; prompt/key changes, invalid output, cancellation and disposal must
+clear or supersede it. Keep both production gates false, expose no visible
+submit control, preserve existing preview text, and do not enable media
+playback.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0069 record proposal through compiler, local-media, preview,
+- ADRs 0050-0070 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

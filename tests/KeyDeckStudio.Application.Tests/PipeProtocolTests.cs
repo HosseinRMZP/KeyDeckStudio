@@ -265,6 +265,7 @@ public sealed class PipeProtocolTests
             {
                 Proposal = valid.Proposal with
                 {
+                    RequiredPermissions = [],
                     Steps =
                     [
                         valid.Proposal.Steps[0] with
@@ -345,7 +346,7 @@ public sealed class PipeProtocolTests
                         []),
                 ],
                 AutomationExecutionPolicyDto.IgnoreWhileRunningAndStopOnFailure,
-                [],
+                [AutomationPermissionRequirementDto.LaunchApplication],
                 [],
                 [AutomationPlanWarningDto.ForegroundKeyNotSuppressed],
                 1m,

@@ -471,7 +471,7 @@ public static class PipeContractValidator
 
             _ = step.ActionType switch
             {
-                AutomationPlanActionTypeDto.OpenApplication =>
+                AutomationPlanActionTypeDto.OpenNotepad or AutomationPlanActionTypeDto.OpenApplication =>
                     expectedPermissions.Add(AutomationPermissionRequirementDto.LaunchApplication),
                 AutomationPlanActionTypeDto.PlayAudio =>
                     expectedPermissions.Add(AutomationPermissionRequirementDto.ReadLocalAudio),

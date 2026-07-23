@@ -55,6 +55,12 @@ and Agent do not require elevation.
   validated typed steps, permissions, warnings, confidence and missing data;
   prompt/target changes cancel stale work, provider failures fail closed, and
   no save or execute command exists.
+- The third Phase 2A slice separates explicit approval from provider output.
+  Exact proposal-ID confirmation creates an immutable approved snapshot that
+  omits raw prompt text, provider summary and confidence. A revalidating
+  `IAutomationPlanRepository` contract plus pure optimistic transition defines
+  create, next revision, exact replay, stale revision and conflicting replay;
+  no concrete database or runtime adapter exists yet.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -387,9 +393,9 @@ and Agent do not require elevation.
 
 ## Incomplete or intentionally deferred
 
-- Phase 2A has no proposal approval snapshot, persistence,
-  approval-to-runtime conversion, IPC change, enabled production UI, or
-  optional network provider yet. The preview remains behind a disabled gate.
+- Phase 2A has no concrete approved-plan persistence, approval-to-runtime
+  conversion, IPC change, enabled production UI, or optional network provider
+  yet. The preview remains behind a disabled gate.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -428,8 +434,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 743 total, 743 passed, 0 failed, 0 skipped; duration
-  1 minute 30.552 seconds.
+- Test: exit code 0; 751 total, 751 passed, 0 failed, 0 skipped; duration
+  1 minute 30.357 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -438,12 +444,12 @@ Executed from the repository root on 2026-07-23:
 
 Phase 1 remains accepted, the reviewed website-action slice is complete, and
 local Profile/Layer support is complete through persistence, runtime and UI. The
-new proposal boundary and the production-disabled Composer preview are complete.
-Continue with a small approval snapshot and persistence-contract slice: accept
-only a structurally valid, fully resolved proposal after explicit approval,
-remove transient prompt text, preserve typed steps and resource references, and
-define an optimistic repository boundary. Do not add SQLite or runtime execution
-until that contract and its tests are closed. Protocol v9,
+new proposal boundary, production-disabled preview, approved snapshot, and
+optimistic repository contract are complete. Continue with an additive SQLite
+adapter and migration for approved plans only. Store typed fields with a schema
+version, preserve legacy Phase 1 data unchanged, apply writes transactionally,
+revalidate every loaded snapshot, and keep the adapter outside App/Agent runtime
+registration until persistence tests are complete. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -464,6 +470,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   trust boundary and staged delivery decision.
 - `docs/adr/0051-feature-gated-automation-composer-preview.md` - disabled preview
   gate, cancellation, and fail-closed UI projection.
+- `docs/adr/0052-approved-automation-plan-and-write-contract.md` - explicit
+  approval and optimistic idempotent repository decision.
 - `src/KeyDeckStudio.Core/AutomationPlans/` - inert typed request and proposal
   models.
 - `src/KeyDeckStudio.Application/AutomationPlans/` - provider, deterministic

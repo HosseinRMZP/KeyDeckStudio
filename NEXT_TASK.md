@@ -79,15 +79,19 @@ The production-disabled whole-plan coordinator requires unique per-step
 operation IDs, preserves sequential order/stop semantics and bounds parallel
 execution to four with linked failure cancellation; its 6 focused tests and all
 9 single-step regressions pass.
+The Phase 2C closure audit completed on 2026-07-24: Restore and Build succeeded
+with 0 errors and only the known NuGet-audit `NU1900` warnings; all 999 tests
+passed (Core 135, Application 160, Windows 96, Agent 30, Integration 119,
+Identity 459). Search confirms no Phase 2C runtime registration and the feature
+default remains false.
 
 ## Next user-directed task
 
-Close the staged Phase 2C milestone. Run a low-resource solution Build and all
-six test projects sequentially, record exact counts and warnings, verify by
-search that no Phase 2C service is registered and
-`MultiMonitorAutomationEnabled` still defaults false, shut down Build servers,
-update `PROGRESS.md`/`NEXT_TASK.md`, and commit. Do not add another capability
-or perform a real browser/window test.
+Stop before another large capability. Ask the user to choose explicitly between
+reviewing a future Phase 2C enablement/manual-test plan or approving the next
+large Phase 2D Authentication architecture/implementation milestone. Do not
+enable Phase 2C, start Authentication, add network services, create migrations
+or perform a real browser/window test without that decision.
 
 ## Stable handoff evidence
 

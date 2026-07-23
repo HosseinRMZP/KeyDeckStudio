@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-23
+Last updated: 2026-07-24
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
 local Profile/Layer extensions. The first Phase 2A proposal-only contract slice
@@ -623,6 +623,9 @@ and Agent do not require elevation.
   in App/Agent dependency injection, and the preview remains behind a disabled
   gate. The local workflow command is validated by Agent IPC, but its flag
   defaults false and no production caller, persistence or execution route is enabled.
+- Phase 2C is complete only at its staged production-disabled boundary. Its
+  services are unregistered, no Phase 2C UI or persistence is enabled, and no
+  real multi-monitor browser/window execution has been manually accepted.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -650,19 +653,26 @@ and Agent do not require elevation.
 ## Latest Build and Test result
 
 Latest complete low-resource milestone executed from the repository root on
-2026-07-23:
+2026-07-24:
 
 ```powershell
+.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --maxcpucount:1
 .\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --no-restore --maxcpucount:1
 # Each of the six test projects was then run sequentially with:
-.\tools\scripts\Invoke-RepoDotNet.ps1 test <project> --no-build --no-restore --property:Platform=x64 --max-threads 1
+.\tools\scripts\Invoke-RepoDotNet.ps1 test --project <project> --no-build --no-restore --property:Platform=x64 -- --max-threads 1
 ```
 
+- Restore: exit code 0; all projects up to date. NuGet vulnerability-audit
+  service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 894 total, 894 passed, 0 failed,
-  0 skipped. Counts: Core 78, Application 145, Windows 63, Agent 30,
+- Test: exit code 0 for every test project; 999 total, 999 passed, 0 failed,
+  0 skipped. Counts: Core 135, Application 160, Windows 96, Agent 30,
   Integration 119 and Identity 459.
+- Phase 2C isolation audit: repository search found the new adapters and
+  coordinators only at their definitions/tests and false-default gate reads;
+  no App/Agent composition-root registration exists, and
+  `MultiMonitorAutomationEnabled` remains false.
 - Post-change low-resource verification: the IntegrationTests project built
   with one MSBuild worker, 0 errors and only three `NU1900` audit warnings; the
   new real-process workflow-gate test passed alone in 6.160 seconds.
@@ -745,20 +755,21 @@ Agent-owned workflow service, real-process production-gate regression and
 disabled App submission coordinator, exact validated-preview lifecycle wiring,
 explicit approval model, double-gated localized Composer control and App-level
 binding audit are also complete while preserving protocol v9. The complete
-low-resource milestone has 0 Build errors and 894/894 passing tests. Phase 2A
+low-resource milestone has 0 Build errors and 999/999 passing tests. Phase 2A
 and Phase 2B are closed at their production-disabled boundary. Explicit user
-approval has now started Phase 2C. Exact monitor contracts and the unregistered
+approval started Phase 2C. Exact monitor contracts and the unregistered
 Windows discovery adapter, inert exact launched-window selection and
 unregistered bounded Win32 polling, inert placement validation and the
 production-disabled one-use Windows placement adapter, inert reviewed
 per-monitor browser plan and title/path-free safe preview are complete.
 The path-free browser-launch contract and production-disabled single-step
 coordinator and unregistered false-gated Windows browser launcher are complete.
-The bounded four-entry expiring token registry is also complete. Continue with
-the Phase 2C closure audit: run low-resource solution Build and all six test
-projects sequentially, update exact counts and limitations, confirm no runtime
-registration/feature enablement/real browser launch, shut down Build servers
-and commit the stable milestone. Do not add another capability in that audit.
+The bounded four-entry expiring token registry and complete sequential/parallel
+runner are also complete. Phase 2C is now closed at its
+production-disabled/unregistered boundary with a clean 999-test milestone.
+Do not enable or manually exercise it without a new explicit user decision.
+The next product phase is Phase 2D Authentication, which is a large network/
+identity boundary and requires a separate approval before implementation.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,

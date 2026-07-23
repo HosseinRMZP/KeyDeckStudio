@@ -15,22 +15,23 @@ playlist aggregate and optimistic repository contract, and the seventh adds its
 unregistered strict additive SQLite adapter. The eighth adds an inert
 exact-revision proposal-to-key assignment coordinator and optimistic writer
 contract. The latest Build has 0 errors and only `NU1900` warnings from the
-unavailable NuGet audit endpoint; all 828 automated tests pass.
+unavailable NuGet audit endpoint. The ninth slice adds the unregistered strict
+SQLite assignment-draft writer, isolated from live Phase 1 bindings; all 834
+automated tests pass.
 
 ## Next user-directed task
 
-Implement the strict unregistered persistence adapter for
-`IAutomationPlanBindingWriter`. Persist assignment revision, operation identity,
-plan identity/revision and a bounded validated binding snapshot transactionally.
-Support exact replay, stale revision and conflicting replay, with strict reload
-validation and migration evidence. Keep assignment drafts separate from the
-live Phase 1 `Bindings` table; do not register DI, change IPC/UI, execute an
-action or enable local media playback.
+Add an inert read model and compatibility policy for stored assignment drafts.
+Reload must strictly validate the versioned snapshot and expose only typed
+binding/revision metadata. Classify current Phase 1-compatible actions separately
+from new media actions that require a protocol/persistence upgrade. Do not
+promote a draft, register DI, change IPC/UI, execute an action or enable local
+media playback yet.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0062 record proposal through compiler, local-media, preview,
+- ADRs 0050-0063 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

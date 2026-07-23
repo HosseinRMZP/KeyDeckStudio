@@ -129,6 +129,13 @@ and Agent do not require elevation.
   `KeyBinding` to an idempotent optimistic writer contract. Missing/stale plans,
   invalid resources, unsupported shapes, write conflicts and cancellation fail
   closed. No writer adapter, execution, DI, IPC or UI route was added.
+- The ninth Phase 2B slice implements that writer as an unregistered strict
+  SQLite binding-draft adapter. Transactional optimistic writes preserve exact
+  replay, reject stale/conflicting operation reuse and enforce one draft per
+  physical trigger. A bounded version-one snapshot supports the compiler's
+  local media/completion sequence shapes and is revalidated before every
+  replay or update. Drafts remain separate from live Phase 1 bindings; the
+  additive migration preserves existing bindings and adds no execution route.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -465,7 +472,7 @@ and Agent do not require elevation.
   provider yet. Its SQLite adapter, compiler and assignment coordinator,
   together with the Phase 2B media adapters, are intentionally not registered
   in App/Agent dependency injection, and the preview remains behind a disabled
-  gate. The assignment writer has no concrete adapter yet.
+  gate. Assignment drafts are not promoted into live bindings.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -504,8 +511,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 828 total, 828 passed, 0 failed, 0 skipped; duration
-  1 minute 29.870 seconds.
+- Test: exit code 0; 834 total, 834 passed, 0 failed, 0 skipped; duration
+  1 minute 32.569 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -522,9 +529,10 @@ new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. Continue
-with a strict unregistered assignment writer adapter for the completed inert
-proposal-to-key coordinator. Keep it separate from live Phase 1 bindings until action
-serialization and protocol compatibility are explicitly reviewed. Protocol v9,
+with an inert draft-read and compatibility boundary for the completed
+proposal-to-key coordinator and strict writer. Keep drafts separate from live
+Phase 1 bindings until action serialization and protocol compatibility are
+explicitly reviewed. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -567,8 +575,12 @@ or acceptance task remains pending. Do not enable unrelated future services.
   playlist persistence and migration boundary.
 - `docs/adr/0062-inert-approved-plan-key-assignment.md` - exact-revision plan
   assignment coordination without execution or production wiring.
+- `docs/adr/0063-strict-automation-plan-binding-draft-storage.md` - strict
+  transactional assignment drafts isolated from live Phase 1 bindings.
 - `src/KeyDeckStudio.Application/AutomationPlans/AutomationPlanAssignmentService.cs`
   - revalidation, compilation and optimistic inert-write coordinator.
+- `src/KeyDeckStudio.Infrastructure/Persistence/AutomationPlanBindingDraftWriter.cs`
+  - unregistered optimistic SQLite draft writer and strict snapshot validator.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalMediaCatalog.cs` -
   unregistered controlled local media adapter and audio resolver.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalVideoCatalog.cs` -

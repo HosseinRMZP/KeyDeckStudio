@@ -94,6 +94,32 @@ internal sealed class KeyDeckDbContextModelSnapshot : ModelSnapshot
             });
         });
 
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationPlanBindingDraftEntity", entity =>
+        {
+            entity.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property<int>("AssignmentRevision").IsConcurrencyToken().HasColumnType("INTEGER");
+            entity.Property<string>("DeviceId").IsRequired().HasMaxLength(128).HasColumnType("TEXT");
+            entity.Property<bool>("IsExtended").HasColumnType("INTEGER");
+            entity.Property<int>("LastExpectedAssignmentRevision").HasColumnType("INTEGER");
+            entity.Property<Guid>("LastOperationId").HasColumnType("TEXT");
+            entity.Property<string>("PayloadJson").IsRequired().HasMaxLength(65536).HasColumnType("TEXT");
+            entity.Property<Guid>("PlanId").HasColumnType("TEXT");
+            entity.Property<int>("PlanRevision").HasColumnType("INTEGER");
+            entity.Property<int>("ScanCode").HasColumnType("INTEGER");
+            entity.Property<int>("SchemaVersion").HasColumnType("INTEGER");
+            entity.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("TEXT");
+            entity.HasKey("Id");
+            entity.HasIndex("DeviceId", "ScanCode", "IsExtended").IsUnique();
+            entity.ToTable("AutomationPlanBindingDrafts", table =>
+            {
+                table.HasCheckConstraint("CK_AutomationPlanBindingDrafts_AssignmentRevision", "AssignmentRevision > 0");
+                table.HasCheckConstraint("CK_AutomationPlanBindingDrafts_LastExpectedRevision", "LastExpectedAssignmentRevision >= 0");
+                table.HasCheckConstraint("CK_AutomationPlanBindingDrafts_PayloadLength", "length(PayloadJson) BETWEEN 2 AND 65536");
+                table.HasCheckConstraint("CK_AutomationPlanBindingDrafts_PlanRevision", "PlanRevision > 0");
+                table.HasCheckConstraint("CK_AutomationPlanBindingDrafts_SchemaVersion", "SchemaVersion = 1");
+            });
+        });
+
         modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.LocalMediaPlaylistEntity", entity =>
         {
             entity.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");

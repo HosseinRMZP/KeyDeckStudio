@@ -106,6 +106,17 @@ public static class AutomationPlanValidator
             ValidateStepParameters(step, missingInformation, issues);
         }
 
+        for (var index = 0; index < steps.Count; index++)
+        {
+            var step = steps[index];
+            if (step is not null &&
+                step.ActionType == AutomationPlanActionType.WaitForMediaCompletion &&
+                (index == 0 || steps[index - 1]?.ActionType != AutomationPlanActionType.PlayAudio))
+            {
+                AddError(issues, "media_wait_without_preceding_audio");
+            }
+        }
+
         if (totalTimeout > MaximumTotalTimeoutMilliseconds)
         {
             AddError(issues, "plan_timeout_invalid");
@@ -132,6 +143,8 @@ public static class AutomationPlanValidator
             AutomationPlanActionType.PlayVideo => !hasText && !hasApplication &&
                 (IsValidOpaqueReference(step.MediaReferenceId) ||
                  (!hasMedia && missingInformation.Contains(AutomationMissingInformation.Video))),
+            AutomationPlanActionType.WaitForMediaCompletion =>
+                !hasText && !hasApplication && !hasMedia,
             AutomationPlanActionType.InsertText => !hasApplication && !hasMedia &&
                 IsValidText(step.TextValue),
             _ => false,

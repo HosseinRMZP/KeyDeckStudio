@@ -81,6 +81,8 @@ public sealed class ProcessActionLauncher : IActionLauncher
                 LaunchApplicationAsync(applicationAction, cancellationToken),
             PlayAudioAction audioAction => PlayAudioAsync(audioAction, cancellationToken),
             PlayVideoAction videoAction => PlayVideoAsync(videoAction, cancellationToken),
+            WaitForMediaCompletionAction waitAction =>
+                WaitForMediaCompletionAsync(waitAction, cancellationToken),
             InsertTextAction textAction => Task.FromResult(InsertText(textAction, cancellationToken)),
             OpenWebsiteAction websiteAction => OpenWebsiteAsync(websiteAction, cancellationToken),
             DelayAction delayAction => DelayAsync(delayAction, cancellationToken),
@@ -268,6 +270,55 @@ public sealed class ProcessActionLauncher : IActionLauncher
             return ActionExecutionResult.Failure(
                 "video_playback_failed",
                 "Windows could not play the video file.");
+        }
+    }
+
+    private async Task<ActionExecutionResult> WaitForMediaCompletionAsync(
+        WaitForMediaCompletionAction action,
+        CancellationToken cancellationToken)
+    {
+        if (!_localMediaPlaybackEnabled)
+        {
+            return ActionExecutionResult.Failure(
+                "local_media_playback_disabled",
+                "Waiting for local media is not enabled.");
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(action.TimeoutMilliseconds);
+        try
+        {
+            var outcome = await _audioPlayer.WaitForCompletionAsync(timeout.Token)
+                .ConfigureAwait(false);
+            return outcome switch
+            {
+                AudioPlaybackOutcome.Completed =>
+                    ActionExecutionResult.Success("Media playback completed."),
+                AudioPlaybackOutcome.NoActiveSession =>
+                    ActionExecutionResult.Failure(
+                        "media_session_not_found",
+                        "No active media session is available."),
+                AudioPlaybackOutcome.Canceled =>
+                    ActionExecutionResult.Failure(
+                        "media_session_canceled",
+                        "The active media session was canceled."),
+                _ => ActionExecutionResult.Failure(
+                    "media_playback_failed",
+                    "The active media session failed."),
+            };
+        }
+        catch (OperationCanceledException)
+        {
+            await _audioPlayer.StopAsync(CancellationToken.None).ConfigureAwait(false);
+            return cancellationToken.IsCancellationRequested
+                ? ActionExecutionResult.Canceled("Media completion wait canceled.")
+                : ActionExecutionResult.TimedOut("Media completion wait timed out.");
+        }
+        catch (InvalidOperationException)
+        {
+            return ActionExecutionResult.Failure(
+                "media_playback_failed",
+                "The active media session failed.");
         }
     }
 

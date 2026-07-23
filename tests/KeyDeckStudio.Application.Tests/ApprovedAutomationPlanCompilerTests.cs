@@ -105,6 +105,52 @@ public sealed class ApprovedAutomationPlanCompilerTests
     }
 
     [Fact]
+    public async Task AudioThenWaitCompilesToBoundedSequentialActions()
+    {
+        var audioPath = Path.Combine(Path.GetTempPath(), "reviewed.wav");
+        var first = Step(AutomationPlanActionType.PlayAudio, mediaReferenceId: "media_01");
+        var wait = Step(
+            AutomationPlanActionType.WaitForMediaCompletion,
+            dependsOn: [first.StepId]);
+        var plan = Plan(
+            [first, wait],
+            [AutomationPermissionRequirement.ReadLocalAudio]);
+        var resolver = new StubResolver((_, kind) => new AutomationResourceResolution(
+            AutomationResourceResolutionStatus.Resolved,
+            kind,
+            audioPath));
+
+        var result = await ApprovedAutomationPlanCompiler.CompileAsync(
+            plan,
+            Guid.NewGuid(),
+            resolver,
+            TestContext.Current.CancellationToken);
+
+        var sequence = Assert.IsType<SequenceAction>(result.Binding!.Action);
+        Assert.IsType<PlayAudioAction>(sequence.Actions[0]);
+        Assert.Equal(
+            10_000,
+            Assert.IsType<WaitForMediaCompletionAction>(sequence.Actions[1]).TimeoutMilliseconds);
+    }
+
+    [Fact]
+    public async Task MediaWaitWithoutImmediatelyPrecedingAudioIsRejected()
+    {
+        var plan = Plan(
+            [Step(AutomationPlanActionType.WaitForMediaCompletion)],
+            []);
+
+        var result = await ApprovedAutomationPlanCompiler.CompileAsync(
+            plan,
+            Guid.NewGuid(),
+            new StubResolver((_, _) => throw new InvalidOperationException()),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(AutomationPlanCompileStatus.InvalidPlan, result.Status);
+        Assert.Null(result.Binding);
+    }
+
+    [Fact]
     public async Task CommandInterpreterReturnedByResolverIsRejected()
     {
         var commandPath = Path.Combine(Path.GetTempPath(), "cmd.exe");

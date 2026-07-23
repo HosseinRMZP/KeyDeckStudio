@@ -271,6 +271,74 @@ public sealed class ProcessActionLauncherTests
     }
 
     [Fact]
+    public async Task MediaWaitFailsClosedWhileFeatureGateIsDisabled()
+    {
+        var audioPlayer = new RecordingAudioPlayer();
+        var launcher = new ProcessActionLauncher(
+            new RecordingProcessStarter(),
+            audioPlayer,
+            new RecordingTextInjector(),
+            new RecordingVideoPlayer(),
+            new RecordingResourceResolver(@"C:\controlled\video.mp4"),
+            localMediaPlaybackEnabled: false);
+
+        var result = await launcher.LaunchAsync(
+            new WaitForMediaCompletionAction(1_000),
+            CancellationToken.None);
+
+        Assert.Equal(ActionExecutionStatus.Failed, result.Status);
+        Assert.Equal("local_media_playback_disabled", result.ErrorCode);
+        Assert.Equal(0, audioPlayer.WaitCallCount);
+    }
+
+    [Fact]
+    public async Task CompletedAudioWaitAllowsSequenceToAdvance()
+    {
+        var starter = new RecordingProcessStarter();
+        var audioPlayer = new RecordingAudioPlayer
+        {
+            CompletionOutcome = AudioPlaybackOutcome.Completed,
+        };
+        var launcher = new ProcessActionLauncher(
+            starter,
+            audioPlayer,
+            new RecordingTextInjector(),
+            new RecordingVideoPlayer(),
+            new RecordingResourceResolver(@"C:\controlled\video.mp4"),
+            localMediaPlaybackEnabled: true);
+        var sequence = new SequenceAction(
+            [new WaitForMediaCompletionAction(1_000), LaunchApplicationAction.CreateNotepad()]);
+
+        var result = await launcher.LaunchAsync(sequence, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, audioPlayer.WaitCallCount);
+        Assert.Equal(1, starter.CallCount);
+    }
+
+    [Fact]
+    public async Task TimedOutAudioWaitStopsPlaybackAndSequence()
+    {
+        var starter = new RecordingProcessStarter();
+        var audioPlayer = new RecordingAudioPlayer { WaitIndefinitely = true };
+        var launcher = new ProcessActionLauncher(
+            starter,
+            audioPlayer,
+            new RecordingTextInjector(),
+            new RecordingVideoPlayer(),
+            new RecordingResourceResolver(@"C:\controlled\video.mp4"),
+            localMediaPlaybackEnabled: true);
+        var sequence = new SequenceAction(
+            [new WaitForMediaCompletionAction(100), LaunchApplicationAction.CreateNotepad()]);
+
+        var result = await launcher.LaunchAsync(sequence, CancellationToken.None);
+
+        Assert.Equal(ActionExecutionStatus.TimedOut, result.Status);
+        Assert.Equal(1, audioPlayer.StopCallCount);
+        Assert.Equal(0, starter.CallCount);
+    }
+
+    [Fact]
     public async Task LaunchAsyncApprovedTextDelegatesToTextInjector()
     {
         const string text = "سلام، این متن با کیبورد اضافی نوشته شد.";
@@ -407,11 +475,38 @@ public sealed class ProcessActionLauncherTests
     {
         internal string? LastFilePath { get; private set; }
 
+        internal AudioPlaybackOutcome CompletionOutcome { get; init; } = AudioPlaybackOutcome.Completed;
+
+        internal bool WaitIndefinitely { get; init; }
+
+        internal int WaitCallCount { get; private set; }
+
+        internal int StopCallCount { get; private set; }
+
         public Task<bool> PlayAsync(string filePath, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             LastFilePath = filePath;
             return Task.FromResult(true);
+        }
+
+        public async Task<AudioPlaybackOutcome> WaitForCompletionAsync(
+            CancellationToken cancellationToken)
+        {
+            WaitCallCount++;
+            if (WaitIndefinitely)
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            }
+
+            return CompletionOutcome;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            StopCallCount++;
+            return Task.CompletedTask;
         }
     }
 

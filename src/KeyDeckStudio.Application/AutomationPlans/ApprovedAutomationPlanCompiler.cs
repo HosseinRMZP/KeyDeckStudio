@@ -108,6 +108,10 @@ public static class ApprovedAutomationPlanCompiler
                     step.MediaReferenceId!,
                     resourceResolver,
                     cancellationToken).ConfigureAwait(false);
+            case AutomationPlanActionType.WaitForMediaCompletion:
+                return new CompiledStep(
+                    AutomationPlanCompileStatus.Compiled,
+                    new WaitForMediaCompletionAction(step.TimeoutMilliseconds));
             default:
                 return new CompiledStep(AutomationPlanCompileStatus.UnsupportedAction);
         }

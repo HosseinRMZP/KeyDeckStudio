@@ -46,6 +46,9 @@ public enum AutomationPlanActionType
 
     /// <summary>Play one explicitly selected controlled local video asset.</summary>
     PlayVideo = 4,
+
+    /// <summary>Wait for the preceding local media session to finish.</summary>
+    WaitForMediaCompletion = 5,
 }
 
 /// <summary>Execution ordering supported by the first proposal model.</summary>

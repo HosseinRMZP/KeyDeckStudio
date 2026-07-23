@@ -334,6 +334,12 @@ present, and the App and Agent do not require elevation.
   server-identification header is absent. App and Agent do not reference or
   start it; no account, credential, provider, database or migration behavior
   exists.
+- The second Phase 2D slice adds a strict versioned configuration loader for
+  non-secret capability intent, opaque protected-reference IDs and a public
+  HTTPS origin. Unknown keys, malformed values, partial references and unsafe
+  origins return the complete disabled configuration. Repository readiness and
+  migration currency are not configurable and remain false, so configuration
+  alone cannot make the health-only host ready.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -679,12 +685,15 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 12 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1004 total, 1004 passed, 0 failed,
+- Test: exit code 0 for every test project; 1026 total, 1026 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 120 and Identity 459.
+  Integration 142 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
+- Phase 2D configuration verification: all 22 strict-loader cases passed,
+  including unknown/runtime-owned keys, malformed values, partial references,
+  unsafe origins and valid intent that remains blocked on runtime evidence.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

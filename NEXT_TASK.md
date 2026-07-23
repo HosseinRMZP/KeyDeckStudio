@@ -96,19 +96,21 @@ unaccepted for lack of hardware, not because of an observed failure.
 Phase 2D then began after explicit user approval. A separate health-only
 `KeyDeckStudio.Community.Api` now evaluates the disabled Identity startup gate.
 Its real-process loopback regression passed: liveness is `200`, readiness is
-`503`, account routing is absent, and App/Agent remain unchanged. The current
-complete suite has 1004 passing tests (Core 135, Application 160, Windows 100,
-Agent 30, Integration 120, Identity 459).
+`503`, account routing is absent, and App/Agent remain unchanged. The strict
+non-secret configuration loader is also complete. The current complete suite
+has 1026 passing tests (Core 135, Application 160, Windows 100, Agent 30,
+Integration 142, Identity 459).
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved and its first disabled executable slice is
-complete. Continue with a bounded, immutable server configuration-loading
-boundary that accepts only non-secret capability values and opaque protected
-references, rejects unknown or malformed settings, and still cannot enable any
-Identity HTTP route. Add focused tests before wiring it into the health-only
-composition root. Do not add PostgreSQL, migrations, Google, credentials,
-account/token endpoints, or App/Agent references in that slice.
+Phase 2D was explicitly approved. Its health-only executable and strict
+non-secret configuration loader are complete. Continue with a pure runtime
+readiness-evidence composition boundary: repository/schema health and protected
+reference resolution must be independent evidence, must default unavailable,
+and must not expose a secret or map an Identity route. Add focused tests before
+wiring only the unavailable default into the host. Do not add PostgreSQL,
+migrations, Google, credentials, account/token endpoints, or App/Agent
+references in that slice.
 
 ## Stable handoff evidence
 

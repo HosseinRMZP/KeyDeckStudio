@@ -1,10 +1,12 @@
+using KeyDeckStudio.Community.Api;
 using KeyDeckStudio.Identity;
 
 var builder = WebApplication.CreateSlimBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var app = builder.Build();
-var readiness = IdentityStartupGate.Evaluate(IdentityCapabilityConfiguration.Disabled);
+var configuration = CommunityApiIdentityConfigurationLoader.Load(builder.Configuration);
+var readiness = IdentityStartupGate.Evaluate(configuration.Configuration);
 
 app.MapGet(
     "/health/live",

@@ -436,11 +436,23 @@
           "KeyDeckStudio.Core": "[1.0.0, )"
         }
       },
+      "keydeckstudio.community.api": {
+        "type": "Project",
+        "dependencies": {
+          "KeyDeckStudio.Identity": "[1.0.0, )"
+        }
+      },
       "keydeckstudio.contracts": {
         "type": "Project"
       },
       "keydeckstudio.core": {
         "type": "Project"
+      },
+      "keydeckstudio.identity": {
+        "type": "Project",
+        "dependencies": {
+          "KeyDeckStudio.Core": "[1.0.0, )"
+        }
       },
       "keydeckstudio.infrastructure": {
         "type": "Project",

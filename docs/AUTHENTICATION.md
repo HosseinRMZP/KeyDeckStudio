@@ -80,6 +80,14 @@ fail closed, and expired or mismatched leases do not mutate state. Structured
 audit metadata contains no request body, credential, fingerprint or client key.
 Only the test admission lifecycle implements these transitions.
 
+The first Phase 2D executable slice adds a separate health-only Community API.
+Its strict versioned configuration loader accepts only non-secret capability
+intent, opaque protected-reference IDs and a public HTTPS origin. Unknown or
+malformed values fall back to the complete disabled configuration. Repository
+readiness and migration currency cannot be supplied by configuration and remain
+false, so deployment intent alone cannot make readiness succeed. No reference
+is resolved and no Identity route is mapped.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

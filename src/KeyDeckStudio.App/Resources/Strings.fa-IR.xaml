@@ -115,6 +115,16 @@
   <sys:String x:Key="SecurityModeLabel">حالت امنیتی</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">آفلاین · بدون اجرای کد تولیدشده</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">دستیار فقط یک پیشنهاد ساختاریافته برمی‌گرداند. Agent پس از تأیید کلید مقصد، فقط اجراکننده‌های مجاز را فراخوانی می‌کند.</sys:String>
+  <sys:String x:Key="ComposerPreviewHeading">سازندهٔ اتوماسیون // پیش‌نمایش</sys:String>
+  <sys:String x:Key="ComposerPreviewTitle">طرح ساختاریافته را پیش از ذخیرهٔ احتمالی بررسی کنید.</sys:String>
+  <sys:String x:Key="ComposerPreviewPromptName">درخواست سازندهٔ اتوماسیون</sys:String>
+  <sys:String x:Key="ComposerGeneratePreview">ساخت پیش‌نمایش</sys:String>
+  <sys:String x:Key="ComposerConfidence">اطمینان</sys:String>
+  <sys:String x:Key="ComposerSteps">مراحل</sys:String>
+  <sys:String x:Key="ComposerPermissions">مجوزهای لازم</sys:String>
+  <sys:String x:Key="ComposerMissingInformation">اطلاعات ناقص</sys:String>
+  <sys:String x:Key="ComposerWarnings">هشدارها</sys:String>
+  <sys:String x:Key="ComposerPreviewOnlyHelp">فقط پیش‌نمایش · ذخیره و اجرا در این مرحله غیرفعال است.</sys:String>
   <sys:String x:Key="ProfilesLayersTitle">پروفایل‌ها و لایه‌ها</sys:String>
   <sys:String x:Key="ProfilesLayersHelp">اتصال‌ها فقط به لایهٔ فعالِ پروفایل محلی انتخاب‌شده تعلق دارند. تغییر لایه اتمیک است و کارهای صف‌شدهٔ تنظیم قبلی را لغو می‌کند.</sys:String>
   <sys:String x:Key="AutomationProfileLabel">پروفایل</sys:String>

@@ -6,9 +6,12 @@ using System.Windows;
 using KeyDeckStudio.App.Mvvm;
 using KeyDeckStudio.App.Services;
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Application.AutomationPlans;
 using KeyDeckStudio.Application.SmartActions;
 using KeyDeckStudio.Contracts;
 using KeyDeckStudio.Core.Actions;
+using KeyDeckStudio.Core.AutomationPlans;
+using KeyDeckStudio.Core.Future;
 using KeyDeckStudio.Core.KeyboardLayouts;
 using Microsoft.Win32;
 
@@ -132,18 +135,27 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         AgentClient agentClient,
         AgentProcessLauncher agentLauncher,
         IKeyboardLayoutRepository layoutRepository)
-        : this((IAgentClient)agentClient, agentLauncher, layoutRepository)
+        : this(
+            (IAgentClient)agentClient,
+            agentLauncher,
+            layoutRepository,
+            FutureFeatureDefaults.Values[FutureProductFeature.AutomationComposerPreview])
     {
     }
 
     internal MainViewModel(
         IAgentClient agentClient,
         AgentProcessLauncher agentLauncher,
-        IKeyboardLayoutRepository layoutRepository)
+        IKeyboardLayoutRepository layoutRepository,
+        bool automationComposerPreviewEnabled = false,
+        IAutomationPlanProvider? automationPlanProvider = null)
     {
         this.agentClient = agentClient;
         this.agentLauncher = agentLauncher;
         this.layoutRepository = layoutRepository;
+        IsAutomationComposerPreviewEnabled = automationComposerPreviewEnabled;
+        AutomationComposerPreview = new AutomationComposerPreviewViewModel(
+            automationPlanProvider ?? new DeterministicAutomationPlanProvider());
 
         EnableCommand = new AsyncRelayCommand(
             _ => SetModeAsync(GlobalOperatingModeDto.Enabled),
@@ -484,6 +496,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public System.Windows.Input.ICommand ApplySmartProposalCommand { get; }
 
+    public bool IsAutomationComposerPreviewEnabled { get; }
+
+    public AutomationComposerPreviewViewModel AutomationComposerPreview { get; }
+
     public System.Windows.Input.ICommand AddSequenceNotepadCommand { get; }
 
     public System.Windows.Input.ICommand AddSequenceApplicationCommand { get; }
@@ -657,6 +673,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(SelectedKeyBindingText));
                 OnPropertyChanged(nameof(SelectedKeyActionText));
                 OnPropertyChanged(nameof(SmartSelectedKeyText));
+                UpdateComposerSelection();
                 saveVisualBindingCommand.RaiseCanExecuteChanged();
                 saveApplicationBindingCommand.RaiseCanExecuteChanged();
                 saveAudioBindingCommand.RaiseCanExecuteChanged();
@@ -875,6 +892,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         if (Interlocked.Exchange(ref isDisposed, 1) == 0)
         {
             lifetimeCancellation.Cancel();
+            AutomationComposerPreview.Dispose();
         }
     }
 
@@ -1469,6 +1487,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         identifyDeviceCommand.RaiseCanExecuteChanged();
         saveBindingCommand.RaiseCanExecuteChanged();
         ApplyKeyboardSnapshot(next);
+        UpdateComposerSelection();
         OnPropertyChanged(nameof(CaptureCountdownText));
         if (confirmsAgentAvailability)
         {
@@ -2235,6 +2254,23 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         applySmartProposalCommand.RaiseCanExecuteChanged();
+    }
+
+    private void UpdateComposerSelection()
+    {
+        var key = SelectedKeyboardKey;
+        var deviceId = snapshot?.SelectedDeviceId;
+        var virtualKey = key is { Definition.VirtualKeys.Count: > 0 }
+            ? key.Definition.VirtualKeys[0]
+            : (ushort)0;
+        AutomationComposerPreview.SetSelectedKey(
+            key is not null && !string.IsNullOrWhiteSpace(deviceId) && virtualKey > 0
+                ? new AutomationKeySelection(
+                    deviceId,
+                    key.Definition.ScanCode,
+                    virtualKey,
+                    key.Definition.IsExtended)
+                : null);
     }
 
     private async Task<bool> ApplySmartTextProposalAsync(SmartActionProposal proposal)

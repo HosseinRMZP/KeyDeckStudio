@@ -17,6 +17,7 @@ public sealed class FuturePlatformContractsTests
     [InlineData(FutureProductFeature.Accounts, "AccountsEnabled")]
     [InlineData(FutureProductFeature.SnapCameraKit, "SnapCameraKitEnabled")]
     [InlineData(FutureProductFeature.CloudSync, "CloudSyncEnabled")]
+    [InlineData(FutureProductFeature.AutomationComposerPreview, "AutomationComposerPreviewEnabled")]
     public void FeatureConfigurationNamesAreStable(FutureProductFeature feature, string expected)
     {
         Assert.Equal(expected, FutureFeatureDefaults.GetConfigurationName(feature));

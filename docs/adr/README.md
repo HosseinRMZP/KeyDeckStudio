@@ -54,3 +54,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0048](0048-local-automation-profile-layer-model.md) | bounded local Automation Profile/Layer model with fail-closed revisioned switching | Accepted for staged local implementation |
 | [0049](0049-local-profile-layer-persistence-and-agent-switching.md) | SQLite migration, IPC v9 and Agent-owned local profile/layer switching | Accepted |
 | [0050](0050-automation-plan-proposal-boundary.md) | proposal-only local Automation Composer boundary reusing existing parser/actions | Accepted for staged Phase 2A/2B |
+| [0051](0051-feature-gated-automation-composer-preview.md) | feature-gated preview UI with cancellation and fail-closed provider validation | Accepted for staged Phase 2A |

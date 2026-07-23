@@ -98,6 +98,8 @@ public enum FutureProductFeature
     CopyrightReporting = 6,
     /// <summary>Cloud backup and cross-device synchronization.</summary>
     CloudSync = 7,
+    /// <summary>Preview-only typed local automation proposals.</summary>
+    AutomationComposerPreview = 8,
 }
 
 /// <summary>Defines the safe default state and stable names of future feature flags.</summary>

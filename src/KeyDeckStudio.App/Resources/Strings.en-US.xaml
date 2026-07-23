@@ -115,6 +115,16 @@
   <sys:String x:Key="SecurityModeLabel">SECURITY MODE</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">OFFLINE · NO GENERATED CODE EXECUTION</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">The assistant returns a typed action proposal. The Agent executes only allowlisted action handlers after the user confirms the target key.</sys:String>
+  <sys:String x:Key="ComposerPreviewHeading">AUTOMATION COMPOSER // PREVIEW</sys:String>
+  <sys:String x:Key="ComposerPreviewTitle">Review the typed plan before any future save.</sys:String>
+  <sys:String x:Key="ComposerPreviewPromptName">Automation Composer request</sys:String>
+  <sys:String x:Key="ComposerGeneratePreview">GENERATE PREVIEW</sys:String>
+  <sys:String x:Key="ComposerConfidence">Confidence</sys:String>
+  <sys:String x:Key="ComposerSteps">Steps</sys:String>
+  <sys:String x:Key="ComposerPermissions">Required permissions</sys:String>
+  <sys:String x:Key="ComposerMissingInformation">Missing information</sys:String>
+  <sys:String x:Key="ComposerWarnings">Warnings</sys:String>
+  <sys:String x:Key="ComposerPreviewOnlyHelp">Preview only · saving and execution are disabled in this phase.</sys:String>
   <sys:String x:Key="ProfilesLayersTitle">Profiles and layers</sys:String>
   <sys:String x:Key="ProfilesLayersHelp">Bindings belong to the active layer of the selected local profile. Switching is atomic and cancels queued work from the previous configuration.</sys:String>
   <sys:String x:Key="AutomationProfileLabel">PROFILE</sys:String>

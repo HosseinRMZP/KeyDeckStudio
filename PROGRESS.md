@@ -49,6 +49,12 @@ and Agent do not require elevation.
   and explicit missing-information states. Provider output cannot execute or
   persist itself, resource choices remain opaque IDs, and this slice changes no
   UI, SQLite schema, App-Agent protocol, runtime registration, or package.
+- The second Phase 2A slice adds a dedicated transient Composer preview view
+  model and a localized scrollable Smart Action Lab panel behind the new
+  production-disabled `AutomationComposerPreview` gate. It projects only
+  validated typed steps, permissions, warnings, confidence and missing data;
+  prompt/target changes cancel stale work, provider failures fail closed, and
+  no save or execute command exists.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -381,9 +387,9 @@ and Agent do not require elevation.
 
 ## Incomplete or intentionally deferred
 
-- Phase 2A has no Composer preview UI, proposal persistence, approval-to-runtime
-  conversion, IPC change, or optional network provider yet. The proposal-only
-  contracts intentionally remain outside the current UI and runtime.
+- Phase 2A has no proposal approval snapshot, persistence,
+  approval-to-runtime conversion, IPC change, enabled production UI, or
+  optional network provider yet. The preview remains behind a disabled gate.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -422,8 +428,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 736 total, 736 passed, 0 failed, 0 skipped; duration
-  1 minute 28.336 seconds.
+- Test: exit code 0; 743 total, 743 passed, 0 failed, 0 skipped; duration
+  1 minute 30.552 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -432,11 +438,12 @@ Executed from the repository root on 2026-07-23:
 
 Phase 1 remains accepted, the reviewed website-action slice is complete, and
 local Profile/Layer support is complete through persistence, runtime and UI. The
-new proposal-only Phase 2A boundary and its focused tests are complete, but it
-is deliberately not registered in the App or Agent. Continue with a small,
-feature-gated Automation Composer preview that consumes the provider and
-validator, displays typed steps, permissions, warnings and missing information,
-and performs no save or execution. Protocol v9,
+new proposal boundary and the production-disabled Composer preview are complete.
+Continue with a small approval snapshot and persistence-contract slice: accept
+only a structurally valid, fully resolved proposal after explicit approval,
+remove transient prompt text, preserve typed steps and resource references, and
+define an optimistic repository boundary. Do not add SQLite or runtime execution
+until that contract and its tests are closed. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -455,6 +462,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
 - `docs/ARCHITECTURE.md` and `docs/adr/` - architecture and durable decisions.
 - `docs/adr/0050-automation-plan-proposal-boundary.md` - proposal-only Phase 2A
   trust boundary and staged delivery decision.
+- `docs/adr/0051-feature-gated-automation-composer-preview.md` - disabled preview
+  gate, cancellation, and fail-closed UI projection.
 - `src/KeyDeckStudio.Core/AutomationPlans/` - inert typed request and proposal
   models.
 - `src/KeyDeckStudio.Application/AutomationPlans/` - provider, deterministic

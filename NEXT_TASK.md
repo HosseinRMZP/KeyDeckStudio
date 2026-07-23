@@ -105,12 +105,13 @@ Windows 100, Agent 30, Integration 171, Identity 459).
 
 Phase 2D was explicitly approved. Its health-only executable, strict non-secret
 configuration loader, expiring exact-reference evidence composer, bounded
-production-null readiness source and exact two-route startup manifest are
-complete. Continue with one minimal response-hardening middleware for the
-health-only surface: deterministic security headers, generic 404 behavior and
-no response body for `HEAD`. Preserve the exact endpoint manifest and add
-real-process assertions. Do not add PostgreSQL, migrations, Google, credentials,
-account/token endpoints, or App/Agent references in that slice.
+production-null readiness source, exact two-route startup manifest and generic
+response hardening are complete. Continue with conservative Kestrel request
+limits for the health-only host: bounded header count/bytes and timeouts, no
+request body, and deterministic real-process checks. Preserve generic failure
+behavior and the exact endpoint manifest. Do not add PostgreSQL, migrations,
+Google, credentials, account/token endpoints, or App/Agent references in that
+slice.
 
 ## Stable handoff evidence
 

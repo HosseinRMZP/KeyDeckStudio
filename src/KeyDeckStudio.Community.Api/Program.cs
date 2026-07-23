@@ -16,6 +16,8 @@ var effectiveReadiness = CommunityApiRuntimeReadinessComposer.Compose(
     DateTimeOffset.UtcNow);
 var readiness = IdentityStartupGate.Evaluate(effectiveReadiness.Configuration);
 
+app.UseMiddleware<CommunityApiResponseHardeningMiddleware>();
+
 app.MapGet(
     "/health/live",
     (HttpContext context) =>

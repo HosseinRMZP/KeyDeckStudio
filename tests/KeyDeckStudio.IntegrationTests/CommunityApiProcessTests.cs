@@ -41,20 +41,45 @@ public sealed class CommunityApiProcessTests
             Assert.Equal(
                 """{"status":"live"}""",
                 await live.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-            Assert.Equal("no-store", live.Headers.CacheControl?.ToString());
-            Assert.False(live.Headers.Contains("Server"));
+            AssertHardenedHeaders(live);
 
             using var ready = await client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.ServiceUnavailable, ready.StatusCode);
             Assert.Equal(
                 """{"status":"unavailable"}""",
                 await ready.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-            Assert.Equal("no-store", ready.Headers.CacheControl?.ToString());
+            AssertHardenedHeaders(ready);
 
             using var accountRoute = await client.GetAsync(
                 "/v1/auth/start",
                 TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.NotFound, accountRoute.StatusCode);
+            Assert.Equal(
+                """{"status":"not_found"}""",
+                await accountRoute.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+            AssertHardenedHeaders(accountRoute);
+
+            using var post = await client.PostAsync(
+                "/health/live",
+                content: null,
+                TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.NotFound, post.StatusCode);
+            Assert.Empty(post.Content.Headers.Allow);
+            Assert.Equal(
+                """{"status":"not_found"}""",
+                await post.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+            AssertHardenedHeaders(post);
+
+            using var headRequest = new HttpRequestMessage(HttpMethod.Head, "/health/live");
+            using var head = await client.SendAsync(
+                headRequest,
+                TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.NotFound, head.StatusCode);
+            Assert.Empty(head.Content.Headers.Allow);
+            Assert.Equal(0, head.Content.Headers.ContentLength);
+            Assert.Empty(
+                await head.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+            AssertHardenedHeaders(head);
         }
         finally
         {
@@ -90,6 +115,29 @@ public sealed class CommunityApiProcessTests
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+
+    private static void AssertHardenedHeaders(HttpResponseMessage response)
+    {
+        Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
+        Assert.Contains("no-cache", response.Headers.Pragma.Select(value => value.Name));
+        Assert.Equal("nosniff", Header(response, "X-Content-Type-Options"));
+        Assert.Equal("DENY", Header(response, "X-Frame-Options"));
+        Assert.Equal("no-referrer", Header(response, "Referrer-Policy"));
+        Assert.Equal(
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            Header(response, "Content-Security-Policy"));
+        Assert.Equal(
+            "camera=(), microphone=(), geolocation=()",
+            Header(response, "Permissions-Policy"));
+        Assert.Equal("same-origin", Header(response, "Cross-Origin-Resource-Policy"));
+        Assert.False(response.Headers.Contains("Server"));
+    }
+
+    private static string Header(HttpResponseMessage response, string name)
+    {
+        Assert.True(response.Headers.TryGetValues(name, out var values));
+        return Assert.Single(values);
     }
 
     private static string LocateCommunityApiExecutable()

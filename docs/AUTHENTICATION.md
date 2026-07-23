@@ -106,6 +106,12 @@ listening. Exactly `GET /health/live` and `GET /health/ready` are permitted.
 Missing, duplicate, dynamic, extra, multi-method or mutating routes fail
 startup, so no Identity route can appear without an explicit policy change.
 
+All current responses pass through one deterministic hardening middleware.
+Caching, sniffing, framing, referrers, cross-origin resource sharing and unused
+browser device capabilities are disabled. Unknown paths and unsupported methods
+share one bounded generic 404 response without an `Allow` or server-brand
+header; `HEAD` returns no body.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

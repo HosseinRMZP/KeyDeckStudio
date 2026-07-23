@@ -89,3 +89,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0091](0091-expiring-runtime-bound-community-readiness.md) | fresh exact runtime evidence composed separately from deployment intent | Accepted for Phase 2D disabled foundation |
 | [0092](0092-bounded-null-community-readiness-source.md) | one bounded cancellation-aware startup read from a production null source | Accepted for Phase 2D disabled foundation |
 | [0093](0093-exact-disabled-community-endpoint-manifest.md) | exact startup allowlist of the two read-only health routes | Accepted for Phase 2D disabled foundation |
+| [0094](0094-generic-hardened-community-health-responses.md) | deterministic security headers and generic body-free HEAD/not-found behavior | Accepted for Phase 2D disabled foundation |

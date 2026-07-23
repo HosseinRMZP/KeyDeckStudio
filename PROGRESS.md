@@ -357,6 +357,11 @@ present, and the App and Agent do not require elevation.
   missing, duplicate, dynamic, extra, multi-method or mutating routes fail
   startup generically. All 9 focused manifest cases and the real-process health
   regression pass.
+- The sixth Phase 2D slice applies deterministic security headers to every
+  health-host response. Unknown paths and unsupported methods now share one
+  bounded generic 404 body without route-method or server-brand disclosure;
+  `HEAD` returns an empty body. Real-process assertions cover live, ready,
+  unknown `GET`, unsupported `POST` and `HEAD`.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails

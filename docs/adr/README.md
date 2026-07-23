@@ -75,3 +75,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0069](0069-gated-agent-local-workflow-service.md) | strict contract mapping and Agent-owned workflow composition after the disabled gate | Accepted for staged Phase 2B |
 | [0070](0070-disabled-app-workflow-submission-coordinator.md) | exact reviewed-proposal App submission lifecycle behind two disabled gates | Accepted for staged Phase 2B |
 | [0071](0071-preview-submission-lifecycle-wiring.md) | current validated preview exclusively owns transient submission state | Accepted for staged Phase 2B |
+| [0072](0072-disabled-explicit-workflow-approval-model.md) | exact-ID approval interaction with bounded closed submission state | Accepted for staged Phase 2B |

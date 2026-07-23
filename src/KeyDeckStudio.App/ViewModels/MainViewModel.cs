@@ -163,9 +163,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             automationComposerPreviewEnabled,
             localAutomationWorkflowEnabled,
             TimeProvider.System);
+        LocalAutomationWorkflowApproval = new LocalAutomationWorkflowApprovalViewModel(
+            LocalAutomationWorkflowSubmission);
         AutomationComposerPreview = new AutomationComposerPreviewViewModel(
             automationPlanProvider ?? new DeterministicAutomationPlanProvider(),
-            LocalAutomationWorkflowSubmission.SetReviewedProposal);
+            LocalAutomationWorkflowApproval.SetReviewedProposal);
 
         EnableCommand = new AsyncRelayCommand(
             _ => SetModeAsync(GlobalOperatingModeDto.Enabled),
@@ -511,6 +513,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public AutomationComposerPreviewViewModel AutomationComposerPreview { get; }
 
     internal LocalAutomationWorkflowSubmissionCoordinator LocalAutomationWorkflowSubmission { get; }
+
+    internal LocalAutomationWorkflowApprovalViewModel LocalAutomationWorkflowApproval { get; }
 
     public System.Windows.Input.ICommand AddSequenceNotepadCommand { get; }
 
@@ -905,6 +909,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             lifetimeCancellation.Cancel();
             AutomationComposerPreview.Dispose();
+            LocalAutomationWorkflowApproval.Dispose();
             LocalAutomationWorkflowSubmission.Dispose();
         }
     }

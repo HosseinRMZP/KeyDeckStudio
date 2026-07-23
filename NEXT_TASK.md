@@ -37,21 +37,23 @@ only when both future gates are enabled. The validated preview publishes that
 exact proposal and prompt/key changes, replacement generation, invalid output,
 cancellation, failure or disposal clear it. Stale submission cancellation,
 double-submit suppression, closed failure mapping and transient-state release
-have focused passing coverage; no XAML control uses it.
+have focused passing coverage. An internal approval view model now confirms the
+exact current proposal ID once and exposes only bounded closed states; no XAML
+control uses it.
 
 ## Next user-directed task
 
-Add an explicit, testable approval/submission interaction model for the current
-reviewed proposal. It must confirm the exact proposal ID, prevent duplicate
-submission, expose only closed safe status states, and clear stale approval
-when the preview changes. Keep both production gates false and do not expose a
-production XAML control or enable media playback until the interaction behavior
-is complete.
+Add a compact approval control and bounded status projection to the existing
+Automation Composer panel. It must bind only to the tested approval model and
+be visible only when both `AutomationComposerPreview` and
+`LocalAutomationWorkflow` gates are explicitly enabled. Keep production
+defaults false, preserve the current preview layout and do not enable media
+playback.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0071 record proposal through compiler, local-media, preview,
+- ADRs 0050-0072 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

@@ -182,6 +182,12 @@ and Agent do not require elevation.
   workflow outcomes map to stable safe response codes; default-disabled
   requests make zero service/repository calls. Test-only enablement proves a
   reviewed compatible text binding reaches the existing durable pipeline.
+- A real-process Named Pipe regression now starts the normal production Agent
+  with an isolated repository-local data root, submits a fully valid workflow
+  command and receives `FEATURE_DISABLED`. It proves the plan, draft,
+  promotion-receipt and live-binding tables remain empty, the transient intent
+  marker is absent from the Agent log, and a subsequent ordinary protocol-v9
+  snapshot still succeeds.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -560,6 +566,9 @@ Executed from the repository root on 2026-07-23:
   audit endpoint; no compiler or analyzer warning.
 - Test: exit code 0; 874 total, 874 passed, 0 failed, 0 skipped; duration
   1 minute 39.928 seconds.
+- Post-change low-resource verification: the IntegrationTests project built
+  with one MSBuild worker, 0 errors and only three `NU1900` audit warnings; the
+  new real-process workflow-gate test passed alone in 6.160 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -576,12 +585,13 @@ new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. The
-self-versioned, default-disabled Agent command contract, strict domain mapper
-and Agent-owned workflow service are also complete while preserving protocol
-v9. Continue with a real-process Named Pipe regression proving the production
-gate returns `FEATURE_DISABLED`, leaves plans/drafts/live bindings and logs free
-of the transient intent, and does not disturb ordinary v9 snapshot requests.
-Do not add a production UI sender or enable media playback. Protocol v9,
+self-versioned, default-disabled Agent command contract, strict domain mapper,
+Agent-owned workflow service and real-process production-gate regression are
+also complete while preserving protocol v9. Continue with an App-side inert
+submission coordinator that builds this command only from the exact currently
+reviewed proposal and delegates through `IAgentClient` behind both disabled
+workflow/preview gates. Do not expose a visible submit control or enable media
+playback yet. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and

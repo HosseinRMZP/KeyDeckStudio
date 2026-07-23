@@ -1056,6 +1056,71 @@ public sealed class AgentHandshakeTests
         }
     }
 
+    [Fact(Timeout = 45_000)]
+    public async Task ProductionAgentRejectsLocalWorkflowWithoutMutationOrTransientLogging()
+    {
+        var agentExecutable = LocateSiblingExecutable("KeyDeckStudio.Agent", "KeyDeckStudio.Agent.exe");
+        Assert.True(File.Exists(agentExecutable), $"Agent executable not found at {agentExecutable}");
+
+        var instanceId = $"workflow_gate_{Guid.NewGuid():N}";
+        var pipeName = LocalInstanceNames.CreatePipeName(instanceId);
+        var dataRoot = Path.Combine(AppContext.BaseDirectory, "workflow-gate-data", Guid.NewGuid().ToString("N"));
+        const string transientMarker = "TRANSIENT_INTENT_MUST_NOT_BE_LOGGED_7291";
+        Directory.CreateDirectory(dataRoot);
+        using var process = Process.Start(new ProcessStartInfo
+        {
+            FileName = agentExecutable,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(agentExecutable)!,
+            Environment =
+            {
+                [DataPathResolver.DataRootEnvironmentVariable] = dataRoot,
+                [LocalInstanceNames.InstanceIdEnvironmentVariable] = instanceId,
+            },
+        });
+        Assert.NotNull(process);
+
+        try
+        {
+            var initial = await SendWithRetryAsync(AgentRequestKind.GetSnapshot, pipeName);
+            Assert.True(initial.IsSuccess, initial.ErrorMessage);
+
+            var rejected = await SendAsync(
+                CreateLocalWorkflowRequest(transientMarker),
+                pipeName,
+                TestContext.Current.CancellationToken);
+            var subsequent = await SendAsync(
+                AgentRequestKind.GetSnapshot,
+                pipeName,
+                TestContext.Current.CancellationToken);
+
+            Assert.False(rejected.IsSuccess);
+            Assert.Equal("FEATURE_DISABLED", rejected.ErrorCode);
+            Assert.True(subsequent.IsSuccess, subsequent.ErrorMessage);
+            Assert.Equal(process.Id, subsequent.Snapshot!.Diagnostics.AgentProcessId);
+
+            await StopOwnedAgentAsync(pipeName, process);
+            await AssertAutomationTablesEmptyAsync(dataRoot);
+            var logPath = Path.Combine(dataRoot, "logs", "agent.jsonl");
+            var log = File.Exists(logPath)
+                ? await File.ReadAllTextAsync(logPath, TestContext.Current.CancellationToken)
+                : string.Empty;
+            Assert.DoesNotContain(transientMarker, log, StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+                await process.WaitForExitAsync(TestContext.Current.CancellationToken);
+            }
+
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
     private static async Task<AgentResponse> SendWithRetryAsync(
         AgentRequestKind kind,
         string pipeName,
@@ -1103,19 +1168,90 @@ public sealed class AgentHandshakeTests
         string pipeName,
         CancellationToken cancellationToken)
     {
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            kind);
+        return await SendAsync(request, pipeName, cancellationToken);
+    }
+
+    private static async Task<AgentResponse> SendAsync(
+        AgentRequest request,
+        string pipeName,
+        CancellationToken cancellationToken)
+    {
         await using var pipe = new NamedPipeClientStream(
             ".",
             pipeName,
             PipeDirection.InOut,
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
         await pipe.ConnectAsync(500, cancellationToken);
-        var request = new AgentRequest(
-            PipeProtocolConstants.CurrentVersion,
-            Guid.NewGuid(),
-            kind);
         await PipeMessageFraming.WriteAsync(pipe, PipeJsonProtocol.SerializeRequest(request), cancellationToken);
         var payload = await PipeMessageFraming.ReadAsync(pipe, cancellationToken);
         return PipeJsonProtocol.DeserializeResponse(payload);
+    }
+
+    private static AgentRequest CreateLocalWorkflowRequest(string transientIntent)
+    {
+        var proposalId = Guid.NewGuid();
+        return new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SubmitLocalAutomationWorkflow,
+            LocalAutomationWorkflow: new LocalAutomationWorkflowCommandDto(
+                PipeProtocolConstants.LocalAutomationWorkflowSchemaVersion,
+                new AutomationPlanProposalDto(
+                    proposalId,
+                    transientIntent,
+                    AutomationIntentLanguageDto.English,
+                    new AutomationTriggerProposalDto(
+                        AutomationPlanTriggerKindDto.Press,
+                        "kbd_workflow_gate",
+                        0x4f,
+                        0x61,
+                        false),
+                    [
+                        new AutomationPlanStepDto(
+                            Guid.NewGuid(),
+                            AutomationPlanActionTypeDto.OpenNotepad,
+                            AutomationPlanRunModeDto.Sequential,
+                            10_000,
+                            []),
+                    ],
+                    AutomationExecutionPolicyDto.IgnoreWhileRunningAndStopOnFailure,
+                    [],
+                    [],
+                    [AutomationPlanWarningDto.ForegroundKeyNotSuppressed],
+                    1m,
+                    "Open Notepad."),
+                proposalId,
+                Guid.NewGuid(),
+                0,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                0,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                new DateTimeOffset(2026, 7, 23, 0, 0, 0, TimeSpan.Zero)));
+    }
+
+    private static async Task AssertAutomationTablesEmptyAsync(string dataRoot)
+    {
+        var databasePath = Path.Combine(dataRoot, "keydeckstudio.db");
+        await using var connection = new SqliteConnection($"Data Source={databasePath};Mode=ReadOnly");
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText =
+            """
+            SELECT
+                (SELECT COUNT(*) FROM AutomationPlans) +
+                (SELECT COUNT(*) FROM AutomationPlanBindingDrafts) +
+                (SELECT COUNT(*) FROM AutomationPlanBindingPromotionReceipts) +
+                (SELECT COUNT(*) FROM Bindings);
+            """;
+        var count = Assert.IsType<long>(
+            await command.ExecuteScalarAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(0, count);
     }
 
     private static async Task<Process?> TryFindOwnedAgentAsync(string pipeName)

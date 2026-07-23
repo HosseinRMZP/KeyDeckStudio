@@ -27,16 +27,21 @@ false-by-default gate are complete. The additive self-versioned Agent command
 is fully bounded and validated while keeping protocol v9; production rejects it
 at the disabled gate without repository access. A strict mapper and Agent-owned
 service now compose the existing facade only after that gate, with fail-closed
-resource resolution and stable closed result codes. All 874 tests pass.
+resource resolution and stable closed result codes. A real-process regression
+proves the production Agent returns `FEATURE_DISABLED`, performs no workflow
+database write, does not log transient intent and remains healthy for protocol
+v9 snapshots. The latest full suite has 874 passing tests; the new focused
+process test also passes.
 
 ## Next user-directed task
 
-Add a real-process Named Pipe regression for the new command. It must start the
-normal production Agent with a repository-local data root, submit a valid
-workflow request, assert `FEATURE_DISABLED`, prove no plan/draft/live-binding
-row or transient intent log was created, and confirm an ordinary protocol-v9
-snapshot still succeeds afterward. Do not add a production UI sender and do not
-enable media playback.
+Add an inert App-side local-workflow submission coordinator. It must accept only
+the exact currently reviewed proposal, create caller-owned plan/binding/
+operation IDs and revisions, build the existing self-versioned command, and
+delegate through `IAgentClient` only when both dedicated future gates are
+explicitly enabled. Cover stale preview cancellation, double-submit suppression,
+safe Agent failure mapping and transient-text lifetime. Keep both production
+gates false, add no visible submit control, and do not enable media playback.
 
 ## Stable handoff evidence
 

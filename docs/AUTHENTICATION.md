@@ -112,6 +112,12 @@ browser device capabilities are disabled. Unknown paths and unsupported methods
 share one bounded generic 404 response without an `Allow` or server-brand
 header; `HEAD` returns no body.
 
+The health-only Kestrel transport uses fixed code-owned limits: zero body-read
+allowance, 32 headers, 16 KiB aggregate header bytes, an 8 KiB request line,
+five-second header receipt, thirty-second keep-alive, 128 connections and no
+upgrades. Framed request bodies are rejected generically before endpoint
+execution and are never read.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

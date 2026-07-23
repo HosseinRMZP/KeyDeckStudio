@@ -80,6 +80,21 @@ public sealed class CommunityApiProcessTests
             Assert.Empty(
                 await head.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
             AssertHardenedHeaders(head);
+
+            using var body = new StringContent("x");
+            using var bodyRequest = new HttpRequestMessage(HttpMethod.Get, "/health/live")
+            {
+                Content = body,
+            };
+            using var bodyResponse = await client.SendAsync(
+                bodyRequest,
+                TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.NotFound, bodyResponse.StatusCode);
+            Assert.Equal(
+                """{"status":"not_found"}""",
+                await bodyResponse.Content.ReadAsStringAsync(
+                    TestContext.Current.CancellationToken));
+            AssertHardenedHeaders(bodyResponse);
         }
         finally
         {

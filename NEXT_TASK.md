@@ -104,14 +104,13 @@ Windows 100, Agent 30, Integration 171, Identity 459).
 ## Next user-directed task
 
 Phase 2D was explicitly approved. Its health-only executable, strict non-secret
-configuration loader, expiring exact-reference evidence composer, bounded
-production-null readiness source, exact two-route startup manifest and generic
-response hardening are complete. Continue with conservative Kestrel request
-limits for the health-only host: bounded header count/bytes and timeouts, no
-request body, and deterministic real-process checks. Preserve generic failure
-behavior and the exact endpoint manifest. Do not add PostgreSQL, migrations,
-Google, credentials, account/token endpoints, or App/Agent references in that
-slice.
+configuration loader, runtime readiness boundaries, exact route manifest,
+generic response hardening and fixed health-only Kestrel request limits are
+complete. Continue with a strict loopback-listener configuration: one bounded
+port, IPv4 loopback only, and no `ASPNETCORE_URLS` override capable of exposing
+the disabled host externally. Update the real-process harness to use that
+contract. Do not add PostgreSQL, migrations, Google, credentials, account/token
+endpoints, or App/Agent references in that slice.
 
 ## Stable handoff evidence
 

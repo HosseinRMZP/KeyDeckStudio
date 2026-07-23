@@ -18,6 +18,12 @@ public sealed class CommunityApiResponseHardeningMiddleware(RequestDelegate next
             },
             context.Response);
 
+        if (HasRequestBody(context.Request))
+        {
+            await WriteNotFoundAsync(context).ConfigureAwait(false);
+            return;
+        }
+
         await next(context).ConfigureAwait(false);
 
         if (context.Response.HasStarted ||
@@ -27,6 +33,14 @@ public sealed class CommunityApiResponseHardeningMiddleware(RequestDelegate next
             return;
         }
 
+        await WriteNotFoundAsync(context).ConfigureAwait(false);
+    }
+
+    private static bool HasRequestBody(HttpRequest request) =>
+        request.ContentLength is > 0 || request.Headers.TransferEncoding.Count > 0;
+
+    private static async Task WriteNotFoundAsync(HttpContext context)
+    {
         context.Response.StatusCode = StatusCodes.Status404NotFound;
         context.Response.Headers.Remove("Allow");
         context.Response.ContentType = "application/json; charset=utf-8";

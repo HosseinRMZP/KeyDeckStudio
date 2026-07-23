@@ -2,7 +2,7 @@ using KeyDeckStudio.Community.Api;
 using KeyDeckStudio.Identity;
 
 var builder = WebApplication.CreateSlimBuilder(args);
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(CommunityApiKestrelLimits.Apply);
 
 var app = builder.Build();
 var configuration = CommunityApiIdentityConfigurationLoader.Load(builder.Configuration);

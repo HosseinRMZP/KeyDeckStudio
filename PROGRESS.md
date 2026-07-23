@@ -362,6 +362,11 @@ present, and the App and Agent do not require elevation.
   bounded generic 404 body without route-method or server-brand disclosure;
   `HEAD` returns an empty body. Real-process assertions cover live, ready,
   unknown `GET`, unsupported `POST` and `HEAD`.
+- The seventh Phase 2D slice fixes conservative Kestrel limits for the
+  health-only process: no body consumption, bounded header count/bytes and
+  request line, short header/keep-alive timeouts, bounded connections and no
+  upgrades. Framed bodies are rejected generically without being read. The
+  exact-options test and extended real-process regression pass.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails

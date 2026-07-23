@@ -8,7 +8,7 @@ namespace KeyDeckStudio.Application.Windowing;
 /// <summary>
 /// Production-disabled single-step launch/discovery/placement coordinator.
 /// </summary>
-public sealed class MultiMonitorBrowserStepCoordinator
+public sealed class MultiMonitorBrowserStepCoordinator : IMultiMonitorBrowserStepExecutor
 {
     private readonly IDisplayMonitorDiscovery monitorDiscovery;
     private readonly IBrowserWindowLauncher browserLauncher;
@@ -148,6 +148,15 @@ public sealed class MultiMonitorBrowserStepCoordinator
 
     private static MultiMonitorBrowserStepExecutionResult Result(
         MultiMonitorBrowserStepExecutionStatus status) => new(status);
+}
+
+/// <summary>Executes one exact reviewed browser-plan step.</summary>
+public interface IMultiMonitorBrowserStepExecutor
+{
+    /// <summary>Executes one step and returns a closed result.</summary>
+    Task<MultiMonitorBrowserStepExecutionResult> ExecuteAsync(
+        MultiMonitorBrowserStepExecutionRequest request,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>Exact reviewed inputs for one browser-plan step.</summary>

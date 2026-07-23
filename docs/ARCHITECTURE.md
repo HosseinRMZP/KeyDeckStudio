@@ -117,6 +117,13 @@ destination as separate argument-list items with shell execution disabled.
 Resource resolution is timeout-bounded and only an exact PID/start-time receipt
 is returned. Its public construction remains false-gated; tests launch nothing.
 
+The complete-plan coordinator requires one unique caller-owned launch and
+placement operation pair per reviewed step. Sequential policy preserves order
+and stops before later work after a failure. Parallel policy starts at most four
+reviewed steps, signals linked cancellation after the first failure, observes
+all tasks and returns results in reviewed order. Its public constructor is
+false-gated and no runtime composition exists.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

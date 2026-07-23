@@ -75,20 +75,24 @@ its 12 fake-only focused tests pass.
 The Windows discovery/placement registry now supports at most four independent
 30-second one-use tokens with expiry, replay rejection and oldest-only eviction;
 the new tests and all discovery/placement regressions pass.
+The production-disabled whole-plan coordinator requires unique per-step
+operation IDs, preserves sequential order/stop semantics and bounds parallel
+execution to four with linked failure cancellation; its 6 focused tests and all
+9 single-step regressions pass.
 
 ## Next user-directed task
 
-Add a production-disabled whole-plan coordinator over a single-step executor.
-Require caller-supplied unique launch/placement operation IDs for every exact
-reviewed step. Honor sequential ordering and stop before later steps on failure.
-For parallel policy, start at most four steps and cancel remaining work after
-the first failure. Test with fakes only; keep runtime unregistered and the
-feature gate false.
+Close the staged Phase 2C milestone. Run a low-resource solution Build and all
+six test projects sequentially, record exact counts and warnings, verify by
+search that no Phase 2C service is registered and
+`MultiMonitorAutomationEnabled` still defaults false, shut down Build servers,
+update `PROGRESS.md`/`NEXT_TASK.md`, and commit. Do not add another capability
+or perform a real browser/window test.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0086 record proposal through compiler, local-media, preview,
+- ADRs 0050-0087 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

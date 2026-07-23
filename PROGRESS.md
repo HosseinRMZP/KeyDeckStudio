@@ -608,6 +608,12 @@ and Agent do not require elevation.
   and pruned on access; a fifth token evicts only the oldest, and failed
   discovery no longer destroys unrelated leases. Native handles remain inside
   the Windows boundary.
+- The production-disabled complete-plan coordinator now requires unique
+  caller-owned launch/placement operation IDs for every exact reviewed step.
+  Sequential execution preserves order and stops before later steps on failure;
+  parallel execution is bounded by the four-step plan, cancels remaining work
+  on the first failure, observes all tasks and reports results in reviewed
+  order. It has no runtime registration.
 
 ## Incomplete or intentionally deferred
 
@@ -714,6 +720,10 @@ Latest complete low-resource milestone executed from the repository root on
 - Window-token lease verification: all 3 new capacity/expiry/replay tests plus
   all 5 discovery and 8 placement regressions passed (16 total due overlapping
   focused selection). Only the two existing `NU1900` warnings were reported.
+- Complete-plan coordinator verification: all 6 focused production-gate,
+  operation-mapping, sequential order/stop and parallel concurrency/cancellation
+  tests plus all 9 single-step regressions passed (15 total). Only the existing
+  `NU1900` warning was reported.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -745,10 +755,10 @@ per-monitor browser plan and title/path-free safe preview are complete.
 The path-free browser-launch contract and production-disabled single-step
 coordinator and unregistered false-gated Windows browser launcher are complete.
 The bounded four-entry expiring token registry is also complete. Continue with
-a production-disabled whole-plan coordinator that honors both sequential and
-parallel reviewed policies, uses caller-supplied per-step operation IDs, stops
-sequential work at the first failure and cancels remaining parallel work after
-the first failure. Test with fake step executors only.
+the Phase 2C closure audit: run low-resource solution Build and all six test
+projects sequentially, update exact counts and limitations, confirm no runtime
+registration/feature enablement/real browser launch, shut down Build servers
+and commit the stable milestone. Do not add another capability in that audit.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -840,6 +850,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   allowlisted Windows browser process start with separate arguments.
 - `docs/adr/0086-bounded-expiring-window-token-registry.md` - four independent
   expiring one-use native window leases.
+- `docs/adr/0087-production-disabled-complete-browser-plan-coordinator.md` -
+  exact sequential/parallel whole-plan orchestration.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

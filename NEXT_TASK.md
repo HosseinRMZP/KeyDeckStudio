@@ -101,8 +101,9 @@ runtime evidence, bounded reading, the exact endpoint manifest, immutable
 false-only capability document, provider-neutral five-table model and strict
 unregistered PostgreSQL deployment-intent loader and bounded null
 protected-reference resolver and offline PostgreSQL migration are complete. The
-current complete suite has 1123 passing tests (Core 135, Application 160,
-Windows 100, Agent 30, Integration 239, Identity 459).
+unregistered hardened unopened data-source factory is also complete. The
+current complete suite has 1149 passing tests (Core 135, Application 160,
+Windows 100, Agent 30, Integration 265, Identity 459).
 
 ## Next user-directed task
 
@@ -110,12 +111,12 @@ Phase 2D was explicitly approved. Its disabled API foundation, immutable
 false-only capability document, provider-neutral five-table Identity model and
 strict deployment intent and bounded null protected-reference resolver are
 complete, and the pinned Npgsql provider/offline initial migration has no model
-drift. Next add an unregistered PostgreSQL connection-options builder that
-accepts only the owned resolved bytes, enforces TLS/hostname validation,
-disables provider logging of sensitive data, applies the reviewed timeout/pool
-bounds and clears temporary material. Test configuration only; do not resolve a
-real secret, open a network connection, apply a migration, seed data, register
-the repository, claim schema readiness, map account/token routes, or add
+drift. The unregistered hardened unopened data-source factory is also complete.
+Next implement the smallest unregistered PostgreSQL repository adapter for one
+atomic Identity workflow while preserving the existing repository contract and
+optimistic revision rules. Exercise SQL/transaction behavior without production
+registration. Do not resolve a real secret, contact a deployment database,
+apply a migration, seed data, claim readiness, map account/token routes, or add
 App/Agent references in that slice.
 
 ## Stable handoff evidence

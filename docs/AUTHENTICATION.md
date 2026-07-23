@@ -158,6 +158,16 @@ Resolution has a hard five-second ceiling, propagates caller cancellation,
 maps adapter failure to unavailable and disposes secrets returned after timeout.
 Production supplies only a stateless unavailable resolver.
 
+An unregistered composition factory can turn those owned bytes into a
+configured but unopened Npgsql data source. The payload may contain only one
+non-local DNS host, port, bounded database/user names and a password; every
+provider/security override is rejected. The factory enforces full TLS
+certificate and hostname verification, revocation checking, redacted provider
+diagnostics, fixed connection/cancellation bounds and the reviewed command/pool
+bounds. Temporary bytes are cleared and provider-owned credential state is
+released when the returned handle is disposed. Production neither invokes nor
+registers this factory, and no database connection is opened.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

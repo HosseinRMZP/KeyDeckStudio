@@ -50,6 +50,12 @@ reference or claim readiness.
 An unregistered protected-reference seam adds hard timeout/cancellation and an
 owned zeroing byte buffer. Its only production implementation returns
 unavailable, so no deployment secret is currently read.
+An unregistered API factory accepts only that owned secret plus strict
+deployment intent and constructs a hardened but unopened Npgsql data source.
+It rejects local/IP/multi-host targets and unreviewed connection options,
+enforces full TLS hostname validation and bounded timeouts/pooling, and keeps
+provider-owned secret lifetime inside an async-disposable handle. No production
+composition path calls the factory.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

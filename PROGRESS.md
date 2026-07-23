@@ -407,6 +407,14 @@ present, and the App and Agent do not require elevation.
   Identity seed/credential material and no snapshot drift. The complete
   239-test Integration suite passes and `dotnet ef` reports no pending model
   changes. Nothing applies the migration or claims schema readiness.
+- The fourteenth Phase 2D slice adds an unregistered hardened but unopened
+  Npgsql data-source factory. It accepts only owned protected bytes containing
+  one non-local DNS host, port, bounded database/user names and password;
+  rejects all other connection options; enforces full TLS hostname validation,
+  revocation checks, redacted diagnostics and reviewed timeout/pool bounds; and
+  releases provider-owned credential state with its disposable handle. All 26
+  focused cases and the complete 265-test Integration suite pass. Production
+  does not invoke the factory, and no connection was opened.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -713,7 +721,7 @@ present, and the App and Agent do not require elevation.
   no plan, browser path, monitor identity or result. App/Agent remain unchanged.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
-- No operational Community account Backend, PostgreSQL schema/migration, Google
+- No operational Community account Backend, applied PostgreSQL schema, Google
   project, cloud account, object store, media worker, camera SDK/provider,
   WebView2 host, OBS integration, token, secret, upload or social UI is
   implemented or enabled. The disabled API process exposes health routes only.
@@ -752,9 +760,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1123 total, 1123 passed, 0 failed,
+- Test: exit code 0 for every test project; 1149 total, 1149 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 239 and Identity 459.
+  Integration 265 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -777,6 +785,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D PostgreSQL migration verification: all 7 offline provider/migration
   cases and the full 239-test Integration suite passed. EF tooling reports no
   pending model change; no database was contacted.
+- Phase 2D unopened-data-source verification: all 26 payload, security,
+  redaction, disposal and no-network cases and the full 265-test Integration
+  suite passed. No production registration or connection exists.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1089,6 +1100,11 @@ or acceptance task remains pending. Do not enable unrelated future services.
   no connection or runtime registration.
 - `src/KeyDeckStudio.Community.Persistence/Migrations/` - generated PostgreSQL
   initial migration and matching model snapshot; never applied by production.
+- `src/KeyDeckStudio.Community.Api/CommunityPostgreSqlDataSourceFactory.cs` -
+  unregistered strict payload parser and hardened unopened Npgsql handle.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityPostgreSqlDataSourceFactoryTests.cs`
+  - payload allowlist, security override, redaction, disposal and no-network
+  verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

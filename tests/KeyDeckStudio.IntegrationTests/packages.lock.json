@@ -436,6 +436,7 @@
       "keydeckstudio.community.api": {
         "type": "Project",
         "dependencies": {
+          "KeyDeckStudio.Community.Persistence": "[1.0.0, )",
           "KeyDeckStudio.Identity": "[1.0.0, )"
         }
       },

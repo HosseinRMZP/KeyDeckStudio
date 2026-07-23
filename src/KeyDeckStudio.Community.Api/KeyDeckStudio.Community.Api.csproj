@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\KeyDeckStudio.Community.Persistence\KeyDeckStudio.Community.Persistence.csproj" />
     <ProjectReference Include="..\KeyDeckStudio.Identity\KeyDeckStudio.Identity.csproj" />
   </ItemGroup>
 </Project>

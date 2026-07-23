@@ -51,19 +51,22 @@ The inert window-selection contract also rejects PID reuse, hidden/owned/tool/
 cloaked candidates and ambiguity without collecting titles; its 11 tests pass.
 The unregistered Windows polling adapter rechecks process start time and returns
 one ephemeral token without reading titles; its 5 focused tests pass.
+The inert placement validator rejects stale topology, missing monitors and
+out-of-working-area custom bounds; its 7 focused tests pass.
 
 ## Next user-directed task
 
-Add an inert window placement request/result contract. Require the selected
-ephemeral window token, exact resolved monitor ID and snapshot timestamp,
-physical-pixel target rectangle contained by the monitor working area, and a
-closed mode such as maximize or bounded rectangle. Do not add native movement,
-register runtime behavior or enable `MultiMonitorAutomation`.
+Add an unregistered Windows placement adapter that consumes the existing
+one-entry ephemeral token registry plus a freshly validated placement result.
+Recheck `IsWindow`, move with bounded physical-pixel `SetWindowPos`, maximize
+only after movement, map native failures to closed results and clear the token
+after one attempt. Do not launch processes, register runtime behavior or enable
+`MultiMonitorAutomation`.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0078 record proposal through compiler, local-media, preview,
+- ADRs 0050-0079 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

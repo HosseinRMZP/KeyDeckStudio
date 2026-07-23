@@ -71,6 +71,12 @@ reuse, and maps the selected native handle to one random per-discovery token.
 The token registry is cleared on replacement, timeout, ambiguity and
 cancellation paths; `HWND` never enters Core, persistence or IPC.
 
+Placement intent is validated before a platform call against the exact monitor
+snapshot timestamp the user reviewed. Exact monitor resolution has no primary
+fallback, and custom physical-pixel rectangles must remain wholly inside the
+current working area. Stale topology, missing hardware and escaped bounds are
+separate closed outcomes.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

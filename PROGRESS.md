@@ -566,6 +566,11 @@ and Agent do not require elevation.
   immediately; timeout and cancellation are bounded; only the selected native
   handle may remain in a one-entry internal registry for a later placement
   slice.
+- The inert placement boundary now requires a caller operation ID, ephemeral
+  selected-window token, exact monitor ID, exact reviewed topology timestamp
+  and a closed maximize/working-area/custom-bounds mode. Validation rejects
+  stale topology, missing monitor and any custom physical-pixel rectangle that
+  leaves the target working area before native code can run.
 
 ## Incomplete or intentionally deferred
 
@@ -646,6 +651,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Windows window-discovery verification: WindowsTests built with one worker,
   0 errors and two existing `NU1900` warnings; all 5 polling, timeout,
   cancellation, ambiguity, eligibility and ephemeral-token tests passed.
+- Placement-contract verification: CoreTests built with one worker, 0 errors
+  and one existing `NU1900` warning; all 7 mode, topology, missing-monitor and
+  geometry-boundary tests passed.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -671,10 +679,11 @@ low-resource milestone has 0 Build errors and 894/894 passing tests. Phase 2A
 and Phase 2B are closed at their production-disabled boundary. Explicit user
 approval has now started Phase 2C. Exact monitor contracts and the unregistered
 Windows discovery adapter, inert exact launched-window selection and
-unregistered bounded Win32 polling are complete. Continue with an inert window
-placement request/result contract that requires an exact monitor snapshot,
-selected ephemeral window token, physical-pixel working-area bounds and a
-closed placement mode. Keep the flag false and do not move a real window yet.
+unregistered bounded Win32 polling and inert placement validation are complete.
+Continue with an unregistered Windows placement adapter over the existing
+one-entry token registry. It must recheck token/handle validity, apply physical
+bounds with `SetWindowPos`, request maximize only after movement, return closed
+errors and remain unregistered behind the false gate. Do not launch a process.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -750,6 +759,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   process ownership and title-free fail-closed window selection.
 - `docs/adr/0078-unregistered-bounded-windows-window-discovery.md` - bounded
   cancellable Win32 polling and ephemeral selected-handle registry.
+- `docs/adr/0079-inert-exact-window-placement-validation.md` - exact reviewed
+  topology and physical-pixel placement validation.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

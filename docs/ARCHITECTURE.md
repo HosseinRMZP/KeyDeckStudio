@@ -59,6 +59,12 @@ hashes normalized interface identity before constructing Core descriptors.
 Native handles and raw interface strings stay inside the adapter. It remains
 unregistered and performs no window operation.
 
+Future window placement first passes through exact launched-process selection:
+the launch operation ID, PID and UTC process start instant must match exactly.
+Only one visible, unowned, non-tool and non-cloaked top-level candidate is
+eligible. Candidates expose no title text, and zero or multiple matches fail
+closed before placement.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

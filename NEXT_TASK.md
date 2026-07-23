@@ -47,19 +47,21 @@ passing tests. Phase 2C was then explicitly approved; its first inert monitor
 snapshot/target contract slice is complete with focused passing tests.
 The unregistered Windows adapter now maps fresh native topology into those
 contracts while hashing raw monitor identity; its 5 focused tests pass.
+The inert window-selection contract also rejects PID reuse, hidden/owned/tool/
+cloaked candidates and ambiguity without collecting titles; its 11 tests pass.
 
 ## Next user-directed task
 
-Add an inert bounded window discovery and exact-selection contract before any
-placement implementation. Require an explicitly launched process identity,
-top-level visible unowned window candidates, bounded timeout and cancellation;
-zero or multiple matches must fail closed. Do not use UI Automation, register
-runtime behavior, launch/move windows, or enable `MultiMonitorAutomation`.
+Add an unregistered Windows implementation of `ITopLevelWindowDiscovery`.
+Separate native enumeration from the bounded polling coordinator. Recheck the
+exact process start instant, use opaque per-discovery tokens, honor timeout and
+cancellation, and return `Ambiguous` immediately. Do not collect titles, use UI
+Automation, register runtime behavior, launch/move windows, or enable the gate.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0076 record proposal through compiler, local-media, preview,
+- ADRs 0050-0077 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

@@ -80,3 +80,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0074](0074-app-level-hidden-approval-binding-audit.md) | STA WPF audit of production collapse, enabled binding and localization parity | Accepted for staged Phase 2B |
 | [0075](0075-inert-exact-monitor-target-contracts.md) | bounded opaque monitor snapshots and fail-closed exact target resolution | Accepted for staged Phase 2C |
 | [0076](0076-unregistered-windows-monitor-discovery.md) | fresh bounded Win32 topology mapping with hashed raw monitor identity | Accepted for staged Phase 2C |
+| [0077](0077-inert-exact-launched-window-selection.md) | bounded exact launched-process window selection without titles or fallback | Accepted for staged Phase 2C |

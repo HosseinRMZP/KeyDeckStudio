@@ -175,7 +175,8 @@
             <ItemsControl ItemsSource="{Binding Warnings}" />
             <TextBlock Margin="0,12,0,0" Text="{DynamicResource ComposerPreviewOnlyHelp}"
                        TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" />
-            <Border Margin="0,14,0,0" Padding="12"
+            <Border x:Name="AutomationComposerApprovalPanel"
+                    Margin="0,14,0,0" Padding="12"
                     Background="#0A0C11" BorderBrush="{StaticResource AccentBrush}"
                     BorderThickness="1"
                     DataContext="{Binding DataContext.LocalAutomationWorkflowApproval,
@@ -223,7 +224,8 @@
                     </Style>
                   </TextBlock.Style>
                 </TextBlock>
-                <Button Margin="0,10,0,0" HorizontalAlignment="Left"
+                <Button x:Name="AutomationComposerConfirmButton"
+                        Margin="0,10,0,0" HorizontalAlignment="Left"
                         Style="{StaticResource PrimaryButton}"
                         Content="{DynamicResource ComposerConfirmAndSave}"
                         Command="{Binding ConfirmAndSubmitCommand}"

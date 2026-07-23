@@ -40,20 +40,21 @@ double-submit suppression, closed failure mapping and transient-state release
 have focused passing coverage. An internal approval view model now confirms the
 exact current proposal ID once and exposes only bounded closed states. A compact
 localized confirmation control binds to it and remains hidden unless both
-future gates are explicitly enabled.
+future gates are explicitly enabled. A real STA WPF audit proves production
+collapse, test-host visibility, exact command binding and localization parity.
 
 ## Next user-directed task
 
-Add an automated App-level binding audit for the hidden approval surface.
-Verify both production gates keep it collapsed, an explicitly enabled test
-host exposes it, English/Persian resources remain in parity, and the control
-invokes only the tested approval command. Keep production defaults false and do
-not enable media playback.
+Run a complete low-resource solution Build/Test milestone, update the exact
+counts in `PROGRESS.md`, and verify a clean Git state. Then request explicit
+approval before Phase 2C multi-monitor work because the approved scope covers
+only Phase 2A and Phase 2B. Do not enable production future gates or media
+playback during verification.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0073 record proposal through compiler, local-media, preview,
+- ADRs 0050-0074 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

@@ -3,9 +3,9 @@
 Last updated: 2026-07-24
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
-local Profile/Layer extensions. The first Phase 2A proposal-only contract slice
-is implemented outside the UI and runtime. No Driver is present, and the App
-and Agent do not require elevation.
+local Profile/Layer extensions, completed production-disabled Phase 2A-2C
+boundaries, and a health-only disabled Phase 2D server foundation. No Driver is
+present, and the App and Agent do not require elevation.
 
 ## Completed
 
@@ -325,12 +325,20 @@ and Agent do not require elevation.
 - Community Phase A now has a pure fail-closed Identity startup gate. Every
   remote capability defaults false, incomplete prerequisites return explicit
   blocked reasons, protected configuration carries references rather than
-  secrets, and diagnostics redact references/origin. No executable host exists.
+  secrets, and diagnostics redact references/origin.
+- Phase 2D began after explicit user approval with a separate disabled
+  `KeyDeckStudio.Community.Api` executable. It always evaluates the disabled
+  startup configuration and maps only cache-disabled, detail-free liveness and
+  readiness routes. Real loopback HTTP coverage proves liveness is `200`,
+  readiness remains `503`, a representative account route is `404`, and the
+  server-identification header is absent. App and Agent do not reference or
+  start it; no account, credential, provider, database or migration behavior
+  exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
   closed, diagnostics redact sensitive inputs, and public errors are generic.
-  No HTTP host or handler exists.
+  No Identity HTTP route or handler exists.
 - Community Phase A now includes pure per-operation abuse budgets, generic
   bounded retry metadata, and atomic replay/idempotency contracts. Sensitive
   authorization operations have independent stricter budgets than logout;
@@ -632,9 +640,10 @@ and Agent do not require elevation.
   no plan, browser path, monitor identity or result. App/Agent remain unchanged.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
-- No Community Backend, PostgreSQL schema/migration, Google project, cloud
-  account, object store, media worker, camera SDK/provider, WebView2 host, OBS
-  integration, token, secret, upload or social UI is implemented or enabled.
+- No operational Community account Backend, PostgreSQL schema/migration, Google
+  project, cloud account, object store, media worker, camera SDK/provider,
+  WebView2 host, OBS integration, token, secret, upload or social UI is
+  implemented or enabled. The disabled API process exposes health routes only.
 
 ## Remaining limitations and known issues
 
@@ -668,11 +677,14 @@ Latest complete low-resource milestone executed from the repository root on
 
 - Restore: exit code 0; all projects up to date. NuGet vulnerability-audit
   service was unavailable and produced only `NU1900` warnings.
-- Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
+- Build: exit code 0; 0 errors; 12 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1003 total, 1003 passed, 0 failed,
+- Test: exit code 0 for every test project; 1004 total, 1004 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 119 and Identity 459.
+  Integration 120 and Identity 459.
+- Phase 2D disabled-host verification: the real-process loopback test passed
+  and confirmed only generic health behavior; representative account routing
+  remains absent.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -784,12 +796,13 @@ The bounded four-entry expiring token registry and complete sequential/parallel
 runner are also complete. Phase 2C is now closed at its
 production-disabled/unregistered boundary with a clean 1003-test milestone.
 Do not enable or manually exercise it without a new explicit user decision.
-The next product phase is Phase 2D Authentication, which is a large network/
-identity boundary and requires a separate approval before implementation.
-Before that phase, continue only with the user-assisted Phase 2C hardware test
-in `docs/MANUAL_TEST_PHASE2C.md`. Single-monitor launch/discovery/placement is
-accepted. Do not claim multi-monitor hardware acceptance unless a second
-display later becomes available and the parallel procedure passes.
+Phase 2D Authentication began after explicit user approval. Its first executable
+slice is the health-only disabled `KeyDeckStudio.Community.Api`; continue with
+small fail-closed server boundaries and keep all account/token/provider/database
+routes absent until their individual prerequisites and tests exist. The
+Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
+multi-monitor hardware acceptance unless a second display later becomes
+available and the parallel procedure passes.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -977,6 +990,11 @@ or acceptance task remains pending. Do not enable unrelated future services.
 - `src/KeyDeckStudio.Identity/` - inert Phase A identity/profile contracts and
   authorization state transitions/trust-boundary validation; not referenced by
   the App or Agent.
+- `src/KeyDeckStudio.Community.Api/` - separate Phase 2D health-only executable
+  with every Identity capability disabled.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityApiProcessTests.cs` - real
+  loopback HTTP proof for generic liveness, blocked readiness and absent account
+  routing.
 - `src/KeyDeckStudio.Identity/IdentityAbuseProtection.cs` - pure fixed-window
   abuse policy and replay/idempotency contracts with no production adapter.
 - `src/KeyDeckStudio.Identity/IdentityRequestPipeline.cs` - internal admission

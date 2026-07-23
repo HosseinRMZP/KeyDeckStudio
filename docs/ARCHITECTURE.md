@@ -34,11 +34,15 @@ Later projects such as OBS, Overlay, Packaging, and Community API remain out of 
 
 The inert `KeyDeckStudio.Identity` contract project is present but is not
 referenced by the App or Agent. It depends inward only on `KeyDeckStudio.Core`
-to reuse the disabled future media taxonomy. Other future logical boundaries
-are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`, `.Storage`, and
-`.BackgroundJobs`, with separate `KeyDeckStudio.Community.Api` and
-`KeyDeckStudio.Media.Worker` deployables. Those remain documented only.
-Community services never run inside the input callback, Agent, or WPF UI process.
+to reuse the disabled future media taxonomy. The separate
+`KeyDeckStudio.Community.Api` Phase 2D executable currently maps only generic
+liveness and fail-closed readiness while every Identity capability is disabled;
+the App and Agent neither reference nor start it. Other future logical
+boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
+`.Storage`, and `.BackgroundJobs`, with a separate
+`KeyDeckStudio.Media.Worker` deployable. Those remain documented only.
+Community services never run inside the input callback, Agent, or WPF UI
+process.
 
 The Core future-contract namespace distinguishes `AutomationProfile` from
 `CreatorProfile`, defines stable media/collection states and records all future

@@ -2,12 +2,15 @@
 
 ## Status
 
-Community Phase A includes an inert `KeyDeckStudio.Identity` contract boundary.
-Its versioned account, external-identity, creator-profile, session, and hashed
-refresh-token records validate untrusted values without issuing credentials.
-No endpoint, executable API host, cloud account, Google project, client secret,
-token, callback listener, database migration, or credential-store entry exists.
-`AccountsEnabled` remains false and the App/Agent do not reference this project.
+Community Phase A includes an inert `KeyDeckStudio.Identity` contract boundary,
+and Phase 2D begins with a separate disabled
+`KeyDeckStudio.Community.Api` composition root. Its versioned account,
+external-identity, creator-profile, session, and hashed refresh-token records
+validate untrusted values without issuing credentials. The executable maps only
+detail-free liveness and fail-closed readiness health routes. No account,
+authorization, callback, token, provider, database, migration or
+secret-resolution endpoint exists. `AccountsEnabled` remains false and the
+App/Agent reference neither server project.
 
 The second inert slice adds S256-only PKCE and authorization-code contracts.
 Only hashes or derived challenges cross its boundary: no code, verifier, state,
@@ -15,7 +18,7 @@ nonce, or provider token is generated or stored. The pure state transition binds
 an authorization code to exact loopback-IP redirect text, a short lifetime and
 one successful consume. Persistence must implement the atomic-consume and
 token-family-revocation interfaces; the only in-memory implementations are test
-fakes. No executable API composition root exists yet.
+fakes. The disabled executable composition root does not map these contracts.
 
 The third inert slice adds account-linking and session-lifecycle policies.
 Identity linking uses an exact verified issuer/subject pair and exposes no email
@@ -47,7 +50,8 @@ refresh, logout and logout-all. Every request has a version, unique request and
 cancellation reference, UTC creation time and a deadline of at most two minutes.
 Validation binds exact loopback redirects, requires independent state/nonce
 proofs and accepts hashes/derived challenges rather than plaintext credentials.
-Public errors are deliberately generic. No HTTP route or handler exists.
+Public errors are deliberately generic. No Identity HTTP route or handler
+exists.
 
 The seventh inert slice adds deterministic fixed-window abuse budgets with an
 atomic consumption boundary and an atomic replay/idempotency boundary.

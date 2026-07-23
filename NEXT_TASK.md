@@ -93,14 +93,22 @@ The explicit single-monitor execution then exited 0, and the user visually
 confirmed that a new Chrome window opened maximized on the active display. The
 user has no second monitor; multi-monitor parallel placement therefore remains
 unaccepted for lack of hardware, not because of an observed failure.
+Phase 2D then began after explicit user approval. A separate health-only
+`KeyDeckStudio.Community.Api` now evaluates the disabled Identity startup gate.
+Its real-process loopback regression passed: liveness is `200`, readiness is
+`503`, account routing is absent, and App/Agent remain unchanged. The current
+complete suite has 1004 passing tests (Core 135, Application 160, Windows 100,
+Agent 30, Integration 120, Identity 459).
 
 ## Next user-directed task
 
-Stop before another large capability. If a second display later becomes
-available, run the parallel procedure in `docs/MANUAL_TEST_PHASE2C.md` and
-record the hardware evidence. Otherwise request explicit user approval before
-starting Phase 2D Authentication. Do not weaken exact window matching or
-enable App/Agent Phase 2C runtime registration.
+Phase 2D was explicitly approved and its first disabled executable slice is
+complete. Continue with a bounded, immutable server configuration-loading
+boundary that accepts only non-secret capability values and opaque protected
+references, rejects unknown or malformed settings, and still cannot enable any
+Identity HTTP route. Add focused tests before wiring it into the health-only
+composition root. Do not add PostgreSQL, migrations, Google, credentials,
+account/token endpoints, or App/Agent references in that slice.
 
 ## Stable handoff evidence
 

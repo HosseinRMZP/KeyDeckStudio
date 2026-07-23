@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>KeyDeckStudio.Community.Api</AssemblyName>
+    <RootNamespace>KeyDeckStudio.Community.Api</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KeyDeckStudio.Identity\KeyDeckStudio.Identity.csproj" />
+  </ItemGroup>
+</Project>

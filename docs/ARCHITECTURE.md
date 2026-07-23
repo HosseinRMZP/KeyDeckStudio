@@ -45,6 +45,9 @@ The API assembly also contains an unregistered strict deployment-intent parser
 that permits only exact PostgreSQL intent, an opaque protected connection
 reference and conservative timeout/pool bounds; it cannot resolve that
 reference or claim readiness.
+An unregistered protected-reference seam adds hard timeout/cancellation and an
+owned zeroing byte buffer. Its only production implementation returns
+unavailable, so no deployment secret is currently read.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

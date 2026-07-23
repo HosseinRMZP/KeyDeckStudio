@@ -144,6 +144,13 @@ secret-bearing, runtime-readiness, partial or malformed settings return the
 unconfigured default. Production does not load this intent, resolve its
 reference or open a connection.
 
+Protected references have a separate unregistered async resolver boundary. A
+resolved value is copied into a 1-4096 byte owned buffer that never exposes its
+internal array, redacts diagnostics and clears its copy on dispose/finalization.
+Resolution has a hard five-second ceiling, propagates caller cancellation,
+maps adapter failure to unavailable and disposes secrets returned after timeout.
+Production supplies only a stateless unavailable resolver.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

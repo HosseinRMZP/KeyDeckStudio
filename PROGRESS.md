@@ -392,6 +392,13 @@ present, and the App and Agent do not require elevation.
   malformed settings fail closed to the unconfigured default. All 27 focused
   cases and the complete 220-test Integration suite pass; no provider,
   resolution, connection or readiness behavior was added.
+- The twelfth Phase 2D slice adds an unregistered bounded protected-reference
+  resolver seam. Resolved values use private 1-4096 byte owned buffers that
+  redact diagnostics and zero their copy on dispose/finalization. Resolution
+  validates the opaque reference, has a hard five-second ceiling, propagates
+  caller cancellation, closes adapter failures and disposes late results.
+  Production exposes only a stateless unavailable resolver. All 12 focused
+  cases and the complete 232-test Integration suite pass.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -737,9 +744,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 12 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1104 total, 1104 passed, 0 failed,
+- Test: exit code 0 for every test project; 1116 total, 1116 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 220 and Identity 459.
+  Integration 232 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -756,6 +763,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D persistence-intent verification: all 27 strict configuration cases
   and the full 220-test Integration suite passed. The loader remains
   unregistered and cannot receive or resolve a connection secret.
+- Phase 2D reference-resolution verification: all 12 ownership, redaction,
+  timeout, cancellation, late-result and closed-failure cases passed, followed
+  by the full 232-test Integration suite.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

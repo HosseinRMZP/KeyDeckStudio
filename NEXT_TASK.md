@@ -99,20 +99,21 @@ Its real-process loopback regression passed: liveness is `200`, readiness is
 `503`, account routing is absent, and App/Agent remain unchanged. Configuration,
 runtime evidence, bounded reading, the exact endpoint manifest, immutable
 false-only capability document, provider-neutral five-table model and strict
-unregistered PostgreSQL deployment-intent loader are complete. The current
-complete suite has 1104 passing tests (Core 135, Application 160, Windows 100,
-Agent 30, Integration 220, Identity 459).
+unregistered PostgreSQL deployment-intent loader and bounded null
+protected-reference resolver are complete. The current complete suite has 1116
+passing tests (Core 135, Application 160, Windows 100, Agent 30, Integration
+232, Identity 459).
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. Its disabled API foundation, immutable
 false-only capability document, provider-neutral five-table Identity model and
-strict deployment intent are complete. Next add a bounded,
-cancellation-aware protected-reference resolver seam plus a production null
-implementation. It must return owned secret bytes through a disposable wrapper,
-redact diagnostics and time out closed; it must not add PostgreSQL packages,
-resolve a real secret, open a connection, add a migration/seed, map account or
-token routes, or add App/Agent references in that slice.
+strict deployment intent and bounded null protected-reference resolver are
+complete. Next add the exact compatible Npgsql EF Core provider dependency and
+an offline initial migration for the reviewed five-table model. Test generated
+metadata/SQL shape without opening a database. Do not resolve a real secret,
+open a network connection, seed data, register the repository, claim schema
+readiness, map account/token routes, or add App/Agent references in that slice.
 
 ## Stable handoff evidence
 

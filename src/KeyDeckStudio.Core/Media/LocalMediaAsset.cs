@@ -15,4 +15,7 @@ public enum LocalMediaKind
 {
     /// <summary>A private imported audio asset.</summary>
     Audio = 0,
+
+    /// <summary>A private imported video asset.</summary>
+    Video = 1,
 }

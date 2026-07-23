@@ -81,6 +81,12 @@ and Agent do not require elevation.
   type-mismatched resources fail closed through `IAutomationResourceResolver`.
   Source paths and raw prompts are never persisted, and no UI, IPC or playback
   wiring was added.
+- The second Phase 2B slice adds a separate unregistered local-video catalog
+  for explicitly selected MP4/WebM files. Imports are bounded to 256 MiB; MP4
+  requires an `ftyp` signature and WebM requires EBML plus a bounded `webm`
+  marker. Bytes are hash-verified and atomically stored under opaque `vid_`
+  IDs. Cancellation, unsupported/mismatched content, oversized sparse files and
+  post-import tampering fail closed. No codecs, preview or playback were added.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -455,8 +461,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 772 total, 772 passed, 0 failed, 0 skipped; duration
-  1 minute 33.426 seconds.
+- Test: exit code 0; 777 total, 777 passed, 0 failed, 0 skipped; duration
+  1 minute 30.148 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -466,12 +472,11 @@ Executed from the repository root on 2026-07-23:
 Phase 1 remains accepted, the reviewed website-action slice is complete, and
 local Profile/Layer support is complete through persistence, runtime and UI. The
 new proposal, preview, approval, persistence and compiler boundaries are
-complete. The first Phase 2B local-audio import/resolver slice is also complete
-and remains unregistered. Continue with a matching controlled local-video
-catalog slice for explicitly selected MP4/WebM files: bounded local import,
-signature validation, SHA-256, strict metadata, opaque IDs, cancellation and
-partial-file cleanup. Keep it unregistered and out of UI/IPC; do not add video
-playback yet. Protocol v9,
+complete. The controlled Phase 2B audio and video import/catalog slices are also
+complete and remain unregistered. Continue with a small inert media-preview
+contract that exposes only validated catalog metadata and controlled local
+paths to a future UI consumer. Keep playback disabled and do not add codecs,
+shell execution, IPC or network access. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -500,8 +505,12 @@ or acceptance task remains pending. Do not enable unrelated future services.
   into existing allowlisted binding/action types.
 - `docs/adr/0055-controlled-local-audio-catalog.md` - controlled opaque local
   audio import and resolver trust boundary.
+- `docs/adr/0056-controlled-local-video-catalog.md` - controlled opaque local
+  MP4/WebM import trust boundary.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalMediaCatalog.cs` -
   unregistered controlled local media adapter and audio resolver.
+- `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalVideoCatalog.cs` -
+  unregistered controlled local video adapter.
 - `src/KeyDeckStudio.Core/AutomationPlans/` - inert typed request and proposal
   models.
 - `src/KeyDeckStudio.Application/AutomationPlans/` - provider, deterministic

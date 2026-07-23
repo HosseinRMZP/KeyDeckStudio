@@ -367,6 +367,11 @@ present, and the App and Agent do not require elevation.
   request line, short header/keep-alive timeouts, bounded connections and no
   upgrades. Framed bodies are rejected generically without being read. The
   exact-options test and extended real-process regression pass.
+- The eighth Phase 2D slice accepts only a versioned bounded Port and creates
+  one code-backed IPv4-loopback HTTP/1 listener. Address/URL settings fail
+  closed, and a real-process test proves an external wildcard
+  `ASPNETCORE_URLS` value creates no second listener. All 13 focused listener
+  configuration cases pass.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails

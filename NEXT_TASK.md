@@ -103,14 +103,14 @@ Windows 100, Agent 30, Integration 171, Identity 459).
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved. Its health-only executable, strict non-secret
-configuration loader, runtime readiness boundaries, exact route manifest,
-generic response hardening and fixed health-only Kestrel request limits are
-complete. Continue with a strict loopback-listener configuration: one bounded
-port, IPv4 loopback only, and no `ASPNETCORE_URLS` override capable of exposing
-the disabled host externally. Update the real-process harness to use that
-contract. Do not add PostgreSQL, migrations, Google, credentials, account/token
-endpoints, or App/Agent references in that slice.
+Phase 2D was explicitly approved. Its disabled API foundation is strict through
+configuration, runtime readiness, routes, responses, transport and an
+IPv4-loopback-only listener. Continue with the first versioned public capability
+document at `GET /v1/capabilities`. It must be immutable and false-only for
+Accounts, Google, Email and Creator Profiles, must not expose blocked reasons,
+and must not be consumed by App/Agent yet. Update the exact manifest and
+real-process test. Do not add PostgreSQL, migrations, Google, credentials,
+account/token endpoints, or App/Agent references in that slice.
 
 ## Stable handoff evidence
 

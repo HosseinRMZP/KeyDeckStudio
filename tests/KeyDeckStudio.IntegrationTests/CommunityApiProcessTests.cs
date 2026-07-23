@@ -13,7 +13,7 @@ public sealed class CommunityApiProcessTests
         var executable = LocateCommunityApiExecutable();
         Assert.True(File.Exists(executable), $"Community API executable not found at {executable}");
 
-        var port = ReserveLoopbackPort();
+        var (port, ignoredUrlPort) = ReserveLoopbackPorts();
         using var process = Process.Start(new ProcessStartInfo
         {
             FileName = executable,
@@ -22,7 +22,10 @@ public sealed class CommunityApiProcessTests
             WorkingDirectory = Path.GetDirectoryName(executable)!,
             Environment =
             {
-                ["ASPNETCORE_URLS"] = $"http://127.0.0.1:{port}",
+                ["ASPNETCORE_URLS"] = $"http://0.0.0.0:{ignoredUrlPort}",
+                ["KeyDeckStudio__CommunityApi__Version"] = "1",
+                ["KeyDeckStudio__CommunityApi__ListenPort"] =
+                    port.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ["Logging__LogLevel__Default"] = "Warning",
             },
         });
@@ -95,6 +98,10 @@ public sealed class CommunityApiProcessTests
                 await bodyResponse.Content.ReadAsStringAsync(
                     TestContext.Current.CancellationToken));
             AssertHardenedHeaders(bodyResponse);
+
+            Assert.False(await CanConnectAsync(
+                ignoredUrlPort,
+                TestContext.Current.CancellationToken));
         }
         finally
         {
@@ -125,11 +132,37 @@ public sealed class CommunityApiProcessTests
         throw new TimeoutException("Community API did not become available.", lastFailure);
     }
 
-    private static int ReserveLoopbackPort()
+    private static (int First, int Second) ReserveLoopbackPorts()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        return ((IPEndPoint)listener.LocalEndpoint).Port;
+        using var first = new TcpListener(IPAddress.Loopback, 0);
+        using var second = new TcpListener(IPAddress.Loopback, 0);
+        first.Start();
+        second.Start();
+        return (
+            ((IPEndPoint)first.LocalEndpoint).Port,
+            ((IPEndPoint)second.LocalEndpoint).Port);
+    }
+
+    private static async Task<bool> CanConnectAsync(
+        int port,
+        CancellationToken cancellationToken)
+    {
+        using var client = new TcpClient();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromMilliseconds(500));
+        try
+        {
+            await client.ConnectAsync(IPAddress.Loopback, port, timeout.Token);
+            return true;
+        }
+        catch (SocketException)
+        {
+            return false;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
     }
 
     private static void AssertHardenedHeaders(HttpResponseMessage response)

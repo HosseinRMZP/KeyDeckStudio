@@ -91,3 +91,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0093](0093-exact-disabled-community-endpoint-manifest.md) | exact startup allowlist of the two read-only health routes | Accepted for Phase 2D disabled foundation |
 | [0094](0094-generic-hardened-community-health-responses.md) | deterministic security headers and generic body-free HEAD/not-found behavior | Accepted for Phase 2D disabled foundation |
 | [0095](0095-bounded-health-only-kestrel-transport.md) | fixed no-body, header, timeout and connection limits for the disabled host | Accepted for Phase 2D disabled foundation |
+| [0096](0096-strict-ipv4-loopback-community-listener.md) | one versioned port on code-backed IPv4 loopback despite URL overrides | Accepted for Phase 2D disabled foundation |

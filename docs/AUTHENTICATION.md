@@ -118,6 +118,11 @@ five-second header receipt, thirty-second keep-alive, 128 connections and no
 upgrades. Framed request bodies are rejected generically before endpoint
 execution and are never read.
 
+The disabled executable accepts only a versioned port and binds one code-backed
+IPv4-loopback HTTP/1 listener. Address/URL settings are rejected, malformed
+listener configuration fails startup and `ASPNETCORE_URLS` cannot add a
+wildcard listener. Remote TLS/proxy trust remains unimplemented.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

@@ -1,8 +1,24 @@
+using System.Net;
 using KeyDeckStudio.Community.Api;
 using KeyDeckStudio.Identity;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateSlimBuilder(args);
-builder.WebHost.ConfigureKestrel(CommunityApiKestrelLimits.Apply);
+var listener = CommunityApiListenerConfigurationLoader.Load(builder.Configuration);
+if (!listener.IsValid)
+{
+    throw new InvalidOperationException("Community API listener configuration is invalid.");
+}
+
+builder.WebHost.ConfigureKestrel(
+    options =>
+    {
+        CommunityApiKestrelLimits.Apply(options);
+        options.Listen(
+            IPAddress.Loopback,
+            listener.Port,
+            listenOptions => listenOptions.Protocols = HttpProtocols.Http1);
+    });
 
 var app = builder.Build();
 var configuration = CommunityApiIdentityConfigurationLoader.Load(builder.Configuration);

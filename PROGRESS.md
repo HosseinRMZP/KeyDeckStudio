@@ -550,6 +550,11 @@ and Agent do not require elevation.
   physical-pixel virtual geometry, one primary display, effective DPI, opaque
   SHA-256-derived IDs and exact no-fallback targets. The Application discovery
   port is unregistered and `MultiMonitorAutomationEnabled` defaults false.
+- The unregistered Windows monitor adapter now performs fresh bounded topology
+  enumeration, correlates each current GDI display with its monitor interface,
+  hashes normalized raw identity before it leaves the adapter and maps
+  negative coordinates, work area, DPI and primary state into strict Core
+  snapshots. It caches no native handles and performs no window operation.
 
 ## Incomplete or intentionally deferred
 
@@ -621,6 +626,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2C contract verification: Core tests built with one worker, 0 errors
   and one existing `NU1900` warning; Application built with 0 warnings/errors;
   all 8 monitor-contract and 10 future-feature focused tests passed.
+- Windows monitor adapter verification: WindowsTests built with one worker,
+  0 errors and two existing `NU1900` warnings; all 5 deterministic discovery,
+  identity, topology-refresh, cancellation and fail-closed tests passed.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -644,10 +652,11 @@ explicit approval model, double-gated localized Composer control and App-level
 binding audit are also complete while preserving protocol v9. The complete
 low-resource milestone has 0 Build errors and 894/894 passing tests. Phase 2A
 and Phase 2B are closed at their production-disabled boundary. Explicit user
-approval has now started Phase 2C. Continue with an unregistered Windows
-monitor-discovery adapter that produces the strict snapshot without exposing
-raw device paths. Keep the new flag false, add deterministic adapter tests and
-do not launch or move any window yet.
+approval has now started Phase 2C. Exact monitor contracts and the unregistered
+Windows discovery adapter are complete. Continue with an inert bounded window
+discovery/selection contract: exact process ownership, current top-level window
+identity, timeout/cancellation and ambiguity must fail closed. Keep the flag
+false and do not launch or move a window yet.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -717,6 +726,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   command-binding and localization parity coverage.
 - `docs/adr/0075-inert-exact-monitor-target-contracts.md` - strict opaque
   monitor snapshots and exact no-fallback target resolution.
+- `docs/adr/0076-unregistered-windows-monitor-discovery.md` - fresh bounded
+  Win32 topology enumeration with privacy-preserving identity mapping.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

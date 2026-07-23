@@ -53,6 +53,12 @@ IDs. Exact targets stop when absent and never fall back to the primary display.
 `MultiMonitorAutomationEnabled` defaults false. No raw monitor device path is
 persisted or emitted through ordinary diagnostics.
 
+The first Windows adapter enumerates fresh active topology through bounded
+Win32 calls, correlates current GDI display names with monitor interfaces and
+hashes normalized interface identity before constructing Core descriptors.
+Native handles and raw interface strings stay inside the adapter. It remains
+unregistered and performs no window operation.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

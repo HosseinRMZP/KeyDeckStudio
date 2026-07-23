@@ -45,19 +45,21 @@ collapse, test-host visibility, exact command binding and localization parity.
 The final Phase 2A/2B low-resource milestone has 0 Build errors and 894/894
 passing tests. Phase 2C was then explicitly approved; its first inert monitor
 snapshot/target contract slice is complete with focused passing tests.
+The unregistered Windows adapter now maps fresh native topology into those
+contracts while hashing raw monitor identity; its 5 focused tests pass.
 
 ## Next user-directed task
 
-Add an unregistered Windows implementation of `IDisplayMonitorDiscovery`.
-Separate native enumeration from mapping so deterministic tests cover negative
-coordinates, DPI, one-primary enforcement, topology changes and opaque stable
-ID derivation. Do not expose or log raw device paths, register the adapter in
-App/Agent, launch/move windows, or enable `MultiMonitorAutomation`.
+Add an inert bounded window discovery and exact-selection contract before any
+placement implementation. Require an explicitly launched process identity,
+top-level visible unowned window candidates, bounded timeout and cancellation;
+zero or multiple matches must fail closed. Do not use UI Automation, register
+runtime behavior, launch/move windows, or enable `MultiMonitorAutomation`.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0075 record proposal through compiler, local-media, preview,
+- ADRs 0050-0076 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

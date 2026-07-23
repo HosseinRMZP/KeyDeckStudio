@@ -83,6 +83,13 @@ the native window, moves with no-activate/no-z-order flags and maximizes only
 after successful movement. Production construction reads the false
 `MultiMonitorAutomation` gate; native handles and failure details remain local.
 
+The inert multi-monitor browser plan binds one through four distinct exact
+monitor targets to normalized credential-free `HTTPS` destinations and a
+closed sequential/parallel policy. It records the exact reviewed topology
+timestamp; changed topology or a missing monitor fails closed. This Core
+snapshot has no browser launcher, persistence, runtime registration or enabled
+feature.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

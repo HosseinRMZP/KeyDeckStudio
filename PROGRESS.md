@@ -576,6 +576,12 @@ and Agent do not require elevation.
   token once, rechecks the native window, moves without activation or z-order
   changes and maximizes only after movement. Every validation/native failure is
   a closed result without Win32 detail; tests move no real window.
+- The inert reviewed browser plan now binds one through four distinct exact
+  monitors to normalized credential-free `HTTPS` destinations, records the
+  exact reviewed topology timestamp and permits only closed sequential or
+  parallel ordering. Construction rejects duplicate targets and validation
+  stops on changed topology or a missing monitor. It launches nothing and
+  remains outside runtime registration.
 
 ## Incomplete or intentionally deferred
 
@@ -663,6 +669,9 @@ Latest complete low-resource milestone executed from the repository root on
   and two existing `NU1900` warnings; all 8 gate, one-use token, call-order,
   cancellation, stale-topology and native-failure tests plus all 5 discovery
   regressions passed.
+- Multi-monitor browser-plan verification: CoreTests built successfully; all
+  11 URL normalization, bounds, uniqueness, ordering and exact-topology tests
+  passed. The only warning was the existing `NU1900` audit-endpoint warning.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -689,10 +698,11 @@ and Phase 2B are closed at their production-disabled boundary. Explicit user
 approval has now started Phase 2C. Exact monitor contracts and the unregistered
 Windows discovery adapter, inert exact launched-window selection and
 unregistered bounded Win32 polling, inert placement validation and the
-production-disabled one-use Windows placement adapter are complete. Continue
-with an inert reviewed per-monitor browser-launch plan for one to four distinct
-exact targets and credential-free HTTPS URLs. Define closed sequential/parallel
-policy and fail-closed topology validation; do not launch a browser yet.
+production-disabled one-use Windows placement adapter are complete. The inert
+reviewed per-monitor browser plan is also complete. Continue with a pure safe
+preview projection that shows bounded monitor aliases/names and normalized
+destinations from that exact plan/snapshot without titles, paths, launch,
+persistence or runtime registration.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -772,6 +782,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   topology and physical-pixel placement validation.
 - `docs/adr/0080-production-disabled-one-use-window-placement.md` - gated
   one-use no-focus Win32 placement and closed native failures.
+- `docs/adr/0081-inert-reviewed-multi-monitor-browser-plan.md` - bounded exact
+  targets, safe HTTPS destinations and fail-closed reviewed topology.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

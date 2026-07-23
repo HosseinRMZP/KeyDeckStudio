@@ -55,19 +55,22 @@ The inert placement validator rejects stale topology, missing monitors and
 out-of-working-area custom bounds; its 7 focused tests pass.
 The unregistered gated Windows placement adapter consumes one token and applies
 no-focus physical bounds through a fake-tested native seam; its 8 tests pass.
+The inert reviewed multi-monitor browser plan binds one through four distinct
+exact targets to normalized credential-free HTTPS destinations and closed
+sequential/parallel ordering; its 11 focused tests pass.
 
 ## Next user-directed task
 
-Add an inert reviewed per-monitor browser-launch plan. Bound it to one through
-four distinct exact monitor targets, normalized credential-free HTTPS URLs,
-closed sequential/parallel policy and an exact monitor snapshot timestamp.
-Validation must fail closed on missing/duplicate targets or changed topology.
-Do not launch browsers, register runtime behavior or enable the feature gate.
+Add a pure safe preview projection for the exact reviewed multi-monitor browser
+plan. It may expose only bounded monitor alias/friendly-name, normalized
+destination and closed ordering metadata. It must fail closed against changed
+topology or missing targets and must not expose raw device names, launch a
+browser, persist state, register runtime behavior or enable the feature gate.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0080 record proposal through compiler, local-media, preview,
+- ADRs 0050-0081 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

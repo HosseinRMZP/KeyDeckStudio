@@ -3,8 +3,9 @@
 Last updated: 2026-07-23
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
-local Profile/Layer extensions. Phase 2+ services remain disabled, no Driver
-is present, and the App and Agent do not require elevation.
+local Profile/Layer extensions. The first Phase 2A proposal-only contract slice
+is implemented outside the UI and runtime. No Driver is present, and the App
+and Agent do not require elevation.
 
 ## Completed
 
@@ -42,6 +43,12 @@ is present, and the App and Agent do not require elevation.
 - Deterministic Persian/English smart-action proposal parsing. It only proposes
   supported Phase 1 actions for review; it does not generate or execute hidden
   arbitrary code.
+- The first Phase 2A Automation Composer slice adds an inert typed proposal
+  model, provider-neutral `IAutomationPlanProvider`, an adapter over the existing
+  deterministic parser, derived permission requirements, structural validation,
+  and explicit missing-information states. Provider output cannot execute or
+  persist itself, resource choices remain opaque IDs, and this slice changes no
+  UI, SQLite schema, App-Agent protocol, runtime registration, or package.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -374,6 +381,9 @@ is present, and the App and Agent do not require elevation.
 
 ## Incomplete or intentionally deferred
 
+- Phase 2A has no Composer preview UI, proposal persistence, approval-to-runtime
+  conversion, IPC change, or optional network provider yet. The proposal-only
+  contracts intentionally remain outside the current UI and runtime.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -390,9 +400,10 @@ is present, and the App and Agent do not require elevation.
 - Identical devices that expose no stable serial/container identity can remain
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
-- The final online NuGet vulnerability audit completed successfully for all
-  projects after a forced no-cache Restore. No `NU1900` or package
-  vulnerability warning remains.
+- NuGet's vulnerability-data endpoint was unavailable during the latest
+  Restore. Restore still completed, but Build reported nine `NU1900` warnings;
+  no package vulnerability was reported and no dependency was added by this
+  slice.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
 - Profile/Layer automated and real-hardware acceptance are complete.
@@ -402,17 +413,17 @@ is present, and the App and Agent do not require elevation.
 Executed from the repository root on 2026-07-23:
 
 ```powershell
-.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --configfile NuGet.Config --property:NuGetAudit=false
-.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --configuration Release --no-restore --nologo
-.\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --configuration Release --no-restore
+.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --verbosity minimal
+.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --no-restore --verbosity minimal
+.\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --no-build --no-restore --verbosity minimal
 ```
 
-- Restore: exit code 0; all 14 projects restored from the locked repository
-  cache. Audit was disabled for this final offline restore; the earlier online
-  audit remains recorded in commit `1517f12`.
-- Build: exit code 0; 0 errors; 0 warnings.
-- Test: exit code 0; 728 total, 728 passed, 0 failed, 0 skipped; duration
-  1 minute 34.560 seconds.
+- Restore: exit code 0; all 14 projects restored or already current. NuGet's
+  vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
+- Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
+  audit endpoint; no compiler or analyzer warning.
+- Test: exit code 0; 736 total, 736 passed, 0 failed, 0 skipped; duration
+  1 minute 28.336 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -420,7 +431,12 @@ Executed from the repository root on 2026-07-23:
 ## Continue exactly from here
 
 Phase 1 remains accepted, the reviewed website-action slice is complete, and
-local Profile/Layer support is complete through persistence, runtime and UI. Protocol v9,
+local Profile/Layer support is complete through persistence, runtime and UI. The
+new proposal-only Phase 2A boundary and its focused tests are complete, but it
+is deliberately not registered in the App or Agent. Continue with a small,
+feature-gated Automation Composer preview that consumes the provider and
+validator, displays typed steps, permissions, warnings and missing information,
+and performs no save or execution. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -430,14 +446,21 @@ device-settings, scan/identify lifecycle, foreground-request/background-poll
 ordering, shutdown/cancellation/timeout lifecycle, packaged portable-launch,
 and final documentation/Git-cleanliness audits are complete. The real-hardware
 Profile/Layer acceptance check is also complete. No Phase 0/1 implementation
-or acceptance task remains pending. Wait for a new explicitly scoped user task;
-do not enable unrelated future services.
+or acceptance task remains pending. Do not enable unrelated future services.
 
 ## Important project files
 
 - `AGENTS.md` - repository safety and completion rules.
 - `README.md` - project overview and entry points.
 - `docs/ARCHITECTURE.md` and `docs/adr/` - architecture and durable decisions.
+- `docs/adr/0050-automation-plan-proposal-boundary.md` - proposal-only Phase 2A
+  trust boundary and staged delivery decision.
+- `src/KeyDeckStudio.Core/AutomationPlans/` - inert typed request and proposal
+  models.
+- `src/KeyDeckStudio.Application/AutomationPlans/` - provider, deterministic
+  parser adapter, validator, and permission analyzer.
+- `tests/KeyDeckStudio.Application.Tests/AutomationPlanProviderTests.cs` -
+  focused proposal safety and validation coverage.
 - `docs/COMMUNITY_PLATFORM.md` and the linked authentication/media/camera/
   moderation/sync documents - disabled future-platform contracts.
 - `src/KeyDeckStudio.Identity/CreatorProfileDisclosureContracts.cs` - disabled

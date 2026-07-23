@@ -347,6 +347,11 @@ present, and the App and Agent do not require elevation.
   Production supplies only immutable unavailable evidence; no probe, resolver
   or secret access was registered. All 13 focused composition cases and the
   real-process health regression pass.
+- The fourth Phase 2D slice adds a cancellation-aware async readiness source
+  behind a hard five-second maximum read. Production performs one one-second
+  startup read from a stateless null source; no polling or external I/O occurs.
+  Timeout returns unavailable evidence while caller cancellation propagates.
+  All 7 focused reader cases and the real-process health regression pass.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails

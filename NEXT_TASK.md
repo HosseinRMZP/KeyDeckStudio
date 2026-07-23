@@ -104,13 +104,13 @@ Integration 142, Identity 459).
 ## Next user-directed task
 
 Phase 2D was explicitly approved. Its health-only executable, strict non-secret
-configuration loader and expiring exact-reference runtime-evidence composer are
-complete. Continue with a bounded asynchronous readiness-source contract and a
-production null source. It must honor timeout/cancellation, return only
-unavailable evidence and never resolve a reference or contact a repository.
-Wire it without background polling and keep every Identity route absent. Do not
-add PostgreSQL, migrations, Google, credentials, account/token endpoints, or
-App/Agent references in that slice.
+configuration loader, expiring exact-reference evidence composer and bounded
+production-null readiness source are complete. Continue with a startup endpoint
+manifest validator that permits exactly the two existing `GET` health routes
+and rejects any extra/mutating route before the listener runs. Add pure manifest
+tests and keep every Identity route absent. Do not add PostgreSQL, migrations,
+Google, credentials, account/token endpoints, or App/Agent references in that
+slice.
 
 ## Stable handoff evidence
 

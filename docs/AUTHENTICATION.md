@@ -95,6 +95,12 @@ overlong, mismatched or version-invalid evidence returns the complete disabled
 configuration. The executable supplies only immutable unavailable evidence; no
 dependency probe or protected-value resolver exists.
 
+The following Phase 2D slice adds one asynchronous runtime-evidence source
+contract behind a maximum five-second reader. Timeout cancels the source and
+returns unavailable evidence; caller cancellation propagates. Production uses a
+stateless null source exactly once during startup with a one-second bound. It
+performs no I/O or background polling.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

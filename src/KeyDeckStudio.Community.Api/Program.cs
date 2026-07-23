@@ -6,9 +6,13 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var app = builder.Build();
 var configuration = CommunityApiIdentityConfigurationLoader.Load(builder.Configuration);
+var evidence = await CommunityApiRuntimeReadinessReader.ReadAsync(
+    UnavailableCommunityApiRuntimeReadinessSource.Instance,
+    TimeSpan.FromSeconds(1),
+    CancellationToken.None);
 var effectiveReadiness = CommunityApiRuntimeReadinessComposer.Compose(
     configuration,
-    CommunityApiRuntimeReadinessEvidence.Unavailable,
+    evidence,
     DateTimeOffset.UtcNow);
 var readiness = IdentityStartupGate.Evaluate(effectiveReadiness.Configuration);
 

@@ -591,6 +591,12 @@ and Agent do not require elevation.
   new-window semantics and bounds launch/discovery to 100 ms through 30 seconds.
   Its closed result carries an exact PID/start-time receipt only on success.
   No Windows implementation or runtime registration exists.
+- The unregistered single-step coordinator remains disabled through its public
+  production constructor. Its enabled test seam compares security-relevant
+  topology before launch and again before placement, then composes exact launch,
+  one-window discovery and one-use placement. It ignores naturally different
+  capture times but stops on ID, geometry, DPI or primary-state drift and every
+  closed port failure.
 
 ## Incomplete or intentionally deferred
 
@@ -687,6 +693,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Browser-launch contract verification: all 16 focused validation/closed-result
   tests passed. Application then built with 0 warnings and 0 errors; CoreTests
   reported only the existing `NU1900` audit-endpoint warning.
+- Single-step coordinator verification: all 9 focused production-gate,
+  fresh-topology, launch, ambiguity, placement and request-bound tests passed
+  using fakes; only the existing `NU1900` audit-endpoint warning was reported.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -715,11 +724,11 @@ Windows discovery adapter, inert exact launched-window selection and
 unregistered bounded Win32 polling, inert placement validation and the
 production-disabled one-use Windows placement adapter, inert reviewed
 per-monitor browser plan and title/path-free safe preview are complete.
-The path-free browser-launch contract is also complete. Continue with a
-production-disabled Application coordinator over fake ports: revalidate the
-reviewed and fresh topology, launch one reviewed step, discover exactly one
-window, then place it on its exact monitor. Stop on every closed failure and do
-not add a Windows browser-launch adapter or runtime registration yet.
+The path-free browser-launch contract and production-disabled single-step
+coordinator are also complete. Continue with an unregistered, false-gated
+Windows browser launcher using opaque resource resolution, a strict supported
+browser allowlist and separately represented new-window arguments. Tests must
+use fake resolution/process seams and launch no real browser.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -805,6 +814,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   preview rows with no native title, device path or partial result.
 - `docs/adr/0083-path-free-browser-launch-contract.md` - separate opaque
   resource/destination launch intent and exact process receipt.
+- `docs/adr/0084-production-disabled-single-browser-step-coordinator.md` -
+  exact fresh-topology launch/discovery/placement composition.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

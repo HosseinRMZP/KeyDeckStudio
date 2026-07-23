@@ -65,21 +65,24 @@ The disabled path-free browser-launch contract requires an opaque application
 reference, separate normalized destination, new-window semantics and a bounded
 timeout. Success alone carries an exact PID/start-time receipt; its 16 focused
 tests pass and Application builds cleanly.
+The unregistered single-step coordinator stays disabled in production, compares
+fresh security-relevant topology before launch and placement, and stops on
+every closed port failure; its 9 fake-only focused tests pass.
 
 ## Next user-directed task
 
-Add a production-disabled Application coordinator using only existing ports
-plus `IBrowserWindowLauncher`. It must validate the exact reviewed snapshot,
-compare a fresh topology without relying on capture time alone, launch one
-reviewed step, discover exactly one owned window and place it on the exact
-monitor. Every closed failure stops without fallback. Test only with fakes; do
-not add a Windows browser-launch adapter, register runtime behavior or enable
-the feature gate.
+Add an unregistered Windows `IBrowserWindowLauncher` adapter whose production
+constructor remains disabled. Resolve the opaque application reference through
+`IAutomationResourceResolver`, revalidate the local executable, allow only
+explicitly supported browser executables, keep executable and new-window
+arguments separate, and return a trustworthy process identity or a closed
+failure. Tests must use fake resolver/process seams; launch no real browser and
+do not register runtime behavior or enable the feature gate.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0083 record proposal through compiler, local-media, preview,
+- ADRs 0050-0084 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

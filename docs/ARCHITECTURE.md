@@ -101,6 +101,13 @@ mandatory new-window semantics and a bounded timeout. Success must return a
 PID-reuse-resistant process receipt; closed failures expose no path, argument
 string or native details. No platform implementation is registered.
 
+The production-disabled single-step coordinator composes monitor discovery,
+browser launch, exact-window discovery and placement only through Application
+ports. Before launch and again before placement it compares exact IDs, bounds,
+working areas, DPI and primary state with the reviewed topology; capture time
+and user-facing labels are intentionally not topology identity. Every closed
+failure stops later stages, and tests use only fakes.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

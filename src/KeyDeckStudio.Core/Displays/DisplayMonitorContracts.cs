@@ -235,6 +235,36 @@ public static class DisplayMonitorTargetResolver
     }
 }
 
+/// <summary>Compares security-relevant topology while ignoring capture time and labels.</summary>
+public static class DisplayMonitorTopologyComparer
+{
+    /// <summary>
+    /// Gets whether both snapshots contain the same exact monitors and physical geometry.
+    /// </summary>
+    public static bool IsEquivalent(
+        DisplayMonitorSnapshot reviewed,
+        DisplayMonitorSnapshot current)
+    {
+        ArgumentNullException.ThrowIfNull(reviewed);
+        ArgumentNullException.ThrowIfNull(current);
+        if (reviewed.Monitors.Count != current.Monitors.Count)
+        {
+            return false;
+        }
+
+        var currentById = current.Monitors.ToDictionary(
+            monitor => monitor.MonitorId,
+            StringComparer.Ordinal);
+        return reviewed.Monitors.All(monitor =>
+            currentById.TryGetValue(monitor.MonitorId, out var candidate) &&
+            candidate.Bounds == monitor.Bounds &&
+            candidate.WorkingArea == monitor.WorkingArea &&
+            candidate.DpiX == monitor.DpiX &&
+            candidate.DpiY == monitor.DpiY &&
+            candidate.IsPrimary == monitor.IsPrimary);
+    }
+}
+
 /// <summary>Validates opaque monitor IDs derived from a SHA-256 hardware fingerprint.</summary>
 public static partial class DisplayMonitorIdPolicy
 {

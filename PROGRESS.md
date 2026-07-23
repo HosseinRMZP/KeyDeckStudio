@@ -73,6 +73,14 @@ and Agent do not require elevation.
   resolve opaque IDs through `IAutomationResourceResolver` and then pass the
   existing path policies; missing, stale, type-mismatched, unsafe or
   unrepresentable plans fail closed without execution or persistence.
+- The first Phase 2B slice adds an unregistered controlled local-audio catalog.
+  Explicitly selected local WAV, MP3 and WMA files are bounded to 64 MiB,
+  checked against their file signatures, streamed into the configured data root
+  while calculating SHA-256, and committed atomically under opaque IDs. Strict
+  metadata reload rechecks size and content hash; stale, missing and
+  type-mismatched resources fail closed through `IAutomationResourceResolver`.
+  Source paths and raw prompts are never persisted, and no UI, IPC or playback
+  wiring was added.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -405,10 +413,10 @@ and Agent do not require elevation.
 
 ## Incomplete or intentionally deferred
 
-- Phase 2A has no concrete local resource resolver, IPC change, enabled
-  production UI, or optional network provider yet. The SQLite adapter and
-  compiler are intentionally not registered in App/Agent dependency injection,
-  and the preview remains behind a disabled gate.
+- Phase 2A has no IPC change, enabled production UI, or optional network
+  provider yet. Its SQLite adapter and compiler, together with the Phase 2B
+  local-audio catalog/resolver, are intentionally not registered in App/Agent
+  dependency injection, and the preview remains behind a disabled gate.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -447,8 +455,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 766 total, 766 passed, 0 failed, 0 skipped; duration
-  1 minute 30.463 seconds.
+- Test: exit code 0; 772 total, 772 passed, 0 failed, 0 skipped; duration
+  1 minute 33.426 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -458,12 +466,12 @@ Executed from the repository root on 2026-07-23:
 Phase 1 remains accepted, the reviewed website-action slice is complete, and
 local Profile/Layer support is complete through persistence, runtime and UI. The
 new proposal, preview, approval, persistence and compiler boundaries are
-complete. Continue with the first Phase 2B vertical slice: a local audio catalog
-contract and controlled import service that returns opaque media IDs. Validate
-extension, bounded size and local path, copy only into the configured data root,
-record a content hash and immutable metadata, and implement the audio side of
-`IAutomationResourceResolver`. Keep it unregistered and out of the UI until its
-tests close. Protocol v9,
+complete. The first Phase 2B local-audio import/resolver slice is also complete
+and remains unregistered. Continue with a matching controlled local-video
+catalog slice for explicitly selected MP4/WebM files: bounded local import,
+signature validation, SHA-256, strict metadata, opaque IDs, cancellation and
+partial-file cleanup. Keep it unregistered and out of UI/IPC; do not add video
+playback yet. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -490,6 +498,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   SQLite plan storage and strict reload validation.
 - `docs/adr/0054-approved-plan-compiler-boundary.md` - fail-closed compilation
   into existing allowlisted binding/action types.
+- `docs/adr/0055-controlled-local-audio-catalog.md` - controlled opaque local
+  audio import and resolver trust boundary.
+- `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalMediaCatalog.cs` -
+  unregistered controlled local media adapter and audio resolver.
 - `src/KeyDeckStudio.Core/AutomationPlans/` - inert typed request and proposal
   models.
 - `src/KeyDeckStudio.Application/AutomationPlans/` - provider, deterministic

@@ -58,3 +58,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0052](0052-approved-automation-plan-and-write-contract.md) | raw-prompt-free approved plan and optimistic idempotent repository contract | Accepted for staged Phase 2A |
 | [0053](0053-approved-automation-plan-sqlite-storage.md) | additive bounded SQLite storage for approved plans with strict reload validation | Accepted for staged Phase 2A |
 | [0054](0054-approved-plan-compiler-boundary.md) | fail-closed approved-plan compiler reusing allowlisted Phase 1 actions | Accepted for staged Phase 2A |
+| [0055](0055-controlled-local-audio-catalog.md) | opaque controlled local audio import with signature, size and content-hash validation | Accepted for staged Phase 2B |

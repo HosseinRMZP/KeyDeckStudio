@@ -25,7 +25,40 @@ public sealed class AutomationComposerPreviewViewModelTests
             new JsonKeyboardLayoutRepository());
 
         Assert.False(FutureFeatureDefaults.Values[FutureProductFeature.AutomationComposerPreview]);
+        Assert.False(FutureFeatureDefaults.Values[FutureProductFeature.LocalAutomationWorkflow]);
         Assert.False(viewModel.IsAutomationComposerPreviewEnabled);
+        Assert.False(viewModel.LocalAutomationWorkflowSubmission.IsEnabled);
+    }
+
+    [Fact]
+    public async Task MainViewModelPublishesValidatedPreviewAndClearsItWhenInputsChange()
+    {
+        using var agentClient = new AgentClient();
+        using var viewModel = new MainViewModel(
+            agentClient,
+            new AgentProcessLauncher(),
+            new JsonKeyboardLayoutRepository(),
+            automationComposerPreviewEnabled: true,
+            automationPlanProvider: new DeterministicAutomationPlanProvider(),
+            localAutomationWorkflowEnabled: true);
+        viewModel.AutomationComposerPreview.SetSelectedKey(SelectedKey);
+        viewModel.AutomationComposerPreview.Prompt = "Open Notepad";
+
+        await viewModel.AutomationComposerPreview.GeneratePreviewAsync();
+
+        Assert.True(viewModel.LocalAutomationWorkflowSubmission.HasReviewedProposal);
+
+        viewModel.AutomationComposerPreview.Prompt = "Play audio";
+
+        Assert.False(viewModel.LocalAutomationWorkflowSubmission.HasReviewedProposal);
+
+        viewModel.AutomationComposerPreview.Prompt = "Open Notepad";
+        await viewModel.AutomationComposerPreview.GeneratePreviewAsync();
+        Assert.True(viewModel.LocalAutomationWorkflowSubmission.HasReviewedProposal);
+
+        viewModel.AutomationComposerPreview.SetSelectedKey(null);
+
+        Assert.False(viewModel.LocalAutomationWorkflowSubmission.HasReviewedProposal);
     }
 
     [Fact]
@@ -82,8 +115,10 @@ public sealed class AutomationComposerPreviewViewModelTests
             [],
             1,
             "Open Notepad");
+        AutomationPlanProposal? reviewedProposal = null;
         using var viewModel = new AutomationComposerPreviewViewModel(
-            new StubPlanProvider((_, _) => Task.FromResult(invalidProposal)))
+            new StubPlanProvider((_, _) => Task.FromResult(invalidProposal)),
+            proposal => reviewedProposal = proposal)
         {
             Prompt = "Open Notepad",
         };
@@ -93,7 +128,25 @@ public sealed class AutomationComposerPreviewViewModelTests
         Assert.False(viewModel.HasPreview);
         Assert.False(viewModel.IsReadyToSave);
         Assert.Empty(viewModel.Steps);
+        Assert.Null(reviewedProposal);
         Assert.Equal("Provider output failed validation.", viewModel.StatusText);
+    }
+
+    [Fact]
+    public async Task DisposingPreviewClearsPublishedProposal()
+    {
+        AutomationPlanProposal? reviewedProposal = null;
+        var viewModel = new AutomationComposerPreviewViewModel(
+            new DeterministicAutomationPlanProvider(),
+            proposal => reviewedProposal = proposal);
+        viewModel.SetSelectedKey(SelectedKey);
+        viewModel.Prompt = "Open Notepad";
+        await viewModel.GeneratePreviewAsync();
+        Assert.NotNull(reviewedProposal);
+
+        viewModel.Dispose();
+
+        Assert.Null(reviewedProposal);
     }
 
     [Fact]

@@ -33,24 +33,25 @@ database write, does not log transient intent and remains healthy for protocol
 v9 snapshots. The latest full suite has 874 passing tests; the new focused
 process test also passes.
 The internal App coordinator now builds and submits the exact reviewed proposal
-only when both future gates are enabled. Stale preview cancellation,
+only when both future gates are enabled. The validated preview publishes that
+exact proposal and prompt/key changes, replacement generation, invalid output,
+cancellation, failure or disposal clear it. Stale submission cancellation,
 double-submit suppression, closed failure mapping and transient-state release
 have focused passing coverage; no XAML control uses it.
 
 ## Next user-directed task
 
-Connect the validated proposal lifecycle in
-`AutomationComposerPreviewViewModel` to the submission coordinator owned by
-`MainViewModel`. A newly validated preview should become the sole reviewed
-proposal; prompt/key changes, invalid output, cancellation and disposal must
-clear or supersede it. Keep both production gates false, expose no visible
-submit control, preserve existing preview text, and do not enable media
-playback.
+Add an explicit, testable approval/submission interaction model for the current
+reviewed proposal. It must confirm the exact proposal ID, prevent duplicate
+submission, expose only closed safe status states, and clear stale approval
+when the preview changes. Keep both production gates false and do not expose a
+production XAML control or enable media playback until the interaction behavior
+is complete.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0070 record proposal through compiler, local-media, preview,
+- ADRs 0050-0071 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

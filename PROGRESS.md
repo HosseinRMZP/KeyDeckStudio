@@ -527,6 +527,11 @@ and Agent do not require elevation.
   Moderation/Copyright, and Cloud Sync specifications were added. ADRs 0012-0018
   record the durable profile, authentication, storage, quarantine, camera, Snap
   research, and UGC moderation decisions.
+- The validated Automation Composer preview lifecycle now owns the App
+  submission coordinator's sole reviewed proposal. Replacement generation,
+  prompt/key changes, invalid output, cancellation, failure and disposal clear
+  stale transient state. Both production gates remain false and no submit
+  control or media playback was enabled.
 
 ## Incomplete or intentionally deferred
 
@@ -583,6 +588,9 @@ Executed from the repository root on 2026-07-23:
   contract tests and 23 Agent-handler tests all passed. Each affected project
   built with one MSBuild worker, 0 errors and only the existing `NU1900`
   vulnerability-endpoint warnings.
+- Preview-lifecycle verification: the IntegrationTests project built with one
+  MSBuild worker, 0 errors and four existing `NU1900` audit-endpoint warnings;
+  all 8 focused preview lifecycle tests passed.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -601,11 +609,12 @@ covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. The
 self-versioned, default-disabled Agent command contract, strict domain mapper,
 Agent-owned workflow service, real-process production-gate regression and
-disabled App submission coordinator are also complete while preserving
-protocol v9. Continue by connecting the preview's validated proposal lifecycle
-to this coordinator inside `MainViewModel`, still behind both false production
-gates and without exposing a visible submit control. Prompt/key changes must
-clear or supersede the coordinator state. Do not enable media playback.
+disabled App submission coordinator and its exact validated-preview lifecycle
+wiring are also complete while preserving protocol v9. Continue with an
+explicit, testable approval/submission interaction model behind both false
+production gates. It must confirm the current proposal ID, prevent duplicate
+submission, expose closed status states, and remain absent from production
+XAML until its gated behavior is complete. Do not enable media playback.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -665,6 +674,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   Agent-owned composition after the production-disabled gate.
 - `docs/adr/0070-disabled-app-workflow-submission-coordinator.md` - exact
   reviewed-proposal submission lifecycle behind two disabled gates.
+- `docs/adr/0071-preview-submission-lifecycle-wiring.md` - current-preview
+  ownership and stale transient proposal clearing.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

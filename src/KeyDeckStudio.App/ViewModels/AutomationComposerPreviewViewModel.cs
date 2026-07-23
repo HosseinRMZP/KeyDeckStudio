@@ -9,6 +9,7 @@ namespace KeyDeckStudio.App.ViewModels;
 internal sealed class AutomationComposerPreviewViewModel : ObservableObject, IDisposable
 {
     private readonly IAutomationPlanProvider provider;
+    private readonly Action<AutomationPlanProposal?> reviewedProposalChanged;
     private readonly AsyncRelayCommand generatePreviewCommand;
     private CancellationTokenSource? previewCancellation;
     private AutomationKeySelection? selectedKey;
@@ -19,11 +20,15 @@ internal sealed class AutomationComposerPreviewViewModel : ObservableObject, IDi
     private bool hasPreview;
     private bool isReadyToSave;
     private bool isBusy;
+    private bool hasPublishedReviewedProposal;
     private int isDisposed;
 
-    public AutomationComposerPreviewViewModel(IAutomationPlanProvider provider)
+    public AutomationComposerPreviewViewModel(
+        IAutomationPlanProvider provider,
+        Action<AutomationPlanProposal?>? reviewedProposalChanged = null)
     {
         this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        this.reviewedProposalChanged = reviewedProposalChanged ?? (_ => { });
         generatePreviewCommand = new AsyncRelayCommand(
             _ => GeneratePreviewAsync(),
             _ => !isBusy && !string.IsNullOrWhiteSpace(Prompt));
@@ -117,6 +122,7 @@ internal sealed class AutomationComposerPreviewViewModel : ObservableObject, IDi
         }
 
         CancelPreview();
+        ClearPreview("Creating a safe preview...");
         var cancellation = new CancellationTokenSource();
         previewCancellation = cancellation;
         IsBusy = true;
@@ -144,6 +150,7 @@ internal sealed class AutomationComposerPreviewViewModel : ObservableObject, IDi
             StatusText = validation.IsReadyToSave
                 ? "Preview is complete. Saving is not enabled in this phase."
                 : "Preview needs more information and cannot be saved.";
+            PublishReviewedProposal(proposal);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -178,6 +185,7 @@ internal sealed class AutomationComposerPreviewViewModel : ObservableObject, IDi
         if (Interlocked.Exchange(ref isDisposed, 1) == 0)
         {
             CancelPreview();
+            ClearPublishedReviewedProposal();
         }
     }
 
@@ -190,6 +198,7 @@ internal sealed class AutomationComposerPreviewViewModel : ObservableObject, IDi
 
     private void ClearPreview(string status)
     {
+        ClearPublishedReviewedProposal();
         Steps.Clear();
         RequiredPermissions.Clear();
         MissingInformation.Clear();
@@ -199,6 +208,23 @@ internal sealed class AutomationComposerPreviewViewModel : ObservableObject, IDi
         HasPreview = false;
         IsReadyToSave = false;
         StatusText = status;
+    }
+
+    private void PublishReviewedProposal(AutomationPlanProposal proposal)
+    {
+        reviewedProposalChanged(proposal);
+        hasPublishedReviewedProposal = true;
+    }
+
+    private void ClearPublishedReviewedProposal()
+    {
+        if (!hasPublishedReviewedProposal)
+        {
+            return;
+        }
+
+        hasPublishedReviewedProposal = false;
+        reviewedProposalChanged(null);
     }
 
     private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> values)

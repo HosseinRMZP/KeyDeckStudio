@@ -120,6 +120,22 @@ internal sealed class KeyDeckDbContextModelSnapshot : ModelSnapshot
             });
         });
 
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationPlanBindingPromotionReceiptEntity", entity =>
+        {
+            entity.Property<Guid>("OperationId").ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property<Guid>("BindingId").HasColumnType("TEXT");
+            entity.Property<string>("BindingFingerprint").IsRequired().HasMaxLength(64).HasColumnType("TEXT");
+            entity.Property<long>("CompletedAtUtcTicks").HasColumnType("INTEGER");
+            entity.HasKey("OperationId");
+            entity.HasIndex("BindingId", "CompletedAtUtcTicks");
+            entity.ToTable("AutomationPlanBindingPromotionReceipts", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_AutomationPlanBindingPromotionReceipts_FingerprintLength",
+                    "length(BindingFingerprint) = 64");
+            });
+        });
+
         modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.LocalMediaPlaylistEntity", entity =>
         {
             entity.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");

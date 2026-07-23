@@ -42,10 +42,22 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
     public async Task UpsertAsync(KeyBinding binding, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(binding);
-        var persistedActionPath = NormalizeActionPath(binding.Action);
 
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await UpsertInContextAsync(context, binding, cancellationToken).ConfigureAwait(false);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static async Task UpsertInContextAsync(
+        KeyDeckDbContext context,
+        KeyBinding binding,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(binding);
+        var persistedActionPath = NormalizeActionPath(binding.Action);
         var activeLayerId = await GetActiveLayerIdAsync(context, cancellationToken).ConfigureAwait(false);
         _ = await context.Bindings
             .Where(candidate =>
@@ -92,9 +104,6 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         entity.AllowRepeat = binding.AllowRepeat;
         entity.Version = 1;
         entity.UpdatedAtUtc = now;
-
-        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -259,7 +268,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         return prefix + (value.Length <= availableLength ? value : value[..availableLength]);
     }
 
-    private static string NormalizeActionPath(BindingAction action)
+    internal static string NormalizeActionPath(BindingAction action)
     {
         if (action is LaunchApplicationAction applicationAction)
         {

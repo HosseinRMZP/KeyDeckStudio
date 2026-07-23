@@ -20,6 +20,9 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
     internal DbSet<AutomationPlanBindingDraftEntity> AutomationPlanBindingDrafts =>
         Set<AutomationPlanBindingDraftEntity>();
 
+    internal DbSet<AutomationPlanBindingPromotionReceiptEntity> AutomationPlanBindingPromotionReceipts =>
+        Set<AutomationPlanBindingPromotionReceiptEntity>();
+
     internal DbSet<AppSettingEntity> AppSettings => Set<AppSettingEntity>();
 
     /// <inheritdoc />
@@ -107,6 +110,19 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
             entity.Property(x => x.PayloadJson).HasMaxLength(65_536).IsRequired();
             entity.Property(x => x.AssignmentRevision).IsConcurrencyToken();
             entity.HasIndex(x => new { x.DeviceId, x.ScanCode, x.IsExtended }).IsUnique();
+        });
+
+        modelBuilder.Entity<AutomationPlanBindingPromotionReceiptEntity>(entity =>
+        {
+            entity.ToTable("AutomationPlanBindingPromotionReceipts", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_AutomationPlanBindingPromotionReceipts_FingerprintLength",
+                    "length(BindingFingerprint) = 64");
+            });
+            entity.HasKey(x => x.OperationId);
+            entity.Property(x => x.BindingFingerprint).HasMaxLength(64).IsRequired();
+            entity.HasIndex(x => new { x.BindingId, x.CompletedAtUtcTicks });
         });
 
         modelBuilder.Entity<AppSettingEntity>(entity =>

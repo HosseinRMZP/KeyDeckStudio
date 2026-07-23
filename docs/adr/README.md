@@ -78,3 +78,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0072](0072-disabled-explicit-workflow-approval-model.md) | exact-ID approval interaction with bounded closed submission state | Accepted for staged Phase 2B |
 | [0073](0073-double-gated-composer-approval-control.md) | localized exact-ID approval control hidden behind both future gates | Accepted for staged Phase 2B |
 | [0074](0074-app-level-hidden-approval-binding-audit.md) | STA WPF audit of production collapse, enabled binding and localization parity | Accepted for staged Phase 2B |
+| [0075](0075-inert-exact-monitor-target-contracts.md) | bounded opaque monitor snapshots and fail-closed exact target resolution | Accepted for staged Phase 2C |

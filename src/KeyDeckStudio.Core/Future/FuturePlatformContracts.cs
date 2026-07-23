@@ -104,6 +104,8 @@ public enum FutureProductFeature
     LocalMediaPlayback = 9,
     /// <summary>Explicit approval-to-key local automation persistence workflow.</summary>
     LocalAutomationWorkflow = 10,
+    /// <summary>Reviewed machine-local monitor discovery and window placement automation.</summary>
+    MultiMonitorAutomation = 11,
 }
 
 /// <summary>Defines the safe default state and stable names of future feature flags.</summary>

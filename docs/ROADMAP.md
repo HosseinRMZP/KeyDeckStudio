@@ -28,6 +28,12 @@ Exit gate: every criterion in `PRODUCT_SPEC.md` and `MANUAL_TEST_PHASE1.md` pass
 
 ## Locally validated extensions beyond the original vertical slice
 
+The user approved the staged Phase 2C multi-monitor track after the complete
+Phase 2A/2B milestone. Its first inert slice defines bounded current-session
+monitor snapshots, opaque exact targets and a fail-closed missing-monitor
+policy behind `MultiMonitorAutomationEnabled=false`. Windows discovery, window
+launch/detection/placement and UI remain later independently tested slices.
+
 The current development build also contains four individually typed, device-scoped actions:
 opening an explicitly selected local application, playing a selected WAV/MP3/WMA file,
 inserting bounded explicit single-line text, and the original Notepad action. A local

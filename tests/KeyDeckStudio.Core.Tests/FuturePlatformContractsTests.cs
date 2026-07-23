@@ -20,6 +20,7 @@ public sealed class FuturePlatformContractsTests
     [InlineData(FutureProductFeature.AutomationComposerPreview, "AutomationComposerPreviewEnabled")]
     [InlineData(FutureProductFeature.LocalMediaPlayback, "LocalMediaPlaybackEnabled")]
     [InlineData(FutureProductFeature.LocalAutomationWorkflow, "LocalAutomationWorkflowEnabled")]
+    [InlineData(FutureProductFeature.MultiMonitorAutomation, "MultiMonitorAutomationEnabled")]
     public void FeatureConfigurationNamesAreStable(FutureProductFeature feature, string expected)
     {
         Assert.Equal(expected, FutureFeatureDefaults.GetConfigurationName(feature));

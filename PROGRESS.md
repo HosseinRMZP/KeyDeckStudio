@@ -545,6 +545,11 @@ and Agent do not require elevation.
   It proves production collapse, explicit test-host visibility, exact command
   binding and complete non-empty English/Persian approval resource parity
   without launching the Agent or enabling production behavior.
+- Phase 2C began after explicit user approval with inert exact-monitor
+  contracts. Core now validates a maximum of 16 current-session displays,
+  physical-pixel virtual geometry, one primary display, effective DPI, opaque
+  SHA-256-derived IDs and exact no-fallback targets. The Application discovery
+  port is unregistered and `MultiMonitorAutomationEnabled` defaults false.
 
 ## Incomplete or intentionally deferred
 
@@ -613,6 +618,9 @@ Latest complete low-resource milestone executed from the repository root on
 - App-level binding audit: the IntegrationTests project built with one MSBuild
   worker, 0 errors and three existing `NU1900` warnings; its focused STA WPF
   test passed.
+- Phase 2C contract verification: Core tests built with one worker, 0 errors
+  and one existing `NU1900` warning; Application built with 0 warnings/errors;
+  all 8 monitor-contract and 10 future-feature focused tests passed.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -635,10 +643,11 @@ disabled App submission coordinator, exact validated-preview lifecycle wiring,
 explicit approval model, double-gated localized Composer control and App-level
 binding audit are also complete while preserving protocol v9. The complete
 low-resource milestone has 0 Build errors and 894/894 passing tests. Phase 2A
-and Phase 2B are closed at their production-disabled boundary. Stop before
-Phase 2C because only Phase 2A and Phase 2B were approved; obtain explicit user
-approval before any multi-monitor implementation. Do not enable either
-production gate or media playback.
+and Phase 2B are closed at their production-disabled boundary. Explicit user
+approval has now started Phase 2C. Continue with an unregistered Windows
+monitor-discovery adapter that produces the strict snapshot without exposing
+raw device paths. Keep the new flag false, add deterministic adapter tests and
+do not launch or move any window yet.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -706,6 +715,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   confirmation UI hidden behind both future gates.
 - `docs/adr/0074-app-level-hidden-approval-binding-audit.md` - real WPF gate,
   command-binding and localization parity coverage.
+- `docs/adr/0075-inert-exact-monitor-target-contracts.md` - strict opaque
+  monitor snapshots and exact no-fallback target resolution.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

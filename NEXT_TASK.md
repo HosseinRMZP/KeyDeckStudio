@@ -42,21 +42,22 @@ exact current proposal ID once and exposes only bounded closed states. A compact
 localized confirmation control binds to it and remains hidden unless both
 future gates are explicitly enabled. A real STA WPF audit proves production
 collapse, test-host visibility, exact command binding and localization parity.
-The final low-resource milestone has 0 Build errors and 894/894 passing tests.
+The final Phase 2A/2B low-resource milestone has 0 Build errors and 894/894
+passing tests. Phase 2C was then explicitly approved; its first inert monitor
+snapshot/target contract slice is complete with focused passing tests.
 
 ## Next user-directed task
 
-Do not start another implementation without explicit user approval. The
-approved Phase 2A and Phase 2B scope is complete. The next proposed product
-phase is Phase 2C multi-monitor automation: stable monitor discovery, bounded
-window detection/placement, different reviewed HTTPS targets per monitor and a
-safe preview. Keep all new behavior behind false-by-default gates and do not
-install a Driver or add cloud/authentication work.
+Add an unregistered Windows implementation of `IDisplayMonitorDiscovery`.
+Separate native enumeration from mapping so deterministic tests cover negative
+coordinates, DPI, one-primary enforcement, topology changes and opaque stable
+ID derivation. Do not expose or log raw device paths, register the adapter in
+App/Agent, launch/move windows, or enable `MultiMonitorAutomation`.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0074 record proposal through compiler, local-media, preview,
+- ADRs 0050-0075 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

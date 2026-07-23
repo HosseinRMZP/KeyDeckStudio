@@ -46,6 +46,13 @@ feature defaults as disabled. The Application camera interfaces are inert
 provider seams; no provider is registered. These additive contracts do not
 change current persistence or App-Agent wire formats.
 
+The staged Phase 2C display boundary uses immutable bounded monitor snapshots
+with physical-pixel virtual-desktop geometry and opaque hash-derived monitor
+IDs. Exact targets stop when absent and never fall back to the primary display.
+`IDisplayMonitorDiscovery` remains an unregistered Application port, while
+`MultiMonitorAutomationEnabled` defaults false. No raw monitor device path is
+persisted or emitted through ordinary diagnostics.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

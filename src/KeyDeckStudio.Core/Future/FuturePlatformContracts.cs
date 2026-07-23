@@ -102,6 +102,8 @@ public enum FutureProductFeature
     AutomationComposerPreview = 8,
     /// <summary>Local media playback actions and hosts.</summary>
     LocalMediaPlayback = 9,
+    /// <summary>Explicit approval-to-key local automation persistence workflow.</summary>
+    LocalAutomationWorkflow = 10,
 }
 
 /// <summary>Defines the safe default state and stable names of future feature flags.</summary>

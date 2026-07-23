@@ -8,6 +8,67 @@ namespace KeyDeckStudio.IntegrationTests;
 public sealed class AutomationPlanAssignmentPipelineTests
 {
     [Fact]
+    public async Task DisabledWorkflowFacadePromotesAndReplaysOnlyExplicitlyConfirmedProposal()
+    {
+        await WithDatabaseAsync(async factory =>
+        {
+            var proposal = Proposal("kbd_workflow_facade");
+            var planRepository = new AutomationPlanRepository(factory);
+            var drafts = new AutomationPlanBindingDraftWriter(factory);
+            var workflow = new LocalAutomationWorkflow(
+                planRepository,
+                new AutomationPlanAssignmentService(planRepository, new StubResolver(null), drafts),
+                new AutomationPlanBindingPromotionService(
+                    drafts,
+                    planRepository,
+                    new StubResolver(null),
+                    new AutomationPlanLiveBindingWriter(factory)));
+            var request = new LocalAutomationWorkflowRequest(
+                proposal,
+                proposal.ProposalId,
+                Guid.NewGuid(),
+                0,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                0,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                new DateTimeOffset(2026, 7, 23, 15, 0, 0, TimeSpan.Zero));
+
+            var promoted = await workflow.SaveAndAssignAsync(
+                request,
+                TestContext.Current.CancellationToken);
+            var replay = await workflow.SaveAndAssignAsync(
+                request,
+                TestContext.Current.CancellationToken);
+            var live = await new BindingRepository(factory).GetForDeviceAsync(
+                "kbd_workflow_facade",
+                10,
+                TestContext.Current.CancellationToken);
+
+            Assert.Equal(LocalAutomationWorkflowStatus.Promoted, promoted.Status);
+            Assert.Equal(LocalAutomationWorkflowStatus.ExactReplay, replay.Status);
+            Assert.Single(live);
+
+            var changedPlanId = Guid.NewGuid();
+            var changed = await workflow.SaveAndAssignAsync(
+                request with
+                {
+                    ConfirmedProposalId = Guid.NewGuid(),
+                    PlanId = changedPlanId,
+                    PlanOperationId = Guid.NewGuid(),
+                    AssignmentOperationId = Guid.NewGuid(),
+                    PromotionOperationId = Guid.NewGuid(),
+                },
+                TestContext.Current.CancellationToken);
+            Assert.Equal(LocalAutomationWorkflowStatus.ProposalChanged, changed.Status);
+            Assert.Null(await planRepository.GetAsync(
+                changedPlanId,
+                TestContext.Current.CancellationToken));
+        });
+    }
+
+    [Fact]
     public async Task StoredApprovedPlanAssignsPromotesAndReplaysAsOneLiveBinding()
     {
         await WithDatabaseAsync(async factory =>
@@ -137,6 +198,24 @@ public sealed class AutomationPlanAssignmentPipelineTests
                 : [AutomationPermissionRequirement.LaunchApplication],
             [AutomationPlanWarning.ForegroundKeyNotSuppressed],
             new DateTimeOffset(2026, 7, 23, 14, 0, 0, TimeSpan.Zero));
+
+    private static AutomationPlanProposal Proposal(string deviceId) => new(
+        Guid.NewGuid(),
+        "Open Notepad",
+        AutomationIntentLanguage.English,
+        new AutomationTriggerProposal(
+            AutomationPlanTriggerKind.Press,
+            deviceId,
+            0x4F,
+            0x61,
+            false),
+        [new AutomationPlanStep(Guid.NewGuid(), AutomationPlanActionType.OpenNotepad)],
+        AutomationExecutionPolicy.IgnoreWhileRunningAndStopOnFailure,
+        [AutomationPermissionRequirement.LaunchApplication],
+        [],
+        [AutomationPlanWarning.ForegroundKeyNotSuppressed],
+        1,
+        "Open Notepad");
 
     private sealed class StubResolver(AutomationResourceResolution? resolution)
         : IAutomationResourceResolver

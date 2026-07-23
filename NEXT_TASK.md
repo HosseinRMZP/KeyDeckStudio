@@ -22,20 +22,21 @@ compatibility. The eleventh adds an exact-revision, fresh-compilation promotion
 coordinator with a closed live-writer seam. The twelfth adds the durable atomic
 writer and bounded replay receipts for Phase 1-compatible promotions. End-to-end
 repository integration now proves compatible promotion and blocked video
-promotion together; all 854 tests pass.
+promotion together. The production-disabled workflow facade and its dedicated false-by-default gate
+are complete; all 856 tests pass.
 
 ## Next user-directed task
 
-Add a production-disabled local workflow facade that composes explicit proposal
-approval, optimistic approved-plan save, assignment and gated promotion. It must
-stop on every non-success outcome, keep exact identifiers/revisions explicit and
-never execute provider output. Do not register production DI, change IPC/UI or
-enable playback.
+Design and implement the versioned, bounded Agent command contract for the local
+workflow while preserving protocol v9 compatibility. The Agent must reject it
+unless the dedicated feature gate is explicitly enabled; validate identifiers,
+revisions and proposal fields before any repository call. Add no production UI
+and do not enable media playback.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0066 record proposal through compiler, local-media, preview,
+- ADRs 0050-0067 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

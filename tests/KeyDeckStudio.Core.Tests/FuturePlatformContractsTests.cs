@@ -19,6 +19,7 @@ public sealed class FuturePlatformContractsTests
     [InlineData(FutureProductFeature.CloudSync, "CloudSyncEnabled")]
     [InlineData(FutureProductFeature.AutomationComposerPreview, "AutomationComposerPreviewEnabled")]
     [InlineData(FutureProductFeature.LocalMediaPlayback, "LocalMediaPlaybackEnabled")]
+    [InlineData(FutureProductFeature.LocalAutomationWorkflow, "LocalAutomationWorkflowEnabled")]
     public void FeatureConfigurationNamesAreStable(FutureProductFeature feature, string expected)
     {
         Assert.Equal(expected, FutureFeatureDefaults.GetConfigurationName(feature));

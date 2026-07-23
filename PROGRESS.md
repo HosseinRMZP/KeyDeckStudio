@@ -161,6 +161,11 @@ and Agent do not require elevation.
   together. A reviewed Notepad plan creates exactly one live binding and exact
   replay remains inert across the same pipeline; a controlled-video plan is
   retained as a validated draft and never reaches the Phase 1 live table.
+- The production-disabled `LocalAutomationWorkflow` facade now composes exact
+  proposal confirmation, optimistic plan save, assignment and gated promotion
+  in one ordered application boundary. It stops on every closed failure and
+  exact retries remain inert. The dedicated `LocalAutomationWorkflow` feature
+  flag defaults to false; no App/Agent DI, IPC, UI or execution route enables it.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -497,7 +502,7 @@ and Agent do not require elevation.
   provider yet. Its SQLite adapter, compiler and assignment coordinator,
   together with the Phase 2B media adapters, are intentionally not registered
   in App/Agent dependency injection, and the preview remains behind a disabled
-  gate. Assignment drafts are not promoted into live bindings.
+  gate. The local workflow flag also defaults false and has no production route.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -536,8 +541,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 854 total, 854 passed, 0 failed, 0 skipped; duration
-  1 minute 35.211 seconds.
+- Test: exit code 0; 856 total, 856 passed, 0 failed, 0 skipped; duration
+  1 minute 34.952 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -554,10 +559,10 @@ new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. Continue
-with a production-disabled local automation workflow facade that composes
-explicit approval, optimistic plan save, assignment and gated promotion without
-exposing provider output to persistence or execution. Keep DI/UI/IPC unchanged
-until the facade has focused tests. Protocol v9,
+with a versioned, default-disabled Agent command contract for the local workflow.
+Keep protocol v9 behavior compatible, validate every bounded field, and reject
+the command while the workflow feature remains false. Do not expose production
+UI yet. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -608,6 +613,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   compilation before delegating a compatible live-binding write.
 - `docs/adr/0066-durable-phase1-compatible-live-binding-writer.md` - atomic
   compatible live-binding write with bounded durable replay receipts.
+- `docs/adr/0067-production-disabled-local-automation-workflow.md` - ordered
+  approval-to-assignment facade and explicit default-disabled feature gate.
+- `src/KeyDeckStudio.Application/AutomationPlans/LocalAutomationWorkflow.cs` -
+  production-disabled safe orchestration facade.
 - `src/KeyDeckStudio.Application/AutomationPlans/AutomationPlanAssignmentService.cs`
   - revalidation, compilation and optimistic inert-write coordinator.
 - `src/KeyDeckStudio.Infrastructure/Persistence/AutomationPlanBindingDraftWriter.cs`

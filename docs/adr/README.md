@@ -70,3 +70,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0064](0064-inert-binding-draft-read-and-compatibility.md) | strict inert draft projection and explicit Phase 1/media-runtime compatibility | Accepted for staged Phase 2B |
 | [0065](0065-gated-compatible-binding-promotion.md) | exact-revision recompilation and gated promotion of Phase 1-compatible drafts | Accepted for staged Phase 2B |
 | [0066](0066-durable-phase1-compatible-live-binding-writer.md) | atomic live binding plus bounded durable promotion receipt for compatible drafts | Accepted for staged Phase 2B |
+| [0067](0067-production-disabled-local-automation-workflow.md) | ordered explicit approval-to-assignment facade with production wiring disabled | Accepted for staged Phase 2B |

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Channels;
+using KeyDeckStudio.Agent.Automation;
 using KeyDeckStudio.Agent.Ipc;
 using KeyDeckStudio.Agent.Runtime;
 using KeyDeckStudio.Agent.Tray;
@@ -120,6 +121,9 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<KeyEventProcessor>();
         builder.Services.AddSingleton<AgentSnapshotFactory>();
         builder.Services.AddSingleton<AgentRequestHandler>();
+        builder.Services.AddSingleton<
+            IAgentLocalAutomationWorkflowCommandService,
+            AgentLocalAutomationWorkflowCommandService>();
 
         builder.Services.AddHostedService<SelectedDeviceRestoreHostedService>();
         builder.Services.AddHostedService<ActionExecutionHostedService>();

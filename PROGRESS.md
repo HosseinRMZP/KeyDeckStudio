@@ -174,6 +174,14 @@ and Agent do not require elevation.
   Agent gate as false and returns `FEATURE_DISABLED` without touching a
   repository. No App UI sends this command and no workflow persistence or
   execution route is enabled.
+- The Agent now owns a strict command mapper and local-workflow composition
+  service. It reuses the full IPC validator, maps every enum explicitly, keeps
+  transient intent out of the approved/persisted plan, and composes the existing
+  SQLite plan, draft and compatible live-binding adapters only after the
+  dedicated gate passes. Resource resolution remains fail-closed. Closed
+  workflow outcomes map to stable safe response codes; default-disabled
+  requests make zero service/repository calls. Test-only enablement proves a
+  reviewed compatible text binding reaches the existing durable pipeline.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -550,8 +558,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 861 total, 861 passed, 0 failed, 0 skipped; duration
-  1 minute 43.804 seconds.
+- Test: exit code 0; 874 total, 874 passed, 0 failed, 0 skipped; duration
+  1 minute 39.928 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -568,11 +576,12 @@ new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. The
-self-versioned, default-disabled Agent command contract is also complete while
-preserving protocol v9. Continue with a strict contract-to-domain mapper and an
-Agent-owned workflow service boundary that can call the existing facade only
-after the explicit gate; keep the production gate false and do not add a
-production UI sender or enable media playback. Protocol v9,
+self-versioned, default-disabled Agent command contract, strict domain mapper
+and Agent-owned workflow service are also complete while preserving protocol
+v9. Continue with a real-process Named Pipe regression proving the production
+gate returns `FEATURE_DISABLED`, leaves plans/drafts/live bindings and logs free
+of the transient intent, and does not disturb ordinary v9 snapshot requests.
+Do not add a production UI sender or enable media playback. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -625,6 +634,12 @@ or acceptance task remains pending. Do not enable unrelated future services.
   compatible live-binding write with bounded durable replay receipts.
 - `docs/adr/0067-production-disabled-local-automation-workflow.md` - ordered
   approval-to-assignment facade and explicit default-disabled feature gate.
+- `docs/adr/0068-self-versioned-local-workflow-agent-command.md` - bounded
+  additive workflow command preserving protocol v9.
+- `docs/adr/0069-gated-agent-local-workflow-service.md` - strict mapping and
+  Agent-owned composition after the production-disabled gate.
+- `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
+  - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.Application/AutomationPlans/LocalAutomationWorkflow.cs` -
   production-disabled safe orchestration facade.
 - `src/KeyDeckStudio.Application/AutomationPlans/AutomationPlanAssignmentService.cs`

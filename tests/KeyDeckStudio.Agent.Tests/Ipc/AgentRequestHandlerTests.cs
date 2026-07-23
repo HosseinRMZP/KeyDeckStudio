@@ -1,6 +1,8 @@
+using KeyDeckStudio.Agent.Automation;
 using KeyDeckStudio.Agent.Ipc;
 using KeyDeckStudio.Agent.Runtime;
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Application.AutomationPlans;
 using KeyDeckStudio.Application.Runtime;
 using KeyDeckStudio.Contracts;
 using KeyDeckStudio.Core.Actions;
@@ -336,6 +338,54 @@ public sealed class AgentRequestHandlerTests
         Assert.False(response.IsSuccess);
         Assert.Equal("FEATURE_DISABLED", response.ErrorCode);
         Assert.Empty(fixture.BindingRepository.Bindings);
+        Assert.Equal(0, fixture.WorkflowService.CallCount);
+    }
+
+    [Theory]
+    [InlineData(LocalAutomationWorkflowStatus.Promoted)]
+    [InlineData(LocalAutomationWorkflowStatus.ExactReplay)]
+    public async Task EnabledLocalAutomationWorkflowMapsClosedSuccess(
+        LocalAutomationWorkflowStatus status)
+    {
+        await using var fixture = new HandlerFixture(
+            localWorkflowEnabled: true,
+            status);
+        var response = await fixture.Handler.HandleAsync(
+            CreateRequest(AgentRequestKind.SubmitLocalAutomationWorkflow) with
+            {
+                LocalAutomationWorkflow = CreateLocalAutomationWorkflowCommand(),
+            },
+            TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        Assert.NotNull(response.Snapshot);
+        Assert.Equal(1, fixture.WorkflowService.CallCount);
+    }
+
+    [Theory]
+    [InlineData(LocalAutomationWorkflowStatus.SavedAsDraftRequiresRuntimeUpgrade, "AUTOMATION_RUNTIME_UPGRADE_REQUIRED")]
+    [InlineData(LocalAutomationWorkflowStatus.ProposalChanged, "AUTOMATION_PROPOSAL_CHANGED")]
+    [InlineData(LocalAutomationWorkflowStatus.InvalidProposal, "AUTOMATION_PROPOSAL_INVALID")]
+    [InlineData(LocalAutomationWorkflowStatus.MissingInformation, "AUTOMATION_INFORMATION_MISSING")]
+    [InlineData(LocalAutomationWorkflowStatus.PlanRevisionConflict, "AUTOMATION_PLAN_REVISION_CONFLICT")]
+    [InlineData(LocalAutomationWorkflowStatus.PlanConflict, "AUTOMATION_PLAN_CONFLICT")]
+    [InlineData(LocalAutomationWorkflowStatus.AssignmentRejected, "AUTOMATION_ASSIGNMENT_REJECTED")]
+    [InlineData(LocalAutomationWorkflowStatus.PromotionRejected, "AUTOMATION_PROMOTION_REJECTED")]
+    public async Task EnabledLocalAutomationWorkflowMapsClosedFailure(
+        LocalAutomationWorkflowStatus status,
+        string expectedCode)
+    {
+        await using var fixture = new HandlerFixture(localWorkflowEnabled: true, status);
+        var response = await fixture.Handler.HandleAsync(
+            CreateRequest(AgentRequestKind.SubmitLocalAutomationWorkflow) with
+            {
+                LocalAutomationWorkflow = CreateLocalAutomationWorkflowCommand(),
+            },
+            TestContext.Current.CancellationToken);
+
+        Assert.False(response.IsSuccess);
+        Assert.Equal(expectedCode, response.ErrorCode);
+        Assert.Equal(1, fixture.WorkflowService.CallCount);
     }
 
     private static NormalizedKeyEvent Capture(
@@ -442,7 +492,9 @@ public sealed class AgentRequestHandlerTests
         private readonly AgentActionQueue actionQueue;
         private readonly AgentDiagnosticsState diagnostics = new();
 
-        internal HandlerFixture()
+        internal HandlerFixture(
+            bool localWorkflowEnabled = false,
+            LocalAutomationWorkflowStatus workflowStatus = LocalAutomationWorkflowStatus.Promoted)
         {
             actionQueue = new AgentActionQueue(RuntimeState);
             InputSource = new RawInputKeyboardSource(inputQueue.Channel.Writer);
@@ -455,6 +507,7 @@ public sealed class AgentRequestHandlerTests
                 inputQueue,
                 actionQueue,
                 diagnostics);
+            WorkflowService = new FakeLocalAutomationWorkflowCommandService(workflowStatus);
             Handler = new AgentRequestHandler(
                 RuntimeState,
                 BindingRepository,
@@ -466,7 +519,8 @@ public sealed class AgentRequestHandlerTests
                 snapshotFactory,
                 actionQueue,
                 diagnostics,
-                new AgentFeatureOptions(LocalAutomationWorkflowEnabled: false),
+                new AgentFeatureOptions(localWorkflowEnabled),
+                WorkflowService,
                 NullLogger<AgentRequestHandler>.Instance);
         }
 
@@ -484,10 +538,27 @@ public sealed class AgentRequestHandlerTests
 
         internal AgentRequestHandler Handler { get; }
 
+        internal FakeLocalAutomationWorkflowCommandService WorkflowService { get; }
+
         public async ValueTask DisposeAsync()
         {
             actionQueue.Dispose();
             await InputSource.DisposeAsync();
+        }
+    }
+
+    private sealed class FakeLocalAutomationWorkflowCommandService(
+        LocalAutomationWorkflowStatus status) : IAgentLocalAutomationWorkflowCommandService
+    {
+        internal int CallCount { get; private set; }
+
+        public Task<LocalAutomationWorkflowResult> ExecuteAsync(
+            LocalAutomationWorkflowCommandDto command,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            CallCount++;
+            return Task.FromResult(new LocalAutomationWorkflowResult(status));
         }
     }
 

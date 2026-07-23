@@ -1,6 +1,8 @@
 using System.IO;
+using KeyDeckStudio.Agent.Automation;
 using KeyDeckStudio.Agent.Runtime;
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Application.AutomationPlans;
 using KeyDeckStudio.Contracts;
 using KeyDeckStudio.Core.Actions;
 using KeyDeckStudio.Core.Bindings;
@@ -22,6 +24,7 @@ internal sealed partial class AgentRequestHandler(
     AgentActionQueue actionQueue,
     AgentDiagnosticsState diagnostics,
     AgentFeatureOptions featureOptions,
+    IAgentLocalAutomationWorkflowCommandService localAutomationWorkflow,
     ILogger<AgentRequestHandler> logger)
 {
     public async Task<AgentResponse> HandleAsync(AgentRequest request, CancellationToken cancellationToken)
@@ -198,10 +201,9 @@ internal sealed partial class AgentRequestHandler(
                             "The local automation workflow is not enabled.");
                     }
 
-                    return AgentResponse.CreateFailure(
-                        request.RequestId,
-                        "FEATURE_NOT_CONFIGURED",
-                        "The local automation workflow is not configured.");
+                    return await CompleteLocalAutomationWorkflowAsync(
+                        request,
+                        cancellationToken).ConfigureAwait(false);
 
                 case AgentRequestKind.Shutdown:
                     var shutdownSnapshot = await snapshotFactory.CreateAsync(cancellationToken).ConfigureAwait(false);
@@ -248,6 +250,44 @@ internal sealed partial class AgentRequestHandler(
 
     private bool IsConnectedDevice(string deviceId) => inputSource.Devices.Any(device =>
         string.Equals(device.Id, deviceId, StringComparison.Ordinal));
+
+    private async Task<AgentResponse> CompleteLocalAutomationWorkflowAsync(
+        AgentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await localAutomationWorkflow.ExecuteAsync(
+            request.LocalAutomationWorkflow!,
+            cancellationToken).ConfigureAwait(false);
+        if (result.Status is LocalAutomationWorkflowStatus.Promoted or
+            LocalAutomationWorkflowStatus.ExactReplay)
+        {
+            return AgentResponse.CreateSuccess(
+                request.RequestId,
+                await snapshotFactory.CreateAsync(cancellationToken).ConfigureAwait(false));
+        }
+
+        var (code, message) = result.Status switch
+        {
+            LocalAutomationWorkflowStatus.SavedAsDraftRequiresRuntimeUpgrade =>
+                ("AUTOMATION_RUNTIME_UPGRADE_REQUIRED", "The reviewed plan was saved as a draft for a newer runtime."),
+            LocalAutomationWorkflowStatus.ProposalChanged =>
+                ("AUTOMATION_PROPOSAL_CHANGED", "The reviewed proposal changed before confirmation."),
+            LocalAutomationWorkflowStatus.InvalidProposal =>
+                ("AUTOMATION_PROPOSAL_INVALID", "The reviewed proposal is invalid."),
+            LocalAutomationWorkflowStatus.MissingInformation =>
+                ("AUTOMATION_INFORMATION_MISSING", "The reviewed proposal still needs required information."),
+            LocalAutomationWorkflowStatus.PlanRevisionConflict =>
+                ("AUTOMATION_PLAN_REVISION_CONFLICT", "The reviewed plan revision changed."),
+            LocalAutomationWorkflowStatus.PlanConflict =>
+                ("AUTOMATION_PLAN_CONFLICT", "The reviewed plan operation conflicts with local state."),
+            LocalAutomationWorkflowStatus.AssignmentRejected =>
+                ("AUTOMATION_ASSIGNMENT_REJECTED", "The reviewed key assignment was rejected."),
+            LocalAutomationWorkflowStatus.PromotionRejected =>
+                ("AUTOMATION_PROMOTION_REJECTED", "The reviewed binding promotion was rejected."),
+            _ => ("AUTOMATION_WORKFLOW_REJECTED", "The local automation workflow was rejected."),
+        };
+        return AgentResponse.CreateFailure(request.RequestId, code, message);
+    }
 
     private async Task<AgentResponse> CompleteAutomationMutationAsync(
         AgentRequest request,

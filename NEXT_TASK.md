@@ -25,21 +25,23 @@ repository integration now proves compatible promotion and blocked video
 promotion together. The production-disabled workflow facade and its dedicated
 false-by-default gate are complete. The additive self-versioned Agent command
 is fully bounded and validated while keeping protocol v9; production rejects it
-at the disabled gate without repository access. All 861 tests pass.
+at the disabled gate without repository access. A strict mapper and Agent-owned
+service now compose the existing facade only after that gate, with fail-closed
+resource resolution and stable closed result codes. All 874 tests pass.
 
 ## Next user-directed task
 
-Add a strict contract-to-domain mapper and an Agent-owned local-workflow command
-service that can invoke the existing `LocalAutomationWorkflow` facade only
-after the dedicated gate. Keep the production gate false, preserve protocol v9,
-do not add a production UI sender, and do not enable media playback. Cover enum
-mapping, transient-text non-logging, closed workflow-result mapping, and proof
-that disabled requests make zero repository calls.
+Add a real-process Named Pipe regression for the new command. It must start the
+normal production Agent with a repository-local data root, submit a valid
+workflow request, assert `FEATURE_DISABLED`, prove no plan/draft/live-binding
+row or transient intent log was created, and confirm an ordinary protocol-v9
+snapshot still succeeds afterward. Do not add a production UI sender and do not
+enable media playback.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0068 record proposal through compiler, local-media, preview,
+- ADRs 0050-0069 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

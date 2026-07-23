@@ -22,21 +22,24 @@ compatibility. The eleventh adds an exact-revision, fresh-compilation promotion
 coordinator with a closed live-writer seam. The twelfth adds the durable atomic
 writer and bounded replay receipts for Phase 1-compatible promotions. End-to-end
 repository integration now proves compatible promotion and blocked video
-promotion together. The production-disabled workflow facade and its dedicated false-by-default gate
-are complete; all 856 tests pass.
+promotion together. The production-disabled workflow facade and its dedicated
+false-by-default gate are complete. The additive self-versioned Agent command
+is fully bounded and validated while keeping protocol v9; production rejects it
+at the disabled gate without repository access. All 861 tests pass.
 
 ## Next user-directed task
 
-Design and implement the versioned, bounded Agent command contract for the local
-workflow while preserving protocol v9 compatibility. The Agent must reject it
-unless the dedicated feature gate is explicitly enabled; validate identifiers,
-revisions and proposal fields before any repository call. Add no production UI
-and do not enable media playback.
+Add a strict contract-to-domain mapper and an Agent-owned local-workflow command
+service that can invoke the existing `LocalAutomationWorkflow` facade only
+after the dedicated gate. Keep the production gate false, preserve protocol v9,
+do not add a production UI sender, and do not enable media playback. Cover enum
+mapping, transient-text non-logging, closed workflow-result mapping, and proof
+that disabled requests make zero repository calls.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0067 record proposal through compiler, local-media, preview,
+- ADRs 0050-0068 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

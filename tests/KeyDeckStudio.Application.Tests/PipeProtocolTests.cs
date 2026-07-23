@@ -204,6 +204,91 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    public void SelfVersionedLocalWorkflowRoundTripsWithoutChangingProtocolV9()
+    {
+        var command = CreateLocalWorkflowCommand();
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SubmitLocalAutomationWorkflow,
+            LocalAutomationWorkflow: command);
+
+        var actual = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(PipeProtocolConstants.CurrentVersion, actual.ProtocolVersion);
+        Assert.Equal(PipeProtocolConstants.LocalAutomationWorkflowSchemaVersion, actual.LocalAutomationWorkflow!.SchemaVersion);
+        Assert.Equal(command.Proposal.ProposalId, actual.LocalAutomationWorkflow.Proposal.ProposalId);
+        Assert.Single(actual.LocalAutomationWorkflow.Proposal.Steps);
+    }
+
+    [Fact]
+    public void UnsupportedLocalWorkflowSchemaIsRejected()
+    {
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SubmitLocalAutomationWorkflow,
+            LocalAutomationWorkflow: CreateLocalWorkflowCommand() with { SchemaVersion = 99 });
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    [Fact]
+    public void OversizedTransientAutomationIntentIsRejected()
+    {
+        var command = CreateLocalWorkflowCommand();
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SubmitLocalAutomationWorkflow,
+            LocalAutomationWorkflow: command with
+            {
+                Proposal = command.Proposal with
+                {
+                    OriginalUserText = new string('x', PipeProtocolConstants.MaximumAutomationIntentTextLength + 1),
+                },
+            });
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    [Fact]
+    public void InvalidLocalWorkflowIdentifiersRevisionsAndProposalFieldsAreRejected()
+    {
+        var valid = CreateLocalWorkflowCommand();
+        LocalAutomationWorkflowCommandDto[] invalid =
+        [
+            valid with { PlanId = Guid.Empty },
+            valid with { ExpectedPlanRevision = -1 },
+            valid with { Proposal = valid.Proposal with { HumanReadableSummary = " " } },
+            valid with
+            {
+                Proposal = valid.Proposal with
+                {
+                    Steps =
+                    [
+                        valid.Proposal.Steps[0] with
+                        {
+                            ActionType = AutomationPlanActionTypeDto.OpenApplication,
+                            ApplicationReferenceId = "app_reviewed",
+                        },
+                    ],
+                },
+            },
+        ];
+
+        foreach (var command in invalid)
+        {
+            var request = new AgentRequest(
+                PipeProtocolConstants.CurrentVersion,
+                Guid.NewGuid(),
+                AgentRequestKind.SubmitLocalAutomationWorkflow,
+                LocalAutomationWorkflow: command);
+            Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+        }
+    }
+
+    [Fact]
     public void AutomationCatalogRoundTripsInSnapshot()
     {
         var profileId = Guid.NewGuid();
@@ -234,6 +319,46 @@ public sealed class PipeProtocolTests
 
         Assert.Equal(profileId, actual.Snapshot!.Automation!.SelectedProfileId);
         Assert.Equal("Gaming", Assert.Single(actual.Snapshot.Automation.Profiles).Name);
+    }
+
+    private static LocalAutomationWorkflowCommandDto CreateLocalWorkflowCommand()
+    {
+        var proposalId = Guid.NewGuid();
+        return new LocalAutomationWorkflowCommandDto(
+            PipeProtocolConstants.LocalAutomationWorkflowSchemaVersion,
+            new AutomationPlanProposalDto(
+                proposalId,
+                "open notepad",
+                AutomationIntentLanguageDto.English,
+                new AutomationTriggerProposalDto(
+                    AutomationPlanTriggerKindDto.Press,
+                    "kbd_test",
+                    0x4f,
+                    0x61,
+                    false),
+                [
+                    new AutomationPlanStepDto(
+                        Guid.NewGuid(),
+                        AutomationPlanActionTypeDto.OpenNotepad,
+                        AutomationPlanRunModeDto.Sequential,
+                        10_000,
+                        []),
+                ],
+                AutomationExecutionPolicyDto.IgnoreWhileRunningAndStopOnFailure,
+                [],
+                [],
+                [AutomationPlanWarningDto.ForegroundKeyNotSuppressed],
+                1m,
+                "Open Notepad."),
+            proposalId,
+            Guid.NewGuid(),
+            0,
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            0,
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            new DateTimeOffset(2026, 7, 23, 0, 0, 0, TimeSpan.Zero));
     }
 
     [Fact]

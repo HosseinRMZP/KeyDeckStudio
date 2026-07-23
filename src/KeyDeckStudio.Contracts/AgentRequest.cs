@@ -16,6 +16,7 @@ namespace KeyDeckStudio.Contracts;
 /// <param name="LayerId">Automation-layer identifier.</param>
 /// <param name="ExpectedRevision">Optimistic-concurrency revision.</param>
 /// <param name="Name">New profile or layer name.</param>
+/// <param name="LocalAutomationWorkflow">Self-versioned, production-disabled local workflow payload.</param>
 public sealed record AgentRequest(
     int ProtocolVersion,
     Guid RequestId,
@@ -29,4 +30,5 @@ public sealed record AgentRequest(
     Guid? ProfileId = null,
     Guid? LayerId = null,
     long? ExpectedRevision = null,
-    string? Name = null);
+    string? Name = null,
+    LocalAutomationWorkflowCommandDto? LocalAutomationWorkflow = null);

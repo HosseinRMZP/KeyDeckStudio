@@ -8,6 +8,7 @@ using KeyDeckStudio.Application.Abstractions;
 using KeyDeckStudio.Application.Input;
 using KeyDeckStudio.Application.Runtime;
 using KeyDeckStudio.Contracts;
+using KeyDeckStudio.Core.Future;
 using KeyDeckStudio.Infrastructure;
 using KeyDeckStudio.Infrastructure.Logging;
 using KeyDeckStudio.Infrastructure.Persistence;
@@ -108,6 +109,8 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton(services => new RawInputKeyboardSource(
             services.GetRequiredService<AgentInputQueue>().Channel.Writer));
         builder.Services.AddSingleton<AgentDiagnosticsState>();
+        builder.Services.AddSingleton(new AgentFeatureOptions(
+            FutureFeatureDefaults.Values[FutureProductFeature.LocalAutomationWorkflow]));
         builder.Services.AddSingleton<IRuntimeStateStore, InMemoryRuntimeStateStore>();
         builder.Services.AddSingleton<EmergencyShortcutDetector>();
         builder.Services.AddSingleton<IActionLauncher, ProcessActionLauncher>();

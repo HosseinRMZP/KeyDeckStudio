@@ -21,6 +21,7 @@ internal sealed partial class AgentRequestHandler(
     AgentSnapshotFactory snapshotFactory,
     AgentActionQueue actionQueue,
     AgentDiagnosticsState diagnostics,
+    AgentFeatureOptions featureOptions,
     ILogger<AgentRequestHandler> logger)
 {
     public async Task<AgentResponse> HandleAsync(AgentRequest request, CancellationToken cancellationToken)
@@ -187,6 +188,20 @@ internal sealed partial class AgentRequestHandler(
                             cancellationToken),
                         invalidateConfiguration: true,
                         cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.SubmitLocalAutomationWorkflow:
+                    if (!featureOptions.LocalAutomationWorkflowEnabled)
+                    {
+                        return AgentResponse.CreateFailure(
+                            request.RequestId,
+                            "FEATURE_DISABLED",
+                            "The local automation workflow is not enabled.");
+                    }
+
+                    return AgentResponse.CreateFailure(
+                        request.RequestId,
+                        "FEATURE_NOT_CONFIGURED",
+                        "The local automation workflow is not configured.");
 
                 case AgentRequestKind.Shutdown:
                     var shutdownSnapshot = await snapshotFactory.CreateAsync(cancellationToken).ConfigureAwait(false);

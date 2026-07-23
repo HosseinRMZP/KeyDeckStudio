@@ -55,4 +55,16 @@ public static class PipeProtocolConstants
 
     /// <summary>Largest accepted current pressed-key state in one snapshot.</summary>
     public const int MaximumPressedKeysPerSnapshot = 64;
+
+    /// <summary>Current schema of the additive local-workflow command payload.</summary>
+    public const int LocalAutomationWorkflowSchemaVersion = 1;
+
+    /// <summary>Largest transient intent accepted by the local-workflow command.</summary>
+    public const int MaximumAutomationIntentTextLength = 2_000;
+
+    /// <summary>Largest provider-authored automation preview summary.</summary>
+    public const int MaximumAutomationSummaryLength = 1_000;
+
+    /// <summary>Largest opaque reviewed resource reference.</summary>
+    public const int MaximumAutomationReferenceLength = 128;
 }

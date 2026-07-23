@@ -322,6 +322,22 @@ public sealed class AgentRequestHandlerTests
         Assert.NotNull(response.Snapshot!.Automation);
     }
 
+    [Fact]
+    public async Task LocalAutomationWorkflowFailsClosedWhileFeatureIsDisabled()
+    {
+        await using var fixture = new HandlerFixture();
+        var request = CreateRequest(AgentRequestKind.SubmitLocalAutomationWorkflow) with
+        {
+            LocalAutomationWorkflow = CreateLocalAutomationWorkflowCommand(),
+        };
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.False(response.IsSuccess);
+        Assert.Equal("FEATURE_DISABLED", response.ErrorCode);
+        Assert.Empty(fixture.BindingRepository.Bindings);
+    }
+
     private static NormalizedKeyEvent Capture(
         InMemoryRuntimeStateStore runtimeState,
         NormalizedKeyEvent keyEvent)
@@ -374,6 +390,46 @@ public sealed class AgentRequestHandlerTests
         Guid.NewGuid(),
         kind);
 
+    private static LocalAutomationWorkflowCommandDto CreateLocalAutomationWorkflowCommand()
+    {
+        var proposalId = Guid.NewGuid();
+        return new LocalAutomationWorkflowCommandDto(
+            PipeProtocolConstants.LocalAutomationWorkflowSchemaVersion,
+            new AutomationPlanProposalDto(
+                proposalId,
+                "open notepad",
+                AutomationIntentLanguageDto.English,
+                new AutomationTriggerProposalDto(
+                    AutomationPlanTriggerKindDto.Press,
+                    DeviceId,
+                    0x4f,
+                    0x61,
+                    false),
+                [
+                    new AutomationPlanStepDto(
+                        Guid.NewGuid(),
+                        AutomationPlanActionTypeDto.OpenNotepad,
+                        AutomationPlanRunModeDto.Sequential,
+                        10_000,
+                        []),
+                ],
+                AutomationExecutionPolicyDto.IgnoreWhileRunningAndStopOnFailure,
+                [],
+                [],
+                [AutomationPlanWarningDto.ForegroundKeyNotSuppressed],
+                1m,
+                "Open Notepad."),
+            proposalId,
+            Guid.NewGuid(),
+            0,
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            0,
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            Timestamp);
+    }
+
     private static KeyBinding CreateDomainBinding(Guid id) => new(
         id,
         DeviceId,
@@ -410,6 +466,7 @@ public sealed class AgentRequestHandlerTests
                 snapshotFactory,
                 actionQueue,
                 diagnostics,
+                new AgentFeatureOptions(LocalAutomationWorkflowEnabled: false),
                 NullLogger<AgentRequestHandler>.Instance);
         }
 

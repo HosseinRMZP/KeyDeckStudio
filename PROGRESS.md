@@ -166,6 +166,14 @@ and Agent do not require elevation.
   in one ordered application boundary. It stops on every closed failure and
   exact retries remain inert. The dedicated `LocalAutomationWorkflow` feature
   flag defaults to false; no App/Agent DI, IPC, UI or execution route enables it.
+- IPC protocol `v9` now includes an additive, self-versioned
+  `SubmitLocalAutomationWorkflow` command contract. Its schema-one payload uses
+  closed enums and bounded identifiers, revisions, UTC timestamps, transient
+  intent, trigger, steps, references, permissions and summary fields; malformed
+  data is rejected before Agent dispatch. Production registers the dedicated
+  Agent gate as false and returns `FEATURE_DISABLED` without touching a
+  repository. No App UI sends this command and no workflow persistence or
+  execution route is enabled.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -498,11 +506,12 @@ and Agent do not require elevation.
 
 ## Incomplete or intentionally deferred
 
-- Phase 2A has no IPC change, enabled production UI, or optional network
+- Phase 2A has no enabled production UI or optional network
   provider yet. Its SQLite adapter, compiler and assignment coordinator,
   together with the Phase 2B media adapters, are intentionally not registered
   in App/Agent dependency injection, and the preview remains behind a disabled
-  gate. The local workflow flag also defaults false and has no production route.
+  gate. The local workflow command is validated by Agent IPC, but its flag
+  defaults false and no production caller, persistence or execution route is enabled.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -541,8 +550,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 856 total, 856 passed, 0 failed, 0 skipped; duration
-  1 minute 34.952 seconds.
+- Test: exit code 0; 861 total, 861 passed, 0 failed, 0 skipped; duration
+  1 minute 43.804 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -558,11 +567,12 @@ also complete without playback. Phase 1 audio playback already existed, and the
 new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
-playlist aggregate and unregistered strict SQLite adapter are complete. Continue
-with a versioned, default-disabled Agent command contract for the local workflow.
-Keep protocol v9 behavior compatible, validate every bounded field, and reject
-the command while the workflow feature remains false. Do not expose production
-UI yet. Protocol v9,
+playlist aggregate and unregistered strict SQLite adapter are complete. The
+self-versioned, default-disabled Agent command contract is also complete while
+preserving protocol v9. Continue with a strict contract-to-domain mapper and an
+Agent-owned workflow service boundary that can call the existing facade only
+after the explicit gate; keep the production gate false and do not add a
+production UI sender or enable media playback. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and

@@ -185,6 +185,10 @@ public static class PipeContractValidator
                     allowExpectedRevision: true);
                 ValidateProfileMutation(request, requireLayer: true, requireName: false);
                 break;
+            case AgentRequestKind.SubmitLocalAutomationWorkflow:
+                RejectUnexpectedPayload(request, allowLocalAutomationWorkflow: true);
+                ValidateLocalAutomationWorkflow(request.LocalAutomationWorkflow);
+                break;
         }
     }
 
@@ -242,7 +246,8 @@ public static class PipeContractValidator
         bool allowProfileId = false,
         bool allowLayerId = false,
         bool allowExpectedRevision = false,
-        bool allowName = false)
+        bool allowName = false,
+        bool allowLocalAutomationWorkflow = false)
     {
         if ((!allowMode && request.Mode is not null) ||
             (!allowDeviceId && request.DeviceId is not null) ||
@@ -253,9 +258,252 @@ public static class PipeContractValidator
             (!allowProfileId && request.ProfileId is not null) ||
             (!allowLayerId && request.LayerId is not null) ||
             (!allowExpectedRevision && request.ExpectedRevision is not null) ||
-            (!allowName && request.Name is not null))
+            (!allowName && request.Name is not null) ||
+            (!allowLocalAutomationWorkflow && request.LocalAutomationWorkflow is not null))
         {
             throw new InvalidDataException("The request contains a payload that is not valid for its operation.");
+        }
+    }
+
+    private static void ValidateLocalAutomationWorkflow(LocalAutomationWorkflowCommandDto? command)
+    {
+        if (command is null ||
+            command.SchemaVersion != PipeProtocolConstants.LocalAutomationWorkflowSchemaVersion ||
+            command.ConfirmedProposalId == Guid.Empty ||
+            command.PlanId == Guid.Empty ||
+            command.PlanOperationId == Guid.Empty ||
+            command.BindingId == Guid.Empty ||
+            command.AssignmentOperationId == Guid.Empty ||
+            command.PromotionOperationId == Guid.Empty ||
+            command.ExpectedPlanRevision < 0 ||
+            command.ExpectedAssignmentRevision < 0 ||
+            command.OccurredAtUtc.Offset != TimeSpan.Zero)
+        {
+            throw new InvalidDataException("The local automation workflow envelope is invalid.");
+        }
+
+        ValidateAutomationProposal(command.Proposal);
+    }
+
+    private static void ValidateAutomationProposal(AutomationPlanProposalDto? proposal)
+    {
+        if (proposal is null ||
+            proposal.ProposalId == Guid.Empty ||
+            !Enum.IsDefined(proposal.DetectedLanguage) ||
+            !Enum.IsDefined(proposal.ExecutionPolicy) ||
+            proposal.Confidence is < 0 or > 1)
+        {
+            throw new InvalidDataException("The local automation proposal metadata is invalid.");
+        }
+
+        ValidateBoundedRequiredText(
+            proposal.OriginalUserText,
+            PipeProtocolConstants.MaximumAutomationIntentTextLength,
+            "automation intent");
+        ValidateBoundedRequiredText(
+            proposal.HumanReadableSummary,
+            PipeProtocolConstants.MaximumAutomationSummaryLength,
+            "automation summary");
+        if (proposal.HumanReadableSummary.Any(char.IsControl))
+        {
+            throw new InvalidDataException("The automation summary contains control characters.");
+        }
+
+        if (proposal.Steps is null ||
+            proposal.RequiredPermissions is null ||
+            proposal.MissingInformation is null ||
+            proposal.Warnings is null)
+        {
+            throw new InvalidDataException("The local automation proposal collections are missing.");
+        }
+
+        if (proposal.Steps.Count > PipeProtocolConstants.MaximumSequenceActions ||
+            proposal.RequiredPermissions.Count > Enum.GetValues<AutomationPermissionRequirementDto>().Length ||
+            proposal.MissingInformation.Count > Enum.GetValues<AutomationMissingInformationDto>().Length ||
+            proposal.Warnings.Count > Enum.GetValues<AutomationPlanWarningDto>().Length)
+        {
+            throw new InvalidDataException("The local automation proposal exceeds collection limits.");
+        }
+
+        ValidateDistinctEnums(proposal.RequiredPermissions, "automation permission");
+        ValidateDistinctEnums(proposal.MissingInformation, "missing automation information");
+        ValidateDistinctEnums(proposal.Warnings, "automation warning");
+        if (proposal.Steps.Count == 0 &&
+            !proposal.MissingInformation.Contains(AutomationMissingInformationDto.Action))
+        {
+            throw new InvalidDataException("The automation proposal has no action.");
+        }
+
+        if (proposal.DetectedTrigger is null &&
+            !proposal.MissingInformation.Contains(AutomationMissingInformationDto.Trigger))
+        {
+            throw new InvalidDataException("The automation proposal has no trigger.");
+        }
+
+        ValidateAutomationTrigger(proposal.DetectedTrigger);
+        ValidateAutomationSteps(proposal.Steps, proposal.MissingInformation, proposal.RequiredPermissions);
+    }
+
+    private static void ValidateAutomationTrigger(AutomationTriggerProposalDto? trigger)
+    {
+        if (trigger is null)
+        {
+            return;
+        }
+
+        if (!Enum.IsDefined(trigger.Kind))
+        {
+            throw new InvalidDataException("The automation trigger kind is invalid.");
+        }
+
+        if (trigger.DeviceId is not null)
+        {
+            ValidateRequiredDeviceId(trigger.DeviceId);
+        }
+
+        if (trigger.ApplicationReferenceId is not null)
+        {
+            ValidateAutomationReference(trigger.ApplicationReferenceId, "trigger application reference");
+        }
+
+        var validShape = trigger.Kind switch
+        {
+            AutomationPlanTriggerKindDto.Press or AutomationPlanTriggerKindDto.Hold =>
+                trigger.DeviceId is not null && trigger.ScanCode is > 0 && trigger.VirtualKey is > 0 &&
+                trigger.IsExtended.HasValue && trigger.ApplicationReferenceId is null,
+            AutomationPlanTriggerKindDto.AppStarted =>
+                trigger.ApplicationReferenceId is not null && trigger.DeviceId is null &&
+                trigger.ScanCode is null && trigger.VirtualKey is null && trigger.IsExtended is null,
+            AutomationPlanTriggerKindDto.ManualButton =>
+                trigger.DeviceId is null && trigger.ScanCode is null && trigger.VirtualKey is null &&
+                trigger.IsExtended is null && trigger.ApplicationReferenceId is null,
+            _ => false,
+        };
+        if (!validShape)
+        {
+            throw new InvalidDataException("The automation trigger payload is invalid.");
+        }
+    }
+
+    private static void ValidateAutomationSteps(
+        IReadOnlyList<AutomationPlanStepDto> steps,
+        IReadOnlyList<AutomationMissingInformationDto> missingInformation,
+        IReadOnlyList<AutomationPermissionRequirementDto> permissions)
+    {
+        var seen = new HashSet<Guid>();
+        var expectedPermissions = new HashSet<AutomationPermissionRequirementDto>();
+        var totalTimeout = 0;
+        for (var index = 0; index < steps.Count; index++)
+        {
+            var step = steps[index];
+            if (step is null || step.StepId == Guid.Empty || !seen.Add(step.StepId) ||
+                !Enum.IsDefined(step.ActionType) ||
+                step.RunMode != AutomationPlanRunModeDto.Sequential ||
+                step.TimeoutMilliseconds is <= 0 or > 30_000)
+            {
+                throw new InvalidDataException("An automation step is invalid.");
+            }
+
+            if (step.DependsOn is null)
+            {
+                throw new InvalidDataException("An automation step dependency list is missing.");
+            }
+
+            if (step.DependsOn.Count > PipeProtocolConstants.MaximumSequenceActions ||
+                step.DependsOn.Distinct().Count() != step.DependsOn.Count ||
+                step.DependsOn.Any(id => id == Guid.Empty || !seen.Contains(id)))
+            {
+                throw new InvalidDataException("An automation step dependency is invalid.");
+            }
+
+            totalTimeout += step.TimeoutMilliseconds;
+            if (totalTimeout > 120_000)
+            {
+                throw new InvalidDataException("The automation plan timeout is too large.");
+            }
+
+            if (step.TextValue is not null)
+            {
+                ValidateBoundedRequiredText(step.TextValue, 500, "automation text");
+                if (step.TextValue.Any(char.IsControl))
+                {
+                    throw new InvalidDataException("Automation text contains control characters.");
+                }
+            }
+
+            if (step.ApplicationReferenceId is not null)
+            {
+                ValidateAutomationReference(step.ApplicationReferenceId, "application reference");
+            }
+
+            if (step.MediaReferenceId is not null)
+            {
+                ValidateAutomationReference(step.MediaReferenceId, "media reference");
+            }
+
+            var validParameters = step.ActionType switch
+            {
+                AutomationPlanActionTypeDto.OpenNotepad =>
+                    step.TextValue is null && step.ApplicationReferenceId is null && step.MediaReferenceId is null,
+                AutomationPlanActionTypeDto.OpenApplication =>
+                    step.TextValue is null && step.MediaReferenceId is null &&
+                    (step.ApplicationReferenceId is not null ||
+                     missingInformation.Contains(AutomationMissingInformationDto.Application)),
+                AutomationPlanActionTypeDto.PlayAudio =>
+                    step.TextValue is null && step.ApplicationReferenceId is null &&
+                    (step.MediaReferenceId is not null ||
+                     missingInformation.Contains(AutomationMissingInformationDto.Audio)),
+                AutomationPlanActionTypeDto.PlayVideo =>
+                    step.TextValue is null && step.ApplicationReferenceId is null &&
+                    (step.MediaReferenceId is not null ||
+                     missingInformation.Contains(AutomationMissingInformationDto.Video)),
+                AutomationPlanActionTypeDto.InsertText =>
+                    step.TextValue is not null && step.ApplicationReferenceId is null && step.MediaReferenceId is null,
+                AutomationPlanActionTypeDto.WaitForMediaCompletion =>
+                    step.TextValue is null && step.ApplicationReferenceId is null && step.MediaReferenceId is null &&
+                    index > 0 && steps[index - 1]?.ActionType == AutomationPlanActionTypeDto.PlayAudio,
+                _ => false,
+            };
+            if (!validParameters)
+            {
+                throw new InvalidDataException("An automation step payload is invalid.");
+            }
+
+            _ = step.ActionType switch
+            {
+                AutomationPlanActionTypeDto.OpenApplication =>
+                    expectedPermissions.Add(AutomationPermissionRequirementDto.LaunchApplication),
+                AutomationPlanActionTypeDto.PlayAudio =>
+                    expectedPermissions.Add(AutomationPermissionRequirementDto.ReadLocalAudio),
+                AutomationPlanActionTypeDto.InsertText =>
+                    expectedPermissions.Add(AutomationPermissionRequirementDto.InsertForegroundText),
+                AutomationPlanActionTypeDto.PlayVideo =>
+                    expectedPermissions.Add(AutomationPermissionRequirementDto.ReadLocalVideo),
+                _ => false,
+            };
+        }
+
+        if (!expectedPermissions.Order().SequenceEqual(permissions.Order()))
+        {
+            throw new InvalidDataException("Automation permissions do not match the proposed steps.");
+        }
+    }
+
+    private static void ValidateDistinctEnums<TEnum>(IReadOnlyList<TEnum> values, string fieldName)
+        where TEnum : struct, Enum
+    {
+        if (values.Any(value => !Enum.IsDefined(value)) || values.Distinct().Count() != values.Count)
+        {
+            throw new InvalidDataException($"The {fieldName} list is invalid.");
+        }
+    }
+
+    private static void ValidateAutomationReference(string value, string fieldName)
+    {
+        ValidateBoundedRequiredText(value, PipeProtocolConstants.MaximumAutomationReferenceLength, fieldName);
+        if (value.Any(char.IsControl))
+        {
+            throw new InvalidDataException($"The {fieldName} contains control characters.");
         }
     }
 

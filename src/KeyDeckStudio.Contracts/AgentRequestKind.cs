@@ -76,4 +76,7 @@ public enum AgentRequestKind
 
     /// <summary>Atomically switches the active local automation layer.</summary>
     SwitchAutomationLayer = 23,
+
+    /// <summary>Submits one explicitly reviewed, self-versioned local automation workflow.</summary>
+    SubmitLocalAutomationWorkflow = 24,
 }

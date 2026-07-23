@@ -597,6 +597,12 @@ and Agent do not require elevation.
   one-window discovery and one-use placement. It ignores naturally different
   capture times but stops on ID, geometry, DPI or primary-state drift and every
   closed port failure.
+- The unregistered Windows browser launcher remains false-gated before resource
+  access. Its enabled test seam resolves an opaque Application reference,
+  revalidates an existing local executable, admits only Chrome/Edge/Firefox,
+  and sends `--new-window` plus normalized HTTPS destination as separate
+  argument-list values without shell execution. Resolution is timeout-bounded;
+  only an exact matching PID/start-time receipt succeeds.
 
 ## Incomplete or intentionally deferred
 
@@ -696,6 +702,10 @@ Latest complete low-resource milestone executed from the repository root on
 - Single-step coordinator verification: all 9 focused production-gate,
   fresh-topology, launch, ambiguity, placement and request-bound tests passed
   using fakes; only the existing `NU1900` audit-endpoint warning was reported.
+- Windows browser-launcher verification: all 12 focused gate, allowlist,
+  separate-argument, resolution, timeout, cancellation and process-identity
+  tests passed using fakes. WindowsTests reported only the two existing
+  `NU1900` audit-endpoint warnings; no browser was launched.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -725,10 +735,11 @@ unregistered bounded Win32 polling, inert placement validation and the
 production-disabled one-use Windows placement adapter, inert reviewed
 per-monitor browser plan and title/path-free safe preview are complete.
 The path-free browser-launch contract and production-disabled single-step
-coordinator are also complete. Continue with an unregistered, false-gated
-Windows browser launcher using opaque resource resolution, a strict supported
-browser allowlist and separately represented new-window arguments. Tests must
-use fake resolution/process seams and launch no real browser.
+coordinator and unregistered false-gated Windows browser launcher are complete.
+Continue by replacing the discovery adapter's one-entry token slot with a
+bounded, expiring, one-use registry suitable for at most four concurrent
+reviewed windows. Preserve sequential behavior and test eviction, expiry,
+independent consumption and replay rejection before adding a parallel runner.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -816,6 +827,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   resource/destination launch intent and exact process receipt.
 - `docs/adr/0084-production-disabled-single-browser-step-coordinator.md` -
   exact fresh-topology launch/discovery/placement composition.
+- `docs/adr/0085-unregistered-supported-browser-launcher.md` - false-gated
+  allowlisted Windows browser process start with separate arguments.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

@@ -68,21 +68,24 @@ tests pass and Application builds cleanly.
 The unregistered single-step coordinator stays disabled in production, compares
 fresh security-relevant topology before launch and placement, and stops on
 every closed port failure; its 9 fake-only focused tests pass.
+The unregistered Windows launcher stays false-gated, resolves only opaque
+Application resources, revalidates supported Chrome/Edge/Firefox executables,
+keeps new-window arguments separate and returns only an exact process receipt;
+its 12 fake-only focused tests pass.
 
 ## Next user-directed task
 
-Add an unregistered Windows `IBrowserWindowLauncher` adapter whose production
-constructor remains disabled. Resolve the opaque application reference through
-`IAutomationResourceResolver`, revalidate the local executable, allow only
-explicitly supported browser executables, keep executable and new-window
-arguments separate, and return a trustworthy process identity or a closed
-failure. Tests must use fake resolver/process seams; launch no real browser and
-do not register runtime behavior or enable the feature gate.
+Replace the Windows discovery/placement one-entry window-token slot with a
+bounded registry for at most four concurrent reviewed windows. Tokens must
+expire, remain independently one-use, reject replay, and never expose handles.
+Preserve the existing sequential behavior and focused regressions. Keep all
+adapters unregistered and production-disabled; do not add the parallel runner
+until this lease boundary is proven.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0084 record proposal through compiler, local-media, preview,
+- ADRs 0050-0085 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

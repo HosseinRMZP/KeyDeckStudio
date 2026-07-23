@@ -108,6 +108,13 @@ working areas, DPI and primary state with the reviewed topology; capture time
 and user-facing labels are intentionally not topology identity. Every closed
 failure stops later stages, and tests use only fakes.
 
+The unregistered Windows browser launcher resolves an opaque Application
+resource, revalidates a local executable and admits only Chrome, Edge or
+Firefox executable names. It passes `--new-window` and the normalized
+destination as separate argument-list items with shell execution disabled.
+Resource resolution is timeout-bounded and only an exact PID/start-time receipt
+is returned. Its public construction remains false-gated; tests launch nothing.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

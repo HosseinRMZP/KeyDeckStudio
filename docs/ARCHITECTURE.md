@@ -95,6 +95,12 @@ rows. A complete preview exposes only ordered alias/friendly-name, normalized
 destination and closed ordering policy; it never includes raw display names,
 window titles, handles or executable paths. Failure returns no partial rows.
 
+The disabled browser-launch port accepts one exact reviewed plan/step identity,
+an opaque browser application reference, a separately normalized destination,
+mandatory new-window semantics and a bounded timeout. Success must return a
+PID-reuse-resistant process receipt; closed failures expose no path, argument
+string or native details. No platform implementation is registered.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

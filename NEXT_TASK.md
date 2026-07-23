@@ -61,20 +61,25 @@ sequential/parallel ordering; its 11 focused tests pass.
 The pure safe preview revalidates the exact topology and returns only bounded
 alias/friendly-name, normalized destinations and ordering policy; its 3 focused
 tests pass.
+The disabled path-free browser-launch contract requires an opaque application
+reference, separate normalized destination, new-window semantics and a bounded
+timeout. Success alone carries an exact PID/start-time receipt; its 16 focused
+tests pass and Application builds cleanly.
 
 ## Next user-directed task
 
-Add a disabled browser-launch contract for one reviewed browser-plan step. It
-must require explicit new-window semantics and return either a PID-reuse-safe
-`LaunchedProcessIdentity` receipt or a closed failure. Keep executable
-resolution separate from arguments, bound cancellation/timeout behavior, and
-do not add a Windows implementation, register runtime behavior or enable the
-feature gate yet.
+Add a production-disabled Application coordinator using only existing ports
+plus `IBrowserWindowLauncher`. It must validate the exact reviewed snapshot,
+compare a fresh topology without relying on capture time alone, launch one
+reviewed step, discover exactly one owned window and place it on the exact
+monitor. Every closed failure stops without fallback. Test only with fakes; do
+not add a Windows browser-launch adapter, register runtime behavior or enable
+the feature gate.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0082 record proposal through compiler, local-media, preview,
+- ADRs 0050-0083 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

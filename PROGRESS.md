@@ -586,6 +586,11 @@ and Agent do not require elevation.
   only ordered monitor alias/friendly-name, normalized destination and closed
   ordering policy. Changed or missing topology returns no partial preview;
   raw device names, titles, handles and paths never enter the projection.
+- The disabled browser-launch boundary now keeps an opaque reviewed application
+  reference separate from the normalized destination, requires explicit
+  new-window semantics and bounds launch/discovery to 100 ms through 30 seconds.
+  Its closed result carries an exact PID/start-time receipt only on success.
+  No Windows implementation or runtime registration exists.
 
 ## Incomplete or intentionally deferred
 
@@ -679,6 +684,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Multi-monitor safe-preview verification: all 3 focused preview tests and all
   11 browser-plan regressions passed; only the existing `NU1900` warning was
   reported.
+- Browser-launch contract verification: all 16 focused validation/closed-result
+  tests passed. Application then built with 0 warnings and 0 errors; CoreTests
+  reported only the existing `NU1900` audit-endpoint warning.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -707,9 +715,11 @@ Windows discovery adapter, inert exact launched-window selection and
 unregistered bounded Win32 polling, inert placement validation and the
 production-disabled one-use Windows placement adapter, inert reviewed
 per-monitor browser plan and title/path-free safe preview are complete.
-Continue with a disabled browser-launch contract that returns an exact
-PID/start-time receipt for one reviewed HTTPS step and requires explicit
-new-window semantics. Do not add a Windows implementation or register it yet.
+The path-free browser-launch contract is also complete. Continue with a
+production-disabled Application coordinator over fake ports: revalidate the
+reviewed and fresh topology, launch one reviewed step, discover exactly one
+window, then place it on its exact monitor. Stop on every closed failure and do
+not add a Windows browser-launch adapter or runtime registration yet.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -793,6 +803,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   targets, safe HTTPS destinations and fail-closed reviewed topology.
 - `docs/adr/0082-title-and-path-free-multi-monitor-preview.md` - complete safe
   preview rows with no native title, device path or partial result.
+- `docs/adr/0083-path-free-browser-launch-contract.md` - separate opaque
+  resource/destination launch intent and exact process receipt.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

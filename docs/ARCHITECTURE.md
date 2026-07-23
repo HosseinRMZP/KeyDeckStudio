@@ -65,6 +65,12 @@ Only one visible, unowned, non-tool and non-cloaked top-level candidate is
 eligible. Candidates expose no title text, and zero or multiple matches fail
 closed before placement.
 
+The unregistered Windows discovery adapter polls bounded `EnumWindows`
+snapshots without reading captions, rechecks process start time to reject PID
+reuse, and maps the selected native handle to one random per-discovery token.
+The token registry is cleared on replacement, timeout, ambiguity and
+cancellation paths; `HWND` never enters Core, persistence or IPC.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

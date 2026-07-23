@@ -560,6 +560,12 @@ and Agent do not require elevation.
   non-tool, non-cloaked window from that PID/start instant is eligible; zero
   and multiple matches fail closed. Requests have a 100 ms to 30 second timeout
   and candidates contain no window title or text.
+- The unregistered Windows top-level discovery adapter now polls fresh bounded
+  `EnumWindows` snapshots, rechecks exact process start time, never reads
+  captions and returns random per-discovery tokens. Ambiguity returns
+  immediately; timeout and cancellation are bounded; only the selected native
+  handle may remain in a one-entry internal registry for a later placement
+  slice.
 
 ## Incomplete or intentionally deferred
 
@@ -637,6 +643,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Window-selection contract verification: CoreTests built with one worker,
   0 errors and one existing `NU1900` warning; Application built cleanly; all 11
   exact-owner, PID-reuse, eligibility, ambiguity, timeout and token tests passed.
+- Windows window-discovery verification: WindowsTests built with one worker,
+  0 errors and two existing `NU1900` warnings; all 5 polling, timeout,
+  cancellation, ambiguity, eligibility and ephemeral-token tests passed.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -661,11 +670,11 @@ binding audit are also complete while preserving protocol v9. The complete
 low-resource milestone has 0 Build errors and 894/894 passing tests. Phase 2A
 and Phase 2B are closed at their production-disabled boundary. Explicit user
 approval has now started Phase 2C. Exact monitor contracts and the unregistered
-Windows discovery adapter and inert exact launched-window selection contract
-are complete. Continue with an unregistered Windows implementation that polls
-bounded fresh top-level candidates, rechecks process start time, returns only
-ephemeral tokens and honors timeout/cancellation. Keep the flag false and do
-not launch or move a window yet.
+Windows discovery adapter, inert exact launched-window selection and
+unregistered bounded Win32 polling are complete. Continue with an inert window
+placement request/result contract that requires an exact monitor snapshot,
+selected ephemeral window token, physical-pixel working-area bounds and a
+closed placement mode. Keep the flag false and do not move a real window yet.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -739,6 +748,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   Win32 topology enumeration with privacy-preserving identity mapping.
 - `docs/adr/0077-inert-exact-launched-window-selection.md` - exact launched
   process ownership and title-free fail-closed window selection.
+- `docs/adr/0078-unregistered-bounded-windows-window-discovery.md` - bounded
+  cancellable Win32 polling and ephemeral selected-handle registry.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

@@ -49,19 +49,21 @@ The unregistered Windows adapter now maps fresh native topology into those
 contracts while hashing raw monitor identity; its 5 focused tests pass.
 The inert window-selection contract also rejects PID reuse, hidden/owned/tool/
 cloaked candidates and ambiguity without collecting titles; its 11 tests pass.
+The unregistered Windows polling adapter rechecks process start time and returns
+one ephemeral token without reading titles; its 5 focused tests pass.
 
 ## Next user-directed task
 
-Add an unregistered Windows implementation of `ITopLevelWindowDiscovery`.
-Separate native enumeration from the bounded polling coordinator. Recheck the
-exact process start instant, use opaque per-discovery tokens, honor timeout and
-cancellation, and return `Ambiguous` immediately. Do not collect titles, use UI
-Automation, register runtime behavior, launch/move windows, or enable the gate.
+Add an inert window placement request/result contract. Require the selected
+ephemeral window token, exact resolved monitor ID and snapshot timestamp,
+physical-pixel target rectangle contained by the monitor working area, and a
+closed mode such as maximize or bounded rectangle. Do not add native movement,
+register runtime behavior or enable `MultiMonitorAutomation`.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0077 record proposal through compiler, local-media, preview,
+- ADRs 0050-0078 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

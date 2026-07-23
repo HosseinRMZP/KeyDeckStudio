@@ -56,3 +56,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0050](0050-automation-plan-proposal-boundary.md) | proposal-only local Automation Composer boundary reusing existing parser/actions | Accepted for staged Phase 2A/2B |
 | [0051](0051-feature-gated-automation-composer-preview.md) | feature-gated preview UI with cancellation and fail-closed provider validation | Accepted for staged Phase 2A |
 | [0052](0052-approved-automation-plan-and-write-contract.md) | raw-prompt-free approved plan and optimistic idempotent repository contract | Accepted for staged Phase 2A |
+| [0053](0053-approved-automation-plan-sqlite-storage.md) | additive bounded SQLite storage for approved plans with strict reload validation | Accepted for staged Phase 2A |

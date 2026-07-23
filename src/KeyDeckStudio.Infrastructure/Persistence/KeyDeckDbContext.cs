@@ -13,6 +13,8 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
 
     internal DbSet<AutomationLayerEntity> AutomationLayers => Set<AutomationLayerEntity>();
 
+    internal DbSet<AutomationPlanEntity> AutomationPlans => Set<AutomationPlanEntity>();
+
     internal DbSet<AppSettingEntity> AppSettings => Set<AppSettingEntity>();
 
     /// <inheritdoc />
@@ -54,6 +56,20 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
                 .WithMany()
                 .HasForeignKey(x => x.ProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AutomationPlanEntity>(entity =>
+        {
+            entity.ToTable("AutomationPlans", table =>
+            {
+                table.HasCheckConstraint("CK_AutomationPlans_SchemaVersion", "SchemaVersion = 1");
+                table.HasCheckConstraint("CK_AutomationPlans_PayloadLength", "length(PayloadJson) BETWEEN 2 AND 32768");
+                table.HasCheckConstraint("CK_AutomationPlans_Revision", "Revision > 0");
+                table.HasCheckConstraint("CK_AutomationPlans_LastExpectedRevision", "LastExpectedRevision >= 0");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.PayloadJson).HasMaxLength(32_768).IsRequired();
+            entity.Property(x => x.Revision).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<AppSettingEntity>(entity =>

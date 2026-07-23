@@ -61,6 +61,12 @@ and Agent do not require elevation.
   `IAutomationPlanRepository` contract plus pure optimistic transition defines
   create, next revision, exact replay, stale revision and conflicting replay;
   no concrete database or runtime adapter exists yet.
+- The fourth Phase 2A slice adds an unregistered SQLite adapter and additive
+  migration for approved plans. A bounded version-one JSON payload contains
+  only reviewed typed data; relational metadata holds optimistic revision and
+  operation identity. Writes are transactional, loaded rows are strictly
+  revalidated, malformed/unknown/duplicate JSON fails closed, restart restores
+  plans, and legacy Phase 1 bindings survive migration unchanged.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -393,9 +399,10 @@ and Agent do not require elevation.
 
 ## Incomplete or intentionally deferred
 
-- Phase 2A has no concrete approved-plan persistence, approval-to-runtime
-  conversion, IPC change, enabled production UI, or optional network provider
-  yet. The preview remains behind a disabled gate.
+- Phase 2A has no approval-to-runtime compiler, IPC change, enabled production
+  UI, or optional network provider yet. The SQLite adapter is intentionally not
+  registered in App/Agent dependency injection, and the preview remains behind
+  a disabled gate.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -434,8 +441,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 751 total, 751 passed, 0 failed, 0 skipped; duration
-  1 minute 30.357 seconds.
+- Test: exit code 0; 755 total, 755 passed, 0 failed, 0 skipped; duration
+  1 minute 31.793 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -444,12 +451,13 @@ Executed from the repository root on 2026-07-23:
 
 Phase 1 remains accepted, the reviewed website-action slice is complete, and
 local Profile/Layer support is complete through persistence, runtime and UI. The
-new proposal boundary, production-disabled preview, approved snapshot, and
-optimistic repository contract are complete. Continue with an additive SQLite
-adapter and migration for approved plans only. Store typed fields with a schema
-version, preserve legacy Phase 1 data unchanged, apply writes transactionally,
-revalidate every loaded snapshot, and keep the adapter outside App/Agent runtime
-registration until persistence tests are complete. Protocol v9,
+new proposal boundary, production-disabled preview, approved snapshot,
+optimistic contract, and unregistered SQLite adapter are complete. Continue
+with a pure approved-plan compiler that maps only supported Press-trigger plans
+to existing allowlisted Phase 1 actions/sequences. Resolve opaque local resource
+references through an explicit resolver boundary, reject unsupported trigger or
+step types, and perform no persistence, IPC, process launch or media playback in
+the compiler. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -472,6 +480,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   gate, cancellation, and fail-closed UI projection.
 - `docs/adr/0052-approved-automation-plan-and-write-contract.md` - explicit
   approval and optimistic idempotent repository decision.
+- `docs/adr/0053-approved-automation-plan-sqlite-storage.md` - additive bounded
+  SQLite plan storage and strict reload validation.
 - `src/KeyDeckStudio.Core/AutomationPlans/` - inert typed request and proposal
   models.
 - `src/KeyDeckStudio.Application/AutomationPlans/` - provider, deterministic

@@ -75,6 +75,25 @@ internal sealed class KeyDeckDbContextModelSnapshot : ModelSnapshot
             entity.ToTable("AutomationLayers");
         });
 
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationPlanEntity", entity =>
+        {
+            entity.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property<Guid>("LastOperationId").HasColumnType("TEXT");
+            entity.Property<int>("LastExpectedRevision").HasColumnType("INTEGER");
+            entity.Property<string>("PayloadJson").IsRequired().HasMaxLength(32768).HasColumnType("TEXT");
+            entity.Property<int>("Revision").IsConcurrencyToken().HasColumnType("INTEGER");
+            entity.Property<int>("SchemaVersion").HasColumnType("INTEGER");
+            entity.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("TEXT");
+            entity.HasKey("Id");
+            entity.ToTable("AutomationPlans", table =>
+            {
+                table.HasCheckConstraint("CK_AutomationPlans_LastExpectedRevision", "LastExpectedRevision >= 0");
+                table.HasCheckConstraint("CK_AutomationPlans_PayloadLength", "length(PayloadJson) BETWEEN 2 AND 32768");
+                table.HasCheckConstraint("CK_AutomationPlans_Revision", "Revision > 0");
+                table.HasCheckConstraint("CK_AutomationPlans_SchemaVersion", "SchemaVersion = 1");
+            });
+        });
+
         modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationLayerEntity", entity =>
         {
             entity.HasOne("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationProfileEntity", null)

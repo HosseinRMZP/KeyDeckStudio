@@ -176,6 +176,13 @@ together. Link count and ID uniqueness remain bounded, and server-owned
 security/revision values begin at zero. It does not implement the complete
 Identity repository, own a retry policy, or appear in API composition.
 
+The existing read-only repository port now has a separate unregistered EF
+adapter. Account and issuer/subject lookups are exact and no-tracking. Session
+and token-family snapshots fetch at most one row beyond their 64-record bound,
+fail closed when oversized, validate every persisted row and return a stable
+bounded order. Input validation and cancellation happen before context
+creation. No API route consumes these reads.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

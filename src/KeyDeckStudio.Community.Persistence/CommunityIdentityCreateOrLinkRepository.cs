@@ -1,5 +1,4 @@
 using System.Data;
-using KeyDeckStudio.Community.Persistence.Entities;
 using KeyDeckStudio.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -47,10 +46,10 @@ public sealed class CommunityIdentityCreateOrLinkRepository(
 
         var account = accountEntity is null
             ? command.ProposedAccount
-            : ToAccount(accountEntity);
+            : CommunityIdentityEntityMapper.ToAccount(accountEntity);
         var existingLink = linkEntity is null
             ? null
-            : ToLink(linkEntity);
+            : CommunityIdentityEntityMapper.ToLink(linkEntity);
         var decision = AccountLinkingPolicies.EvaluateLink(
             account,
             command.LinkRequest,
@@ -84,10 +83,10 @@ public sealed class CommunityIdentityCreateOrLinkRepository(
         var accountCreated = accountEntity is null;
         if (accountCreated)
         {
-            context.UserAccounts.Add(ToEntity(command.ProposedAccount));
+            context.UserAccounts.Add(CommunityIdentityEntityMapper.ToEntity(command.ProposedAccount));
         }
 
-        context.ExternalIdentities.Add(ToEntity(command.ProposedLink));
+        context.ExternalIdentities.Add(CommunityIdentityEntityMapper.ToEntity(command.ProposedLink));
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
@@ -98,56 +97,4 @@ public sealed class CommunityIdentityCreateOrLinkRepository(
             command.ProposedLink);
     }
 
-    private static UserAccount ToAccount(UserAccountEntity value)
-    {
-        var account = new UserAccount(
-            value.SchemaVersion,
-            value.Id,
-            (UserAccountStatus)value.Status,
-            value.CreatedAt,
-            value.UpdatedAt);
-        IdentityContractValidator.Validate(account);
-        return account;
-    }
-
-    private static AccountIdentityLink ToLink(ExternalIdentityEntity value)
-    {
-        if (!Uri.TryCreate(value.Issuer, UriKind.Absolute, out var issuer))
-        {
-            throw new InvalidOperationException("Persisted identity data is invalid.");
-        }
-
-        var link = new AccountIdentityLink(
-            value.SchemaVersion,
-            value.Id,
-            value.UserAccountId,
-            new ExternalIdentityKey(value.SchemaVersion, issuer, value.Subject),
-            value.CreatedAt);
-        AccountSessionContractValidator.Validate(link);
-        return link;
-    }
-
-    private static UserAccountEntity ToEntity(UserAccount value) =>
-        new()
-        {
-            Id = value.Id,
-            SchemaVersion = value.Version,
-            Status = (int)value.Status,
-            SecurityVersion = 0,
-            CreatedAt = value.CreatedAt,
-            UpdatedAt = value.UpdatedAt,
-            Revision = 0,
-        };
-
-    private static ExternalIdentityEntity ToEntity(AccountIdentityLink value) =>
-        new()
-        {
-            Id = value.Id,
-            SchemaVersion = value.Version,
-            UserAccountId = value.UserAccountId,
-            Issuer = value.IdentityKey.Issuer.OriginalString,
-            Subject = value.IdentityKey.Subject,
-            CreatedAt = value.CreatedAt,
-            Revision = 0,
-        };
 }

@@ -60,6 +60,10 @@ The persistence assembly also contains one narrow create-or-link EF adapter.
 It uses the existing Identity command/result contracts and a serializable
 transaction but deliberately does not implement the complete repository port.
 It is tested through the relational model and remains unregistered.
+The complete `IIdentityRepositoryReader` port has a separate unregistered EF
+adapter using exact no-tracking lookups and capped, revalidated session/token
+snapshots. A shared internal mapper validates database rows before they cross
+back into Identity contracts.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

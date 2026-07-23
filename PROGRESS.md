@@ -422,6 +422,12 @@ present, and the App and Agent do not require elevation.
   together with zeroed server-owned revisions. All 10 focused cases and the
   complete 275-test Integration suite pass. The adapter does not implement the
   complete repository port and has no API registration.
+- The sixteenth Phase 2D slice implements the existing read-only Identity port
+  with exact no-tracking account/link lookups and capped 64-record
+  session/token-family snapshots. Every mapped row is revalidated, oversized
+  persisted collections fail closed, and bounded results have stable ordering.
+  All 9 focused cases, 10 create-or-link regressions and the complete 284-test
+  Integration suite pass. The reader remains unregistered.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -767,9 +773,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1159 total, 1159 passed, 0 failed,
+- Test: exit code 0 for every test project; 1168 total, 1168 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 275 and Identity 459.
+  Integration 284 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -799,6 +805,9 @@ Latest complete low-resource milestone executed from the repository root on
   decision, atomic-write, rollback, bound, revision and cancellation cases and
   the full 275-test Integration suite passed against the relational model. No
   deployment database was contacted.
+- Phase 2D relational-read verification: all 9 exact lookup, stable ordering,
+  bound, persisted-data validation and cancellation cases, the 10 writer
+  regressions and the full 284-test Integration suite passed.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1120,6 +1129,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - narrow unregistered serializable create-or-link adapter.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityCreateOrLinkRepositoryTests.cs`
   - relational atomicity, policy, rollback, bound and cancellation verification.
+- `src/KeyDeckStudio.Community.Persistence/CommunityIdentityRepositoryReader.cs`
+  - unregistered exact and bounded `IIdentityRepositoryReader` adapter.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRepositoryReaderTests.cs`
+  - exact lookup, stable bound, invalid-row and cancellation verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

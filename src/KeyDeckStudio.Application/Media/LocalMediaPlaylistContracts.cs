@@ -1,0 +1,83 @@
+using KeyDeckStudio.Core.Media;
+
+namespace KeyDeckStudio.Application.Media;
+
+/// <summary>Atomic persistence boundary for inert machine-local playlists.</summary>
+public interface ILocalMediaPlaylistRepository
+{
+    /// <summary>Gets one playlist snapshot.</summary>
+    Task<LocalMediaPlaylist?> GetAsync(Guid playlistId, CancellationToken cancellationToken);
+
+    /// <summary>Creates one validated playlist if its ID and operation are new.</summary>
+    Task<LocalMediaPlaylistTransitionResult> CreateAsync(
+        LocalMediaPlaylistCreateRequest request,
+        CancellationToken cancellationToken);
+
+    /// <summary>Applies one revision-checked mutation atomically.</summary>
+    Task<LocalMediaPlaylistTransitionResult> ApplyAsync(
+        Guid playlistId,
+        LocalMediaPlaylistMutation mutation,
+        CancellationToken cancellationToken);
+}
+
+/// <summary>Validated playlist creation input.</summary>
+public sealed record LocalMediaPlaylistCreateRequest(
+    Guid PlaylistId,
+    Guid OperationId,
+    string Name,
+    LocalMediaPlaylistKind Kind,
+    DateTimeOffset CreatedAtUtc);
+
+/// <summary>One typed optimistic playlist mutation.</summary>
+public sealed record LocalMediaPlaylistMutation(
+    Guid OperationId,
+    long ExpectedRevision,
+    LocalMediaPlaylistMutationKind Kind,
+    string? Name = null,
+    Guid? ItemId = null,
+    string? MediaReferenceId = null,
+    LocalMediaKind? MediaKind = null,
+    int? DestinationIndex = null);
+
+/// <summary>Closed playlist mutation kinds.</summary>
+public enum LocalMediaPlaylistMutationKind
+{
+    /// <summary>Changes the bounded display name.</summary>
+    Rename = 0,
+
+    /// <summary>Appends one opaque media reference.</summary>
+    AddItem = 1,
+
+    /// <summary>Removes one item identity.</summary>
+    RemoveItem = 2,
+
+    /// <summary>Moves one item identity to an exact zero-based position.</summary>
+    ReorderItem = 3,
+}
+
+/// <summary>Closed atomic transition outcomes.</summary>
+public enum LocalMediaPlaylistTransitionStatus
+{
+    /// <summary>The mutation produced the returned next revision.</summary>
+    Applied = 0,
+
+    /// <summary>The operation was already applied and produced no duplicate effect.</summary>
+    IdempotentReplay = 1,
+
+    /// <summary>The expected revision was stale.</summary>
+    RevisionConflict = 2,
+
+    /// <summary>The typed request failed validation.</summary>
+    InvalidRequest = 3,
+
+    /// <summary>The requested item identity was not present.</summary>
+    ItemNotFound = 4,
+
+    /// <summary>The bounded item capacity was reached.</summary>
+    CapacityExceeded = 5,
+}
+
+/// <summary>Playlist transition result containing a snapshot only when safe.</summary>
+public sealed record LocalMediaPlaylistTransitionResult(
+    LocalMediaPlaylistTransitionStatus Status,
+    LocalMediaPlaylist? Playlist = null);

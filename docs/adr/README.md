@@ -63,3 +63,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0057](0057-inert-local-media-preview-preparation.md) | one-active cancellable preview preparation over hash-validated controlled media | Accepted for staged Phase 2B |
 | [0058](0058-gated-controlled-video-playback-action.md) | opaque-reference video action with completion-aware WPF host behind a disabled gate | Accepted for staged Phase 2B |
 | [0059](0059-bounded-media-completion-wait.md) | bounded audio-session completion wait preserving immediate legacy playback | Accepted for staged Phase 2B |
+| [0060](0060-inert-local-media-playlist-aggregate.md) | bounded immutable local playlist with typed opaque references and optimistic replay | Accepted for staged Phase 2B |

@@ -741,10 +741,15 @@ Latest complete low-resource milestone executed from the repository root on
 - Manual-verifier preview: the verifier built with 0 errors, found
   `chrome.exe`, enumerated one active `Generic PnP Monitor`, rendered its safe
   parallel preview and confirmed that no browser/window was changed. A
-  multi-monitor execution check is pending a second active display.
+  multi-monitor execution check requires a second active display.
 - Verifier regression: all 4 option/explicit-execution parsing tests and the
   complete 100-test Windows suite passed. The solution Build includes the
   verifier and completed with 0 errors and 10 known `NU1900` warnings.
+- Real Phase 2C single-monitor evidence: the explicit sequential verifier
+  execution exited 0. The user confirmed that a new Chrome window opened and
+  was maximized on the active display. This proves the real launch, exact
+  window-discovery and placement path for one monitor. The user has no second
+  monitor, so parallel multi-monitor placement remains honestly unaccepted.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -782,8 +787,9 @@ Do not enable or manually exercise it without a new explicit user decision.
 The next product phase is Phase 2D Authentication, which is a large network/
 identity boundary and requires a separate approval before implementation.
 Before that phase, continue only with the user-assisted Phase 2C hardware test
-in `docs/MANUAL_TEST_PHASE2C.md`; the current machine reports one active
-monitor, so connect a second display before explicit execution.
+in `docs/MANUAL_TEST_PHASE2C.md`. Single-monitor launch/discovery/placement is
+accepted. Do not claim multi-monitor hardware acceptance unless a second
+display later becomes available and the parallel procedure passes.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,

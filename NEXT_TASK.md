@@ -89,15 +89,18 @@ preview-first verifier now exists outside App/Agent. Its real preview found
 `chrome.exe` and one active `Generic PnP Monitor`, changed no window and stored
 nothing. Automated option parsing and the affected Windows seams have focused
 coverage.
+The explicit single-monitor execution then exited 0, and the user visually
+confirmed that a new Chrome window opened maximized on the active display. The
+user has no second monitor; multi-monitor parallel placement therefore remains
+unaccepted for lack of hardware, not because of an observed failure.
 
 ## Next user-directed task
 
-Wait for the user to connect and enable a second display in Extend mode. Then
-run the preview form of `tools/scripts/Run-Phase2C-Verification.ps1 -Parallel`,
-show the exact safe rows, and only after the user confirms the preview run its
-`-Execute` form. Record closed statuses and visual placement evidence in
-`PROGRESS.md`. Do not weaken exact window matching, enable App/Agent runtime
-registration or start Phase 2D.
+Stop before another large capability. If a second display later becomes
+available, run the parallel procedure in `docs/MANUAL_TEST_PHASE2C.md` and
+record the hardware evidence. Otherwise request explicit user approval before
+starting Phase 2D Authentication. Do not weaken exact window matching or
+enable App/Agent Phase 2C runtime registration.
 
 ## Stable handoff evidence
 

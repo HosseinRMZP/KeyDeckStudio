@@ -53,3 +53,15 @@ Record:
 - whether every window appeared on the exact expected monitor.
 
 Do not record executable paths, monitor IDs, window titles or browsing content.
+
+## Current evidence
+
+On 2026-07-24 the user-approved single-monitor execution completed with exit
+code 0 using `chrome.exe` and sequential policy. The user visually confirmed
+that a new Chrome window opened and was maximized on the active display.
+
+The machine had only one active monitor and the user confirmed that no second
+monitor was available. Therefore this proves the real launch, exact-window
+discovery and placement path for one display, but it is not multi-monitor
+hardware acceptance. Two-monitor parallel placement remains untested rather
+than inferred.

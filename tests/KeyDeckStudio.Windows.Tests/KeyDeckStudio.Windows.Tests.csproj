@@ -13,5 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\KeyDeckStudio.Windows\KeyDeckStudio.Windows.csproj" />
+    <ProjectReference Include="..\..\tools\KeyDeckStudio.Phase2C.Verifier\KeyDeckStudio.Phase2C.Verifier.csproj" />
   </ItemGroup>
 </Project>

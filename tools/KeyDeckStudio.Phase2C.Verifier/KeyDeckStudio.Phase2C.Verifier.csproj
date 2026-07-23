@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Application\KeyDeckStudio.Application.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Windows\KeyDeckStudio.Windows.csproj" />
+  </ItemGroup>
+</Project>

@@ -626,6 +626,10 @@ and Agent do not require elevation.
 - Phase 2C is complete only at its staged production-disabled boundary. Its
   services are unregistered, no Phase 2C UI or persistence is enabled, and no
   real multi-monitor browser/window execution has been manually accepted.
+- After explicit user approval, a separate repository-local Phase 2C verifier
+  now composes the otherwise-disabled seams only inside its process. Default
+  invocation is preview-only; execution requires an explicit switch and stores
+  no plan, browser path, monitor identity or result. App/Agent remain unchanged.
 - Final visual polish, profile import/export or automatic app-based switching,
   plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
@@ -664,10 +668,10 @@ Latest complete low-resource milestone executed from the repository root on
 
 - Restore: exit code 0; all projects up to date. NuGet vulnerability-audit
   service was unavailable and produced only `NU1900` warnings.
-- Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
+- Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 999 total, 999 passed, 0 failed,
-  0 skipped. Counts: Core 135, Application 160, Windows 96, Agent 30,
+- Test: exit code 0 for every test project; 1003 total, 1003 passed, 0 failed,
+  0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
   Integration 119 and Identity 459.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
@@ -734,6 +738,13 @@ Latest complete low-resource milestone executed from the repository root on
   operation-mapping, sequential order/stop and parallel concurrency/cancellation
   tests plus all 9 single-step regressions passed (15 total). Only the existing
   `NU1900` warning was reported.
+- Manual-verifier preview: the verifier built with 0 errors, found
+  `chrome.exe`, enumerated one active `Generic PnP Monitor`, rendered its safe
+  parallel preview and confirmed that no browser/window was changed. A
+  multi-monitor execution check is pending a second active display.
+- Verifier regression: all 4 option/explicit-execution parsing tests and the
+  complete 100-test Windows suite passed. The solution Build includes the
+  verifier and completed with 0 errors and 10 known `NU1900` warnings.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -755,7 +766,7 @@ Agent-owned workflow service, real-process production-gate regression and
 disabled App submission coordinator, exact validated-preview lifecycle wiring,
 explicit approval model, double-gated localized Composer control and App-level
 binding audit are also complete while preserving protocol v9. The complete
-low-resource milestone has 0 Build errors and 999/999 passing tests. Phase 2A
+low-resource milestone has 0 Build errors and 1003/1003 passing tests. Phase 2A
 and Phase 2B are closed at their production-disabled boundary. Explicit user
 approval started Phase 2C. Exact monitor contracts and the unregistered
 Windows discovery adapter, inert exact launched-window selection and
@@ -766,10 +777,13 @@ The path-free browser-launch contract and production-disabled single-step
 coordinator and unregistered false-gated Windows browser launcher are complete.
 The bounded four-entry expiring token registry and complete sequential/parallel
 runner are also complete. Phase 2C is now closed at its
-production-disabled/unregistered boundary with a clean 999-test milestone.
+production-disabled/unregistered boundary with a clean 1003-test milestone.
 Do not enable or manually exercise it without a new explicit user decision.
 The next product phase is Phase 2D Authentication, which is a large network/
 identity boundary and requires a separate approval before implementation.
+Before that phase, continue only with the user-assisted Phase 2C hardware test
+in `docs/MANUAL_TEST_PHASE2C.md`; the current machine reports one active
+monitor, so connect a second display before explicit execution.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -937,6 +951,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
 - `docs/PHASE_C_SOUNDBOARD_STATUS.md` - closed disabled Soundboard contract
   boundary and runtime-isolation evidence.
 - `docs/MANUAL_TEST_PHASE1.md` - required real-hardware acceptance procedure.
+- `docs/MANUAL_TEST_PHASE2C.md` - explicit preview/execute multi-monitor
+  browser-window verification with no production enablement.
 - `src/KeyDeckStudio.App/ViewModels/MainViewModel.cs` - primary App state and
   commands.
 - `src/KeyDeckStudio.App/Views/KeyboardDesignerView.xaml` - keyboard designer UI.

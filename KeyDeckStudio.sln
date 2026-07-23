@@ -6,6 +6,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{70000000-000
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{70000000-0000-0000-0000-000000000002}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{70000000-0000-0000-0000-000000000003}"
+EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KeyDeckStudio.Core", "src\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj", "{C0000001-0000-0000-0000-000000000001}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KeyDeckStudio.Application", "src\KeyDeckStudio.Application\KeyDeckStudio.Application.csproj", "{C0000002-0000-0000-0000-000000000002}"
@@ -33,6 +35,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KeyDeckStudio.Agent.Tests", "tests\KeyDeckStudio.Agent.Tests\KeyDeckStudio.Agent.Tests.csproj", "{D0000005-0000-0000-0000-000000000005}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KeyDeckStudio.Identity.Tests", "tests\KeyDeckStudio.Identity.Tests\KeyDeckStudio.Identity.Tests.csproj", "{D0000006-0000-0000-0000-000000000006}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KeyDeckStudio.Phase2C.Verifier", "tools\KeyDeckStudio.Phase2C.Verifier\KeyDeckStudio.Phase2C.Verifier.csproj", "{E0000001-0000-0000-0000-000000000001}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -96,6 +100,10 @@ Global
 		{D0000006-0000-0000-0000-000000000006}.Debug|x64.Build.0 = Debug|x64
 		{D0000006-0000-0000-0000-000000000006}.Release|x64.ActiveCfg = Release|x64
 		{D0000006-0000-0000-0000-000000000006}.Release|x64.Build.0 = Release|x64
+		{E0000001-0000-0000-0000-000000000001}.Debug|x64.ActiveCfg = Debug|x64
+		{E0000001-0000-0000-0000-000000000001}.Debug|x64.Build.0 = Debug|x64
+		{E0000001-0000-0000-0000-000000000001}.Release|x64.ActiveCfg = Release|x64
+		{E0000001-0000-0000-0000-000000000001}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -115,6 +123,7 @@ Global
 		{D0000004-0000-0000-0000-000000000004} = {70000000-0000-0000-0000-000000000002}
 		{D0000005-0000-0000-0000-000000000005} = {70000000-0000-0000-0000-000000000002}
 		{D0000006-0000-0000-0000-000000000006} = {70000000-0000-0000-0000-000000000002}
+		{E0000001-0000-0000-0000-000000000001} = {70000000-0000-0000-0000-000000000003}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {6A6166DF-C3C0-42C8-96A9-C17E1BA17AA1}

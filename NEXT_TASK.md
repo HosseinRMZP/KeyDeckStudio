@@ -80,18 +80,24 @@ operation IDs, preserves sequential order/stop semantics and bounds parallel
 execution to four with linked failure cancellation; its 6 focused tests and all
 9 single-step regressions pass.
 The Phase 2C closure audit completed on 2026-07-24: Restore and Build succeeded
-with 0 errors and only the known NuGet-audit `NU1900` warnings; all 999 tests
-passed (Core 135, Application 160, Windows 96, Agent 30, Integration 119,
+with 0 errors and only the known NuGet-audit `NU1900` warnings; all 1003 tests
+passed (Core 135, Application 160, Windows 100, Agent 30, Integration 119,
 Identity 459). Search confirms no Phase 2C runtime registration and the feature
 default remains false.
+The user then approved preparation of the real Phase 2C check. A separate
+preview-first verifier now exists outside App/Agent. Its real preview found
+`chrome.exe` and one active `Generic PnP Monitor`, changed no window and stored
+nothing. Automated option parsing and the affected Windows seams have focused
+coverage.
 
 ## Next user-directed task
 
-Stop before another large capability. Ask the user to choose explicitly between
-reviewing a future Phase 2C enablement/manual-test plan or approving the next
-large Phase 2D Authentication architecture/implementation milestone. Do not
-enable Phase 2C, start Authentication, add network services, create migrations
-or perform a real browser/window test without that decision.
+Wait for the user to connect and enable a second display in Extend mode. Then
+run the preview form of `tools/scripts/Run-Phase2C-Verification.ps1 -Parallel`,
+show the exact safe rows, and only after the user confirms the preview run its
+`-Execute` form. Record closed statuses and visual placement evidence in
+`PROGRESS.md`. Do not weaken exact window matching, enable App/Agent runtime
+registration or start Phase 2D.
 
 ## Stable handoff evidence
 

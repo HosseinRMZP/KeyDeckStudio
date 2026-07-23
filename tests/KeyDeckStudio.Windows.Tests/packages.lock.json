@@ -124,6 +124,14 @@
       "keydeckstudio.core": {
         "type": "Project"
       },
+      "keydeckstudio.phase2c.verifier": {
+        "type": "Project",
+        "dependencies": {
+          "KeyDeckStudio.Application": "[1.0.0, )",
+          "KeyDeckStudio.Core": "[1.0.0, )",
+          "KeyDeckStudio.Windows": "[1.0.0, )"
+        }
+      },
       "keydeckstudio.windows": {
         "type": "Project",
         "dependencies": {

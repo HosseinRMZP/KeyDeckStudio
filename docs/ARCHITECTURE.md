@@ -124,6 +124,12 @@ reviewed steps, signals linked cancellation after the first failure, observes
 all tasks and returns results in reviewed order. Its public constructor is
 false-gated and no runtime composition exists.
 
+An explicit repository-local Phase 2C verifier is the only enabled composition
+of these seams. It is not referenced by App/Agent, prints a safe in-memory
+preview by default and requires a distinct execution switch before any browser
+launch. It persists nothing, admits at most four current monitors and keeps
+normal production feature defaults false.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

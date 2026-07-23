@@ -35,15 +35,23 @@ internal sealed class LocalAutomationWorkflowApprovalViewModel : ObservableObjec
         private set => SetProperty(ref reviewedProposalId, value);
     }
 
-    internal LocalAutomationApprovalState State
+    public LocalAutomationApprovalState State
     {
         get => state;
-        private set => SetProperty(ref state, value);
+        private set
+        {
+            if (SetProperty(ref state, value))
+            {
+                OnPropertyChanged(nameof(StateCode));
+            }
+        }
     }
 
-    internal bool HasReviewedProposal => ReviewedProposalId.HasValue;
+    public string StateCode => State.ToString();
 
-    internal bool IsBusy
+    public bool HasReviewedProposal => ReviewedProposalId.HasValue;
+
+    public bool IsBusy
     {
         get => isBusy;
         private set
@@ -55,14 +63,14 @@ internal sealed class LocalAutomationWorkflowApprovalViewModel : ObservableObjec
         }
     }
 
-    internal bool CanSubmit =>
+    public bool CanSubmit =>
         coordinator.IsEnabled &&
         ReviewedProposalId.HasValue &&
         isReady &&
         !IsBusy &&
         !coordinator.IsSubmissionPending;
 
-    internal System.Windows.Input.ICommand ConfirmAndSubmitCommand { get; }
+    public System.Windows.Input.ICommand ConfirmAndSubmitCommand { get; }
 
     internal void SetReviewedProposal(AutomationPlanProposal? proposal)
     {

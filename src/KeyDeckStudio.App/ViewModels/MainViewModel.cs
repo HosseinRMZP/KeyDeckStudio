@@ -158,6 +158,8 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         this.agentLauncher = agentLauncher;
         this.layoutRepository = layoutRepository;
         IsAutomationComposerPreviewEnabled = automationComposerPreviewEnabled;
+        IsLocalAutomationWorkflowEnabled =
+            automationComposerPreviewEnabled && localAutomationWorkflowEnabled;
         LocalAutomationWorkflowSubmission = new LocalAutomationWorkflowSubmissionCoordinator(
             agentClient,
             automationComposerPreviewEnabled,
@@ -510,11 +512,13 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     public bool IsAutomationComposerPreviewEnabled { get; }
 
+    public bool IsLocalAutomationWorkflowEnabled { get; }
+
     public AutomationComposerPreviewViewModel AutomationComposerPreview { get; }
 
     internal LocalAutomationWorkflowSubmissionCoordinator LocalAutomationWorkflowSubmission { get; }
 
-    internal LocalAutomationWorkflowApprovalViewModel LocalAutomationWorkflowApproval { get; }
+    public LocalAutomationWorkflowApprovalViewModel LocalAutomationWorkflowApproval { get; }
 
     public System.Windows.Input.ICommand AddSequenceNotepadCommand { get; }
 

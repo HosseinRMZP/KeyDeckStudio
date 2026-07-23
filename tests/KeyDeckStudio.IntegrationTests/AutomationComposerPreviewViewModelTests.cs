@@ -27,6 +27,7 @@ public sealed class AutomationComposerPreviewViewModelTests
         Assert.False(FutureFeatureDefaults.Values[FutureProductFeature.AutomationComposerPreview]);
         Assert.False(FutureFeatureDefaults.Values[FutureProductFeature.LocalAutomationWorkflow]);
         Assert.False(viewModel.IsAutomationComposerPreviewEnabled);
+        Assert.False(viewModel.IsLocalAutomationWorkflowEnabled);
         Assert.False(viewModel.LocalAutomationWorkflowSubmission.IsEnabled);
     }
 
@@ -46,6 +47,7 @@ public sealed class AutomationComposerPreviewViewModelTests
 
         await viewModel.AutomationComposerPreview.GeneratePreviewAsync();
 
+        Assert.True(viewModel.IsLocalAutomationWorkflowEnabled);
         Assert.True(viewModel.LocalAutomationWorkflowSubmission.HasReviewedProposal);
 
         viewModel.AutomationComposerPreview.Prompt = "Play audio";

@@ -175,6 +175,61 @@
             <ItemsControl ItemsSource="{Binding Warnings}" />
             <TextBlock Margin="0,12,0,0" Text="{DynamicResource ComposerPreviewOnlyHelp}"
                        TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" />
+            <Border Margin="0,14,0,0" Padding="12"
+                    Background="#0A0C11" BorderBrush="{StaticResource AccentBrush}"
+                    BorderThickness="1"
+                    DataContext="{Binding DataContext.LocalAutomationWorkflowApproval,
+                                          RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Visibility="{Binding DataContext.IsLocalAutomationWorkflowEnabled,
+                                         RelativeSource={RelativeSource AncestorType=UserControl},
+                                         Converter={StaticResource BooleanToVisibilityConverter}}">
+              <StackPanel>
+                <TextBlock Text="{DynamicResource ComposerApprovalHeading}"
+                           FontWeight="Bold" />
+                <TextBlock Margin="0,5,0,0" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Text" Value="{DynamicResource ComposerApprovalWaiting}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding StateCode}" Value="ReadyForApproval">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalReady}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="ProposalNotReady">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalNotReady}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="Submitting">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalSubmitting}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="Submitted">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalSubmitted}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="SavedDraftRequiresRuntimeUpgrade">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalUpgradeRequired}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="ProposalChanged">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalChanged}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="Canceled">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalCanceled}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="AgentUnavailable">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalAgentUnavailable}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding StateCode}" Value="Rejected">
+                          <Setter Property="Text" Value="{DynamicResource ComposerApprovalRejected}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <Button Margin="0,10,0,0" HorizontalAlignment="Left"
+                        Style="{StaticResource PrimaryButton}"
+                        Content="{DynamicResource ComposerConfirmAndSave}"
+                        Command="{Binding ConfirmAndSubmitCommand}"
+                        AutomationProperties.Name="{DynamicResource ComposerConfirmAndSave}" />
+              </StackPanel>
+            </Border>
           </StackPanel>
         </StackPanel>
       </Border>

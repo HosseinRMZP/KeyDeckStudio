@@ -537,6 +537,10 @@ and Agent do not require elevation.
   duplicate confirmation, ignores superseded results and maps failures to
   closed safe states. Both production gates remain false and no XAML control
   uses it yet.
+- The existing Composer panel now contains a compact localized and accessible
+  confirmation/status projection bound only to that tested model. It is
+  visible only when both future gates are enabled; production still displays
+  none of this Phase 2B surface.
 
 ## Incomplete or intentionally deferred
 
@@ -599,6 +603,9 @@ Executed from the repository root on 2026-07-23:
 - Approval-model verification: the same project built with one MSBuild worker,
   0 errors and three existing `NU1900` warnings; all 4 approval and all 8
   preview lifecycle tests passed.
+- Double-gated UI verification: WPF XAML compiled successfully with one MSBuild
+  worker, 0 errors and four existing `NU1900` warnings; the same 12 focused
+  approval/preview tests passed.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -617,12 +624,13 @@ covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. The
 self-versioned, default-disabled Agent command contract, strict domain mapper,
 Agent-owned workflow service, real-process production-gate regression and
-disabled App submission coordinator, exact validated-preview lifecycle wiring
-and explicit approval/submission interaction model are also complete while
-preserving protocol v9. Continue by adding the approval control and bounded
-status projection to the existing Composer panel, visible only when both false-
-by-default production gates are explicitly enabled. Preserve current layout
-and preview behavior, and do not enable either gate or media playback.
+disabled App submission coordinator, exact validated-preview lifecycle wiring,
+explicit approval model and double-gated localized Composer control are also
+complete while preserving protocol v9. Continue with an automated App-level
+binding audit for the hidden approval surface: verify both production gates
+keep it collapsed, an explicitly enabled test host exposes it, localized
+resources are complete, and the control invokes only the tested command. Do
+not enable either production gate or media playback.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -686,6 +694,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   ownership and stale transient proposal clearing.
 - `docs/adr/0072-disabled-explicit-workflow-approval-model.md` - exact-ID
   approval interaction and closed submission states.
+- `docs/adr/0073-double-gated-composer-approval-control.md` - localized
+  confirmation UI hidden behind both future gates.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

@@ -38,22 +38,22 @@ exact proposal and prompt/key changes, replacement generation, invalid output,
 cancellation, failure or disposal clear it. Stale submission cancellation,
 double-submit suppression, closed failure mapping and transient-state release
 have focused passing coverage. An internal approval view model now confirms the
-exact current proposal ID once and exposes only bounded closed states; no XAML
-control uses it.
+exact current proposal ID once and exposes only bounded closed states. A compact
+localized confirmation control binds to it and remains hidden unless both
+future gates are explicitly enabled.
 
 ## Next user-directed task
 
-Add a compact approval control and bounded status projection to the existing
-Automation Composer panel. It must bind only to the tested approval model and
-be visible only when both `AutomationComposerPreview` and
-`LocalAutomationWorkflow` gates are explicitly enabled. Keep production
-defaults false, preserve the current preview layout and do not enable media
-playback.
+Add an automated App-level binding audit for the hidden approval surface.
+Verify both production gates keep it collapsed, an explicitly enabled test
+host exposes it, English/Persian resources remain in parity, and the control
+invokes only the tested approval command. Keep production defaults false and do
+not enable media playback.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0072 record proposal through compiler, local-media, preview,
+- ADRs 0050-0073 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

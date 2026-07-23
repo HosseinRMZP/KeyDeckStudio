@@ -67,3 +67,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0061](0061-strict-local-playlist-sqlite-storage.md) | additive strict SQLite playlist snapshots with transactional optimistic mutation | Accepted for staged Phase 2B |
 | [0062](0062-inert-approved-plan-key-assignment.md) | revalidated approved-plan compilation into idempotent optimistic inert binding writes | Accepted for staged Phase 2B |
 | [0063](0063-strict-automation-plan-binding-draft-storage.md) | transactional strict binding drafts kept separate from live Phase 1 bindings | Accepted for staged Phase 2B |
+| [0064](0064-inert-binding-draft-read-and-compatibility.md) | strict inert draft projection and explicit Phase 1/media-runtime compatibility | Accepted for staged Phase 2B |

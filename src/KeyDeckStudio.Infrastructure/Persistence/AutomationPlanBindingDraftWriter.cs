@@ -13,7 +13,9 @@ namespace KeyDeckStudio.Infrastructure.Persistence;
 
 /// <summary>Unregistered strict persistence adapter for inert approved-plan binding drafts.</summary>
 public sealed class AutomationPlanBindingDraftWriter(
-    IDbContextFactory<KeyDeckDbContext> contextFactory) : IAutomationPlanBindingWriter
+    IDbContextFactory<KeyDeckDbContext> contextFactory) :
+    IAutomationPlanBindingWriter,
+    IAutomationPlanBindingDraftReader
 {
     internal const int CurrentSchemaVersion = 1;
     internal const int MaximumPayloadLength = 65_536;
@@ -23,6 +25,36 @@ public sealed class AutomationPlanBindingDraftWriter(
         PropertyNameCaseInsensitive = false,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
+
+    /// <inheritdoc />
+    public async Task<StoredAutomationPlanBindingDraft?> GetAsync(
+        Guid bindingId,
+        CancellationToken cancellationToken)
+    {
+        if (bindingId == Guid.Empty)
+        {
+            throw new ArgumentException("A binding ID is required.", nameof(bindingId));
+        }
+
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var entity = await context.AutomationPlanBindingDrafts
+            .AsNoTracking()
+            .SingleOrDefaultAsync(candidate => candidate.Id == bindingId, cancellationToken)
+            .ConfigureAwait(false);
+        if (entity is null)
+        {
+            return null;
+        }
+
+        var binding = ValidateStoredEntity(entity);
+        return new StoredAutomationPlanBindingDraft(
+            entity.PlanId,
+            entity.PlanRevision,
+            binding,
+            entity.AssignmentRevision,
+            entity.UpdatedAtUtc);
+    }
 
     /// <inheritdoc />
     public async Task<AutomationPlanBindingWriteResult> WriteAsync(
@@ -212,7 +244,7 @@ public sealed class AutomationPlanBindingDraftWriter(
         return json;
     }
 
-    private static void ValidateStoredEntity(AutomationPlanBindingDraftEntity entity)
+    private static KeyBinding ValidateStoredEntity(AutomationPlanBindingDraftEntity entity)
     {
         try
         {
@@ -244,6 +276,8 @@ public sealed class AutomationPlanBindingDraftWriter(
             {
                 throw new InvalidDataException("Stored automation binding draft columns do not match its payload.");
             }
+
+            return binding;
         }
         catch (Exception exception) when (exception is
             JsonException or ArgumentException or InvalidOperationException or NullReferenceException)

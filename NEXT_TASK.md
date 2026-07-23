@@ -16,22 +16,22 @@ unregistered strict additive SQLite adapter. The eighth adds an inert
 exact-revision proposal-to-key assignment coordinator and optimistic writer
 contract. The latest Build has 0 errors and only `NU1900` warnings from the
 unavailable NuGet audit endpoint. The ninth slice adds the unregistered strict
-SQLite assignment-draft writer, isolated from live Phase 1 bindings; all 834
-automated tests pass.
+SQLite assignment-draft writer, isolated from live Phase 1 bindings. The tenth
+adds strict typed draft reads and explicit Phase 1 versus local-media runtime
+compatibility; all 838 tests pass.
 
 ## Next user-directed task
 
-Add an inert read model and compatibility policy for stored assignment drafts.
-Reload must strictly validate the versioned snapshot and expose only typed
-binding/revision metadata. Classify current Phase 1-compatible actions separately
-from new media actions that require a protocol/persistence upgrade. Do not
-promote a draft, register DI, change IPC/UI, execute an action or enable local
-media playback yet.
+Add a gated promotion coordinator for Phase 1-compatible drafts. Require exact
+draft and approved-plan revisions, revalidate compatibility, and delegate through
+an abstract live-binding writer. Return closed missing/stale/incompatible/write
+outcomes and cancellation. Keep it unregistered; do not promote controlled
+video/completion drafts, change IPC/UI, execute actions or enable playback.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0063 record proposal through compiler, local-media, preview,
+- ADRs 0050-0064 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

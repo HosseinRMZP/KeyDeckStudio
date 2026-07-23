@@ -28,6 +28,10 @@ public sealed class AutomationPlanBindingDraftPersistenceTests
                 Binding(bindingId, new InsertTextAction("reviewed text", eraseTriggerCharacter: true)),
                 1);
             var updated = await writer.WriteAsync(updatedRequest, TestContext.Current.CancellationToken);
+            var restored = await new AutomationPlanBindingDraftWriter(
+                new KeyDeckDbContextFactory(new DataPathResolver())).GetAsync(
+                    bindingId,
+                    TestContext.Current.CancellationToken);
 
             Assert.Equal(AutomationPlanBindingWriteStatus.Applied, created.Status);
             Assert.Equal(1, created.AssignmentRevision);
@@ -35,6 +39,9 @@ public sealed class AutomationPlanBindingDraftPersistenceTests
             Assert.Equal(1, replay.AssignmentRevision);
             Assert.Equal(AutomationPlanBindingWriteStatus.Applied, updated.Status);
             Assert.Equal(2, updated.AssignmentRevision);
+            Assert.Equal(updatedRequest.PlanId, restored!.PlanId);
+            Assert.Equal(2, restored.AssignmentRevision);
+            Assert.IsType<InsertTextAction>(restored.Binding.Action);
         });
     }
 
@@ -115,7 +122,7 @@ public sealed class AutomationPlanBindingDraftPersistenceTests
             }
 
             var exception = await Assert.ThrowsAsync<InvalidDataException>(() =>
-                writer.WriteAsync(request, TestContext.Current.CancellationToken));
+                writer.GetAsync(request.Binding.Id, TestContext.Current.CancellationToken));
             Assert.Contains("binding draft", exception.Message, StringComparison.OrdinalIgnoreCase);
         });
     }

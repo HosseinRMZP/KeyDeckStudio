@@ -136,6 +136,12 @@ and Agent do not require elevation.
   local media/completion sequence shapes and is revalidated before every
   replay or update. Drafts remain separate from live Phase 1 bindings; the
   additive migration preserves existing bindings and adds no execution route.
+- The tenth Phase 2B slice adds strict typed draft reads plus an explicit
+  compatibility policy. Existing launch/audio/text/website/legacy-sequence
+  shapes are classified separately from controlled video and media-completion
+  shapes that require a runtime/protocol upgrade; unknown top-level shapes fail
+  closed. Reading reuses the complete storage validator and performs no
+  promotion, mutation, execution, DI, IPC or UI work.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -511,8 +517,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 834 total, 834 passed, 0 failed, 0 skipped; duration
-  1 minute 32.569 seconds.
+- Test: exit code 0; 838 total, 838 passed, 0 failed, 0 skipped; duration
+  1 minute 33.954 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -529,10 +535,10 @@ new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. Continue
-with an inert draft-read and compatibility boundary for the completed
-proposal-to-key coordinator and strict writer. Keep drafts separate from live
-Phase 1 bindings until action serialization and protocol compatibility are
-explicitly reviewed. Protocol v9,
+with a gated promotion coordinator for Phase 1-compatible drafts. It must
+revalidate exact draft and plan revisions and delegate through an abstract live
+binding writer without registering production DI or promoting media-runtime
+drafts. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -577,6 +583,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   assignment coordination without execution or production wiring.
 - `docs/adr/0063-strict-automation-plan-binding-draft-storage.md` - strict
   transactional assignment drafts isolated from live Phase 1 bindings.
+- `docs/adr/0064-inert-binding-draft-read-and-compatibility.md` - strict draft
+  projection and explicit runtime compatibility classification.
 - `src/KeyDeckStudio.Application/AutomationPlans/AutomationPlanAssignmentService.cs`
   - revalidation, compilation and optimistic inert-write coordinator.
 - `src/KeyDeckStudio.Infrastructure/Persistence/AutomationPlanBindingDraftWriter.cs`

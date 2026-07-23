@@ -94,6 +94,24 @@ internal sealed class KeyDeckDbContextModelSnapshot : ModelSnapshot
             });
         });
 
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.LocalMediaPlaylistEntity", entity =>
+        {
+            entity.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property<string>("PayloadJson").IsRequired().HasMaxLength(65536).HasColumnType("TEXT");
+            entity.Property<long>("Revision").IsConcurrencyToken().HasColumnType("INTEGER");
+            entity.Property<int>("SchemaVersion").HasColumnType("INTEGER");
+            entity.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("TEXT");
+            entity.HasKey("Id");
+            entity.ToTable("LocalMediaPlaylists", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_LocalMediaPlaylists_PayloadLength",
+                    "length(PayloadJson) BETWEEN 2 AND 65536");
+                table.HasCheckConstraint("CK_LocalMediaPlaylists_Revision", "Revision > 0");
+                table.HasCheckConstraint("CK_LocalMediaPlaylists_SchemaVersion", "SchemaVersion = 1");
+            });
+        });
+
         modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationLayerEntity", entity =>
         {
             entity.HasOne("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationProfileEntity", null)

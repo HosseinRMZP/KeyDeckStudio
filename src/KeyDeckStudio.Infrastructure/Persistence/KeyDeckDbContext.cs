@@ -15,6 +15,8 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
 
     internal DbSet<AutomationPlanEntity> AutomationPlans => Set<AutomationPlanEntity>();
 
+    internal DbSet<LocalMediaPlaylistEntity> LocalMediaPlaylists => Set<LocalMediaPlaylistEntity>();
+
     internal DbSet<AppSettingEntity> AppSettings => Set<AppSettingEntity>();
 
     /// <inheritdoc />
@@ -69,6 +71,21 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
             });
             entity.HasKey(x => x.Id);
             entity.Property(x => x.PayloadJson).HasMaxLength(32_768).IsRequired();
+            entity.Property(x => x.Revision).IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<LocalMediaPlaylistEntity>(entity =>
+        {
+            entity.ToTable("LocalMediaPlaylists", table =>
+            {
+                table.HasCheckConstraint("CK_LocalMediaPlaylists_SchemaVersion", "SchemaVersion = 1");
+                table.HasCheckConstraint(
+                    "CK_LocalMediaPlaylists_PayloadLength",
+                    "length(PayloadJson) BETWEEN 2 AND 65536");
+                table.HasCheckConstraint("CK_LocalMediaPlaylists_Revision", "Revision > 0");
+            });
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.PayloadJson).HasMaxLength(65_536).IsRequired();
             entity.Property(x => x.Revision).IsConcurrencyToken();
         });
 

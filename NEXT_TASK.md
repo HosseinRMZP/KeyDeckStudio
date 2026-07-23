@@ -11,24 +11,24 @@ adds one-active cancellable preview preparation without playback. The fourth
 adds an opaque-reference video action and completion-aware WPF host behind a
 default-disabled gate, and the fifth adds a bounded audio-completion wait while
 preserving immediate legacy playback. The sixth adds the inert bounded local
-playlist aggregate and optimistic repository contract. The latest Build has 0
-errors and only 9 `NU1900` warnings from the unavailable NuGet audit endpoint;
-all 816 automated tests pass.
+playlist aggregate and optimistic repository contract, and the seventh adds its
+unregistered strict additive SQLite adapter. The latest Build has 0 errors and
+only 9 `NU1900` warnings from the unavailable NuGet audit endpoint; all 820
+automated tests pass.
 
 ## Next user-directed task
 
-Implement an unregistered SQLite adapter for `ILocalMediaPlaylistRepository`.
-Use an additive migration and a strict bounded versioned payload, apply create
-and mutations transactionally, preserve the 32-operation replay window, and
-revalidate every loaded snapshot. Cover migration from the current database,
-restart, stale revision, duplicate replay and corrupt payload. Do not register
-runtime playback/UI/IPC or add packages, cloud or network.
+Implement a small proposal-to-key assignment boundary. It must load an existing
+approved plan, revalidate it, compile it through the trusted resource resolver,
+and submit an idempotent optimistic binding write without executing anything.
+Define closed missing/stale/resource/conflict outcomes and cancellation. Keep it
+unregistered and do not change production IPC/UI or enable local media playback.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0060 record proposal through compiler, local-media, preview,
-  gated playback/completion and playlist trust boundaries.
+- ADRs 0050-0061 record proposal through compiler, local-media, preview,
+  gated playback/completion and playlist persistence trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.
 - ADRs 0048-0049 describe the local Profile/Layer invariants and implementation.
 - `tests/KeyDeckStudio.IntegrationTests/AutomationProfilePersistenceTests.cs`

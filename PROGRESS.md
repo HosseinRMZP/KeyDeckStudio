@@ -116,6 +116,13 @@ and Agent do not require elevation.
   reorder transitions enforce typed content, optimistic conflicts, idempotent
   retry and immutable prior snapshots. No database adapter, playback, DI, IPC
   or UI was added.
+- The seventh Phase 2B slice adds an unregistered additive SQLite playlist
+  adapter and migration. Strict version-one JSON plus relational schema/revision
+  metadata is revalidated on every load; unknown/duplicate/malformed content
+  fails closed. Create and mutation writes are transactional, optimistic races
+  are reevaluated, restart preserves order/replay state, and migration evidence
+  proves an existing Phase 1 binding survives unchanged. No runtime, DI, IPC,
+  playback or UI wiring was added.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -490,8 +497,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 816 total, 816 passed, 0 failed, 0 skipped; duration
-  1 minute 32.331 seconds.
+- Test: exit code 0; 820 total, 820 passed, 0 failed, 0 skipped; duration
+  1 minute 34.418 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -507,11 +514,11 @@ also complete without playback. Phase 1 audio playback already existed, and the
 new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
-playlist aggregate and repository contract are complete. Continue with an
-unregistered additive SQLite adapter that stores strict versioned playlist
-snapshots and applies create/mutations transactionally with optimistic revision
-and replay semantics. Preserve all existing rows and keep runtime/UI/IPC
-disabled. Protocol v9,
+playlist aggregate and unregistered strict SQLite adapter are complete. Continue
+with a proposal-to-key assignment boundary that takes an existing approved plan,
+revalidates and compiles it for its reviewed physical trigger, then coordinates
+an idempotent optimistic binding write without executing the action. Keep video/
+playlist runtime and production UI/IPC disabled. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -550,6 +557,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   preserving immediate legacy audio playback.
 - `docs/adr/0060-inert-local-media-playlist-aggregate.md` - bounded typed local
   playlist aggregate and optimistic transition contract.
+- `docs/adr/0061-strict-local-playlist-sqlite-storage.md` - additive strict
+  playlist persistence and migration boundary.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalMediaCatalog.cs` -
   unregistered controlled local media adapter and audio resolver.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalVideoCatalog.cs` -

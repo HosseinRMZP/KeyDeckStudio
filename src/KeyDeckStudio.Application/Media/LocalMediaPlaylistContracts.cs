@@ -75,6 +75,9 @@ public enum LocalMediaPlaylistTransitionStatus
 
     /// <summary>The bounded item capacity was reached.</summary>
     CapacityExceeded = 5,
+
+    /// <summary>The requested playlist identity was not present.</summary>
+    PlaylistNotFound = 6,
 }
 
 /// <summary>Playlist transition result containing a snapshot only when safe.</summary>

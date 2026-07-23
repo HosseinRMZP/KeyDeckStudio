@@ -175,6 +175,68 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    public void VersionedLayerSwitchRoundTrips()
+    {
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SwitchAutomationLayer,
+            ProfileId: Guid.NewGuid(),
+            LayerId: Guid.NewGuid(),
+            ExpectedRevision: 7);
+
+        var actual = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(request, actual);
+    }
+
+    [Fact]
+    public void LayerSwitchWithoutExpectedRevisionIsRejected()
+    {
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SwitchAutomationLayer,
+            ProfileId: Guid.NewGuid(),
+            LayerId: Guid.NewGuid());
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
+    [Fact]
+    public void AutomationCatalogRoundTripsInSnapshot()
+    {
+        var profileId = Guid.NewGuid();
+        var layerId = Guid.NewGuid();
+        var snapshot = new AgentSnapshotDto(
+            GlobalOperatingModeDto.Enabled,
+            null,
+            false,
+            null,
+            null,
+            [],
+            [],
+            new DiagnosticDto(
+                Environment.ProcessId, true, 0, 0, 0, 0, null, [], 0, 0, null, null, null),
+            new AutomationCatalogDto(
+                profileId,
+                [new AutomationProfileDto(
+                    profileId,
+                    "Gaming",
+                    1,
+                    4,
+                    layerId,
+                    layerId,
+                    [new AutomationLayerDto(layerId, "Default", true, 2)])]));
+
+        var response = AgentResponse.CreateSuccess(Guid.NewGuid(), snapshot);
+        var actual = PipeJsonProtocol.DeserializeResponse(PipeJsonProtocol.SerializeResponse(response));
+
+        Assert.Equal(profileId, actual.Snapshot!.Automation!.SelectedProfileId);
+        Assert.Equal("Gaming", Assert.Single(actual.Snapshot.Automation.Profiles).Name);
+    }
+
+    [Fact]
     public void ExplicitApplicationBindingRoundTripsWithBoundedAbsolutePath()
     {
         var executablePath = Path.Combine(AppContext.BaseDirectory, "ApprovedApp.exe");

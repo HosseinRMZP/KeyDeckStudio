@@ -299,7 +299,7 @@ public sealed class SqliteBindingPersistenceTests
     }
 
     [Fact]
-    public async Task DeleteRemovesLegacyDuplicatesForTheSamePhysicalKey()
+    public async Task UniqueLayerKeyRejectsDuplicatesAndDeleteRemovesTheBinding()
     {
         var dataRoot = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dataRoot);
@@ -321,18 +321,19 @@ public sealed class SqliteBindingPersistenceTests
             var legacyId = Guid.NewGuid();
             await using (var context = factory.CreateDbContext())
             {
-                _ = await context.Database.ExecuteSqlInterpolatedAsync($"""
-                    INSERT INTO Bindings
-                        (Id, Name, DeviceId, ScanCode, VirtualKey, IsExtended, Modifiers, TriggerKind,
-                         ExecutablePath, IsEnabled, AllowRepeat, Version, CreatedAtUtc, UpdatedAtUtc)
-                    SELECT {legacyId}, Name, DeviceId, ScanCode, VirtualKey, IsExtended, Modifiers, {"Up"},
-                           ExecutablePath, IsEnabled, AllowRepeat, Version, CreatedAtUtc, UpdatedAtUtc
-                    FROM Bindings
-                    WHERE Id = {current.Id}
-                    """, TestContext.Current.CancellationToken);
+                _ = await Assert.ThrowsAsync<SqliteException>(() =>
+                    context.Database.ExecuteSqlInterpolatedAsync($"""
+                        INSERT INTO Bindings
+                            (Id, Name, DeviceId, ScanCode, VirtualKey, IsExtended, Modifiers, TriggerKind,
+                             ExecutablePath, IsEnabled, AllowRepeat, Version, CreatedAtUtc, UpdatedAtUtc)
+                        SELECT {legacyId}, Name, DeviceId, ScanCode, VirtualKey, IsExtended, Modifiers, {"Up"},
+                               ExecutablePath, IsEnabled, AllowRepeat, Version, CreatedAtUtc, UpdatedAtUtc
+                        FROM Bindings
+                        WHERE Id = {current.Id}
+                        """, TestContext.Current.CancellationToken));
             }
 
-            Assert.Equal(2, (await repository.GetForDeviceAsync(current.DeviceId, 10, CancellationToken.None)).Count);
+            Assert.Single(await repository.GetForDeviceAsync(current.DeviceId, 10, CancellationToken.None));
             Assert.True(await repository.DeleteAsync(current.Id, CancellationToken.None));
             Assert.Empty(await repository.GetForDeviceAsync(current.DeviceId, 10, CancellationToken.None));
         }

@@ -51,4 +51,23 @@ public sealed class AgentActionQueueTests
         Assert.True(cancellation.IsCancellationRequested);
         queue.CompleteExecution(cancellation);
     }
+
+    [Fact]
+    public void ConfigurationChangeInvalidatesQueuedAndActiveActions()
+    {
+        var state = new InMemoryRuntimeStateStore();
+        using var queue = new AgentActionQueue(state);
+        Assert.True(queue.TrySchedule(Guid.NewGuid(), new DelayAction(5_000)));
+        Assert.True(queue.Reader.TryRead(out var activeScheduled));
+        var cancellation = Assert.IsAssignableFrom<CancellationTokenSource>(
+            queue.TryBeginExecution(activeScheduled, TestContext.Current.CancellationToken));
+        Assert.True(queue.TrySchedule(Guid.NewGuid(), LaunchApplicationAction.CreateNotepad()));
+        Assert.True(queue.Reader.TryRead(out var queuedScheduled));
+
+        queue.InvalidateConfiguration();
+
+        Assert.True(cancellation.IsCancellationRequested);
+        Assert.Null(queue.TryBeginExecution(queuedScheduled, TestContext.Current.CancellationToken));
+        queue.CompleteExecution(cancellation);
+    }
 }

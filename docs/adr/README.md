@@ -52,3 +52,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0046](0046-bounded-owner-soundboard-index.md) | bounded deterministic exact-owner Soundboard index | Accepted for disabled Community Phase C |
 | [0047](0047-reviewed-https-website-action.md) | reviewed credential-free HTTPS website action delegated to the default browser | Accepted |
 | [0048](0048-local-automation-profile-layer-model.md) | bounded local Automation Profile/Layer model with fail-closed revisioned switching | Accepted for staged local implementation |
+| [0049](0049-local-profile-layer-persistence-and-agent-switching.md) | SQLite migration, IPC v9 and Agent-owned local profile/layer switching | Accepted |

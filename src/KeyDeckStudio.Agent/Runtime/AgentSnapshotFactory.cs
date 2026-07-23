@@ -12,6 +12,7 @@ namespace KeyDeckStudio.Agent.Runtime;
 internal sealed class AgentSnapshotFactory(
     IRuntimeStateStore runtimeState,
     IBindingRepository bindingRepository,
+    IAutomationProfileRepository automationProfileRepository,
     IDeviceSettingsStore deviceSettingsStore,
     RawInputKeyboardSource inputSource,
     AgentInputQueue inputQueue,
@@ -35,6 +36,7 @@ internal sealed class AgentSnapshotFactory(
                 devices.Select(device => device.Id),
                 cancellationToken)
             .ConfigureAwait(false);
+        var automation = await automationProfileRepository.GetAllAsync(cancellationToken).ConfigureAwait(false);
 
         return new AgentSnapshotDto(
             ToDto(runtime.Mode),
@@ -62,7 +64,21 @@ internal sealed class AgentSnapshotFactory(
                 runtime.LastNonRepeatKeyDownSequence,
                 ToDto(runtime.LastNonRepeatKeyDown),
                 ToDto(runtime.LastActionResult),
-                diagnostics.RecentError));
+                diagnostics.RecentError),
+            new AutomationCatalogDto(
+                automation.SelectedProfileId,
+                automation.Profiles.Select(profile => new AutomationProfileDto(
+                    profile.Id,
+                    profile.Name,
+                    profile.Version,
+                    profile.Revision,
+                    profile.DefaultLayerId,
+                    profile.ActiveLayerId,
+                    profile.Layers.Select(layer => new AutomationLayerDto(
+                        layer.Id,
+                        layer.Name,
+                        layer.IsEnabled,
+                        layer.Bindings.Count)).ToArray())).ToArray()));
     }
 
     public static GlobalOperatingMode ToDomain(GlobalOperatingModeDto mode) => mode switch

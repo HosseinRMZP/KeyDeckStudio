@@ -26,9 +26,10 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumCount, 256);
 
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var activeLayerId = await GetActiveLayerIdAsync(context, cancellationToken).ConfigureAwait(false);
         var entities = await context.Bindings
             .AsNoTracking()
-            .Where(binding => binding.DeviceId == deviceId)
+            .Where(binding => binding.LayerId == activeLayerId && binding.DeviceId == deviceId)
             .OrderBy(binding => binding.Id)
             .Take(maximumCount)
             .ToListAsync(cancellationToken)
@@ -45,16 +46,20 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
 
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        var activeLayerId = await GetActiveLayerIdAsync(context, cancellationToken).ConfigureAwait(false);
         _ = await context.Bindings
             .Where(candidate =>
                 candidate.Id != binding.Id &&
+                candidate.LayerId == activeLayerId &&
                 candidate.DeviceId == binding.DeviceId &&
                 candidate.ScanCode == binding.Trigger.ScanCode &&
                 candidate.IsExtended == binding.Trigger.IsExtended)
             .ExecuteDeleteAsync(cancellationToken)
             .ConfigureAwait(false);
         var entity = await context.Bindings
-            .SingleOrDefaultAsync(candidate => candidate.Id == binding.Id, cancellationToken)
+            .SingleOrDefaultAsync(
+                candidate => candidate.Id == binding.Id && candidate.LayerId == activeLayerId,
+                cancellationToken)
             .ConfigureAwait(false);
         var now = DateTimeOffset.UtcNow;
 
@@ -63,6 +68,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             entity = new BindingEntity
             {
                 Id = binding.Id,
+                LayerId = activeLayerId,
                 Name = CreateBindingName(binding.Action, persistedActionPath),
                 DeviceId = binding.DeviceId,
                 TriggerKind = "KeyDown",
@@ -74,6 +80,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         }
 
         entity.DeviceId = binding.DeviceId;
+        entity.LayerId = activeLayerId;
         entity.ScanCode = binding.Trigger.ScanCode;
         entity.VirtualKey = binding.Trigger.VirtualKey;
         entity.IsExtended = binding.Trigger.IsExtended;
@@ -100,12 +107,14 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
 
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        var activeLayerId = await GetActiveLayerIdAsync(context, cancellationToken).ConfigureAwait(false);
         var target = await context.Bindings
             .AsNoTracking()
-            .Where(binding => binding.Id == bindingId)
+            .Where(binding => binding.Id == bindingId && binding.LayerId == activeLayerId)
             .Select(binding => new
             {
                 binding.DeviceId,
+                binding.LayerId,
                 binding.ScanCode,
                 binding.IsExtended,
             })
@@ -118,6 +127,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
 
         var deleted = await context.Bindings
             .Where(binding =>
+                binding.LayerId == target.LayerId &&
                 binding.DeviceId == target.DeviceId &&
                 binding.ScanCode == target.ScanCode &&
                 binding.IsExtended == target.IsExtended)
@@ -127,7 +137,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         return deleted > 0;
     }
 
-    private static KeyBinding ToDomain(BindingEntity entity)
+    internal static KeyBinding ToDomain(BindingEntity entity)
     {
         ValidatePersistedBinding(entity);
 
@@ -147,6 +157,32 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             action,
             entity.IsEnabled,
             entity.AllowRepeat);
+    }
+
+    private static async Task<Guid> GetActiveLayerIdAsync(
+        KeyDeckDbContext context,
+        CancellationToken cancellationToken)
+    {
+        var selectedValue = await context.AppSettings
+            .AsNoTracking()
+            .Where(setting => setting.Key == AutomationProfileRepository.SelectedProfileSettingKey)
+            .Select(setting => setting.Value)
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (!Guid.TryParseExact(selectedValue, "D", out var profileId) || profileId == Guid.Empty)
+        {
+            throw new InvalidDataException("The selected automation profile is invalid.");
+        }
+
+        var activeLayerId = await context.AutomationProfiles
+            .AsNoTracking()
+            .Where(profile => profile.Id == profileId)
+            .Select(profile => (Guid?)profile.ActiveLayerId)
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return activeLayerId is { } value && value != Guid.Empty
+            ? value
+            : throw new InvalidDataException("The active automation layer is invalid.");
     }
 
     private static void ValidatePersistedBinding(BindingEntity entity)

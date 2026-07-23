@@ -2,9 +2,9 @@
 
 Last updated: 2026-07-23
 
-This is a stable Phase 0 / Phase 1 baseline with a narrowly reviewed website
-action extension. Phase 2+ services remain disabled, no Driver is present, and
-the App and Agent do not require elevation.
+This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
+local Profile/Layer extensions. Phase 2+ services remain disabled, no Driver
+is present, and the App and Agent do not require elevation.
 
 ## Completed
 
@@ -29,9 +29,11 @@ the App and Agent do not require elevation.
 - Reviewed website bindings accept only normalized credential-free `HTTPS`
   addresses, persist them with a versioned prefix, and delegate them to the
   Windows default browser without an App/Agent HTTP client.
-- ADR 0048 and the inert Core `AutomationProfile`/`AutomationLayer` model now
-  define bounded immutable layers and revision-checked fail-closed switching.
-  No persistence, IPC, Agent or UI path is enabled for profiles/layers yet.
+- ADRs 0048-0049 now cover bounded local `AutomationProfile`/`AutomationLayer`
+  state end to end: SQLite migration preserves legacy bindings in a default
+  layer, protocol v9 uses revision-checked mutations, the Agent owns atomic
+  selection/switching and invalidates old queued work, and the App exposes
+  working create/rename/delete/activate controls.
 - Deterministic Persian/English smart-action proposal parsing. It only proposes
   supported Phase 1 actions for review; it does not generate or execute hidden
   arbitrary code.
@@ -363,8 +365,8 @@ the App and Agent do not require elevation.
 
 ## Incomplete or intentionally deferred
 
-- Final visual polish, richer profiles/layers, plugins, network AI, and other
-  Phase 2+ features are intentionally deferred.
+- Final visual polish, profile import/export or automatic app-based switching,
+  plugins, network AI, and other Phase 2+ features are intentionally deferred.
 - No Community Backend, PostgreSQL schema/migration, Google project, cloud
   account, object store, media worker, camera SDK/provider, WebView2 host, OBS
   integration, token, secret, upload or social UI is implemented or enabled.
@@ -384,25 +386,26 @@ the App and Agent do not require elevation.
   vulnerability warning remains.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
-- Local Profile/Layer runtime support remains staged: the domain model is
-  complete, but legacy-binding migration, SQLite ownership, Agent queue-epoch
-  invalidation, protocol messages and a working UI selector remain deferred.
+- Profile/Layer automated acceptance is complete. A final real-hardware check
+  of two different actions on the same physical key in two layers remains a
+  manual verification step.
 
 ## Latest Build and Test result
 
 Executed from the repository root on 2026-07-23:
 
 ```powershell
-.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --property:Platform=x64 --force --no-cache
-.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --configuration Release --no-restore --property:Platform=x64
-.\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --configuration Release --no-restore --no-build --property:Platform=x64 --no-progress
+.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --configfile NuGet.Config --property:NuGetAudit=false
+.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --configuration Release --no-restore --nologo
+.\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --configuration Release --no-restore
 ```
 
-- Restore: exit code 0; all 14 projects restored; online vulnerability audit
-  completed with 0 warnings.
+- Restore: exit code 0; all 14 projects restored from the locked repository
+  cache. Audit was disabled for this final offline restore; the earlier online
+  audit remains recorded in commit `1517f12`.
 - Build: exit code 0; 0 errors; 0 warnings.
-- Test: exit code 0; 717 total, 717 passed, 0 failed, 0 skipped; duration
-  1 minute 30.657 seconds.
+- Test: exit code 0; 726 total, 726 passed, 0 failed, 0 skipped; duration
+  1 minute 27.517 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -410,7 +413,7 @@ Executed from the repository root on 2026-07-23:
 ## Continue exactly from here
 
 Phase 1 remains accepted, the reviewed website-action slice is complete, and
-the first inert Profile/Layer domain-model slice is complete. Protocol v8,
+local Profile/Layer support is complete through persistence, runtime and UI. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -419,9 +422,9 @@ single-instance contention, cold-start recovery, global-mode, capture, binding,
 device-settings, scan/identify lifecycle, foreground-request/background-poll
 ordering, shutdown/cancellation/timeout lifecycle, packaged portable-launch,
 and final documentation/Git-cleanliness audits are complete. No Phase 1
-implementation task remains pending. Continue with repository-local Profile/Layer
-persistence and legacy-binding migration recorded in `NEXT_TASK.md`; do not
-expose a dead runtime button or enable unrelated future services.
+implementation task remains pending. Continue with the real-hardware
+Profile/Layer acceptance check recorded in `NEXT_TASK.md`; do not enable
+unrelated future services.
 
 ## Important project files
 

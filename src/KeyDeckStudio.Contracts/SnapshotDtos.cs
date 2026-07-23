@@ -120,6 +120,7 @@ public sealed record DiagnosticDto(
 /// <param name="Devices">Bounded connected-device collection.</param>
 /// <param name="Bindings">Bounded persisted-binding collection.</param>
 /// <param name="Diagnostics">Current safe diagnostics.</param>
+/// <param name="Automation">Current bounded automation-profile catalog.</param>
 public sealed record AgentSnapshotDto(
     GlobalOperatingModeDto Mode,
     string? SelectedDeviceId,
@@ -128,4 +129,27 @@ public sealed record AgentSnapshotDto(
     NormalizedKeyEventDto? CapturedKey,
     IReadOnlyList<DeviceDto> Devices,
     IReadOnlyList<BindingDto> Bindings,
-    DiagnosticDto Diagnostics);
+    DiagnosticDto Diagnostics,
+    AutomationCatalogDto? Automation = null);
+
+/// <summary>Bounded local automation-profile catalog.</summary>
+public sealed record AutomationCatalogDto(
+    Guid SelectedProfileId,
+    IReadOnlyList<AutomationProfileDto> Profiles);
+
+/// <summary>One versioned local automation profile.</summary>
+public sealed record AutomationProfileDto(
+    Guid Id,
+    string Name,
+    int Version,
+    long Revision,
+    Guid DefaultLayerId,
+    Guid ActiveLayerId,
+    IReadOnlyList<AutomationLayerDto> Layers);
+
+/// <summary>One local layer and its safe summary.</summary>
+public sealed record AutomationLayerDto(
+    Guid Id,
+    string Name,
+    bool IsEnabled,
+    int BindingCount);

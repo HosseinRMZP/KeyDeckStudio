@@ -52,4 +52,28 @@ public enum AgentRequestKind
 
     /// <summary>Saves a binding that opens one reviewed HTTPS website.</summary>
     SaveWebsiteBinding = 15,
+
+    /// <summary>Creates and selects a local automation profile.</summary>
+    CreateAutomationProfile = 16,
+
+    /// <summary>Renames a local automation profile.</summary>
+    RenameAutomationProfile = 17,
+
+    /// <summary>Deletes a non-final local automation profile.</summary>
+    DeleteAutomationProfile = 18,
+
+    /// <summary>Selects a local automation profile.</summary>
+    SelectAutomationProfile = 19,
+
+    /// <summary>Creates an empty layer in a local automation profile.</summary>
+    CreateAutomationLayer = 20,
+
+    /// <summary>Renames a local automation layer.</summary>
+    RenameAutomationLayer = 21,
+
+    /// <summary>Deletes a non-default local automation layer.</summary>
+    DeleteAutomationLayer = 22,
+
+    /// <summary>Atomically switches the active local automation layer.</summary>
+    SwitchAutomationLayer = 23,
 }

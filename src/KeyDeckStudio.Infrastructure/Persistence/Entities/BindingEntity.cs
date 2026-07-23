@@ -4,6 +4,8 @@ internal sealed class BindingEntity
 {
     public Guid Id { get; set; }
 
+    public Guid LayerId { get; set; }
+
     public required string Name { get; set; }
 
     public required string DeviceId { get; set; }

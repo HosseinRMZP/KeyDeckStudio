@@ -115,4 +115,13 @@
   <sys:String x:Key="SecurityModeLabel">SECURITY MODE</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">OFFLINE · NO GENERATED CODE EXECUTION</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">The assistant returns a typed action proposal. The Agent executes only allowlisted action handlers after the user confirms the target key.</sys:String>
+  <sys:String x:Key="ProfilesLayersTitle">Profiles and layers</sys:String>
+  <sys:String x:Key="ProfilesLayersHelp">Bindings belong to the active layer of the selected local profile. Switching is atomic and cancels queued work from the previous configuration.</sys:String>
+  <sys:String x:Key="AutomationProfileLabel">PROFILE</sys:String>
+  <sys:String x:Key="LayerLabel">LAYER</sys:String>
+  <sys:String x:Key="ProfileNameHint">New profile name, or a replacement name for Rename</sys:String>
+  <sys:String x:Key="LayerNameHint">New layer name, or a replacement name for Rename</sys:String>
+  <sys:String x:Key="Activate">ACTIVATE</sys:String>
+  <sys:String x:Key="Create">CREATE</sys:String>
+  <sys:String x:Key="Rename">RENAME</sys:String>
 </ResourceDictionary>

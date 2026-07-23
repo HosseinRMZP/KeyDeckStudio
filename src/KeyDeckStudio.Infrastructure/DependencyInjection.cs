@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
         services.AddSingleton<IDeviceSettingsStore, DeviceSettingsStore>();
         services.AddSingleton<IBindingRepository, BindingRepository>();
+        services.AddSingleton<IAutomationProfileRepository, AutomationProfileRepository>();
         services.AddSingleton<IKeyboardLayoutRepository, JsonKeyboardLayoutRepository>();
         return services;
     }

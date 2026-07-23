@@ -1,3 +1,4 @@
+using KeyDeckStudio.Core.Automation;
 using KeyDeckStudio.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,10 @@ namespace KeyDeckStudio.Infrastructure.Persistence;
 public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options) : DbContext(options)
 {
     internal DbSet<BindingEntity> Bindings => Set<BindingEntity>();
+
+    internal DbSet<AutomationProfileEntity> AutomationProfiles => Set<AutomationProfileEntity>();
+
+    internal DbSet<AutomationLayerEntity> AutomationLayers => Set<AutomationLayerEntity>();
 
     internal DbSet<AppSettingEntity> AppSettings => Set<AppSettingEntity>();
 
@@ -23,7 +28,32 @@ public sealed class KeyDeckDbContext(DbContextOptions<KeyDeckDbContext> options)
             entity.Property(x => x.DeviceId).HasMaxLength(128).IsRequired();
             entity.Property(x => x.TriggerKind).HasMaxLength(32).IsRequired();
             entity.Property(x => x.ExecutablePath).HasMaxLength(8192).IsRequired();
-            entity.HasIndex(x => new { x.DeviceId, x.ScanCode, x.IsExtended });
+            entity.HasIndex(x => new { x.LayerId, x.DeviceId, x.ScanCode, x.IsExtended }).IsUnique();
+            entity.HasOne<AutomationLayerEntity>()
+                .WithMany()
+                .HasForeignKey(x => x.LayerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AutomationProfileEntity>(entity =>
+        {
+            entity.ToTable("AutomationProfiles");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Name).HasMaxLength(AutomationProfile.MaximumNameLength).IsRequired();
+            entity.HasIndex(x => x.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<AutomationLayerEntity>(entity =>
+        {
+            entity.ToTable("AutomationLayers");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Name).HasMaxLength(AutomationLayer.MaximumNameLength).IsRequired();
+            entity.HasIndex(x => new { x.ProfileId, x.Name }).IsUnique();
+            entity.HasIndex(x => new { x.ProfileId, x.SortOrder }).IsUnique();
+            entity.HasOne<AutomationProfileEntity>()
+                .WithMany()
+                .HasForeignKey(x => x.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<AppSettingEntity>(entity =>

@@ -32,6 +32,7 @@ internal sealed class KeyDeckDbContextModelSnapshot : ModelSnapshot
             entity.Property<string>("ExecutablePath").IsRequired().HasMaxLength(8192).HasColumnType("TEXT");
             entity.Property<bool>("IsEnabled").HasColumnType("INTEGER");
             entity.Property<bool>("IsExtended").HasColumnType("INTEGER");
+            entity.Property<Guid>("LayerId").HasColumnType("TEXT");
             entity.Property<int>("Modifiers").HasColumnType("INTEGER");
             entity.Property<string>("Name").IsRequired().HasMaxLength(120).HasColumnType("TEXT");
             entity.Property<int>("ScanCode").HasColumnType("INTEGER");
@@ -40,8 +41,56 @@ internal sealed class KeyDeckDbContextModelSnapshot : ModelSnapshot
             entity.Property<int>("Version").HasColumnType("INTEGER");
             entity.Property<int>("VirtualKey").HasColumnType("INTEGER");
             entity.HasKey("Id");
-            entity.HasIndex("DeviceId", "ScanCode", "IsExtended");
+            entity.HasIndex("LayerId", "DeviceId", "ScanCode", "IsExtended").IsUnique();
             entity.ToTable("Bindings");
+        });
+
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationProfileEntity", entity =>
+        {
+            entity.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property<Guid>("ActiveLayerId").HasColumnType("TEXT");
+            entity.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("TEXT");
+            entity.Property<Guid>("DefaultLayerId").HasColumnType("TEXT");
+            entity.Property<string>("Name").IsRequired().HasMaxLength(64).HasColumnType("TEXT");
+            entity.Property<long>("Revision").HasColumnType("INTEGER");
+            entity.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("TEXT");
+            entity.Property<int>("Version").HasColumnType("INTEGER");
+            entity.HasKey("Id");
+            entity.HasIndex("Name").IsUnique();
+            entity.ToTable("AutomationProfiles");
+        });
+
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationLayerEntity", entity =>
+        {
+            entity.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+            entity.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("TEXT");
+            entity.Property<bool>("IsEnabled").HasColumnType("INTEGER");
+            entity.Property<string>("Name").IsRequired().HasMaxLength(64).HasColumnType("TEXT");
+            entity.Property<Guid>("ProfileId").HasColumnType("TEXT");
+            entity.Property<int>("SortOrder").HasColumnType("INTEGER");
+            entity.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("TEXT");
+            entity.HasKey("Id");
+            entity.HasIndex("ProfileId", "Name").IsUnique();
+            entity.HasIndex("ProfileId", "SortOrder").IsUnique();
+            entity.ToTable("AutomationLayers");
+        });
+
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationLayerEntity", entity =>
+        {
+            entity.HasOne("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationProfileEntity", null)
+                .WithMany()
+                .HasForeignKey("ProfileId")
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
+        });
+
+        modelBuilder.Entity("KeyDeckStudio.Infrastructure.Persistence.Entities.BindingEntity", entity =>
+        {
+            entity.HasOne("KeyDeckStudio.Infrastructure.Persistence.Entities.AutomationLayerEntity", null)
+                .WithMany()
+                .HasForeignKey("LayerId")
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
         });
     }
 }

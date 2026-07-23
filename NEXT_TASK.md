@@ -2,31 +2,31 @@
 
 ## Current state
 
-Phase 0 and Phase 1 remain accepted. The reviewed `HTTPS` website action and
-the inert `AutomationProfile`/`AutomationLayer` Core model are complete. Online
-NuGet audit and Release Build pass with 0 errors/0 warnings, and all 717
-automated tests pass; see `PROGRESS.md` for exact commands.
+Phase 0 and Phase 1 remain accepted. Local Profile/Layer support is implemented
+end to end: migration, repository, IPC v9, Agent-owned atomic switching,
+old-queue invalidation and working bilingual UI. Release Build passes with
+0 errors/0 warnings and all 726 automated tests pass.
 
 ## Next user-directed task
 
-- Continue local Profile/Layer support at the persistence boundary. Add a
-  reviewed SQLite schema/migration and repository contract that places all
-  legacy bindings into one default local profile/layer without losing IDs,
-  triggers or actions.
-- Keep switching out of the UI until persistence, protocol, Agent atomic
-  selection and old-layer action-queue invalidation work end to end.
-- Before implementation, compare the requested work with `AGENTS.md`, the ADRs,
-  and the existing Phase 1 non-exclusive input boundary.
-- Keep Phase 2+ or Community runtime behavior disabled until its documented
-  gate is explicitly authorized and satisfied.
-- If a request requires exclusive per-device key suppression, treat it as a
-  separately reviewed Driver phase; never build or install a Driver incidentally.
+Perform the final real-hardware Profile/Layer check with the already identified
+extra keyboard:
+
+1. In the default layer, bind one physical key to action A.
+2. Create and activate a second layer, then bind the same physical key to a
+   visibly different action B.
+3. Confirm each layer runs only its own action and that switching while an
+   action is queued does not run work from the previous layer.
+4. Restart App/Agent and confirm the selected profile, active layer and both
+   bindings persist.
+
+If this passes, record the evidence in `docs/PHASE1_VERIFICATION_STATUS.md`.
+After that, choose a new explicitly scoped product slice; do not start a Driver,
+exclusive suppression, Community runtime or another Phase 2+ feature implicitly.
 
 ## Stable handoff evidence
 
-- `PROGRESS.md` contains the final results, limitations, important files, and
-  App/Agent commands.
-- `docs/PHASE1_VERIFICATION_STATUS.md` contains automated and real-hardware
-  acceptance evidence.
-- The portable output is repository-local at
-  `.artifacts/publish/phase1-x64` and is intentionally ignored by Git.
+- `PROGRESS.md` contains exact Build/Test results and run commands.
+- ADRs 0048-0049 describe the local Profile/Layer invariants and implementation.
+- `tests/KeyDeckStudio.IntegrationTests/AutomationProfilePersistenceTests.cs`
+  covers migration, isolation, lifecycle and revision checks.

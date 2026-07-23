@@ -4,6 +4,7 @@ using KeyDeckStudio.Application.Abstractions;
 using KeyDeckStudio.Application.Runtime;
 using KeyDeckStudio.Contracts;
 using KeyDeckStudio.Core.Actions;
+using KeyDeckStudio.Core.Automation;
 using KeyDeckStudio.Core.Bindings;
 using KeyDeckStudio.Core.Input;
 using KeyDeckStudio.Core.Runtime;
@@ -298,6 +299,29 @@ public sealed class AgentRequestHandlerTests
         Assert.Equal(0, fixture.AppSettingsStore.SetCallCount);
     }
 
+    [Fact]
+    public async Task SwitchLayerUsesVersionedRepositoryOperationAndReturnsCatalog()
+    {
+        await using var fixture = new HandlerFixture();
+        var initial = await fixture.Handler.HandleAsync(
+            CreateRequest(AgentRequestKind.GetSnapshot),
+            TestContext.Current.CancellationToken);
+        var profile = Assert.Single(initial.Snapshot!.Automation!.Profiles);
+        var layer = Assert.Single(profile.Layers);
+        var request = CreateRequest(AgentRequestKind.SwitchAutomationLayer) with
+        {
+            ProfileId = profile.Id,
+            LayerId = layer.Id,
+            ExpectedRevision = profile.Revision,
+        };
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        Assert.Equal(1, fixture.AutomationProfileRepository.SwitchLayerCallCount);
+        Assert.NotNull(response.Snapshot!.Automation);
+    }
+
     private static NormalizedKeyEvent Capture(
         InMemoryRuntimeStateStore runtimeState,
         NormalizedKeyEvent keyEvent)
@@ -369,6 +393,7 @@ public sealed class AgentRequestHandlerTests
             var snapshotFactory = new AgentSnapshotFactory(
                 RuntimeState,
                 BindingRepository,
+                AutomationProfileRepository,
                 DeviceSettingsStore,
                 InputSource,
                 inputQueue,
@@ -377,11 +402,13 @@ public sealed class AgentRequestHandlerTests
             Handler = new AgentRequestHandler(
                 RuntimeState,
                 BindingRepository,
+                AutomationProfileRepository,
                 AppSettingsStore,
                 DeviceSettingsStore,
                 new JsonKeyboardLayoutRepository(),
                 InputSource,
                 snapshotFactory,
+                actionQueue,
                 diagnostics,
                 NullLogger<AgentRequestHandler>.Instance);
         }
@@ -389,6 +416,8 @@ public sealed class AgentRequestHandlerTests
         internal InMemoryRuntimeStateStore RuntimeState { get; } = new();
 
         internal FakeBindingRepository BindingRepository { get; } = new();
+
+        internal FakeAutomationProfileRepository AutomationProfileRepository { get; } = new();
 
         internal FakeAppSettingsStore AppSettingsStore { get; } = new();
 
@@ -496,6 +525,49 @@ public sealed class AgentRequestHandlerTests
             SelectedDeviceId = deviceId;
             SetCallCount++;
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeAutomationProfileRepository : IAutomationProfileRepository
+    {
+        private static readonly Guid ProfileId = Guid.Parse("3e2ba02f-26d1-4977-ae94-93a40a79187e");
+        private static readonly Guid LayerId = Guid.Parse("a0886261-e82a-4677-9f0c-7f18406778f4");
+        private readonly AutomationProfileCatalog catalog = new(
+            [new AutomationProfile(
+                AutomationProfile.CurrentVersion,
+                ProfileId,
+                "Local profile",
+                [new AutomationLayer(LayerId, "Default", [])],
+                LayerId,
+                LayerId,
+                1)],
+            ProfileId);
+
+        internal int SwitchLayerCallCount { get; private set; }
+
+        public Task<AutomationProfileCatalog> GetAllAsync(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(catalog);
+        }
+
+        public Task<AutomationProfileWriteResult> CreateProfileAsync(string name, CancellationToken cancellationToken) => Result(cancellationToken);
+        public Task<AutomationProfileWriteResult> RenameProfileAsync(Guid profileId, string name, long expectedRevision, CancellationToken cancellationToken) => Result(cancellationToken);
+        public Task<AutomationProfileWriteResult> DeleteProfileAsync(Guid profileId, long expectedRevision, CancellationToken cancellationToken) => Result(cancellationToken);
+        public Task<AutomationProfileWriteResult> SelectProfileAsync(Guid profileId, long expectedRevision, CancellationToken cancellationToken) => Result(cancellationToken);
+        public Task<AutomationProfileWriteResult> CreateLayerAsync(Guid profileId, string name, long expectedRevision, CancellationToken cancellationToken) => Result(cancellationToken);
+        public Task<AutomationProfileWriteResult> RenameLayerAsync(Guid profileId, Guid layerId, string name, long expectedRevision, CancellationToken cancellationToken) => Result(cancellationToken);
+        public Task<AutomationProfileWriteResult> DeleteLayerAsync(Guid profileId, Guid layerId, long expectedRevision, CancellationToken cancellationToken) => Result(cancellationToken);
+        public Task<AutomationProfileWriteResult> SwitchLayerAsync(Guid profileId, Guid layerId, long expectedRevision, CancellationToken cancellationToken)
+        {
+            SwitchLayerCallCount++;
+            return Result(cancellationToken);
+        }
+
+        private Task<AutomationProfileWriteResult> Result(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(new AutomationProfileWriteResult(AutomationProfileWriteStatus.Succeeded, catalog));
         }
     }
 }

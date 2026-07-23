@@ -46,11 +46,13 @@ feature defaults as disabled. The Application camera interfaces are inert
 provider seams; no provider is registered. These additive contracts do not
 change current persistence or App-Agent wire formats.
 
-Core now also contains the staged local `AutomationProfile`/`AutomationLayer`
-domain snapshot from ADR 0048. It bounds layers and bindings, preserves one
-physical-key binding per device inside each layer, and models a revision-checked
-fail-closed layer switch. It is not connected to SQLite, IPC, the Agent action
-queue or UI yet, so the accepted flat Phase 1 runtime remains unchanged.
+Core also contains the local `AutomationProfile`/`AutomationLayer` model from
+ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
+ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the
+only runtime writer and invalidates the action-queue generation on selection
+changes. The bilingual App controls call that Agent boundary and never write
+the database directly. This remains local Phase 1 configuration and is not an
+account, Community or cloud-sync feature.
 
 ## Input pipeline
 

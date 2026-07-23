@@ -113,6 +113,54 @@
 
           <Border Margin="0,16,0,0" Style="{StaticResource CardBorder}">
             <StackPanel>
+              <TextBlock Text="{DynamicResource ProfilesLayersTitle}" FontSize="17" FontWeight="SemiBold" />
+              <TextBlock Margin="0,5,0,14" Text="{DynamicResource ProfilesLayersHelp}"
+                         TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" />
+              <TextBlock Text="{DynamicResource AutomationProfileLabel}" Style="{StaticResource SectionLabel}" />
+              <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="2*" />
+                  <ColumnDefinition Width="2*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox ItemsSource="{Binding AutomationProfiles}"
+                          SelectedItem="{Binding SelectedAutomationProfile, Mode=TwoWay}"
+                          DisplayMemberPath="Name" MinHeight="38" />
+                <TextBox Grid.Column="1" Margin="10,0,0,0" Text="{Binding AutomationProfileName, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{DynamicResource ProfileNameHint}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
+                  <Button Content="{DynamicResource Activate}" Command="{Binding SelectProfileCommand}" />
+                  <Button Content="{DynamicResource Create}" Command="{Binding CreateProfileCommand}" />
+                  <Button Content="{DynamicResource Rename}" Command="{Binding RenameProfileCommand}" />
+                  <Button Margin="0" Style="{StaticResource DangerButton}" Content="{DynamicResource DeleteBindingLabel}"
+                          Command="{Binding DeleteProfileCommand}" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Margin="0,16,0,0" Text="{DynamicResource LayerLabel}" Style="{StaticResource SectionLabel}" />
+              <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="2*" />
+                  <ColumnDefinition Width="2*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox ItemsSource="{Binding SelectedAutomationProfile.Layers}"
+                          SelectedItem="{Binding SelectedAutomationLayer, Mode=TwoWay}"
+                          DisplayMemberPath="DisplayText" MinHeight="38" />
+                <TextBox Grid.Column="1" Margin="10,0,0,0" Text="{Binding AutomationLayerName, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{DynamicResource LayerNameHint}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
+                  <Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource Activate}" Command="{Binding SwitchLayerCommand}" />
+                  <Button Content="{DynamicResource Create}" Command="{Binding CreateLayerCommand}" />
+                  <Button Content="{DynamicResource Rename}" Command="{Binding RenameLayerCommand}" />
+                  <Button Margin="0" Style="{StaticResource DangerButton}" Content="{DynamicResource DeleteBindingLabel}"
+                          Command="{Binding DeleteLayerCommand}" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Margin="0,16,0,0" Style="{StaticResource CardBorder}">
+            <StackPanel>
               <TextBlock Text="{DynamicResource DeviceTitle}" FontSize="17" FontWeight="SemiBold" />
               <TextBlock Margin="0,5,0,14" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
                          Text="{DynamicResource DeviceHelp}" />

@@ -13,11 +13,13 @@ namespace KeyDeckStudio.Agent.Ipc;
 internal sealed partial class AgentRequestHandler(
     IRuntimeStateStore runtimeState,
     IBindingRepository bindingRepository,
+    IAutomationProfileRepository automationProfileRepository,
     IAppSettingsStore appSettingsStore,
     IDeviceSettingsStore deviceSettingsStore,
     IKeyboardLayoutRepository keyboardLayoutRepository,
     RawInputKeyboardSource inputSource,
     AgentSnapshotFactory snapshotFactory,
+    AgentActionQueue actionQueue,
     AgentDiagnosticsState diagnostics,
     ILogger<AgentRequestHandler> logger)
 {
@@ -113,6 +115,79 @@ internal sealed partial class AgentRequestHandler(
                         .ConfigureAwait(false);
                     break;
 
+                case AgentRequestKind.CreateAutomationProfile:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.CreateProfileAsync(request.Name!, cancellationToken),
+                        invalidateConfiguration: true,
+                        cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.RenameAutomationProfile:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.RenameProfileAsync(
+                            request.ProfileId!.Value, request.Name!, request.ExpectedRevision!.Value, cancellationToken),
+                        invalidateConfiguration: false,
+                        cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.DeleteAutomationProfile:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.DeleteProfileAsync(
+                            request.ProfileId!.Value, request.ExpectedRevision!.Value, cancellationToken),
+                        invalidateConfiguration: true,
+                        cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.SelectAutomationProfile:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.SelectProfileAsync(
+                            request.ProfileId!.Value, request.ExpectedRevision!.Value, cancellationToken),
+                        invalidateConfiguration: true,
+                        cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.CreateAutomationLayer:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.CreateLayerAsync(
+                            request.ProfileId!.Value, request.Name!, request.ExpectedRevision!.Value, cancellationToken),
+                        invalidateConfiguration: false,
+                        cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.RenameAutomationLayer:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.RenameLayerAsync(
+                            request.ProfileId!.Value,
+                            request.LayerId!.Value,
+                            request.Name!,
+                            request.ExpectedRevision!.Value,
+                            cancellationToken),
+                        invalidateConfiguration: false,
+                        cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.DeleteAutomationLayer:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.DeleteLayerAsync(
+                            request.ProfileId!.Value,
+                            request.LayerId!.Value,
+                            request.ExpectedRevision!.Value,
+                            cancellationToken),
+                        invalidateConfiguration: true,
+                        cancellationToken).ConfigureAwait(false);
+
+                case AgentRequestKind.SwitchAutomationLayer:
+                    return await CompleteAutomationMutationAsync(
+                        request,
+                        automationProfileRepository.SwitchLayerAsync(
+                            request.ProfileId!.Value,
+                            request.LayerId!.Value,
+                            request.ExpectedRevision!.Value,
+                            cancellationToken),
+                        invalidateConfiguration: true,
+                        cancellationToken).ConfigureAwait(false);
+
                 case AgentRequestKind.Shutdown:
                     var shutdownSnapshot = await snapshotFactory.CreateAsync(cancellationToken).ConfigureAwait(false);
                     return AgentResponse.CreateSuccess(request.RequestId, shutdownSnapshot);
@@ -158,6 +233,42 @@ internal sealed partial class AgentRequestHandler(
 
     private bool IsConnectedDevice(string deviceId) => inputSource.Devices.Any(device =>
         string.Equals(device.Id, deviceId, StringComparison.Ordinal));
+
+    private async Task<AgentResponse> CompleteAutomationMutationAsync(
+        AgentRequest request,
+        Task<AutomationProfileWriteResult> mutation,
+        bool invalidateConfiguration,
+        CancellationToken cancellationToken)
+    {
+        var result = await mutation.ConfigureAwait(false);
+        if (result.Status != AutomationProfileWriteStatus.Succeeded)
+        {
+            return AgentResponse.CreateFailure(
+                request.RequestId,
+                $"AUTOMATION_{result.Status.ToString().ToUpperInvariant()}",
+                result.Status switch
+                {
+                    AutomationProfileWriteStatus.NotFound => "The selected profile or layer no longer exists.",
+                    AutomationProfileWriteStatus.RevisionConflict => "The profile changed. Refresh and try again.",
+                    AutomationProfileWriteStatus.NameConflict => "That name is already used in this scope.",
+                    AutomationProfileWriteStatus.LastProfileProtected => "The final profile cannot be deleted.",
+                    AutomationProfileWriteStatus.DefaultLayerProtected => "The default layer cannot be deleted.",
+                    AutomationProfileWriteStatus.LastLayerProtected => "The final layer cannot be deleted.",
+                    AutomationProfileWriteStatus.DisabledLayer => "A disabled layer cannot be activated.",
+                    AutomationProfileWriteStatus.LimitExceeded => "The local profile or layer limit was reached.",
+                    _ => "The profile or layer request was rejected.",
+                });
+        }
+
+        if (invalidateConfiguration)
+        {
+            actionQueue.InvalidateConfiguration();
+        }
+
+        return AgentResponse.CreateSuccess(
+            request.RequestId,
+            await snapshotFactory.CreateAsync(cancellationToken).ConfigureAwait(false));
+    }
 
     private static AgentResponse DeviceNotFound(Guid requestId) => AgentResponse.CreateFailure(
         requestId,

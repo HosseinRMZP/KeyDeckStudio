@@ -37,6 +37,24 @@ internal sealed class AgentActionQueue : IActionScheduler, IDisposable
 
     public ChannelReader<ScheduledBindingAction> Reader => channel.Reader;
 
+    /// <summary>Invalidates queued and active work after an atomic profile/layer change.</summary>
+    internal void InvalidateConfiguration()
+    {
+        CancellationTokenSource? cancellation;
+        lock (gate)
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+
+            generation++;
+            cancellation = activeCancellation;
+        }
+
+        cancellation?.Cancel();
+    }
+
     public bool TrySchedule(Guid bindingId, BindingAction action)
     {
         ArgumentNullException.ThrowIfNull(action);
@@ -122,13 +140,6 @@ internal sealed class AgentActionQueue : IActionScheduler, IDisposable
             return;
         }
 
-        CancellationTokenSource? cancellation;
-        lock (gate)
-        {
-            generation++;
-            cancellation = activeCancellation;
-        }
-
-        cancellation?.Cancel();
+        InvalidateConfiguration();
     }
 }

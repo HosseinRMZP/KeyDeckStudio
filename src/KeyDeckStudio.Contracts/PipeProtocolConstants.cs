@@ -6,10 +6,16 @@ namespace KeyDeckStudio.Contracts;
 public static class PipeProtocolConstants
 {
     /// <summary>Current IPC schema version.</summary>
-    public const int CurrentVersion = 8;
+    public const int CurrentVersion = 9;
 
     /// <summary>Stable base name for the current Agent pipe.</summary>
-    public const string PipeName = "KeyDeckStudio.Agent.v8";
+    public const string PipeName = "KeyDeckStudio.Agent.v9";
+
+    /// <summary>Largest number of local profiles in one snapshot.</summary>
+    public const int MaximumAutomationProfiles = 16;
+
+    /// <summary>Largest number of local layers in one profile.</summary>
+    public const int MaximumAutomationLayers = 16;
 
     /// <summary>Largest number of actions waiting for sequential execution.</summary>
     public const int MaximumPendingActions = 64;

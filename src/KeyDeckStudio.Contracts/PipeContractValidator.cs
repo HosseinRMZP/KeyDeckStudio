@@ -150,6 +150,41 @@ public static class PipeContractValidator
                 ValidateRequiredDeviceId(request.DeviceId);
                 ValidateBoundedRequiredText(request.LayoutId, 80, "layout identifier");
                 break;
+            case AgentRequestKind.CreateAutomationProfile:
+                RejectUnexpectedPayload(request, allowName: true);
+                ValidateAutomationName(request.Name);
+                break;
+            case AgentRequestKind.RenameAutomationProfile:
+                RejectUnexpectedPayload(request, allowProfileId: true, allowExpectedRevision: true, allowName: true);
+                ValidateProfileMutation(request, requireLayer: false, requireName: true);
+                break;
+            case AgentRequestKind.DeleteAutomationProfile:
+            case AgentRequestKind.SelectAutomationProfile:
+                RejectUnexpectedPayload(request, allowProfileId: true, allowExpectedRevision: true);
+                ValidateProfileMutation(request, requireLayer: false, requireName: false);
+                break;
+            case AgentRequestKind.CreateAutomationLayer:
+                RejectUnexpectedPayload(request, allowProfileId: true, allowExpectedRevision: true, allowName: true);
+                ValidateProfileMutation(request, requireLayer: false, requireName: true);
+                break;
+            case AgentRequestKind.RenameAutomationLayer:
+                RejectUnexpectedPayload(
+                    request,
+                    allowProfileId: true,
+                    allowLayerId: true,
+                    allowExpectedRevision: true,
+                    allowName: true);
+                ValidateProfileMutation(request, requireLayer: true, requireName: true);
+                break;
+            case AgentRequestKind.DeleteAutomationLayer:
+            case AgentRequestKind.SwitchAutomationLayer:
+                RejectUnexpectedPayload(
+                    request,
+                    allowProfileId: true,
+                    allowLayerId: true,
+                    allowExpectedRevision: true);
+                ValidateProfileMutation(request, requireLayer: true, requireName: false);
+                break;
         }
     }
 
@@ -203,14 +238,22 @@ public static class PipeContractValidator
         bool allowBinding = false,
         bool allowBindingId = false,
         bool allowNickname = false,
-        bool allowLayoutId = false)
+        bool allowLayoutId = false,
+        bool allowProfileId = false,
+        bool allowLayerId = false,
+        bool allowExpectedRevision = false,
+        bool allowName = false)
     {
         if ((!allowMode && request.Mode is not null) ||
             (!allowDeviceId && request.DeviceId is not null) ||
             (!allowBinding && request.Binding is not null) ||
             (!allowBindingId && request.BindingId is not null) ||
             (!allowNickname && request.Nickname is not null) ||
-            (!allowLayoutId && request.LayoutId is not null))
+            (!allowLayoutId && request.LayoutId is not null) ||
+            (!allowProfileId && request.ProfileId is not null) ||
+            (!allowLayerId && request.LayerId is not null) ||
+            (!allowExpectedRevision && request.ExpectedRevision is not null) ||
+            (!allowName && request.Name is not null))
         {
             throw new InvalidDataException("The request contains a payload that is not valid for its operation.");
         }
@@ -261,6 +304,11 @@ public static class PipeContractValidator
         {
             ArgumentNullException.ThrowIfNull(binding);
             ValidateBinding(binding);
+        }
+
+        if (snapshot.Automation is { } automation)
+        {
+            ValidateAutomationCatalog(automation);
         }
 
         if (snapshot.CapturedKey is { } capturedKey)
@@ -341,6 +389,73 @@ public static class PipeContractValidator
                 PipeProtocolConstants.MaximumDiagnosticTextLength,
                 "action result message");
             ValidateOptionalDiagnosticText(actionResult.ErrorCode, "action result error code");
+        }
+    }
+
+    private static void ValidateProfileMutation(AgentRequest request, bool requireLayer, bool requireName)
+    {
+        if (request.ProfileId.GetValueOrDefault() == Guid.Empty || request.ExpectedRevision is null or < 1)
+        {
+            throw new InvalidDataException("A profile mutation requires a profile and positive revision.");
+        }
+
+        if (requireLayer && request.LayerId.GetValueOrDefault() == Guid.Empty)
+        {
+            throw new InvalidDataException("A layer mutation requires a non-empty layer identifier.");
+        }
+
+        if (requireName)
+        {
+            ValidateAutomationName(request.Name);
+        }
+    }
+
+    private static void ValidateAutomationName(string? name)
+    {
+        ValidateBoundedRequiredText(name, 64, "automation name");
+        if (!string.Equals(name, name!.Trim(), StringComparison.Ordinal) || name.Any(char.IsControl))
+        {
+            throw new InvalidDataException("The automation name is invalid.");
+        }
+    }
+
+    private static void ValidateAutomationCatalog(AutomationCatalogDto catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog.Profiles);
+        if (catalog.SelectedProfileId == Guid.Empty || catalog.Profiles.Count is < 1 or > PipeProtocolConstants.MaximumAutomationProfiles)
+        {
+            throw new InvalidDataException("The automation-profile catalog is invalid.");
+        }
+
+        if (catalog.Profiles.Select(profile => profile.Id).Distinct().Count() != catalog.Profiles.Count ||
+            !catalog.Profiles.Any(profile => profile.Id == catalog.SelectedProfileId))
+        {
+            throw new InvalidDataException("The automation-profile selection is invalid.");
+        }
+
+        foreach (var profile in catalog.Profiles)
+        {
+            ArgumentNullException.ThrowIfNull(profile);
+            ArgumentNullException.ThrowIfNull(profile.Layers);
+            ValidateAutomationName(profile.Name);
+            if (profile.Id == Guid.Empty || profile.Version != 1 || profile.Revision < 1 ||
+                profile.Layers.Count is < 1 or > PipeProtocolConstants.MaximumAutomationLayers ||
+                profile.Layers.Select(layer => layer.Id).Distinct().Count() != profile.Layers.Count ||
+                !profile.Layers.Any(layer => layer.Id == profile.DefaultLayerId && layer.IsEnabled) ||
+                !profile.Layers.Any(layer => layer.Id == profile.ActiveLayerId && layer.IsEnabled))
+            {
+                throw new InvalidDataException("An automation profile is invalid.");
+            }
+
+            foreach (var layer in profile.Layers)
+            {
+                ArgumentNullException.ThrowIfNull(layer);
+                ValidateAutomationName(layer.Name);
+                if (layer.Id == Guid.Empty || layer.BindingCount is < 0 or > PipeProtocolConstants.MaximumBindingsPerSnapshot)
+                {
+                    throw new InvalidDataException("An automation layer is invalid.");
+                }
+            }
         }
     }
 

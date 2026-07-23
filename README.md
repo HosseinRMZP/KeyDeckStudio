@@ -18,6 +18,12 @@ The default input mode is `NonExclusivePerDevice`: KeyDeck Studio can identify t
 
 The Designer can also assign a user-reviewed absolute `HTTPS` address. The Agent validates and persists the normalized address, then asks Windows to open it with the default browser. KeyDeck Studio does not fetch the page, follow redirects, resolve DNS, or accept credentials/non-HTTPS schemes itself. See [ADR 0047](docs/adr/0047-reviewed-https-website-action.md).
 
+Local profiles and layers can hold different bindings for the same physical
+key. Legacy bindings migrate into one default layer, switching is
+revision-checked by the Agent, and queued work from the previous configuration
+is invalidated. These profiles stay on this machine and are unrelated to
+creator accounts or Community profiles. See [ADRs 0048-0049](docs/adr/README.md).
+
 ## Requirements
 
 - Windows 11 x64

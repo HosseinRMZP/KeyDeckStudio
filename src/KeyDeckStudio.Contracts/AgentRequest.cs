@@ -12,6 +12,10 @@ namespace KeyDeckStudio.Contracts;
 /// <param name="BindingId">Binding identifier for <see cref="AgentRequestKind.DeleteBinding"/>.</param>
 /// <param name="Nickname">Nickname payload for <see cref="AgentRequestKind.RenameDevice"/>.</param>
 /// <param name="LayoutId">Layout payload for <see cref="AgentRequestKind.SetDeviceLayout"/>.</param>
+/// <param name="ProfileId">Automation-profile identifier.</param>
+/// <param name="LayerId">Automation-layer identifier.</param>
+/// <param name="ExpectedRevision">Optimistic-concurrency revision.</param>
+/// <param name="Name">New profile or layer name.</param>
 public sealed record AgentRequest(
     int ProtocolVersion,
     Guid RequestId,
@@ -21,4 +25,8 @@ public sealed record AgentRequest(
     BindingDto? Binding = null,
     Guid? BindingId = null,
     string? Nickname = null,
-    string? LayoutId = null);
+    string? LayoutId = null,
+    Guid? ProfileId = null,
+    Guid? LayerId = null,
+    long? ExpectedRevision = null,
+    string? Name = null);

@@ -48,6 +48,14 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly RelayCommand removeSequenceStepCommand;
     private readonly RelayCommand clearSequenceCommand;
     private readonly AsyncRelayCommand saveSequenceCommand;
+    private readonly AsyncRelayCommand createProfileCommand;
+    private readonly AsyncRelayCommand renameProfileCommand;
+    private readonly AsyncRelayCommand deleteProfileCommand;
+    private readonly AsyncRelayCommand selectProfileCommand;
+    private readonly AsyncRelayCommand createLayerCommand;
+    private readonly AsyncRelayCommand renameLayerCommand;
+    private readonly AsyncRelayCommand deleteLayerCommand;
+    private readonly AsyncRelayCommand switchLayerCommand;
     private AgentSnapshotDto? snapshot;
     private DeviceViewModel? selectedDevice;
     private string agentConnectionText = "Agent connecting…";
@@ -112,6 +120,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private int foregroundRequestCount;
     private bool isSnapshotPollInFlight;
     private int isDisposed;
+    private AutomationProfileViewModel? selectedAutomationProfile;
+    private AutomationLayerViewModel? selectedAutomationLayer;
+    private string automationProfileName = string.Empty;
+    private string automationLayerName = string.Empty;
+    private bool isAutomationMutationPending;
 
     internal event Action<bool>? AgentAvailabilityChanged;
 
@@ -257,6 +270,39 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             _ => !isBindingMutationPending && HasConfirmedSelectedDevice && selectedKeyboardKey is not null &&
                  SequenceSteps.Count is >= SequenceAction.MinimumActionCount and <= SequenceAction.MaximumActionCount);
         SaveSequenceCommand = saveSequenceCommand;
+        createProfileCommand = CreateAutomationCommand(
+            AgentRequestKind.CreateAutomationProfile,
+            () => IsAutomationNameValid(AutomationProfileName));
+        CreateProfileCommand = createProfileCommand;
+        renameProfileCommand = CreateAutomationCommand(
+            AgentRequestKind.RenameAutomationProfile,
+            () => SelectedAutomationProfile is not null && IsAutomationNameValid(AutomationProfileName));
+        RenameProfileCommand = renameProfileCommand;
+        deleteProfileCommand = CreateAutomationCommand(
+            AgentRequestKind.DeleteAutomationProfile,
+            () => SelectedAutomationProfile is not null && AutomationProfiles.Count > 1);
+        DeleteProfileCommand = deleteProfileCommand;
+        selectProfileCommand = CreateAutomationCommand(
+            AgentRequestKind.SelectAutomationProfile,
+            () => SelectedAutomationProfile is not null && SelectedAutomationProfile.Id != snapshot?.Automation?.SelectedProfileId);
+        SelectProfileCommand = selectProfileCommand;
+        createLayerCommand = CreateAutomationCommand(
+            AgentRequestKind.CreateAutomationLayer,
+            () => SelectedAutomationProfile is not null && IsAutomationNameValid(AutomationLayerName));
+        CreateLayerCommand = createLayerCommand;
+        renameLayerCommand = CreateAutomationCommand(
+            AgentRequestKind.RenameAutomationLayer,
+            () => SelectedAutomationProfile is not null && SelectedAutomationLayer is not null && IsAutomationNameValid(AutomationLayerName));
+        RenameLayerCommand = renameLayerCommand;
+        deleteLayerCommand = CreateAutomationCommand(
+            AgentRequestKind.DeleteAutomationLayer,
+            () => SelectedAutomationProfile is not null && SelectedAutomationLayer is { IsDefault: false } && SelectedAutomationProfile.Layers.Count > 1);
+        DeleteLayerCommand = deleteLayerCommand;
+        switchLayerCommand = CreateAutomationCommand(
+            AgentRequestKind.SwitchAutomationLayer,
+            () => SelectedAutomationProfile is not null && SelectedAutomationLayer is { IsEnabled: true, IsActive: false } &&
+                  SelectedAutomationProfile.Id == snapshot?.Automation?.SelectedProfileId);
+        SwitchLayerCommand = switchLayerCommand;
     }
 
     public ObservableCollection<DeviceViewModel> Devices { get; } = [];
@@ -270,6 +316,68 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public ObservableCollection<UnmappedKeyViewModel> UnmappedKeys { get; } = [];
 
     public ObservableCollection<SequenceStepViewModel> SequenceSteps { get; } = [];
+
+    public ObservableCollection<AutomationProfileViewModel> AutomationProfiles { get; } = [];
+
+    public System.Windows.Input.ICommand CreateProfileCommand { get; }
+    public System.Windows.Input.ICommand RenameProfileCommand { get; }
+    public System.Windows.Input.ICommand DeleteProfileCommand { get; }
+    public System.Windows.Input.ICommand SelectProfileCommand { get; }
+    public System.Windows.Input.ICommand CreateLayerCommand { get; }
+    public System.Windows.Input.ICommand RenameLayerCommand { get; }
+    public System.Windows.Input.ICommand DeleteLayerCommand { get; }
+    public System.Windows.Input.ICommand SwitchLayerCommand { get; }
+
+    public AutomationProfileViewModel? SelectedAutomationProfile
+    {
+        get => selectedAutomationProfile;
+        set
+        {
+            if (SetProperty(ref selectedAutomationProfile, value))
+            {
+                selectedAutomationLayer = value?.Layers.FirstOrDefault(layer => layer.IsActive) ??
+                    (value is { Layers.Count: > 0 } ? value.Layers[0] : null);
+                OnPropertyChanged(nameof(SelectedAutomationLayer));
+                RaiseAutomationCommandStates();
+            }
+        }
+    }
+
+    public AutomationLayerViewModel? SelectedAutomationLayer
+    {
+        get => selectedAutomationLayer;
+        set
+        {
+            if (SetProperty(ref selectedAutomationLayer, value))
+            {
+                RaiseAutomationCommandStates();
+            }
+        }
+    }
+
+    public string AutomationProfileName
+    {
+        get => automationProfileName;
+        set
+        {
+            if (SetProperty(ref automationProfileName, value))
+            {
+                RaiseAutomationCommandStates();
+            }
+        }
+    }
+
+    public string AutomationLayerName
+    {
+        get => automationLayerName;
+        set
+        {
+            if (SetProperty(ref automationLayerName, value))
+            {
+                RaiseAutomationCommandStates();
+            }
+        }
+    }
 
     internal bool HasConfirmedSelectedDevice => IsAgentAvailable && !selectionFailureNeedsRefresh && selectedDevice is not null &&
         string.Equals(snapshot?.SelectedDeviceId, selectedDevice.Id, StringComparison.Ordinal);
@@ -939,6 +1047,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         isModeChangePending = true;
         Interlocked.Increment(ref modeChangeRequestCount);
         RaiseDeviceDependentCommandStates();
+        RaiseAutomationCommandStates();
         try
         {
             var request = CreateRequest(AgentRequestKind.SetMode) with { Mode = mode };
@@ -1149,6 +1258,70 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    private AsyncRelayCommand CreateAutomationCommand(AgentRequestKind kind, Func<bool> canExecute) =>
+        new(_ => ExecuteAutomationMutationAsync(kind), _ => IsAgentAvailable && !isAutomationMutationPending && canExecute());
+
+    private async Task ExecuteAutomationMutationAsync(AgentRequestKind kind)
+    {
+        if (isAutomationMutationPending)
+        {
+            return;
+        }
+
+        var profile = SelectedAutomationProfile;
+        var layer = SelectedAutomationLayer;
+        var request = CreateRequest(kind) with
+        {
+            ProfileId = kind == AgentRequestKind.CreateAutomationProfile ? null : profile?.Id,
+            LayerId = kind is AgentRequestKind.RenameAutomationLayer or AgentRequestKind.DeleteAutomationLayer or AgentRequestKind.SwitchAutomationLayer
+                ? layer?.Id
+                : null,
+            ExpectedRevision = kind == AgentRequestKind.CreateAutomationProfile ? null : profile?.Revision,
+            Name = kind is AgentRequestKind.CreateAutomationProfile or AgentRequestKind.RenameAutomationProfile
+                ? AutomationProfileName.Trim()
+                : kind is AgentRequestKind.CreateAutomationLayer or AgentRequestKind.RenameAutomationLayer
+                    ? AutomationLayerName.Trim()
+                    : null,
+        };
+
+        isAutomationMutationPending = true;
+        RaiseAutomationCommandStates();
+        try
+        {
+            if (await ExecuteRequestAsync(request))
+            {
+                if (kind == AgentRequestKind.CreateAutomationProfile && snapshot?.Automation is { } automation)
+                {
+                    SelectedAutomationProfile = AutomationProfiles.FirstOrDefault(
+                        profileCandidate => profileCandidate.Id == automation.SelectedProfileId);
+                }
+
+                AutomationProfileName = string.Empty;
+                AutomationLayerName = string.Empty;
+            }
+        }
+        finally
+        {
+            isAutomationMutationPending = false;
+            RaiseAutomationCommandStates();
+        }
+    }
+
+    private static bool IsAutomationNameValid(string value) =>
+        !string.IsNullOrWhiteSpace(value) && value.Trim().Length <= 64 && !value.Any(char.IsControl);
+
+    private void RaiseAutomationCommandStates()
+    {
+        createProfileCommand?.RaiseCanExecuteChanged();
+        renameProfileCommand?.RaiseCanExecuteChanged();
+        deleteProfileCommand?.RaiseCanExecuteChanged();
+        selectProfileCommand?.RaiseCanExecuteChanged();
+        createLayerCommand?.RaiseCanExecuteChanged();
+        renameLayerCommand?.RaiseCanExecuteChanged();
+        deleteLayerCommand?.RaiseCanExecuteChanged();
+        switchLayerCommand?.RaiseCanExecuteChanged();
+    }
+
     private Task ToggleLanguageAsync()
     {
         isPersian = !isPersian;
@@ -1234,6 +1407,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private void ApplySnapshot(AgentSnapshotDto next, bool confirmsAgentAvailability = true)
     {
         snapshot = next;
+        ApplyAutomationSnapshot(next.Automation);
         InputStatusText = next.Diagnostics.InputRegistered
             ? L("Registered", "ثبت‌شده")
             : L("Not registered", "ثبت‌نشده");
@@ -1304,6 +1478,30 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         {
             SetAgentAvailability(isAvailable: true);
         }
+    }
+
+    private void ApplyAutomationSnapshot(AutomationCatalogDto? automation)
+    {
+        var preferredProfileId = selectedAutomationProfile?.Id ?? automation?.SelectedProfileId;
+        var preferredLayerId = selectedAutomationLayer?.Id;
+        AutomationProfiles.Clear();
+        if (automation is not null)
+        {
+            foreach (var profile in automation.Profiles)
+            {
+                AutomationProfiles.Add(new AutomationProfileViewModel(profile));
+            }
+        }
+
+        selectedAutomationProfile = AutomationProfiles.FirstOrDefault(profile => profile.Id == preferredProfileId) ??
+            AutomationProfiles.FirstOrDefault(profile => profile.Id == automation?.SelectedProfileId) ??
+            AutomationProfiles.FirstOrDefault();
+        selectedAutomationLayer = selectedAutomationProfile?.Layers.FirstOrDefault(layer => layer.Id == preferredLayerId) ??
+            selectedAutomationProfile?.Layers.FirstOrDefault(layer => layer.IsActive) ??
+            (selectedAutomationProfile is { Layers.Count: > 0 } ? selectedAutomationProfile.Layers[0] : null);
+        OnPropertyChanged(nameof(SelectedAutomationProfile));
+        OnPropertyChanged(nameof(SelectedAutomationLayer));
+        RaiseAutomationCommandStates();
     }
 
     private void UpdateDeviceSelectionFeedback(AgentSnapshotDto next)

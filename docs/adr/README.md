@@ -93,3 +93,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0095](0095-bounded-health-only-kestrel-transport.md) | fixed no-body, header, timeout and connection limits for the disabled host | Accepted for Phase 2D disabled foundation |
 | [0096](0096-strict-ipv4-loopback-community-listener.md) | one versioned port on code-backed IPv4 loopback despite URL overrides | Accepted for Phase 2D disabled foundation |
 | [0097](0097-false-only-public-community-capabilities.md) | immutable versioned false-only account capability discovery | Accepted for Phase 2D disabled foundation |
+| [0098](0098-provider-neutral-community-identity-model.md) | five-table provider-neutral Identity relational metadata without migration | Accepted for Phase 2D disabled persistence foundation |

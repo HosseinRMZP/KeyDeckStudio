@@ -128,6 +128,14 @@ document hard-codes Accounts, Google sign-in, email sign-in and Creator Profiles
 to false. It exposes no startup reasons, dependency state, provider metadata,
 account state or reference. App and Agent do not consume it.
 
+The separate `KeyDeckStudio.Community.Persistence` project defines only the
+provider-neutral relational metadata for accounts, exact external identities,
+sessions, hashed refresh tokens and hashed one-time authorization codes. Values
+crossing trust boundaries have explicit lengths and unique lookup indexes;
+every mutable row has an optimistic revision and relationships never cascade
+delete. No plaintext credential column, database provider, connection,
+migration, seed, repository implementation or runtime registration exists.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

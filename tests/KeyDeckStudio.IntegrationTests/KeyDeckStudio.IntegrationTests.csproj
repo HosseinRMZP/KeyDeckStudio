@@ -15,6 +15,7 @@
                       ReferenceOutputAssembly="false"
                       Private="false" />
     <ProjectReference Include="..\..\src\KeyDeckStudio.Community.Api\KeyDeckStudio.Community.Api.csproj" />
+    <ProjectReference Include="..\..\src\KeyDeckStudio.Community.Persistence\KeyDeckStudio.Community.Persistence.csproj" />
     <ProjectReference Include="..\..\src\KeyDeckStudio.Contracts\KeyDeckStudio.Contracts.csproj" />
     <ProjectReference Include="..\..\src\KeyDeckStudio.Core\KeyDeckStudio.Core.csproj" />
     <ProjectReference Include="..\..\src\KeyDeckStudio.Infrastructure\KeyDeckStudio.Infrastructure.csproj" />

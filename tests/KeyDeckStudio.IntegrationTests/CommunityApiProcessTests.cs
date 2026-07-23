@@ -10,16 +10,18 @@ public sealed class CommunityApiProcessTests
     [Fact(Timeout = 30_000)]
     public async Task DisabledHostExposesOnlyGenericHealthState()
     {
-        var executable = LocateCommunityApiExecutable();
-        Assert.True(File.Exists(executable), $"Community API executable not found at {executable}");
+        var assembly = LocateCommunityApiAssembly();
+        var dotnetHost = LocateRepositoryDotNetHost();
+        Assert.True(File.Exists(assembly), $"Community API assembly not found at {assembly}");
+        Assert.True(File.Exists(dotnetHost), $"Repository .NET host not found at {dotnetHost}");
 
         var (port, ignoredUrlPort) = ReserveLoopbackPorts();
-        using var process = Process.Start(new ProcessStartInfo
+        var startInfo = new ProcessStartInfo
         {
-            FileName = executable,
+            FileName = dotnetHost,
             UseShellExecute = false,
             CreateNoWindow = true,
-            WorkingDirectory = Path.GetDirectoryName(executable)!,
+            WorkingDirectory = Path.GetDirectoryName(assembly)!,
             Environment =
             {
                 ["ASPNETCORE_URLS"] = $"http://0.0.0.0:{ignoredUrlPort}",
@@ -28,7 +30,9 @@ public sealed class CommunityApiProcessTests
                     port.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ["Logging__LogLevel__Default"] = "Warning",
             },
-        });
+        };
+        startInfo.ArgumentList.Add(assembly);
+        using var process = Process.Start(startInfo);
         Assert.NotNull(process);
 
         try
@@ -200,7 +204,7 @@ public sealed class CommunityApiProcessTests
         return Assert.Single(values);
     }
 
-    private static string LocateCommunityApiExecutable()
+    private static string LocateCommunityApiAssembly()
     {
         var targetDirectory = new DirectoryInfo(AppContext.BaseDirectory);
         var configurationDirectory = targetDirectory.Parent!;
@@ -213,6 +217,16 @@ public sealed class CommunityApiProcessTests
             platformDirectory.Name,
             configurationDirectory.Name,
             "net10.0",
-            "KeyDeckStudio.Community.Api.exe");
+            "KeyDeckStudio.Community.Api.dll");
+    }
+
+    private static string LocateRepositoryDotNetHost()
+    {
+        var targetDirectory = new DirectoryInfo(AppContext.BaseDirectory);
+        var configurationDirectory = targetDirectory.Parent!;
+        var platformDirectory = configurationDirectory.Parent!;
+        var projectDirectory = platformDirectory.Parent!;
+        var binDirectory = projectDirectory.Parent!;
+        return Path.Combine(binDirectory.Parent!.FullName, "dotnet", "dotnet.exe");
     }
 }

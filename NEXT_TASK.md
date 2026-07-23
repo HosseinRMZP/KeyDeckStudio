@@ -97,19 +97,21 @@ Phase 2D then began after explicit user approval. A separate health-only
 `KeyDeckStudio.Community.Api` now evaluates the disabled Identity startup gate.
 Its real-process loopback regression passed: liveness is `200`, readiness is
 `503`, account routing is absent, and App/Agent remain unchanged. Configuration,
-runtime evidence, bounded reading and the exact endpoint manifest are complete.
-The current complete suite has 1055 passing tests (Core 135, Application 160,
-Windows 100, Agent 30, Integration 171, Identity 459).
+runtime evidence, bounded reading, the exact endpoint manifest, immutable
+false-only capability document and provider-neutral five-table model are
+complete. The current complete suite has 1077 passing tests (Core 135,
+Application 160, Windows 100, Agent 30, Integration 193, Identity 459).
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved. Its disabled API foundation and immutable
-false-only public capability document are complete. Continue with a separate
-provider-neutral Community Identity persistence-model project for the already
-defined account, external-identity, session, authorization-code and refresh
-token records. Define exact table/index/length/concurrency metadata and test the
-model only. Do not add a database provider, connection, migration, seed,
-credential, account/token endpoint, or App/Agent reference in that slice.
+Phase 2D was explicitly approved. Its disabled API foundation, immutable
+false-only capability document and provider-neutral five-table Identity model
+are complete. Next add a strict persistence deployment-intent contract for the
+future PostgreSQL adapter: accept only a version, fixed provider name, opaque
+protected connection reference and conservative command/pool bounds. Malformed
+or unknown configuration must fail closed. Do not resolve the reference, open a
+connection, add a provider/migration/seed, map account or token routes, or add
+App/Agent references in that slice.
 
 ## Stable handoff evidence
 

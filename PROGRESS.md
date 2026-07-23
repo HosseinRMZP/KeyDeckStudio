@@ -378,6 +378,13 @@ present, and the App and Agent do not require elevation.
   The exact startup manifest now permits three reviewed `GET` routes. Its
   focused document, 10 manifest and real-process assertions pass; App and Agent
   remain unmodified.
+- The tenth Phase 2D slice adds a separate provider-neutral Community Identity
+  persistence model. Its five reviewed tables cover accounts, exact external
+  identities, sessions, hashed refresh tokens and hashed one-time authorization
+  codes. Explicit bounds, unique lookup indexes, optimistic revisions and
+  restricted deletion are enforced by metadata and six focused tests. No
+  provider, connection, migration, seed, repository implementation or runtime
+  registration exists, and App/Agent remain unchanged.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -700,9 +707,9 @@ present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - NuGet's vulnerability-data endpoint was unavailable during the latest
-  Restore. Restore still completed, but Build reported nine `NU1900` warnings;
-  no package vulnerability was reported and no dependency was added by this
-  slice.
+  Restore. Restore still completed and the locked EF Core Relational 10.0.10
+  dependency was restored, but Build reported 13 `NU1900` warnings because the
+  audit data could not be refreshed.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
 - Profile/Layer automated and real-hardware acceptance are complete.
@@ -721,11 +728,11 @@ Latest complete low-resource milestone executed from the repository root on
 
 - Restore: exit code 0; all projects up to date. NuGet vulnerability-audit
   service was unavailable and produced only `NU1900` warnings.
-- Build: exit code 0; 0 errors; 12 `NU1900` warnings caused by that unavailable
+- Build: exit code 0; 0 errors; 13 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1055 total, 1055 passed, 0 failed,
+- Test: exit code 0 for every test project; 1077 total, 1077 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 171 and Identity 459.
+  Integration 193 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -736,6 +743,9 @@ Latest complete low-resource milestone executed from the repository root on
   bounded-reader and 9 exact-endpoint-manifest cases passed. The full
   real-process Integration suite, including the health-only API regression,
   also passed.
+- Phase 2D persistence-model verification: all 6 exact metadata tests passed.
+  Repository audit confirms the new project has no database provider,
+  connection, migration, seed or App/Agent reference.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1043,6 +1053,11 @@ or acceptance task remains pending. Do not enable unrelated future services.
   the App or Agent.
 - `src/KeyDeckStudio.Community.Api/` - separate Phase 2D health-only executable
   with every Identity capability disabled.
+- `src/KeyDeckStudio.Community.Persistence/` - provider-neutral five-table
+  Identity relational model with no provider, connection or migration.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`
+  - exact relational-shape, bound, index, concurrency and credential-column
+  assertions.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityApiProcessTests.cs` - real
   loopback HTTP proof for generic liveness, blocked readiness and absent account
   routing.

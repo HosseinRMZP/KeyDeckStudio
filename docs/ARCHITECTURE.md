@@ -37,7 +37,11 @@ referenced by the App or Agent. It depends inward only on `KeyDeckStudio.Core`
 to reuse the disabled future media taxonomy. The separate
 `KeyDeckStudio.Community.Api` Phase 2D executable currently maps only generic
 liveness and fail-closed readiness while every Identity capability is disabled;
-the App and Agent neither reference nor start it. Other future logical
+the App and Agent neither reference nor start it. The separate
+`KeyDeckStudio.Community.Persistence` library contains only a reviewed
+provider-neutral five-table EF relational model. It has no provider,
+connection, migration, repository implementation or runtime registration.
+Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate
 `KeyDeckStudio.Media.Worker` deployable. Those remain documented only.

@@ -87,6 +87,12 @@ and Agent do not require elevation.
   marker. Bytes are hash-verified and atomically stored under opaque `vid_`
   IDs. Cancellation, unsupported/mismatched content, oversized sparse files and
   post-import tampering fail closed. No codecs, preview or playback were added.
+- The third Phase 2B slice adds an inert, unregistered media-preview preparation
+  boundary. It resolves opaque audio/video IDs only through the hash-validating
+  catalogs, rebuilds paths beneath the configured data root, and exposes no
+  selected source path. A one-active coordinator cancels and supersedes older
+  requests, prevents late-result overwrite, propagates caller cancellation and
+  fails malformed ready results closed. It does not open, decode or play media.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -461,8 +467,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 777 total, 777 passed, 0 failed, 0 skipped; duration
-  1 minute 30.148 seconds.
+- Test: exit code 0; 785 total, 785 passed, 0 failed, 0 skipped; duration
+  1 minute 31.969 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -473,10 +479,11 @@ Phase 1 remains accepted, the reviewed website-action slice is complete, and
 local Profile/Layer support is complete through persistence, runtime and UI. The
 new proposal, preview, approval, persistence and compiler boundaries are
 complete. The controlled Phase 2B audio and video import/catalog slices are also
-complete and remain unregistered. Continue with a small inert media-preview
-contract that exposes only validated catalog metadata and controlled local
-paths to a future UI consumer. Keep playback disabled and do not add codecs,
-shell execution, IPC or network access. Protocol v9,
+complete and remain unregistered. The media-preview preparation boundary is
+also complete without playback. Phase 1 already has a tested `PlayAudioAction`,
+so do not duplicate it. Continue with the smallest reviewed local-video action
+and playback-host boundary, kept behind an explicit disabled Phase 2B gate until
+its lifecycle, cancellation and path-validation tests close. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -507,10 +514,14 @@ or acceptance task remains pending. Do not enable unrelated future services.
   audio import and resolver trust boundary.
 - `docs/adr/0056-controlled-local-video-catalog.md` - controlled opaque local
   MP4/WebM import trust boundary.
+- `docs/adr/0057-inert-local-media-preview-preparation.md` - cancellable
+  one-active preview preparation boundary without playback.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalMediaCatalog.cs` -
   unregistered controlled local media adapter and audio resolver.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalVideoCatalog.cs` -
   unregistered controlled local video adapter.
+- `src/KeyDeckStudio.Application/Media/LocalMediaPreviewCoordinator.cs` - inert
+  one-active preview preparation lifecycle.
 - `src/KeyDeckStudio.Core/AutomationPlans/` - inert typed request and proposal
   models.
 - `src/KeyDeckStudio.Application/AutomationPlans/` - provider, deterministic

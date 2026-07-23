@@ -41,6 +41,10 @@ the App and Agent neither reference nor start it. The separate
 `KeyDeckStudio.Community.Persistence` library contains only a reviewed
 provider-neutral five-table EF relational model. It has no provider,
 connection, migration, repository implementation or runtime registration.
+The API assembly also contains an unregistered strict deployment-intent parser
+that permits only exact PostgreSQL intent, an opaque protected connection
+reference and conservative timeout/pool bounds; it cannot resolve that
+reference or claim readiness.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

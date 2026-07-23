@@ -385,6 +385,13 @@ present, and the App and Agent do not require elevation.
   restricted deletion are enforced by metadata and six focused tests. No
   provider, connection, migration, seed, repository implementation or runtime
   registration exists, and App/Agent remain unchanged.
+- The eleventh Phase 2D slice adds a strict unregistered persistence
+  deployment-intent loader. It accepts only version one, exact `PostgreSql`, an
+  opaque protected connection reference, a 1-30 second command timeout and a
+  1-100 maximum pool size. Secret-bearing, runtime-owned, unknown, partial and
+  malformed settings fail closed to the unconfigured default. All 27 focused
+  cases and the complete 220-test Integration suite pass; no provider,
+  resolution, connection or readiness behavior was added.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -708,7 +715,7 @@ present, and the App and Agent do not require elevation.
   selecting an unsafe device.
 - NuGet's vulnerability-data endpoint was unavailable during the latest
   Restore. Restore still completed and the locked EF Core Relational 10.0.10
-  dependency was restored, but Build reported 13 `NU1900` warnings because the
+  dependency was restored, but Build reported 12 `NU1900` warnings because the
   audit data could not be refreshed.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
@@ -728,11 +735,11 @@ Latest complete low-resource milestone executed from the repository root on
 
 - Restore: exit code 0; all projects up to date. NuGet vulnerability-audit
   service was unavailable and produced only `NU1900` warnings.
-- Build: exit code 0; 0 errors; 13 `NU1900` warnings caused by that unavailable
+- Build: exit code 0; 0 errors; 12 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1077 total, 1077 passed, 0 failed,
+- Test: exit code 0 for every test project; 1104 total, 1104 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 193 and Identity 459.
+  Integration 220 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -746,6 +753,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D persistence-model verification: all 6 exact metadata tests passed.
   Repository audit confirms the new project has no database provider,
   connection, migration, seed or App/Agent reference.
+- Phase 2D persistence-intent verification: all 27 strict configuration cases
+  and the full 220-test Integration suite passed. The loader remains
+  unregistered and cannot receive or resolve a connection secret.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

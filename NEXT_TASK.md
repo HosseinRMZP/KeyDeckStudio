@@ -98,20 +98,21 @@ Phase 2D then began after explicit user approval. A separate health-only
 Its real-process loopback regression passed: liveness is `200`, readiness is
 `503`, account routing is absent, and App/Agent remain unchanged. Configuration,
 runtime evidence, bounded reading, the exact endpoint manifest, immutable
-false-only capability document and provider-neutral five-table model are
-complete. The current complete suite has 1077 passing tests (Core 135,
-Application 160, Windows 100, Agent 30, Integration 193, Identity 459).
+false-only capability document, provider-neutral five-table model and strict
+unregistered PostgreSQL deployment-intent loader are complete. The current
+complete suite has 1104 passing tests (Core 135, Application 160, Windows 100,
+Agent 30, Integration 220, Identity 459).
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. Its disabled API foundation, immutable
-false-only capability document and provider-neutral five-table Identity model
-are complete. Next add a strict persistence deployment-intent contract for the
-future PostgreSQL adapter: accept only a version, fixed provider name, opaque
-protected connection reference and conservative command/pool bounds. Malformed
-or unknown configuration must fail closed. Do not resolve the reference, open a
-connection, add a provider/migration/seed, map account or token routes, or add
-App/Agent references in that slice.
+false-only capability document, provider-neutral five-table Identity model and
+strict deployment intent are complete. Next add a bounded,
+cancellation-aware protected-reference resolver seam plus a production null
+implementation. It must return owned secret bytes through a disposable wrapper,
+redact diagnostics and time out closed; it must not add PostgreSQL packages,
+resolve a real secret, open a connection, add a migration/seed, map account or
+token routes, or add App/Agent references in that slice.
 
 ## Stable handoff evidence
 

@@ -136,6 +136,14 @@ every mutable row has an optimistic revision and relationships never cascade
 delete. No plaintext credential column, database provider, connection,
 migration, seed, repository implementation or runtime registration exists.
 
+Future database deployment intent is parsed separately from the relational
+model. The only accepted provider name is exact `PostgreSql`, and the
+connection is represented solely by an opaque protected reference. Command
+timeout is bounded to 1-30 seconds and maximum pool size to 1-100. Unknown,
+secret-bearing, runtime-readiness, partial or malformed settings return the
+unconfigured default. Production does not load this intent, resolve its
+reference or open a connection.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

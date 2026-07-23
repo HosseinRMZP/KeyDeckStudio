@@ -53,20 +53,21 @@ The unregistered Windows polling adapter rechecks process start time and returns
 one ephemeral token without reading titles; its 5 focused tests pass.
 The inert placement validator rejects stale topology, missing monitors and
 out-of-working-area custom bounds; its 7 focused tests pass.
+The unregistered gated Windows placement adapter consumes one token and applies
+no-focus physical bounds through a fake-tested native seam; its 8 tests pass.
 
 ## Next user-directed task
 
-Add an unregistered Windows placement adapter that consumes the existing
-one-entry ephemeral token registry plus a freshly validated placement result.
-Recheck `IsWindow`, move with bounded physical-pixel `SetWindowPos`, maximize
-only after movement, map native failures to closed results and clear the token
-after one attempt. Do not launch processes, register runtime behavior or enable
-`MultiMonitorAutomation`.
+Add an inert reviewed per-monitor browser-launch plan. Bound it to one through
+four distinct exact monitor targets, normalized credential-free HTTPS URLs,
+closed sequential/parallel policy and an exact monitor snapshot timestamp.
+Validation must fail closed on missing/duplicate targets or changed topology.
+Do not launch browsers, register runtime behavior or enable the feature gate.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0079 record proposal through compiler, local-media, preview,
+- ADRs 0050-0080 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

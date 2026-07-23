@@ -77,6 +77,12 @@ fallback, and custom physical-pixel rectangles must remain wholly inside the
 current working area. Stale topology, missing hardware and escaped bounds are
 separate closed outcomes.
 
+The unregistered Windows placement adapter shares discovery's one-entry
+ephemeral token registry. After fresh validation it consumes the token, rechecks
+the native window, moves with no-activate/no-z-order flags and maximizes only
+after successful movement. Production construction reads the false
+`MultiMonitorAutomation` gate; native handles and failure details remain local.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

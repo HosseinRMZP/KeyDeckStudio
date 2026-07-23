@@ -98,6 +98,8 @@ public sealed class WindowsTopLevelWindowDiscovery : ITopLevelWindowDiscovery
     internal bool TryResolveHandle(string windowToken, out nint handle) =>
         registry.TryResolve(windowToken, out handle);
 
+    internal EphemeralWindowHandleRegistry Registry => registry;
+
     private sealed record MappedWindow(TopLevelWindowCandidate Candidate, nint Handle);
 }
 
@@ -161,6 +163,25 @@ internal sealed class EphemeralWindowHandleRegistry
                 handle != nint.Zero)
             {
                 windowHandle = handle;
+                return true;
+            }
+
+            windowHandle = nint.Zero;
+            return false;
+        }
+    }
+
+    internal bool TryTake(string windowToken, out nint windowHandle)
+    {
+        lock (sync)
+        {
+            if (token is not null &&
+                string.Equals(token, windowToken, StringComparison.Ordinal) &&
+                handle != nint.Zero)
+            {
+                windowHandle = handle;
+                token = null;
+                handle = nint.Zero;
                 return true;
             }
 

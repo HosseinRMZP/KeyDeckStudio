@@ -156,3 +156,37 @@ public static class WindowPlacementValidator
     private static WindowPlacementValidationResult Failure(
         WindowPlacementValidationStatus status) => new(status, null, null, false);
 }
+
+/// <summary>Closed outcomes from the gated native placement boundary.</summary>
+public enum WindowPlacementExecutionStatus
+{
+    /// <summary>The production feature gate rejected the request.</summary>
+    Disabled = 0,
+
+    /// <summary>The window was moved and the requested final state applied.</summary>
+    Placed = 1,
+
+    /// <summary>The reviewed topology timestamp is stale.</summary>
+    MonitorSnapshotChanged = 2,
+
+    /// <summary>The exact monitor is missing.</summary>
+    MonitorMissing = 3,
+
+    /// <summary>The requested bounds leave the monitor working area.</summary>
+    BoundsOutsideWorkingArea = 4,
+
+    /// <summary>The one-use ephemeral window token is absent or already consumed.</summary>
+    WindowTokenExpired = 5,
+
+    /// <summary>The selected native window no longer exists.</summary>
+    WindowUnavailable = 6,
+
+    /// <summary>Windows rejected the bounded physical-pixel movement.</summary>
+    NativeMoveFailed = 7,
+
+    /// <summary>Windows moved the window but rejected the maximize request.</summary>
+    NativeMaximizeFailed = 8,
+}
+
+/// <summary>Safe native-placement result without platform error details.</summary>
+public sealed record WindowPlacementExecutionResult(WindowPlacementExecutionStatus Status);

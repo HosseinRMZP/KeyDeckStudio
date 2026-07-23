@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using KeyDeckStudio.Application.AutomationPlans;
 using KeyDeckStudio.Application.Media;
 using KeyDeckStudio.Core.Media;
 using KeyDeckStudio.Infrastructure.Media;
@@ -22,6 +23,10 @@ public sealed class LocalVideoCatalogTests
             var restored = await catalog.GetAsync(
                 imported.Asset!.ReferenceId,
                 TestContext.Current.CancellationToken);
+            var resolved = await catalog.ResolveAsync(
+                imported.Asset.ReferenceId,
+                AutomationResourceKind.Video,
+                TestContext.Current.CancellationToken);
 
             Assert.True(imported.IsImported);
             Assert.StartsWith("vid_", imported.Asset.ReferenceId, StringComparison.Ordinal);
@@ -30,6 +35,8 @@ public sealed class LocalVideoCatalogTests
             Assert.Equal(
                 Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
                 restored.Sha256);
+            Assert.Equal(AutomationResourceResolutionStatus.Resolved, resolved.Status);
+            Assert.EndsWith("video.mp4", resolved.LocalPath, StringComparison.OrdinalIgnoreCase);
             Assert.True(Directory.Exists(Path.Combine(
                 dataRoot,
                 "media",
@@ -121,6 +128,11 @@ public sealed class LocalVideoCatalogTests
 
             await Assert.ThrowsAsync<InvalidDataException>(() =>
                 catalog.GetAsync(imported.Asset.ReferenceId, TestContext.Current.CancellationToken));
+            var resolution = await catalog.ResolveAsync(
+                imported.Asset.ReferenceId,
+                AutomationResourceKind.Video,
+                TestContext.Current.CancellationToken);
+            Assert.Equal(AutomationResourceResolutionStatus.Stale, resolution.Status);
         });
     }
 

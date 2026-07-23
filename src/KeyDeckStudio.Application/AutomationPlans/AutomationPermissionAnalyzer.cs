@@ -22,6 +22,7 @@ public static class AutomationPermissionAnalyzer
             AutomationPlanActionType.OpenNotepad or AutomationPlanActionType.OpenApplication =>
                 [AutomationPermissionRequirement.LaunchApplication],
             AutomationPlanActionType.PlayAudio => [AutomationPermissionRequirement.ReadLocalAudio],
+            AutomationPlanActionType.PlayVideo => [AutomationPermissionRequirement.ReadLocalVideo],
             AutomationPlanActionType.InsertText => [AutomationPermissionRequirement.InsertForegroundText],
             _ => [],
         };

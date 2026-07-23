@@ -43,6 +43,9 @@ public enum AutomationPlanActionType
 
     /// <summary>Insert one bounded user-approved text value.</summary>
     InsertText = 3,
+
+    /// <summary>Play one explicitly selected controlled local video asset.</summary>
+    PlayVideo = 4,
 }
 
 /// <summary>Execution ordering supported by the first proposal model.</summary>
@@ -79,6 +82,9 @@ public enum AutomationMissingInformation
 
     /// <summary>An audio asset must be chosen with the reviewed picker.</summary>
     Audio = 5,
+
+    /// <summary>A video asset must be chosen with the reviewed picker.</summary>
+    Video = 6,
 }
 
 /// <summary>Explicit capabilities a user must review before saving a proposal.</summary>
@@ -92,6 +98,9 @@ public enum AutomationPermissionRequirement
 
     /// <summary>Inject explicitly reviewed text into the foreground application.</summary>
     InsertForegroundText = 2,
+
+    /// <summary>Read and play a reviewed controlled local video asset.</summary>
+    ReadLocalVideo = 3,
 }
 
 /// <summary>Non-secret warnings shown during proposal review.</summary>

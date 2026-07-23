@@ -18,6 +18,9 @@ public enum AutomationResourceKind
 
     /// <summary>A reviewed local audio file.</summary>
     Audio = 1,
+
+    /// <summary>A reviewed controlled local video file.</summary>
+    Video = 2,
 }
 
 /// <summary>Fail-closed resolution outcomes.</summary>

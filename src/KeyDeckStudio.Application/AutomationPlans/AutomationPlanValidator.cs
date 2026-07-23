@@ -129,6 +129,9 @@ public static class AutomationPlanValidator
             AutomationPlanActionType.PlayAudio => !hasText && !hasApplication &&
                 (IsValidOpaqueReference(step.MediaReferenceId) ||
                  (!hasMedia && missingInformation.Contains(AutomationMissingInformation.Audio))),
+            AutomationPlanActionType.PlayVideo => !hasText && !hasApplication &&
+                (IsValidOpaqueReference(step.MediaReferenceId) ||
+                 (!hasMedia && missingInformation.Contains(AutomationMissingInformation.Video))),
             AutomationPlanActionType.InsertText => !hasApplication && !hasMedia &&
                 IsValidText(step.TextValue),
             _ => false,

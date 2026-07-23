@@ -93,6 +93,14 @@ and Agent do not require elevation.
   selected source path. A one-active coordinator cancels and supersedes older
   requests, prevents late-result overwrite, propagates caller cancellation and
   fails malformed ready results closed. It does not open, decode or play media.
+- The fourth Phase 2B slice extends approved plans with a reviewed video step
+  and explicit local-video permission. Compilation validates the opaque `vid_`
+  reference but stores no resolved path in `PlayVideoAction`; execution resolves
+  and hash-checks it again. A one-active WPF host reports completion, failure,
+  close, replacement and cancellation, so sequential execution cannot advance
+  after a failed video. The `LocalMediaPlayback` feature defaults to false and
+  production uses a rejecting resolver; no App/Agent DI, IPC, persistence or UI
+  route can invoke it yet.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -467,8 +475,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 785 total, 785 passed, 0 failed, 0 skipped; duration
-  1 minute 31.969 seconds.
+- Test: exit code 0; 798 total, 798 passed, 0 failed, 0 skipped; duration
+  1 minute 31.923 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -480,10 +488,12 @@ local Profile/Layer support is complete through persistence, runtime and UI. The
 new proposal, preview, approval, persistence and compiler boundaries are
 complete. The controlled Phase 2B audio and video import/catalog slices are also
 complete and remain unregistered. The media-preview preparation boundary is
-also complete without playback. Phase 1 already has a tested `PlayAudioAction`,
-so do not duplicate it. Continue with the smallest reviewed local-video action
-and playback-host boundary, kept behind an explicit disabled Phase 2B gate until
-its lifecycle, cancellation and path-validation tests close. Protocol v9,
+also complete without playback. Phase 1 audio playback already existed, and the
+new gated opaque-reference video action/host is complete. Continue with a
+bounded `WaitForMediaCompletion` action that can wait for the active audio
+session, reports no-active/failed/canceled/timeout states, and lets the existing
+flat sequence enforce stop-on-failure. Keep the Phase 2B gate disabled and do
+not wire production UI/IPC yet. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -516,6 +526,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   MP4/WebM import trust boundary.
 - `docs/adr/0057-inert-local-media-preview-preparation.md` - cancellable
   one-active preview preparation boundary without playback.
+- `docs/adr/0058-gated-controlled-video-playback-action.md` - opaque video
+  action, execution-time revalidation and disabled completion-aware host.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalMediaCatalog.cs` -
   unregistered controlled local media adapter and audio resolver.
 - `src/KeyDeckStudio.Infrastructure/Media/FileSystemLocalVideoCatalog.cs` -

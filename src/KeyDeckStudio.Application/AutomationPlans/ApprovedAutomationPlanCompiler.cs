@@ -103,6 +103,11 @@ public static class ApprovedAutomationPlanCompiler
                     step.MediaReferenceId!,
                     resourceResolver,
                     cancellationToken).ConfigureAwait(false);
+            case AutomationPlanActionType.PlayVideo:
+                return await ResolveVideoAsync(
+                    step.MediaReferenceId!,
+                    resourceResolver,
+                    cancellationToken).ConfigureAwait(false);
             default:
                 return new CompiledStep(AutomationPlanCompileStatus.UnsupportedAction);
         }
@@ -147,6 +152,27 @@ public static class ApprovedAutomationPlanCompiler
             ? new CompiledStep(
                 AutomationPlanCompileStatus.Compiled,
                 new PlayAudioAction(normalizedPath))
+            : new CompiledStep(AutomationPlanCompileStatus.ResourceInvalid);
+    }
+
+    private static async Task<CompiledStep> ResolveVideoAsync(
+        string referenceId,
+        IAutomationResourceResolver resolver,
+        CancellationToken cancellationToken)
+    {
+        var resolution = await resolver.ResolveAsync(
+            referenceId,
+            AutomationResourceKind.Video,
+            cancellationToken).ConfigureAwait(false);
+        if (!IsResolved(resolution, AutomationResourceKind.Video))
+        {
+            return new CompiledStep(AutomationPlanCompileStatus.ResourceUnavailable);
+        }
+
+        return ApprovedVideoFilePolicy.TryNormalize(resolution.LocalPath, out _)
+            ? new CompiledStep(
+                AutomationPlanCompileStatus.Compiled,
+                new PlayVideoAction(referenceId))
             : new CompiledStep(AutomationPlanCompileStatus.ResourceInvalid);
     }
 

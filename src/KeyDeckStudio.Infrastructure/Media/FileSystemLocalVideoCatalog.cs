@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using KeyDeckStudio.Application.Media;
+using KeyDeckStudio.Application.AutomationPlans;
 using KeyDeckStudio.Core.Actions;
 using KeyDeckStudio.Core.Media;
 using KeyDeckStudio.Infrastructure.Persistence;
@@ -13,7 +14,8 @@ using KeyDeckStudio.Infrastructure.Persistence;
 namespace KeyDeckStudio.Infrastructure.Media;
 
 /// <summary>Imports private video into controlled data-root storage using opaque identifiers.</summary>
-public sealed class FileSystemLocalVideoCatalog(DataPathResolver pathResolver) : ILocalVideoCatalog
+public sealed class FileSystemLocalVideoCatalog(DataPathResolver pathResolver)
+    : ILocalVideoCatalog, IAutomationResourceResolver
 {
     /// <summary>Largest local video import accepted by this catalog version.</summary>
     public const long MaximumVideoBytes = 256L * 1024 * 1024;
@@ -151,6 +153,55 @@ public sealed class FileSystemLocalVideoCatalog(DataPathResolver pathResolver) :
             ArgumentException)
         {
             throw new InvalidDataException("Local video metadata is invalid.", exception);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<AutomationResourceResolution> ResolveAsync(
+        string referenceId,
+        AutomationResourceKind expectedKind,
+        CancellationToken cancellationToken)
+    {
+        if (!Enum.IsDefined(expectedKind))
+        {
+            throw new ArgumentOutOfRangeException(nameof(expectedKind), expectedKind, null);
+        }
+
+        if (!IsValidVideoReference(referenceId))
+        {
+            return new AutomationResourceResolution(
+                AutomationResourceResolutionStatus.NotFound,
+                expectedKind);
+        }
+
+        if (expectedKind != AutomationResourceKind.Video)
+        {
+            return new AutomationResourceResolution(
+                AutomationResourceResolutionStatus.TypeMismatch,
+                AutomationResourceKind.Video);
+        }
+
+        try
+        {
+            var asset = await GetAsync(referenceId, cancellationToken).ConfigureAwait(false);
+            return asset is null
+                ? new AutomationResourceResolution(
+                    AutomationResourceResolutionStatus.NotFound,
+                    AutomationResourceKind.Video)
+                : new AutomationResourceResolution(
+                    AutomationResourceResolutionStatus.Resolved,
+                    AutomationResourceKind.Video,
+                    GetMediaPath(referenceId, asset.FileExtension));
+        }
+        catch (Exception exception) when (exception is
+            InvalidDataException or
+            IOException or
+            UnauthorizedAccessException or
+            SecurityException)
+        {
+            return new AutomationResourceResolution(
+                AutomationResourceResolutionStatus.Stale,
+                AutomationResourceKind.Video);
         }
     }
 

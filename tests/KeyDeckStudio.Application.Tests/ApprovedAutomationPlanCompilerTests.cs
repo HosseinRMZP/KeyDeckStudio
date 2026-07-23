@@ -73,6 +73,38 @@ public sealed class ApprovedAutomationPlanCompilerTests
     }
 
     [Fact]
+    public async Task OpaqueVideoReferenceCompilesWithoutPersistingResolvedPath()
+    {
+        var videoPath = Path.Combine(Path.GetTempPath(), "reviewed.mp4");
+        var resolver = new StubResolver((reference, kind) =>
+        {
+            Assert.Equal("vid_11111111111111111111111111111111", reference);
+            Assert.Equal(AutomationResourceKind.Video, kind);
+            return new AutomationResourceResolution(
+                AutomationResourceResolutionStatus.Resolved,
+                AutomationResourceKind.Video,
+                videoPath);
+        });
+        var plan = Plan(
+            [Step(
+                AutomationPlanActionType.PlayVideo,
+                mediaReferenceId: "vid_11111111111111111111111111111111")],
+            [AutomationPermissionRequirement.ReadLocalVideo]);
+
+        var result = await ApprovedAutomationPlanCompiler.CompileAsync(
+            plan,
+            Guid.NewGuid(),
+            resolver,
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsCompiled);
+        Assert.Equal(
+            "vid_11111111111111111111111111111111",
+            Assert.IsType<PlayVideoAction>(result.Binding!.Action).MediaReferenceId);
+        Assert.DoesNotContain(videoPath, result.Binding.Action.ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task CommandInterpreterReturnedByResolverIsRejected()
     {
         var commandPath = Path.Combine(Path.GetTempPath(), "cmd.exe");

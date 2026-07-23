@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using KeyDeckStudio.Application.AutomationPlans;
 using KeyDeckStudio.Core.Actions;
 using KeyDeckStudio.Windows.Processes;
 
@@ -148,6 +149,125 @@ public sealed class ProcessActionLauncherTests
         {
             File.Delete(audioPath);
         }
+    }
+
+    [Fact]
+    public async Task LaunchAsyncVideoFailsClosedWhileFeatureGateIsDisabled()
+    {
+        var videoPath = Path.Combine(AppContext.BaseDirectory, $"disabled-{Guid.NewGuid():N}.mp4");
+        await File.WriteAllBytesAsync(videoPath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            var videoPlayer = new RecordingVideoPlayer();
+            var resolver = new RecordingResourceResolver(videoPath);
+            var launcher = new ProcessActionLauncher(
+                new RecordingProcessStarter(),
+                new RecordingAudioPlayer(),
+                new RecordingTextInjector(),
+                videoPlayer,
+                resolver,
+                localMediaPlaybackEnabled: false);
+
+            var result = await launcher.LaunchAsync(
+                new PlayVideoAction("vid_11111111111111111111111111111111"),
+                CancellationToken.None);
+
+            Assert.Equal(ActionExecutionStatus.Failed, result.Status);
+            Assert.Equal("local_media_playback_disabled", result.ErrorCode);
+            Assert.Equal(0, videoPlayer.CallCount);
+            Assert.Equal(0, resolver.CallCount);
+        }
+        finally
+        {
+            File.Delete(videoPath);
+        }
+    }
+
+    [Fact]
+    public async Task EnabledVideoWaitsForPlaybackCompletion()
+    {
+        var videoPath = Path.Combine(AppContext.BaseDirectory, $"enabled-{Guid.NewGuid():N}.mp4");
+        await File.WriteAllBytesAsync(videoPath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            var videoPlayer = new RecordingVideoPlayer { WaitForCompletion = true };
+            var resolver = new RecordingResourceResolver(videoPath);
+            var launcher = new ProcessActionLauncher(
+                new RecordingProcessStarter(),
+                new RecordingAudioPlayer(),
+                new RecordingTextInjector(),
+                videoPlayer,
+                resolver,
+                localMediaPlaybackEnabled: true);
+
+            var pending = launcher.LaunchAsync(
+                new PlayVideoAction("vid_22222222222222222222222222222222"),
+                CancellationToken.None);
+            await videoPlayer.Started.Task.WaitAsync(TestContext.Current.CancellationToken);
+            Assert.False(pending.IsCompleted);
+            videoPlayer.Complete(VideoPlaybackOutcome.Completed);
+            var result = await pending;
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(videoPath, videoPlayer.LastFilePath);
+        }
+        finally
+        {
+            File.Delete(videoPath);
+        }
+    }
+
+    [Fact]
+    public async Task VideoCancellationStopsSequenceBeforeNextStep()
+    {
+        var videoPath = Path.Combine(AppContext.BaseDirectory, $"sequence-{Guid.NewGuid():N}.webm");
+        await File.WriteAllBytesAsync(videoPath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            var starter = new RecordingProcessStarter();
+            var videoPlayer = new RecordingVideoPlayer { Outcome = VideoPlaybackOutcome.Canceled };
+            var resolver = new RecordingResourceResolver(videoPath);
+            var launcher = new ProcessActionLauncher(
+                starter,
+                new RecordingAudioPlayer(),
+                new RecordingTextInjector(),
+                videoPlayer,
+                resolver,
+                localMediaPlaybackEnabled: true);
+            var sequence = new SequenceAction(
+                [new PlayVideoAction("vid_33333333333333333333333333333333"), LaunchApplicationAction.CreateNotepad()]);
+
+            var result = await launcher.LaunchAsync(sequence, CancellationToken.None);
+
+            Assert.Equal(ActionExecutionStatus.Canceled, result.Status);
+            Assert.Equal(0, starter.CallCount);
+        }
+        finally
+        {
+            File.Delete(videoPath);
+        }
+    }
+
+    [Fact]
+    public async Task EnabledVideoRejectsUnapprovedPathWithoutCallingPlayer()
+    {
+        var videoPlayer = new RecordingVideoPlayer();
+        var resolver = new RecordingResourceResolver(@"C:\media\clip.mkv");
+        var launcher = new ProcessActionLauncher(
+            new RecordingProcessStarter(),
+            new RecordingAudioPlayer(),
+            new RecordingTextInjector(),
+            videoPlayer,
+            resolver,
+            localMediaPlaybackEnabled: true);
+
+        var result = await launcher.LaunchAsync(
+            new PlayVideoAction("vid_44444444444444444444444444444444"),
+            CancellationToken.None);
+
+        Assert.Equal(ActionExecutionStatus.Failed, result.Status);
+        Assert.Equal("video_file_not_approved", result.ErrorCode);
+        Assert.Equal(0, videoPlayer.CallCount);
     }
 
     [Fact]
@@ -306,6 +426,61 @@ public sealed class ProcessActionLauncherTests
             LastText = text;
             ErasePreviousCharacter = erasePreviousCharacter;
             return true;
+        }
+    }
+
+    private sealed class RecordingVideoPlayer : IVideoPlayer
+    {
+        private readonly TaskCompletionSource<VideoPlaybackOutcome> completion =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal int CallCount { get; private set; }
+
+        internal string? LastFilePath { get; private set; }
+
+        internal VideoPlaybackOutcome Outcome { get; init; } = VideoPlaybackOutcome.Completed;
+
+        internal bool WaitForCompletion { get; init; }
+
+        internal TaskCompletionSource Started { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<VideoPlaybackOutcome> PlayToCompletionAsync(
+            string filePath,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            CallCount++;
+            LastFilePath = filePath;
+            Started.TrySetResult();
+            return WaitForCompletion ? completion.Task : Task.FromResult(Outcome);
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            completion.TrySetResult(VideoPlaybackOutcome.Canceled);
+            return Task.CompletedTask;
+        }
+
+        internal void Complete(VideoPlaybackOutcome outcome) => completion.TrySetResult(outcome);
+    }
+
+    private sealed class RecordingResourceResolver(string localPath) : IAutomationResourceResolver
+    {
+        internal int CallCount { get; private set; }
+
+        public Task<AutomationResourceResolution> ResolveAsync(
+            string referenceId,
+            AutomationResourceKind expectedKind,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            CallCount++;
+            return Task.FromResult(new AutomationResourceResolution(
+                AutomationResourceResolutionStatus.Resolved,
+                expectedKind,
+                localPath));
         }
     }
 }

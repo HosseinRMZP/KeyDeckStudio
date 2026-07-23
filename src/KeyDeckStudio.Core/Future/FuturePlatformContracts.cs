@@ -100,6 +100,8 @@ public enum FutureProductFeature
     CloudSync = 7,
     /// <summary>Preview-only typed local automation proposals.</summary>
     AutomationComposerPreview = 8,
+    /// <summary>Local media playback actions and hosts.</summary>
+    LocalMediaPlayback = 9,
 }
 
 /// <summary>Defines the safe default state and stable names of future feature flags.</summary>

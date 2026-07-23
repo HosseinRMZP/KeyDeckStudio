@@ -7,26 +7,27 @@ proposals, disabled preview, explicit approval, unregistered SQLite storage and
 a pure compiler into existing safe Phase 1 bindings/actions. The first Phase 2B
 slice adds controlled local WAV/MP3/WMA import plus the unregistered audio
 resource resolver, the second adds controlled MP4/WebM import, and the third
-adds one-active cancellable preview preparation without playback. The latest
-Build has 0 errors and only 9 `NU1900` warnings from the unavailable NuGet audit
-endpoint; all 785 automated tests pass.
+adds one-active cancellable preview preparation without playback. The fourth
+adds an opaque-reference video action and completion-aware WPF host behind a
+default-disabled gate. The latest Build has 0 errors and only 9 `NU1900`
+warnings from the unavailable NuGet audit endpoint; all 798 automated tests
+pass.
 
 ## Next user-directed task
 
-Phase 1 already implements and tests `PlayAudioAction`; do not duplicate that
-roadmap item. Implement the smallest reviewed Phase 2B local-video action and
-playback-host contract. Accept only validated controlled MP4/WebM paths, define
-one-active playback, completion, stop and cancellation semantics, and keep all
-production registration/UI/IPC behind an explicit disabled gate. Do not add
-monitor targeting, overlays, packages, cloud, shell or network in this slice.
+Implement a bounded `WaitForMediaCompletion` action for the active local audio
+session. Extend the existing audio-player boundary with completion, failure,
+replacement, stop and cancellation outcomes without changing the default
+immediate `PlayAudioAction` behavior. A wait timeout must stop sequential
+execution safely. Keep production registration/UI/IPC behind the disabled local
+media gate; do not add monitor targeting, overlays, packages, cloud or network.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0057 record proposal through compiler, local-media and preview
-  trust
-  boundaries.
-- `ApprovedAutomationPlanCompilerTests` covers 11 safe compilation paths.
+- ADRs 0050-0058 record proposal through compiler, local-media, preview and
+  gated video-playback trust boundaries.
+- `ApprovedAutomationPlanCompilerTests` covers 12 safe compilation paths.
 - ADRs 0048-0049 describe the local Profile/Layer invariants and implementation.
 - `tests/KeyDeckStudio.IntegrationTests/AutomationProfilePersistenceTests.cs`
   covers migration, isolation, lifecycle and revision checks.

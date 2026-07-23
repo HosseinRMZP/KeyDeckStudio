@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.IO;
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Application.AutomationPlans;
 using KeyDeckStudio.Core.Actions;
+using KeyDeckStudio.Core.Future;
 
 namespace KeyDeckStudio.Windows.Processes;
 
@@ -14,31 +16,56 @@ public sealed class ProcessActionLauncher : IActionLauncher
     private readonly IProcessStarter _processStarter;
     private readonly IAudioPlayer _audioPlayer;
     private readonly ITextInjector _textInjector;
+    private readonly IVideoPlayer _videoPlayer;
+    private readonly IAutomationResourceResolver _automationResourceResolver;
+    private readonly bool _localMediaPlaybackEnabled;
 
     /// <summary>Initializes a launcher backed by <see cref="Process.Start(ProcessStartInfo)"/>.</summary>
     public ProcessActionLauncher()
-        : this(SystemProcessStarter.Instance, new WpfAudioPlayer(), new SendInputTextInjector())
+        : this(
+            SystemProcessStarter.Instance,
+            new WpfAudioPlayer(),
+            new SendInputTextInjector(),
+            new WpfVideoPlayer(),
+            RejectingAutomationResourceResolver.Instance,
+            FutureFeatureDefaults.Values[FutureProductFeature.LocalMediaPlayback])
     {
     }
 
     internal ProcessActionLauncher(IProcessStarter processStarter)
-        : this(processStarter, new WpfAudioPlayer(), new SendInputTextInjector())
+        : this(processStarter, new WpfAudioPlayer(), new SendInputTextInjector(), new WpfVideoPlayer(), RejectingAutomationResourceResolver.Instance, false)
     {
     }
 
     internal ProcessActionLauncher(IProcessStarter processStarter, IAudioPlayer audioPlayer)
-        : this(processStarter, audioPlayer, new SendInputTextInjector())
+        : this(processStarter, audioPlayer, new SendInputTextInjector(), new WpfVideoPlayer(), RejectingAutomationResourceResolver.Instance, false)
     {
     }
 
     internal ProcessActionLauncher(IProcessStarter processStarter, IAudioPlayer audioPlayer, ITextInjector textInjector)
+        : this(processStarter, audioPlayer, textInjector, new WpfVideoPlayer(), RejectingAutomationResourceResolver.Instance, false)
+    {
+    }
+
+    internal ProcessActionLauncher(
+        IProcessStarter processStarter,
+        IAudioPlayer audioPlayer,
+        ITextInjector textInjector,
+        IVideoPlayer videoPlayer,
+        IAutomationResourceResolver automationResourceResolver,
+        bool localMediaPlaybackEnabled)
     {
         ArgumentNullException.ThrowIfNull(processStarter);
         ArgumentNullException.ThrowIfNull(audioPlayer);
         ArgumentNullException.ThrowIfNull(textInjector);
+        ArgumentNullException.ThrowIfNull(videoPlayer);
+        ArgumentNullException.ThrowIfNull(automationResourceResolver);
         _processStarter = processStarter;
         _audioPlayer = audioPlayer;
         _textInjector = textInjector;
+        _videoPlayer = videoPlayer;
+        _automationResourceResolver = automationResourceResolver;
+        _localMediaPlaybackEnabled = localMediaPlaybackEnabled;
     }
 
     /// <inheritdoc />
@@ -53,6 +80,7 @@ public sealed class ProcessActionLauncher : IActionLauncher
             LaunchApplicationAction applicationAction =>
                 LaunchApplicationAsync(applicationAction, cancellationToken),
             PlayAudioAction audioAction => PlayAudioAsync(audioAction, cancellationToken),
+            PlayVideoAction videoAction => PlayVideoAsync(videoAction, cancellationToken),
             InsertTextAction textAction => Task.FromResult(InsertText(textAction, cancellationToken)),
             OpenWebsiteAction websiteAction => OpenWebsiteAsync(websiteAction, cancellationToken),
             DelayAction delayAction => DelayAsync(delayAction, cancellationToken),
@@ -167,6 +195,95 @@ public sealed class ProcessActionLauncher : IActionLauncher
         catch (InvalidOperationException)
         {
             return ActionExecutionResult.Failure("audio_playback_failed", "Windows could not play the audio file.");
+        }
+    }
+
+    private async Task<ActionExecutionResult> PlayVideoAsync(
+        PlayVideoAction action,
+        CancellationToken cancellationToken)
+    {
+        if (!_localMediaPlaybackEnabled)
+        {
+            return ActionExecutionResult.Failure(
+                "local_media_playback_disabled",
+                "Local video playback is not enabled.");
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ActionExecutionResult.Canceled();
+        }
+
+        AutomationResourceResolution resolution;
+        try
+        {
+            resolution = await _automationResourceResolver.ResolveAsync(
+                action.MediaReferenceId,
+                AutomationResourceKind.Video,
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return ActionExecutionResult.Canceled("Video playback canceled.");
+        }
+
+        if (resolution.Status != AutomationResourceResolutionStatus.Resolved ||
+            resolution.Kind != AutomationResourceKind.Video ||
+            !ApprovedVideoFilePolicy.TryNormalize(resolution.LocalPath, out var videoPath))
+        {
+            return ActionExecutionResult.Failure(
+                "video_file_not_approved",
+                "The assigned video path is not permitted.");
+        }
+
+        if (!File.Exists(videoPath))
+        {
+            return ActionExecutionResult.Failure(
+                "video_file_not_found",
+                "The assigned video file no longer exists.");
+        }
+
+        try
+        {
+            var outcome = await _videoPlayer.PlayToCompletionAsync(videoPath, cancellationToken)
+                .ConfigureAwait(false);
+            return outcome switch
+            {
+                VideoPlaybackOutcome.Completed =>
+                    ActionExecutionResult.Success("Video playback completed."),
+                VideoPlaybackOutcome.Canceled =>
+                    ActionExecutionResult.Canceled("Video playback canceled."),
+                _ => ActionExecutionResult.Failure(
+                    "video_playback_failed",
+                    "Windows could not play the video file."),
+            };
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            await _videoPlayer.StopAsync(CancellationToken.None).ConfigureAwait(false);
+            return ActionExecutionResult.Canceled("Video playback canceled.");
+        }
+        catch (InvalidOperationException)
+        {
+            return ActionExecutionResult.Failure(
+                "video_playback_failed",
+                "Windows could not play the video file.");
+        }
+    }
+
+    private sealed class RejectingAutomationResourceResolver : IAutomationResourceResolver
+    {
+        internal static RejectingAutomationResourceResolver Instance { get; } = new();
+
+        public Task<AutomationResourceResolution> ResolveAsync(
+            string referenceId,
+            AutomationResourceKind expectedKind,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(new AutomationResourceResolution(
+                AutomationResourceResolutionStatus.NotFound,
+                expectedKind));
         }
     }
 

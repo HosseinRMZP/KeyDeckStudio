@@ -61,3 +61,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0055](0055-controlled-local-audio-catalog.md) | opaque controlled local audio import with signature, size and content-hash validation | Accepted for staged Phase 2B |
 | [0056](0056-controlled-local-video-catalog.md) | opaque controlled MP4/WebM import with bounded container and hash validation | Accepted for staged Phase 2B |
 | [0057](0057-inert-local-media-preview-preparation.md) | one-active cancellable preview preparation over hash-validated controlled media | Accepted for staged Phase 2B |
+| [0058](0058-gated-controlled-video-playback-action.md) | opaque-reference video action with completion-aware WPF host behind a disabled gate | Accepted for staged Phase 2B |

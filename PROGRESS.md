@@ -580,20 +580,20 @@ and Agent do not require elevation.
 
 ## Latest Build and Test result
 
-Executed from the repository root on 2026-07-23:
+Latest complete low-resource milestone executed from the repository root on
+2026-07-23:
 
 ```powershell
-.\tools\scripts\Invoke-RepoDotNet.ps1 restore KeyDeckStudio.sln --verbosity minimal
-.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --no-restore --verbosity minimal
-.\tools\scripts\Invoke-RepoDotNet.ps1 test KeyDeckStudio.sln --no-build --no-restore --verbosity minimal
+.\tools\scripts\Invoke-RepoDotNet.ps1 build KeyDeckStudio.sln --no-restore --maxcpucount:1
+# Each of the six test projects was then run sequentially with:
+.\tools\scripts\Invoke-RepoDotNet.ps1 test <project> --no-build --no-restore --property:Platform=x64 --max-threads 1
 ```
 
-- Restore: exit code 0; all 14 projects restored or already current. NuGet's
-  vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 874 total, 874 passed, 0 failed, 0 skipped; duration
-  1 minute 39.928 seconds.
+- Test: exit code 0 for every test project; 894 total, 894 passed, 0 failed,
+  0 skipped. Counts: Core 78, Application 145, Windows 63, Agent 30,
+  Integration 119 and Identity 459.
 - Post-change low-resource verification: the IntegrationTests project built
   with one MSBuild worker, 0 errors and only three `NU1900` audit warnings; the
   new real-process workflow-gate test passed alone in 6.160 seconds.
@@ -633,10 +633,12 @@ self-versioned, default-disabled Agent command contract, strict domain mapper,
 Agent-owned workflow service, real-process production-gate regression and
 disabled App submission coordinator, exact validated-preview lifecycle wiring,
 explicit approval model, double-gated localized Composer control and App-level
-binding audit are also complete while preserving protocol v9. Run the complete
-solution Build/Test milestone in low-resource mode, reconcile the final counts
-and Git state, then stop before Phase 2C because only Phase 2A and Phase 2B were
-approved. Do not enable either production gate or media playback.
+binding audit are also complete while preserving protocol v9. The complete
+low-resource milestone has 0 Build errors and 894/894 passing tests. Phase 2A
+and Phase 2B are closed at their production-disabled boundary. Stop before
+Phase 2C because only Phase 2A and Phase 2B were approved; obtain explicit user
+approval before any multi-monitor implementation. Do not enable either
+production gate or media playback.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,

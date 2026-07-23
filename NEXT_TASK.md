@@ -42,14 +42,16 @@ exact current proposal ID once and exposes only bounded closed states. A compact
 localized confirmation control binds to it and remains hidden unless both
 future gates are explicitly enabled. A real STA WPF audit proves production
 collapse, test-host visibility, exact command binding and localization parity.
+The final low-resource milestone has 0 Build errors and 894/894 passing tests.
 
 ## Next user-directed task
 
-Run a complete low-resource solution Build/Test milestone, update the exact
-counts in `PROGRESS.md`, and verify a clean Git state. Then request explicit
-approval before Phase 2C multi-monitor work because the approved scope covers
-only Phase 2A and Phase 2B. Do not enable production future gates or media
-playback during verification.
+Do not start another implementation without explicit user approval. The
+approved Phase 2A and Phase 2B scope is complete. The next proposed product
+phase is Phase 2C multi-monitor automation: stable monitor discovery, bounded
+window detection/placement, different reviewed HTTPS targets per monitor and a
+safe preview. Keep all new behavior behind false-by-default gates and do not
+install a Driver or add cloud/authentication work.
 
 ## Stable handoff evidence
 

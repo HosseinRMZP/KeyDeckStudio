@@ -1441,11 +1441,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
         lastLayoutDeviceId = selectedDevice?.Id;
 
-        Bindings.Clear();
-        foreach (var binding in next.Bindings)
-        {
-            Bindings.Add(new BindingViewModel(binding));
-        }
+        ApplyBindings(next.Bindings);
 
         CaptureSummary = next.IsCaptureActive
             ? L(
@@ -1502,6 +1498,21 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SelectedAutomationProfile));
         OnPropertyChanged(nameof(SelectedAutomationLayer));
         RaiseAutomationCommandStates();
+    }
+
+    private void ApplyBindings(IReadOnlyList<BindingDto> nextBindings)
+    {
+        if (Bindings.Count == nextBindings.Count &&
+            Bindings.Select((binding, index) => binding.Matches(nextBindings[index])).All(matches => matches))
+        {
+            return;
+        }
+
+        Bindings.Clear();
+        foreach (var binding in nextBindings)
+        {
+            Bindings.Add(new BindingViewModel(binding));
+        }
     }
 
     private void UpdateDeviceSelectionFeedback(AgentSnapshotDto next)

@@ -278,6 +278,28 @@ public sealed class DesignerCommandStateTests
     }
 
     [Fact]
+    public async Task UnchangedSnapshotPreservesSavedBindingButtonIdentity()
+    {
+        const string deviceId = "stable-binding-list";
+        var binding = new BindingDto(
+            Guid.NewGuid(),
+            deviceId,
+            new KeyTriggerDto(0x4F, 0x61, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+            BindingActionKindDto.Notepad,
+            IsEnabled: true,
+            AllowRepeat: false);
+        var client = new ScriptedAgentClient((request, _) => Task.FromResult(
+            AgentResponse.CreateSuccess(request.RequestId, DesignerSnapshot(deviceId, [binding]))));
+        using var viewModel = CreateViewModel(client);
+        await viewModel.InitializeAsync(allowAgentLaunch: false);
+        var originalButtonContext = Assert.Single(viewModel.Bindings);
+
+        Assert.True(await viewModel.TryRefreshAsync());
+
+        Assert.Same(originalButtonContext, Assert.Single(viewModel.Bindings));
+    }
+
+    [Fact]
     public void BindingEditorCommandsFailClosedAndTrackInputLimits()
     {
         using var agentClient = new AgentClient();

@@ -7,7 +7,16 @@ internal sealed class BindingViewModel(BindingDto binding)
 {
     public Guid Id { get; } = binding.Id;
 
-    public string Name { get; } = binding.ActionKind switch
+    public string Name { get; } = GetName(binding);
+
+    public string Detail { get; } = GetDetail(binding);
+
+    public bool Matches(BindingDto candidate) =>
+        Id == candidate.Id &&
+        string.Equals(Name, GetName(candidate), StringComparison.Ordinal) &&
+        string.Equals(Detail, GetDetail(candidate), StringComparison.Ordinal);
+
+    private static string GetName(BindingDto binding) => binding.ActionKind switch
     {
         BindingActionKindDto.Notepad => "Key binding → Notepad",
         BindingActionKindDto.Application => $"Key binding → {Path.GetFileNameWithoutExtension(binding.ExecutablePath)}",
@@ -21,7 +30,7 @@ internal sealed class BindingViewModel(BindingDto binding)
     private static string GetWebsiteHost(string? websiteUrl) =>
         Uri.TryCreate(websiteUrl, UriKind.Absolute, out var uri) ? uri.Host : "approved website";
 
-    public string Detail { get; } =
+    private static string GetDetail(BindingDto binding) =>
         $"Scan 0x{binding.Trigger.ScanCode:X2} · VK 0x{binding.Trigger.VirtualKey:X2} · " +
         $"Extended {binding.Trigger.IsExtended} · repeat off";
 }

@@ -96,21 +96,21 @@ unaccepted for lack of hardware, not because of an observed failure.
 Phase 2D then began after explicit user approval. A separate health-only
 `KeyDeckStudio.Community.Api` now evaluates the disabled Identity startup gate.
 Its real-process loopback regression passed: liveness is `200`, readiness is
-`503`, account routing is absent, and App/Agent remain unchanged. The strict
-non-secret configuration loader is also complete. The current complete suite
-has 1026 passing tests (Core 135, Application 160, Windows 100, Agent 30,
-Integration 142, Identity 459).
+`503`, account routing is absent, and App/Agent remain unchanged. Configuration,
+runtime evidence, bounded reading and the exact endpoint manifest are complete.
+The current complete suite has 1055 passing tests (Core 135, Application 160,
+Windows 100, Agent 30, Integration 171, Identity 459).
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. Its health-only executable, strict non-secret
-configuration loader, expiring exact-reference evidence composer and bounded
-production-null readiness source are complete. Continue with a startup endpoint
-manifest validator that permits exactly the two existing `GET` health routes
-and rejects any extra/mutating route before the listener runs. Add pure manifest
-tests and keep every Identity route absent. Do not add PostgreSQL, migrations,
-Google, credentials, account/token endpoints, or App/Agent references in that
-slice.
+configuration loader, expiring exact-reference evidence composer, bounded
+production-null readiness source and exact two-route startup manifest are
+complete. Continue with one minimal response-hardening middleware for the
+health-only surface: deterministic security headers, generic 404 behavior and
+no response body for `HEAD`. Preserve the exact endpoint manifest and add
+real-process assertions. Do not add PostgreSQL, migrations, Google, credentials,
+account/token endpoints, or App/Agent references in that slice.
 
 ## Stable handoff evidence
 

@@ -352,6 +352,11 @@ present, and the App and Agent do not require elevation.
   startup read from a stateless null source; no polling or external I/O occurs.
   Timeout returns unavailable evidence while caller cancellation propagates.
   All 7 focused reader cases and the real-process health regression pass.
+- The fifth Phase 2D slice validates the final endpoint manifest before the
+  listener runs. Exactly the two static `GET` health routes are permitted;
+  missing, duplicate, dynamic, extra, multi-method or mutating routes fail
+  startup generically. All 9 focused manifest cases and the real-process health
+  regression pass.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -697,15 +702,19 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 12 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1026 total, 1026 passed, 0 failed,
+- Test: exit code 0 for every test project; 1055 total, 1055 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 142 and Identity 459.
+  Integration 171 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
 - Phase 2D configuration verification: all 22 strict-loader cases passed,
   including unknown/runtime-owned keys, malformed values, partial references,
   unsafe origins and valid intent that remains blocked on runtime evidence.
+- Phase 2D readiness/manifest verification: all 13 evidence-composition, 7
+  bounded-reader and 9 exact-endpoint-manifest cases passed. The full
+  real-process Integration suite, including the health-only API regression,
+  also passed.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

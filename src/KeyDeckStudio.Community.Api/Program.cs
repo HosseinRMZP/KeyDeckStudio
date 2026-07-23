@@ -36,4 +36,7 @@ app.MapGet(
                 statusCode: StatusCodes.Status503ServiceUnavailable);
     });
 
+CommunityApiEndpointManifest.Validate(
+    ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints));
+
 app.Run();

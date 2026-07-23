@@ -101,6 +101,11 @@ returns unavailable evidence; caller cancellation propagates. Production uses a
 stateless null source exactly once during startup with a one-second bound. It
 performs no I/O or background polling.
 
+The disabled host also validates its complete endpoint manifest before
+listening. Exactly `GET /health/live` and `GET /health/ready` are permitted.
+Missing, duplicate, dynamic, extra, multi-method or mutating routes fail
+startup, so no Identity route can appear without an explicit policy change.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

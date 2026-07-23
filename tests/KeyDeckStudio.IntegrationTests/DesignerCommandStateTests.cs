@@ -230,6 +230,54 @@ public sealed class DesignerCommandStateTests
     }
 
     [Fact]
+    public async Task DesignerDeletesPhysicalKeyBindingOnceWhenEditorTransitionDiffers()
+    {
+        const string deviceId = "regression-numpad";
+        var bindingId = Guid.NewGuid();
+        var binding = new BindingDto(
+            bindingId,
+            deviceId,
+            new KeyTriggerDto(0x4F, 0x61, false, KeyTransitionDto.Up, KeyModifiersDto.None),
+            BindingActionKindDto.Text,
+            IsEnabled: true,
+            AllowRepeat: false,
+            TextValue: "test");
+        var deleted = false;
+        var deleteRequestCount = 0;
+        var client = new ScriptedAgentClient((request, _) =>
+        {
+            if (request.Kind == AgentRequestKind.DeleteBinding)
+            {
+                Assert.Equal(bindingId, request.BindingId);
+                Interlocked.Increment(ref deleteRequestCount);
+                deleted = true;
+            }
+
+            return Task.FromResult(AgentResponse.CreateSuccess(
+                request.RequestId,
+                DesignerSnapshot(deviceId, deleted ? [] : [binding])));
+        });
+        using var viewModel = CreateViewModel(client);
+        await viewModel.InitializeAsync(allowAgentLaunch: false);
+        var key = Assert.Single(viewModel.KeyboardKeys, candidate =>
+            candidate.Definition.ScanCode == 0x4F && !candidate.Definition.IsExtended);
+
+        viewModel.SelectKeyboardKeyCommand.Execute(key);
+
+        Assert.Equal(KeyTransitionDto.Down, viewModel.SelectedVisualTransition);
+        Assert.True(viewModel.DeleteVisualBindingCommand.CanExecute(null));
+        viewModel.DeleteVisualBindingCommand.Execute(null);
+        await WaitUntilAsync(
+            () => Volatile.Read(ref deleteRequestCount) == 1 && !viewModel.IsBindingMutationPending,
+            TestContext.Current.CancellationToken);
+
+        Assert.Empty(viewModel.Bindings);
+        Assert.False(viewModel.DeleteVisualBindingCommand.CanExecute(null));
+        viewModel.DeleteVisualBindingCommand.Execute(null);
+        Assert.Equal(1, Volatile.Read(ref deleteRequestCount));
+    }
+
+    [Fact]
     public void BindingEditorCommandsFailClosedAndTrackInputLimits()
     {
         using var agentClient = new AgentClient();
@@ -360,6 +408,44 @@ public sealed class DesignerCommandStateTests
         CapturedKey: null,
         Devices: [],
         Bindings: [],
+        new DiagnosticDto(
+            AgentProcessId: 1,
+            InputRegistered: true,
+            QueueLength: 0,
+            DroppedInputEvents: 0,
+            ActionQueueLength: 0,
+            DroppedActions: 0,
+            LastKeyEvent: null,
+            PressedKeys: [],
+            InputSequence: 0,
+            LastNonRepeatKeyDownSequence: 0,
+            LastNonRepeatKeyDown: null,
+            LastActionResult: null,
+            RecentError: null));
+
+    private static AgentSnapshotDto DesignerSnapshot(
+        string deviceId,
+        IReadOnlyList<BindingDto> bindings) => new(
+        GlobalOperatingModeDto.Enabled,
+        SelectedDeviceId: deviceId,
+        IsCaptureActive: false,
+        CaptureExpiresAt: null,
+        CapturedKey: null,
+        Devices:
+        [
+            new DeviceDto(
+                deviceId,
+                "Regression numpad",
+                Nickname: null,
+                LayoutId: "standalone-numpad",
+                VendorId: 0x2516,
+                ProductId: 0x017F,
+                SerialNumber: null,
+                KeyboardType: "Windows keyboard",
+                LastSeen: DateTimeOffset.UtcNow,
+                IsConnected: true),
+        ],
+        Bindings: bindings,
         new DiagnosticDto(
             AgentProcessId: 1,
             InputRegistered: true,

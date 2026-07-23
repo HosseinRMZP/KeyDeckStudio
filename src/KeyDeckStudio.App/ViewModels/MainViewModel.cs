@@ -2021,8 +2021,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
         return snapshot.Bindings.FirstOrDefault(binding =>
             binding.Trigger.ScanCode == key.Definition.ScanCode &&
-            binding.Trigger.IsExtended == key.Definition.IsExtended &&
-            binding.Trigger.Transition == SelectedVisualTransition);
+            binding.Trigger.IsExtended == key.Definition.IsExtended);
     }
 
     private void RefreshSelectedEditor()

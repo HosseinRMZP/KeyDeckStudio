@@ -415,6 +415,13 @@ present, and the App and Agent do not require elevation.
   releases provider-owned credential state with its disposable handle. All 26
   focused cases and the complete 265-test Integration suite pass. Production
   does not invoke the factory, and no connection was opened.
+- The fifteenth Phase 2D slice adds one deliberately narrow unregistered
+  create-or-link EF adapter. It validates before context creation, uses a
+  serializable transaction, revalidates persisted rows, applies the existing
+  pure link policy, bounds links per account and commits a new account/link
+  together with zeroed server-owned revisions. All 10 focused cases and the
+  complete 275-test Integration suite pass. The adapter does not implement the
+  complete repository port and has no API registration.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -760,9 +767,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1149 total, 1149 passed, 0 failed,
+- Test: exit code 0 for every test project; 1159 total, 1159 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 265 and Identity 459.
+  Integration 275 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -788,6 +795,10 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D unopened-data-source verification: all 26 payload, security,
   redaction, disposal and no-network cases and the full 265-test Integration
   suite passed. No production registration or connection exists.
+- Phase 2D create-or-link persistence verification: all 10 validation,
+  decision, atomic-write, rollback, bound, revision and cancellation cases and
+  the full 275-test Integration suite passed against the relational model. No
+  deployment database was contacted.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1105,6 +1116,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityPostgreSqlDataSourceFactoryTests.cs`
   - payload allowlist, security override, redaction, disposal and no-network
   verification.
+- `src/KeyDeckStudio.Community.Persistence/CommunityIdentityCreateOrLinkRepository.cs`
+  - narrow unregistered serializable create-or-link adapter.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityCreateOrLinkRepositoryTests.cs`
+  - relational atomicity, policy, rollback, bound and cancellation verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

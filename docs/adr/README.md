@@ -98,3 +98,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0100](0100-bounded-protected-reference-resolution.md) | bounded cancellable protected-reference seam with disposable redacted secret bytes | Accepted for Phase 2D disabled persistence foundation |
 | [0101](0101-offline-postgresql-identity-migration.md) | pinned Npgsql provider and offline generated five-table initial migration | Accepted for Phase 2D disabled persistence foundation |
 | [0102](0102-hardened-unopened-postgresql-data-source.md) | strict protected payload parsing and hardened disposable unopened Npgsql data source | Accepted for Phase 2D disabled persistence foundation |
+| [0103](0103-unregistered-identity-create-or-link-adapter.md) | narrow serializable create-or-link EF adapter without runtime registration | Accepted for Phase 2D disabled persistence foundation |

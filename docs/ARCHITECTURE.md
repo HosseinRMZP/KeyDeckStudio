@@ -56,6 +56,10 @@ It rejects local/IP/multi-host targets and unreviewed connection options,
 enforces full TLS hostname validation and bounded timeouts/pooling, and keeps
 provider-owned secret lifetime inside an async-disposable handle. No production
 composition path calls the factory.
+The persistence assembly also contains one narrow create-or-link EF adapter.
+It uses the existing Identity command/result contracts and a serializable
+transaction but deliberately does not implement the complete repository port.
+It is tested through the relational model and remains unregistered.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

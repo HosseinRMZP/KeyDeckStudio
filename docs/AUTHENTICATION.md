@@ -168,6 +168,14 @@ bounds. Temporary bytes are cleared and provider-owned credential state is
 released when the returned handle is disposed. Production neither invokes nor
 registers this factory, and no database connection is opened.
 
+A deliberately narrow unregistered EF adapter now implements only the existing
+create-or-link command/result behavior. It validates input before context
+creation, uses a serializable transaction, revalidates persisted rows, applies
+the pure link policy and commits a new account plus exact issuer/subject link
+together. Link count and ID uniqueness remain bounded, and server-owned
+security/revision values begin at zero. It does not implement the complete
+Identity repository, own a retry policy, or appear in API composition.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

@@ -156,6 +156,11 @@ and Agent do not require elevation.
   bounds receipts to 128 per binding. Incompatible media-runtime bindings are
   rejected before mutation. The additive migration preserves live bindings;
   production DI, IPC, UI and execution routing remain unchanged.
+- End-to-end integration now exercises the real approved-plan repository,
+  assignment draft writer/reader, promotion coordinator and durable live writer
+  together. A reviewed Notepad plan creates exactly one live binding and exact
+  replay remains inert across the same pipeline; a controlled-video plan is
+  retained as a validated draft and never reaches the Phase 1 live table.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -531,8 +536,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 852 total, 852 passed, 0 failed, 0 skipped; duration
-  1 minute 35.377 seconds.
+- Test: exit code 0; 854 total, 854 passed, 0 failed, 0 skipped; duration
+  1 minute 35.211 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -549,10 +554,10 @@ new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. Continue
-with an unregistered end-to-end integration proof from stored approved plan,
-through assignment draft and gated promotion, into an existing Phase 1 live
-binding. Keep production DI/UI/IPC unchanged and prove media-runtime drafts stay
-blocked. Protocol v9,
+with a production-disabled local automation workflow facade that composes
+explicit approval, optimistic plan save, assignment and gated promotion without
+exposing provider output to persistence or execution. Keep DI/UI/IPC unchanged
+until the facade has focused tests. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and

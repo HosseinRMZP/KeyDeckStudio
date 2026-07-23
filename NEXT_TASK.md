@@ -20,16 +20,17 @@ SQLite assignment-draft writer, isolated from live Phase 1 bindings. The tenth
 adds strict typed draft reads and explicit Phase 1 versus local-media runtime
 compatibility. The eleventh adds an exact-revision, fresh-compilation promotion
 coordinator with a closed live-writer seam. The twelfth adds the durable atomic
-writer and bounded replay receipts for
-Phase 1-compatible promotions; all 852 tests pass.
+writer and bounded replay receipts for Phase 1-compatible promotions. End-to-end
+repository integration now proves compatible promotion and blocked video
+promotion together; all 854 tests pass.
 
 ## Next user-directed task
 
-Add an unregistered end-to-end integration test using the real approved-plan
-repository, draft writer/reader, promotion coordinator and durable live writer.
-Prove a compatible plan becomes one live binding and replay stays inert, while
-a controlled-video draft remains blocked. Do not register production DI, change
-IPC/UI or enable playback.
+Add a production-disabled local workflow facade that composes explicit proposal
+approval, optimistic approved-plan save, assignment and gated promotion. It must
+stop on every non-success outcome, keep exact identifiers/revisions explicit and
+never execute provider output. Do not register production DI, change IPC/UI or
+enable playback.
 
 ## Stable handoff evidence
 

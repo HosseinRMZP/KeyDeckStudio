@@ -2,27 +2,18 @@
 
 ## Current state
 
-Phase 0 and Phase 1 remain accepted. Local Profile/Layer support is implemented
+Phase 0 and Phase 1 are accepted. Local Profile/Layer support is implemented
 end to end: migration, repository, IPC v9, Agent-owned atomic switching,
-old-queue invalidation and working bilingual UI. Release Build passes with
-0 errors/0 warnings and all 726 automated tests pass.
+old-queue invalidation, bilingual UI, restart persistence, and the final
+real-hardware two-layer check. Release Build passes with 0 errors/0 warnings
+and all 728 automated tests pass.
 
 ## Next user-directed task
 
-Perform the final real-hardware Profile/Layer check with the already identified
-extra keyboard:
-
-1. In the default layer, bind one physical key to action A.
-2. Create and activate a second layer, then bind the same physical key to a
-   visibly different action B.
-3. Confirm each layer runs only its own action and that switching while an
-   action is queued does not run work from the previous layer.
-4. Restart App/Agent and confirm the selected profile, active layer and both
-   bindings persist.
-
-If this passes, record the evidence in `docs/PHASE1_VERIFICATION_STATUS.md`.
-After that, choose a new explicitly scoped product slice; do not start a Driver,
-exclusive suppression, Community runtime or another Phase 2+ feature implicitly.
+No Phase 0/1 implementation or acceptance task remains. Wait for a new,
+explicitly scoped product slice. Do not start a Driver, exclusive suppression,
+Community runtime, Login/Signup, downloadable media library, or another Phase
+2+ feature implicitly.
 
 ## Stable handoff evidence
 
@@ -30,3 +21,5 @@ exclusive suppression, Community runtime or another Phase 2+ feature implicitly.
 - ADRs 0048-0049 describe the local Profile/Layer invariants and implementation.
 - `tests/KeyDeckStudio.IntegrationTests/AutomationProfilePersistenceTests.cs`
   covers migration, isolation, lifecycle and revision checks.
+- `docs/PHASE1_VERIFICATION_STATUS.md` records the successful real-hardware
+  two-layer and restart evidence.

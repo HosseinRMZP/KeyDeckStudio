@@ -34,6 +34,11 @@ is present, and the App and Agent do not require elevation.
   layer, protocol v9 uses revision-checked mutations, the Agent owns atomic
   selection/switching and invalidates old queued work, and the App exposes
   working create/rename/delete/activate controls.
+- The final real-hardware Profile/Layer check passed on the laptop keyboard:
+  physical Numpad 8 opened Notepad in the default layer and inserted the
+  reviewed `LAYER B OK` text in the second layer. Restart restored the selected
+  profile, active layer, and both isolated bindings; the default layer was
+  restored after verification.
 - Deterministic Persian/English smart-action proposal parsing. It only proposes
   supported Phase 1 actions for review; it does not generate or execute hidden
   arbitrary code.
@@ -96,6 +101,10 @@ is present, and the App and Agent do not require elevation.
   changes only from the Agent snapshot, and all conflicting editor controls fail
   closed while pending or disconnected. Real-process smoke coverage also proves
   a saved binding survives Agent restart without replay or duplication.
+- Saved-binding rows now retain their view-model identity across unchanged
+  90-ms snapshots, so a visible Delete button is not rebuilt between mouse-down
+  and mouse-up. Dashboard and Designer deletion regressions are covered and one
+  click produces one confirmed deletion.
 - Device nickname and layout mutations now share one pending handshake. Rapid
   repeated or contradictory clicks send one request, both controls fail closed
   until the Agent snapshot confirms the result, and real-process restart
@@ -386,9 +395,7 @@ is present, and the App and Agent do not require elevation.
   vulnerability warning remains.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
-- Profile/Layer automated acceptance is complete. A final real-hardware check
-  of two different actions on the same physical key in two layers remains a
-  manual verification step.
+- Profile/Layer automated and real-hardware acceptance are complete.
 
 ## Latest Build and Test result
 
@@ -404,8 +411,8 @@ Executed from the repository root on 2026-07-23:
   cache. Audit was disabled for this final offline restore; the earlier online
   audit remains recorded in commit `1517f12`.
 - Build: exit code 0; 0 errors; 0 warnings.
-- Test: exit code 0; 726 total, 726 passed, 0 failed, 0 skipped; duration
-  1 minute 27.517 seconds.
+- Test: exit code 0; 728 total, 728 passed, 0 failed, 0 skipped; duration
+  1 minute 34.560 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -421,10 +428,10 @@ device-selection feedback, Agent reconnect, App-close/Agent-survival, and
 single-instance contention, cold-start recovery, global-mode, capture, binding,
 device-settings, scan/identify lifecycle, foreground-request/background-poll
 ordering, shutdown/cancellation/timeout lifecycle, packaged portable-launch,
-and final documentation/Git-cleanliness audits are complete. No Phase 1
-implementation task remains pending. Continue with the real-hardware
-Profile/Layer acceptance check recorded in `NEXT_TASK.md`; do not enable
-unrelated future services.
+and final documentation/Git-cleanliness audits are complete. The real-hardware
+Profile/Layer acceptance check is also complete. No Phase 0/1 implementation
+or acceptance task remains pending. Wait for a new explicitly scoped user task;
+do not enable unrelated future services.
 
 ## Important project files
 

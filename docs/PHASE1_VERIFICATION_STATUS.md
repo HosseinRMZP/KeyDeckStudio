@@ -116,6 +116,7 @@ device interface path, serial number, or typed-content history is recorded here.
 | fresh privacy-log inspection | verified | an isolated repository-local Agent run emitted one operational startup record with no content-root path, complete device path, secret marker, typed text, or per-key trace |
 | live restart state | verified | fresh App/Agent process IDs restored the connected `VID_2516`/`PID_017F` selection, standalone-numpad layout, enabled scan-code `0x4F` Notepad binding, registered input, empty queues, and zero dropped events |
 | post-restart two-keyboard action routing | passed | after the launch-path correction, one external-key press ran the saved action and three equivalent laptop-key presses ran zero actions |
+| Profile/Layer hardware isolation and persistence | passed | on the laptop keyboard, physical Numpad 8 opened Notepad in the default layer and inserted the reviewed `LAYER B OK` text in the second layer; a fresh App/Agent process restored the selected profile, active layer, and both isolated bindings; queued-work invalidation remains covered by the passing automated suite |
 | actual display scale and focus | verified | the responsive live window was restored at 1560×940 and 100% DPI; the Designer opened through UI Automation and every visible enabled keyboard-focusable control accepted focus |
 | no Driver, certificate, elevation, or external data root | verified | all development and verification remained unelevated and repository-local |
 

@@ -102,9 +102,9 @@ false-only capability document, provider-neutral five-table model and strict
 unregistered PostgreSQL deployment-intent loader and bounded null
 protected-reference resolver and offline PostgreSQL migration are complete. The
 unregistered hardened unopened data-source factory, narrow transactional
-create-or-link adapter and bounded relational reader are also complete. The
-current complete suite has 1168 passing tests (Core 135, Application 160,
-Windows 100, Agent 30, Integration 284, Identity 459).
+create/link and unlink adapters and bounded relational reader are also
+complete. The current complete suite has 1175 passing tests (Core 135,
+Application 160, Windows 100, Agent 30, Integration 291, Identity 459).
 
 ## Next user-directed task
 
@@ -113,12 +113,12 @@ false-only capability document, provider-neutral five-table Identity model and
 strict deployment intent and bounded null protected-reference resolver are
 complete, and the pinned Npgsql provider/offline initial migration has no model
 drift. The hardened unopened data-source factory, narrow serializable
-create-or-link adapter and bounded relational reader are also complete. Next
-add a narrow unregistered serializable unlink adapter using the existing pure
-policy, exact ownership, recent-authentication and final-identity protections.
-Do not resolve a real secret, contact a deployment database, apply a migration,
-seed production data, claim readiness, map account/token routes, or add
-App/Agent references in that slice.
+create/link and unlink adapters and bounded relational reader are complete.
+Next add a narrow unregistered serializable refresh-token rotation adapter
+using the existing pure transition, hashed records only, exact family/session
+matching and optimistic revision updates. Do not resolve a real secret, contact
+a deployment database, apply a migration, seed production data, claim
+readiness, map account/token routes, or add App/Agent references in that slice.
 
 ## Stable handoff evidence
 

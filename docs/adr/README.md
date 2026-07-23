@@ -100,3 +100,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0102](0102-hardened-unopened-postgresql-data-source.md) | strict protected payload parsing and hardened disposable unopened Npgsql data source | Accepted for Phase 2D disabled persistence foundation |
 | [0103](0103-unregistered-identity-create-or-link-adapter.md) | narrow serializable create-or-link EF adapter without runtime registration | Accepted for Phase 2D disabled persistence foundation |
 | [0104](0104-bounded-identity-repository-reader.md) | exact no-tracking Identity reads with capped validated session and token snapshots | Accepted for Phase 2D disabled persistence foundation |
+| [0105](0105-unregistered-identity-unlink-adapter.md) | narrow serializable unlink with exact ownership and final-identity protection | Accepted for Phase 2D disabled persistence foundation |

@@ -64,6 +64,9 @@ The complete `IIdentityRepositoryReader` port has a separate unregistered EF
 adapter using exact no-tracking lookups and capped, revalidated session/token
 snapshots. A shared internal mapper validates database rows before they cross
 back into Identity contracts.
+A second narrow serializable adapter implements unlink only. It reuses the
+existing pure policy and commits an exact tracked removal only after ownership,
+recent-authentication and final-identity checks pass. It is also unregistered.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

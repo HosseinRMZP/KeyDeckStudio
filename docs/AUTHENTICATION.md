@@ -183,6 +183,12 @@ fail closed when oversized, validate every persisted row and return a stable
 bounded order. Input validation and cancellation happen before context
 creation. No API route consumes these reads.
 
+A narrow unregistered unlink adapter uses a serializable transaction and the
+existing pure policy. It loads only the exact account and a capped owned-link
+set, revalidates the persisted rows, and removes only an exact owned link after
+recent-authentication and final-identity protections pass. Every rejected
+decision leaves the database unchanged.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

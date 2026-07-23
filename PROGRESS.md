@@ -428,6 +428,12 @@ present, and the App and Agent do not require elevation.
   persisted collections fail closed, and bounded results have stable ordering.
   All 9 focused cases, 10 create-or-link regressions and the complete 284-test
   Integration suite pass. The reader remains unregistered.
+- The seventeenth Phase 2D slice adds a narrow serializable unlink adapter. It
+  validates before context creation, caps and revalidates owned links, reuses
+  the pure unlink policy, and commits only an exact allowed removal. Missing
+  account, stale authentication, other-account identity and final-identity
+  cases remain unchanged. All 7 focused cases and the complete 291-test
+  Integration suite pass; no API registration exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -773,9 +779,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1168 total, 1168 passed, 0 failed,
+- Test: exit code 0 for every test project; 1175 total, 1175 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 284 and Identity 459.
+  Integration 291 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -808,6 +814,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D relational-read verification: all 9 exact lookup, stable ordering,
   bound, persisted-data validation and cancellation cases, the 10 writer
   regressions and the full 284-test Integration suite passed.
+- Phase 2D unlink verification: all 7 atomic removal, ownership,
+  recent-authentication, final-identity, validation and cancellation cases and
+  the full 291-test Integration suite passed.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1133,6 +1142,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - unregistered exact and bounded `IIdentityRepositoryReader` adapter.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRepositoryReaderTests.cs`
   - exact lookup, stable bound, invalid-row and cancellation verification.
+- `src/KeyDeckStudio.Community.Persistence/CommunityIdentityUnlinkRepository.cs`
+  - narrow unregistered serializable unlink adapter.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityUnlinkRepositoryTests.cs`
+  - ownership, recent-authentication, final-link and cancellation verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

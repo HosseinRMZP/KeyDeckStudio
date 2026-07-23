@@ -65,3 +65,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0059](0059-bounded-media-completion-wait.md) | bounded audio-session completion wait preserving immediate legacy playback | Accepted for staged Phase 2B |
 | [0060](0060-inert-local-media-playlist-aggregate.md) | bounded immutable local playlist with typed opaque references and optimistic replay | Accepted for staged Phase 2B |
 | [0061](0061-strict-local-playlist-sqlite-storage.md) | additive strict SQLite playlist snapshots with transactional optimistic mutation | Accepted for staged Phase 2B |
+| [0062](0062-inert-approved-plan-key-assignment.md) | revalidated approved-plan compilation into idempotent optimistic inert binding writes | Accepted for staged Phase 2B |

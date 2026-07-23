@@ -19,16 +19,17 @@ public sealed class LocalVideoCatalogTests
             await File.WriteAllBytesAsync(sourcePath, bytes, TestContext.Current.CancellationToken);
 
             var imported = await catalog.ImportVideoAsync(sourcePath, TestContext.Current.CancellationToken);
+            Assert.True(imported.IsImported, $"Import failed with status {imported.Status}.");
+            Assert.NotNull(imported.Asset);
             await File.WriteAllBytesAsync(sourcePath, [0x00], TestContext.Current.CancellationToken);
             var restored = await catalog.GetAsync(
-                imported.Asset!.ReferenceId,
+                imported.Asset.ReferenceId,
                 TestContext.Current.CancellationToken);
             var resolved = await catalog.ResolveAsync(
                 imported.Asset.ReferenceId,
                 AutomationResourceKind.Video,
                 TestContext.Current.CancellationToken);
 
-            Assert.True(imported.IsImported);
             Assert.StartsWith("vid_", imported.Asset.ReferenceId, StringComparison.Ordinal);
             Assert.Equal(LocalMediaKind.Video, restored!.Kind);
             Assert.Equal(bytes.Length, restored.SizeBytes);

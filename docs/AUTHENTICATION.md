@@ -88,6 +88,13 @@ readiness and migration currency cannot be supplied by configuration and remain
 false, so deployment intent alone cannot make readiness succeed. No reference
 is resolved and no Identity route is mapped.
 
+The next Phase 2D slice composes configuration with separate non-secret runtime
+evidence. Evidence is valid for at most five minutes, uses UTC and must bind
+resolved status to the exact configured opaque references. Stale, future,
+overlong, mismatched or version-invalid evidence returns the complete disabled
+configuration. The executable supplies only immutable unavailable evidence; no
+dependency probe or protected-value resolver exists.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

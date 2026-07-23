@@ -340,6 +340,13 @@ present, and the App and Agent do not require elevation.
   origins return the complete disabled configuration. Repository readiness and
   migration currency are not configurable and remain false, so configuration
   alone cannot make the health-only host ready.
+- The third Phase 2D slice adds pure composition of deployment intent with
+  runtime-owned readiness evidence. Evidence is UTC-bound, expires within five
+  minutes and must match the exact configured opaque references. Invalid,
+  stale or mismatched evidence returns the complete disabled configuration.
+  Production supplies only immutable unavailable evidence; no probe, resolver
+  or secret access was registered. All 13 focused composition cases and the
+  real-process health regression pass.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails

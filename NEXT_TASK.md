@@ -103,14 +103,14 @@ Integration 142, Identity 459).
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved. Its health-only executable and strict
-non-secret configuration loader are complete. Continue with a pure runtime
-readiness-evidence composition boundary: repository/schema health and protected
-reference resolution must be independent evidence, must default unavailable,
-and must not expose a secret or map an Identity route. Add focused tests before
-wiring only the unavailable default into the host. Do not add PostgreSQL,
-migrations, Google, credentials, account/token endpoints, or App/Agent
-references in that slice.
+Phase 2D was explicitly approved. Its health-only executable, strict non-secret
+configuration loader and expiring exact-reference runtime-evidence composer are
+complete. Continue with a bounded asynchronous readiness-source contract and a
+production null source. It must honor timeout/cancellation, return only
+unavailable evidence and never resolve a reference or contact a repository.
+Wire it without background polling and keep every Identity route absent. Do not
+add PostgreSQL, migrations, Google, credentials, account/token endpoints, or
+App/Agent references in that slice.
 
 ## Stable handoff evidence
 

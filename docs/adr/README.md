@@ -86,3 +86,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0080](0080-production-disabled-one-use-window-placement.md) | gated one-use no-focus Win32 placement with closed native failures | Accepted for staged Phase 2C |
 | [0089](0089-disabled-community-api-health-host.md) | separate detail-free health-only host with every Identity capability disabled | Accepted for Phase 2D disabled foundation |
 | [0090](0090-strict-non-secret-community-api-configuration.md) | strict non-secret deployment intent with runtime readiness kept unconfigurable | Accepted for Phase 2D disabled foundation |
+| [0091](0091-expiring-runtime-bound-community-readiness.md) | fresh exact runtime evidence composed separately from deployment intent | Accepted for Phase 2D disabled foundation |

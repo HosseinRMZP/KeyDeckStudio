@@ -6,7 +6,11 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 var app = builder.Build();
 var configuration = CommunityApiIdentityConfigurationLoader.Load(builder.Configuration);
-var readiness = IdentityStartupGate.Evaluate(configuration.Configuration);
+var effectiveReadiness = CommunityApiRuntimeReadinessComposer.Compose(
+    configuration,
+    CommunityApiRuntimeReadinessEvidence.Unavailable,
+    DateTimeOffset.UtcNow);
+var readiness = IdentityStartupGate.Evaluate(effectiveReadiness.Configuration);
 
 app.MapGet(
     "/health/live",

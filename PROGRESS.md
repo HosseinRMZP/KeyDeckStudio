@@ -399,6 +399,14 @@ present, and the App and Agent do not require elevation.
   caller cancellation, closes adapter failures and disposes late results.
   Production exposes only a stateless unavailable resolver. All 12 focused
   cases and the complete 232-test Integration suite pass.
+- The thirteenth Phase 2D slice pins stable Npgsql EF Core 10.0.3 and adds one
+  generated offline PostgreSQL migration/snapshot for the reviewed five-table
+  Identity model. The design-time factory configures no connection string.
+  Seven tests generate SQL without opening a database and verify exact tables,
+  provider types, bounds, unique security indexes, restricted foreign keys, no
+  Identity seed/credential material and no snapshot drift. The complete
+  239-test Integration suite passes and `dotnet ef` reports no pending model
+  changes. Nothing applies the migration or claims schema readiness.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -721,9 +729,9 @@ present, and the App and Agent do not require elevation.
   ambiguous after unplug/replug; matching fails closed rather than silently
   selecting an unsafe device.
 - NuGet's vulnerability-data endpoint was unavailable during the latest
-  Restore. Restore still completed and the locked EF Core Relational 10.0.10
-  dependency was restored, but Build reported 12 `NU1900` warnings because the
-  audit data could not be refreshed.
+  Restore. Restore still completed and the locked EF Core 10.0.10/Npgsql 10.0.3
+  dependencies were restored, but Build reported 10 `NU1900` warnings because
+  the audit data could not be refreshed.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
 - Profile/Layer automated and real-hardware acceptance are complete.
@@ -742,11 +750,11 @@ Latest complete low-resource milestone executed from the repository root on
 
 - Restore: exit code 0; all projects up to date. NuGet vulnerability-audit
   service was unavailable and produced only `NU1900` warnings.
-- Build: exit code 0; 0 errors; 12 `NU1900` warnings caused by that unavailable
+- Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1116 total, 1116 passed, 0 failed,
+- Test: exit code 0 for every test project; 1123 total, 1123 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 232 and Identity 459.
+  Integration 239 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -766,6 +774,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D reference-resolution verification: all 12 ownership, redaction,
   timeout, cancellation, late-result and closed-failure cases passed, followed
   by the full 232-test Integration suite.
+- Phase 2D PostgreSQL migration verification: all 7 offline provider/migration
+  cases and the full 239-test Integration suite passed. EF tooling reports no
+  pending model change; no database was contacted.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1074,7 +1085,12 @@ or acceptance task remains pending. Do not enable unrelated future services.
 - `src/KeyDeckStudio.Community.Api/` - separate Phase 2D health-only executable
   with every Identity capability disabled.
 - `src/KeyDeckStudio.Community.Persistence/` - provider-neutral five-table
-  Identity relational model with no provider, connection or migration.
+  Identity relational model plus pinned Npgsql and an offline initial migration;
+  no connection or runtime registration.
+- `src/KeyDeckStudio.Community.Persistence/Migrations/` - generated PostgreSQL
+  initial migration and matching model snapshot; never applied by production.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
+  - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`
   - exact relational-shape, bound, index, concurrency and credential-column
   assertions.

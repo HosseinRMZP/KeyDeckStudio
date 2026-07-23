@@ -133,8 +133,15 @@ provider-neutral relational metadata for accounts, exact external identities,
 sessions, hashed refresh tokens and hashed one-time authorization codes. Values
 crossing trust boundaries have explicit lengths and unique lookup indexes;
 every mutable row has an optimistic revision and relationships never cascade
-delete. No plaintext credential column, database provider, connection,
-migration, seed, repository implementation or runtime registration exists.
+delete. No plaintext credential column, connection, seed, repository
+implementation or runtime registration exists.
+
+The persistence project pins stable Npgsql EF Core 10.0.3 and contains one
+generated PostgreSQL initial migration plus its snapshot. Its design-time
+factory selects the provider without a connection string. Offline tests inspect
+the generated SQL for the exact five tables, PostgreSQL types, value bounds,
+unique security indexes, restricted foreign keys, absence of Identity seed
+data/credential material and zero model drift. The migration is not applied.
 
 Future database deployment intent is parsed separately from the relational
 model. The only accepted provider name is exact `PostgreSql`, and the

@@ -39,8 +39,10 @@ to reuse the disabled future media taxonomy. The separate
 liveness and fail-closed readiness while every Identity capability is disabled;
 the App and Agent neither reference nor start it. The separate
 `KeyDeckStudio.Community.Persistence` library contains only a reviewed
-provider-neutral five-table EF relational model. It has no provider,
-connection, migration, repository implementation or runtime registration.
+five-table EF relational model plus a pinned Npgsql provider and offline
+generated PostgreSQL initial migration. Its design-time factory has no
+connection string, and no connection, repository implementation, migration
+execution or runtime registration exists.
 The API assembly also contains an unregistered strict deployment-intent parser
 that permits only exact PostgreSQL intent, an opaque protected connection
 reference and conservative timeout/pool bounds; it cannot resolve that

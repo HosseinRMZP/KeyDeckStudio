@@ -96,3 +96,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0098](0098-provider-neutral-community-identity-model.md) | five-table provider-neutral Identity relational metadata without migration | Accepted for Phase 2D disabled persistence foundation |
 | [0099](0099-closed-community-persistence-intent.md) | strict PostgreSQL intent with opaque protected connection reference and bounded settings | Accepted for Phase 2D disabled persistence foundation |
 | [0100](0100-bounded-protected-reference-resolution.md) | bounded cancellable protected-reference seam with disposable redacted secret bytes | Accepted for Phase 2D disabled persistence foundation |
+| [0101](0101-offline-postgresql-identity-migration.md) | pinned Npgsql provider and offline generated five-table initial migration | Accepted for Phase 2D disabled persistence foundation |

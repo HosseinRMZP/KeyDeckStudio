@@ -40,7 +40,6 @@ public sealed class WindowsTopLevelWindowDiscovery : ITopLevelWindowDiscovery
     {
         ArgumentNullException.ThrowIfNull(request);
         var deadline = scheduler.GetUtcNow() + request.Timeout;
-        registry.Clear();
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -64,7 +63,6 @@ public sealed class WindowsTopLevelWindowDiscovery : ITopLevelWindowDiscovery
                 mapped.Select(candidate => candidate.Candidate));
             if (selection.Status == TopLevelWindowSelectionStatus.Ambiguous)
             {
-                registry.Clear();
                 return selection;
             }
 
@@ -76,14 +74,13 @@ public sealed class WindowsTopLevelWindowDiscovery : ITopLevelWindowDiscovery
             {
                 var selected = mapped.Single(candidate =>
                     ReferenceEquals(candidate.Candidate, selection.Window));
-                registry.Replace(selection.Window.WindowToken, selected.Handle);
+                registry.Register(selection.Window.WindowToken, selected.Handle);
                 return selection;
             }
 
             var remaining = deadline - scheduler.GetUtcNow();
             if (remaining <= TimeSpan.Zero)
             {
-                registry.Clear();
                 return new TopLevelWindowSelectionResult(
                     TopLevelWindowSelectionStatus.NotFound,
                     null);
@@ -132,16 +129,39 @@ internal sealed class SystemWindowDiscoveryScheduler : IWindowDiscoveryScheduler
 
 internal sealed class EphemeralWindowHandleRegistry
 {
+    internal const int MaximumEntryCount = 4;
+    internal static readonly TimeSpan EntryLifetime = TimeSpan.FromSeconds(30);
+
     private readonly object sync = new();
-    private string? token;
-    private nint handle;
+    private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
+    private readonly Func<DateTimeOffset> getUtcNow;
+
+    internal EphemeralWindowHandleRegistry()
+        : this(() => TimeProvider.System.GetUtcNow())
+    {
+    }
+
+    internal EphemeralWindowHandleRegistry(Func<DateTimeOffset> getUtcNow)
+    {
+        this.getUtcNow = getUtcNow ?? throw new ArgumentNullException(nameof(getUtcNow));
+    }
 
     internal void Replace(string windowToken, nint windowHandle)
     {
         lock (sync)
         {
-            token = windowToken;
-            handle = windowHandle;
+            entries.Clear();
+            RegisterUnsafe(windowToken, windowHandle, getUtcNow());
+        }
+    }
+
+    internal void Register(string windowToken, nint windowHandle)
+    {
+        lock (sync)
+        {
+            var now = getUtcNow();
+            PruneExpiredUnsafe(now);
+            RegisterUnsafe(windowToken, windowHandle, now);
         }
     }
 
@@ -149,8 +169,7 @@ internal sealed class EphemeralWindowHandleRegistry
     {
         lock (sync)
         {
-            token = null;
-            handle = nint.Zero;
+            entries.Clear();
         }
     }
 
@@ -158,11 +177,10 @@ internal sealed class EphemeralWindowHandleRegistry
     {
         lock (sync)
         {
-            if (token is not null &&
-                string.Equals(token, windowToken, StringComparison.Ordinal) &&
-                handle != nint.Zero)
+            PruneExpiredUnsafe(getUtcNow());
+            if (entries.TryGetValue(windowToken, out var entry))
             {
-                windowHandle = handle;
+                windowHandle = entry.Handle;
                 return true;
             }
 
@@ -175,13 +193,10 @@ internal sealed class EphemeralWindowHandleRegistry
     {
         lock (sync)
         {
-            if (token is not null &&
-                string.Equals(token, windowToken, StringComparison.Ordinal) &&
-                handle != nint.Zero)
+            PruneExpiredUnsafe(getUtcNow());
+            if (entries.Remove(windowToken, out var entry))
             {
-                windowHandle = handle;
-                token = null;
-                handle = nint.Zero;
+                windowHandle = entry.Handle;
                 return true;
             }
 
@@ -189,4 +204,36 @@ internal sealed class EphemeralWindowHandleRegistry
             return false;
         }
     }
+
+    private void RegisterUnsafe(
+        string windowToken,
+        nint windowHandle,
+        DateTimeOffset registeredAtUtc)
+    {
+        if (!EphemeralWindowTokenPolicy.Matches(windowToken) || windowHandle == nint.Zero)
+        {
+            throw new ArgumentException("A valid token and non-zero window handle are required.");
+        }
+
+        if (!entries.ContainsKey(windowToken) && entries.Count >= MaximumEntryCount)
+        {
+            var oldest = entries.MinBy(pair => pair.Value.RegisteredAtUtc).Key;
+            entries.Remove(oldest);
+        }
+
+        entries[windowToken] = new Entry(windowHandle, registeredAtUtc);
+    }
+
+    private void PruneExpiredUnsafe(DateTimeOffset now)
+    {
+        foreach (var token in entries
+                     .Where(pair => now - pair.Value.RegisteredAtUtc >= EntryLifetime)
+                     .Select(pair => pair.Key)
+                     .ToArray())
+        {
+            entries.Remove(token);
+        }
+    }
+
+    private sealed record Entry(nint Handle, DateTimeOffset RegisteredAtUtc);
 }

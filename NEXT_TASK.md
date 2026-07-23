@@ -72,20 +72,23 @@ The unregistered Windows launcher stays false-gated, resolves only opaque
 Application resources, revalidates supported Chrome/Edge/Firefox executables,
 keeps new-window arguments separate and returns only an exact process receipt;
 its 12 fake-only focused tests pass.
+The Windows discovery/placement registry now supports at most four independent
+30-second one-use tokens with expiry, replay rejection and oldest-only eviction;
+the new tests and all discovery/placement regressions pass.
 
 ## Next user-directed task
 
-Replace the Windows discovery/placement one-entry window-token slot with a
-bounded registry for at most four concurrent reviewed windows. Tokens must
-expire, remain independently one-use, reject replay, and never expose handles.
-Preserve the existing sequential behavior and focused regressions. Keep all
-adapters unregistered and production-disabled; do not add the parallel runner
-until this lease boundary is proven.
+Add a production-disabled whole-plan coordinator over a single-step executor.
+Require caller-supplied unique launch/placement operation IDs for every exact
+reviewed step. Honor sequential ordering and stop before later steps on failure.
+For parallel policy, start at most four steps and cancel remaining work after
+the first failure. Test with fakes only; keep runtime unregistered and the
+feature gate false.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0085 record proposal through compiler, local-media, preview,
+- ADRs 0050-0086 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

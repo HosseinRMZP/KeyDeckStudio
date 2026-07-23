@@ -68,8 +68,10 @@ closed before placement.
 The unregistered Windows discovery adapter polls bounded `EnumWindows`
 snapshots without reading captions, rechecks process start time to reject PID
 reuse, and maps the selected native handle to one random per-discovery token.
-The token registry is cleared on replacement, timeout, ambiguity and
-cancellation paths; `HWND` never enters Core, persistence or IPC.
+Its synchronized registry holds at most four independent 30-second leases.
+Each token is one-use, replay-resistant and pruned on access; a fifth lease
+evicts only the oldest, while failed discovery preserves unrelated leases.
+`HWND` never enters Core, persistence or IPC.
 
 Placement intent is validated before a platform call against the exact monitor
 snapshot timestamp the user reviewed. Exact monitor resolution has no primary
@@ -77,8 +79,8 @@ fallback, and custom physical-pixel rectangles must remain wholly inside the
 current working area. Stale topology, missing hardware and escaped bounds are
 separate closed outcomes.
 
-The unregistered Windows placement adapter shares discovery's one-entry
-ephemeral token registry. After fresh validation it consumes the token, rechecks
+The unregistered Windows placement adapter shares discovery's bounded
+ephemeral token registry. After fresh validation it consumes one exact token, rechecks
 the native window, moves with no-activate/no-z-order flags and maximizes only
 after successful movement. Production construction reads the false
 `MultiMonitorAutomation` gate; native handles and failure details remain local.

@@ -1,5 +1,7 @@
 # ADR 0078: Unregistered bounded Windows window discovery
 
+> The one-entry token-registry detail is superseded by ADR 0086.
+
 - Status: Accepted for staged Phase 2C implementation
 - Date: 2026-07-23
 

@@ -603,6 +603,11 @@ and Agent do not require elevation.
   and sends `--new-window` plus normalized HTTPS destination as separate
   argument-list values without shell execution. Resolution is timeout-bounded;
   only an exact matching PID/start-time receipt succeeds.
+- The former single selected-window slot is now a synchronized four-entry,
+  30-second lease registry. Tokens are independently one-use, replay-resistant
+  and pruned on access; a fifth token evicts only the oldest, and failed
+  discovery no longer destroys unrelated leases. Native handles remain inside
+  the Windows boundary.
 
 ## Incomplete or intentionally deferred
 
@@ -706,6 +711,9 @@ Latest complete low-resource milestone executed from the repository root on
   separate-argument, resolution, timeout, cancellation and process-identity
   tests passed using fakes. WindowsTests reported only the two existing
   `NU1900` audit-endpoint warnings; no browser was launched.
+- Window-token lease verification: all 3 new capacity/expiry/replay tests plus
+  all 5 discovery and 8 placement regressions passed (16 total due overlapping
+  focused selection). Only the two existing `NU1900` warnings were reported.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -736,10 +744,11 @@ production-disabled one-use Windows placement adapter, inert reviewed
 per-monitor browser plan and title/path-free safe preview are complete.
 The path-free browser-launch contract and production-disabled single-step
 coordinator and unregistered false-gated Windows browser launcher are complete.
-Continue by replacing the discovery adapter's one-entry token slot with a
-bounded, expiring, one-use registry suitable for at most four concurrent
-reviewed windows. Preserve sequential behavior and test eviction, expiry,
-independent consumption and replay rejection before adding a parallel runner.
+The bounded four-entry expiring token registry is also complete. Continue with
+a production-disabled whole-plan coordinator that honors both sequential and
+parallel reviewed policies, uses caller-supplied per-step operation IDs, stops
+sequential work at the first failure and cancels remaining parallel work after
+the first failure. Test with fake step executors only.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -829,6 +838,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   exact fresh-topology launch/discovery/placement composition.
 - `docs/adr/0085-unregistered-supported-browser-launcher.md` - false-gated
   allowlisted Windows browser process start with separate arguments.
+- `docs/adr/0086-bounded-expiring-window-token-registry.md` - four independent
+  expiring one-use native window leases.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

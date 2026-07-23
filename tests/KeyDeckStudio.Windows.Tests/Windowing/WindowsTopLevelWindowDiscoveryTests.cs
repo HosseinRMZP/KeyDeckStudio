@@ -53,7 +53,7 @@ public sealed class WindowsTopLevelWindowDiscoveryTests
     }
 
     [Fact]
-    public async Task AmbiguousResultReturnsImmediatelyAndClearsRegistry()
+    public async Task AmbiguousResultReturnsImmediatelyAndPreservesUnrelatedLease()
     {
         var registry = new EphemeralWindowHandleRegistry();
         registry.Replace(
@@ -71,7 +71,7 @@ public sealed class WindowsTopLevelWindowDiscoveryTests
 
         Assert.Equal(TopLevelWindowSelectionStatus.Ambiguous, result.Status);
         Assert.Equal(0, scheduler.DelayCount);
-        Assert.False(registry.TryResolve(
+        Assert.True(registry.TryResolve(
             "wnd_0123456789abcdef0123456789abcdef",
             out _));
     }

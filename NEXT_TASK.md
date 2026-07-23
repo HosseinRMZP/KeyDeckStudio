@@ -18,20 +18,21 @@ contract. The latest Build has 0 errors and only `NU1900` warnings from the
 unavailable NuGet audit endpoint. The ninth slice adds the unregistered strict
 SQLite assignment-draft writer, isolated from live Phase 1 bindings. The tenth
 adds strict typed draft reads and explicit Phase 1 versus local-media runtime
-compatibility; all 838 tests pass.
+compatibility. The eleventh adds an exact-revision, fresh-compilation promotion
+coordinator with a closed live-writer seam; all 846 tests pass.
 
 ## Next user-directed task
 
-Add a gated promotion coordinator for Phase 1-compatible drafts. Require exact
-draft and approved-plan revisions, revalidate compatibility, and delegate through
-an abstract live-binding writer. Return closed missing/stale/incompatible/write
-outcomes and cancellation. Keep it unregistered; do not promote controlled
-video/completion drafts, change IPC/UI, execute actions or enable playback.
+Implement an unregistered durable live-writer adapter for Phase 1-compatible
+drafts. Store operation identity/fingerprint and write the existing live binding
+atomically, preserving exact replay and conflicting reuse. Reuse existing
+binding validation/serialization with focused migration and restart tests. Do
+not register DI, change IPC/UI, accept media-runtime drafts or execute actions.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0064 record proposal through compiler, local-media, preview,
+- ADRs 0050-0065 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

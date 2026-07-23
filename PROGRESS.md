@@ -142,6 +142,13 @@ and Agent do not require elevation.
   shapes that require a runtime/protocol upgrade; unknown top-level shapes fail
   closed. Reading reuses the complete storage validator and performs no
   promotion, mutation, execution, DI, IPC or UI work.
+- The eleventh Phase 2B slice adds an unregistered gated promotion coordinator.
+  It requires exact reviewed draft and plan revisions, recompiles the current
+  approved plan through the trusted resolver, requires structural equality with
+  the stored draft, and delegates only Phase 1-compatible bindings to an
+  idempotent live-writer contract. Media-runtime drafts remain blocked. Closed
+  write outcomes and cancellation are covered; no concrete writer, DI, IPC, UI
+  or execution route was added.
 - Visual keyboard designer with standalone Numpad, full-size ANSI, TKL ANSI,
   and generic ANSI layouts, live key highlighting, capture, unmapped-key
   feedback, action editing, and binding deletion.
@@ -517,8 +524,8 @@ Executed from the repository root on 2026-07-23:
   vulnerability-data endpoint was unavailable and emitted `NU1900` warnings.
 - Build: exit code 0; 0 errors; 9 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0; 838 total, 838 passed, 0 failed, 0 skipped; duration
-  1 minute 33.954 seconds.
+- Test: exit code 0; 846 total, 846 passed, 0 failed, 0 skipped; duration
+  1 minute 33.342 seconds.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -535,10 +542,10 @@ new gated opaque-reference video action/host and bounded audio-completion wait
 are complete. Sequential stop-on-failure automation already existed and now
 covers these actions, so do not duplicate that roadmap item. The inert bounded
 playlist aggregate and unregistered strict SQLite adapter are complete. Continue
-with a gated promotion coordinator for Phase 1-compatible drafts. It must
-revalidate exact draft and plan revisions and delegate through an abstract live
-binding writer without registering production DI or promoting media-runtime
-drafts. Protocol v9,
+with an unregistered durable live-writer adapter for Phase 1-compatible drafts.
+It must preserve operation replay/conflict semantics and update the existing
+binding atomically without registering production DI or accepting
+media-runtime drafts. Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
 screen-reader semantics, localization parity, command-state, and
@@ -585,6 +592,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   transactional assignment drafts isolated from live Phase 1 bindings.
 - `docs/adr/0064-inert-binding-draft-read-and-compatibility.md` - strict draft
   projection and explicit runtime compatibility classification.
+- `docs/adr/0065-gated-compatible-binding-promotion.md` - exact-revision fresh
+  compilation before delegating a compatible live-binding write.
 - `src/KeyDeckStudio.Application/AutomationPlans/AutomationPlanAssignmentService.cs`
   - revalidation, compilation and optimistic inert-write coordinator.
 - `src/KeyDeckStudio.Infrastructure/Persistence/AutomationPlanBindingDraftWriter.cs`

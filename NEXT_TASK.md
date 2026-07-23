@@ -58,19 +58,23 @@ no-focus physical bounds through a fake-tested native seam; its 8 tests pass.
 The inert reviewed multi-monitor browser plan binds one through four distinct
 exact targets to normalized credential-free HTTPS destinations and closed
 sequential/parallel ordering; its 11 focused tests pass.
+The pure safe preview revalidates the exact topology and returns only bounded
+alias/friendly-name, normalized destinations and ordering policy; its 3 focused
+tests pass.
 
 ## Next user-directed task
 
-Add a pure safe preview projection for the exact reviewed multi-monitor browser
-plan. It may expose only bounded monitor alias/friendly-name, normalized
-destination and closed ordering metadata. It must fail closed against changed
-topology or missing targets and must not expose raw device names, launch a
-browser, persist state, register runtime behavior or enable the feature gate.
+Add a disabled browser-launch contract for one reviewed browser-plan step. It
+must require explicit new-window semantics and return either a PID-reuse-safe
+`LaunchedProcessIdentity` receipt or a closed failure. Keep executable
+resolution separate from arguments, bound cancellation/timeout behavior, and
+do not add a Windows implementation, register runtime behavior or enable the
+feature gate yet.
 
 ## Stable handoff evidence
 
 - `PROGRESS.md` contains exact Build/Test results, limitations, and run commands.
-- ADRs 0050-0081 record proposal through compiler, local-media, preview,
+- ADRs 0050-0082 record proposal through compiler, local-media, preview,
   gated playback/completion, playlist persistence and inert key assignment
   trust boundaries.
 - `ApprovedAutomationPlanCompilerTests` covers 14 safe compilation paths.

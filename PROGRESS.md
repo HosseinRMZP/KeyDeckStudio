@@ -582,6 +582,10 @@ and Agent do not require elevation.
   parallel ordering. Construction rejects duplicate targets and validation
   stops on changed topology or a missing monitor. It launches nothing and
   remains outside runtime registration.
+- A pure safe-preview builder now revalidates that exact topology and exposes
+  only ordered monitor alias/friendly-name, normalized destination and closed
+  ordering policy. Changed or missing topology returns no partial preview;
+  raw device names, titles, handles and paths never enter the projection.
 
 ## Incomplete or intentionally deferred
 
@@ -672,6 +676,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Multi-monitor browser-plan verification: CoreTests built successfully; all
   11 URL normalization, bounds, uniqueness, ordering and exact-topology tests
   passed. The only warning was the existing `NU1900` audit-endpoint warning.
+- Multi-monitor safe-preview verification: all 3 focused preview tests and all
+  11 browser-plan regressions passed; only the existing `NU1900` warning was
+  reported.
 - Publish: exit code 0; the portable App started its colocated Agent, reached
   connected state, opened all three pages, and App/Agent exited cleanly without
   elevation or injected keyboard input.
@@ -698,11 +705,11 @@ and Phase 2B are closed at their production-disabled boundary. Explicit user
 approval has now started Phase 2C. Exact monitor contracts and the unregistered
 Windows discovery adapter, inert exact launched-window selection and
 unregistered bounded Win32 polling, inert placement validation and the
-production-disabled one-use Windows placement adapter are complete. The inert
-reviewed per-monitor browser plan is also complete. Continue with a pure safe
-preview projection that shows bounded monitor aliases/names and normalized
-destinations from that exact plan/snapshot without titles, paths, launch,
-persistence or runtime registration.
+production-disabled one-use Windows placement adapter, inert reviewed
+per-monitor browser plan and title/path-free safe preview are complete.
+Continue with a disabled browser-launch contract that returns an exact
+PID/start-time receipt for one reviewed HTTPS step and requires explicit
+new-window semantics. Do not add a Windows implementation or register it yet.
 Protocol v9,
 `HTTPS` validation, persistence, default-browser execution, UI, and focused
 tests are in place for the website action. The responsive-layout, keyboard-navigation,
@@ -784,6 +791,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   one-use no-focus Win32 placement and closed native failures.
 - `docs/adr/0081-inert-reviewed-multi-monitor-browser-plan.md` - bounded exact
   targets, safe HTTPS destinations and fail-closed reviewed topology.
+- `docs/adr/0082-title-and-path-free-multi-monitor-preview.md` - complete safe
+  preview rows with no native title, device path or partial result.
 - `src/KeyDeckStudio.Agent/Automation/AgentLocalAutomationWorkflowCommandService.cs`
   - fail-closed contract mapper and Agent workflow composition boundary.
 - `src/KeyDeckStudio.App/Services/LocalAutomationWorkflowSubmissionCoordinator.cs`

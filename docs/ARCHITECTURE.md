@@ -90,6 +90,11 @@ timestamp; changed topology or a missing monitor fails closed. This Core
 snapshot has no browser launcher, persistence, runtime registration or enabled
 feature.
 
+Its pure safe-preview projection revalidates that topology before returning any
+rows. A complete preview exposes only ordered alias/friendly-name, normalized
+destination and closed ordering policy; it never includes raw display names,
+window titles, handles or executable paths. Failure returns no partial rows.
+
 Core also contains the local `AutomationProfile`/`AutomationLayer` model from
 ADRs 0048-0049. SQLite owns the selected profile, active layer and binding
 ownership; IPC v9 exposes bounded revision-checked mutations; the Agent is the

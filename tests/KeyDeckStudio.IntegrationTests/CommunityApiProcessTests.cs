@@ -53,6 +53,18 @@ public sealed class CommunityApiProcessTests
                 await ready.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             AssertHardenedHeaders(ready);
 
+            using var capabilities = await client.GetAsync(
+                "/v1/capabilities",
+                TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.OK, capabilities.StatusCode);
+            Assert.Equal(
+                """
+                {"version":1,"accountsEnabled":false,"googleSignInEnabled":false,"emailSignInEnabled":false,"creatorProfilesEnabled":false}
+                """,
+                await capabilities.Content.ReadAsStringAsync(
+                    TestContext.Current.CancellationToken));
+            AssertHardenedHeaders(capabilities);
+
             using var accountRoute = await client.GetAsync(
                 "/v1/auth/start",
                 TestContext.Current.CancellationToken);

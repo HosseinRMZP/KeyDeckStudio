@@ -2,13 +2,14 @@ using Microsoft.AspNetCore.Routing;
 
 namespace KeyDeckStudio.Community.Api;
 
-/// <summary>Fails startup unless the disabled host contains exactly its reviewed health surface.</summary>
+/// <summary>Fails startup unless the disabled host contains exactly its reviewed public surface.</summary>
 public static class CommunityApiEndpointManifest
 {
     private static readonly HashSet<string> AllowedRoutes = new(StringComparer.Ordinal)
     {
         "/health/live",
         "/health/ready",
+        "/v1/capabilities",
     };
 
     /// <summary>Validates exact route shape and HTTP methods before the listener runs.</summary>

@@ -14,6 +14,7 @@ public sealed class CommunityApiEndpointManifestTests
         [
             Route("/health/live", HttpMethods.Get),
             Route("/health/ready", HttpMethods.Get),
+            Route("/v1/capabilities", HttpMethods.Get),
         ]);
     }
 
@@ -34,34 +35,47 @@ public sealed class CommunityApiEndpointManifestTests
             {
                 Route("/health/live", HttpMethods.Get),
                 Route("/health/live", HttpMethods.Get),
+                Route("/v1/capabilities", HttpMethods.Get),
             },
             new Endpoint[]
             {
                 Route("/health/live", HttpMethods.Get),
+                Route("/health/ready", HttpMethods.Get),
                 Route("/v1/auth/start", HttpMethods.Get),
             },
             new Endpoint[]
             {
                 Route("/health/live", HttpMethods.Get),
                 Route("/health/ready", HttpMethods.Post),
+                Route("/v1/capabilities", HttpMethods.Get),
             },
             new Endpoint[]
             {
                 Route("/health/live", HttpMethods.Get),
                 Route("/health/ready", HttpMethods.Get, HttpMethods.Head),
+                Route("/v1/capabilities", HttpMethods.Get),
             },
             new Endpoint[]
             {
                 Route("/health/{state}", HttpMethods.Get),
                 Route("/health/ready", HttpMethods.Get),
+                Route("/v1/capabilities", HttpMethods.Get),
             },
             new Endpoint[]
             {
                 Route("/health/live", HttpMethods.Get),
+                Route("/health/ready", HttpMethods.Get),
                 new Endpoint(
                     _ => Task.CompletedTask,
                     EndpointMetadataCollection.Empty,
                     "non-route"),
+            },
+            new Endpoint[]
+            {
+                Route("/health/live", HttpMethods.Get),
+                Route("/health/ready", HttpMethods.Get),
+                Route("/v1/capabilities", HttpMethods.Get),
+                Route("/extra", HttpMethods.Get),
             },
         };
 

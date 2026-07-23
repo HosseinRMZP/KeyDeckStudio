@@ -123,6 +123,11 @@ IPv4-loopback HTTP/1 listener. Address/URL settings are rejected, malformed
 listener configuration fails startup and `ASPNETCORE_URLS` cannot add a
 wildcard listener. Remote TLS/proxy trust remains unimplemented.
 
+`GET /v1/capabilities` is the first versioned non-health route. Its immutable
+document hard-codes Accounts, Google sign-in, email sign-in and Creator Profiles
+to false. It exposes no startup reasons, dependency state, provider metadata,
+account state or reference. App and Agent do not consume it.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

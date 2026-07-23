@@ -372,6 +372,12 @@ present, and the App and Agent do not require elevation.
   closed, and a real-process test proves an external wildcard
   `ASPNETCORE_URLS` value creates no second listener. All 13 focused listener
   configuration cases pass.
+- The ninth Phase 2D slice adds immutable `GET /v1/capabilities` discovery.
+  Schema version one reports Accounts, Google, Email and Creator Profiles as
+  hard-coded false and exposes no internal readiness reason or reference.
+  The exact startup manifest now permits three reviewed `GET` routes. Its
+  focused document, 10 manifest and real-process assertions pass; App and Agent
+  remain unmodified.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails

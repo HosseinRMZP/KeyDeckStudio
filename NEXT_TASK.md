@@ -103,14 +103,13 @@ Windows 100, Agent 30, Integration 171, Identity 459).
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved. Its disabled API foundation is strict through
-configuration, runtime readiness, routes, responses, transport and an
-IPv4-loopback-only listener. Continue with the first versioned public capability
-document at `GET /v1/capabilities`. It must be immutable and false-only for
-Accounts, Google, Email and Creator Profiles, must not expose blocked reasons,
-and must not be consumed by App/Agent yet. Update the exact manifest and
-real-process test. Do not add PostgreSQL, migrations, Google, credentials,
-account/token endpoints, or App/Agent references in that slice.
+Phase 2D was explicitly approved. Its disabled API foundation and immutable
+false-only public capability document are complete. Continue with a separate
+provider-neutral Community Identity persistence-model project for the already
+defined account, external-identity, session, authorization-code and refresh
+token records. Define exact table/index/length/concurrency metadata and test the
+model only. Do not add a database provider, connection, migration, seed,
+credential, account/token endpoint, or App/Agent reference in that slice.
 
 ## Stable handoff evidence
 

@@ -54,6 +54,10 @@ app.MapGet(
                 statusCode: StatusCodes.Status503ServiceUnavailable);
     });
 
+app.MapGet(
+    "/v1/capabilities",
+    () => Results.Json(CommunityApiPublicCapabilityDocument.Disabled));
+
 CommunityApiEndpointManifest.Validate(
     ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints));
 

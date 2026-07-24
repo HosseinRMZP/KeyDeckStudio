@@ -67,6 +67,9 @@ back into Identity contracts.
 A second narrow serializable adapter implements unlink only. It reuses the
 existing pure policy and commits an exact tracked removal only after ownership,
 recent-authentication and final-identity checks pass. It is also unregistered.
+A third narrow serializable adapter rotates hashed refresh-token metadata. It
+delegates decisions to the pure transition and commits the current revision and
+pre-hashed successor together; it never generates or receives plaintext tokens.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

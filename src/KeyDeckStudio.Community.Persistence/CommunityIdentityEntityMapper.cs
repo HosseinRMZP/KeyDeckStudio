@@ -89,6 +89,22 @@ internal static class CommunityIdentityEntityMapper
             Revision = 0,
         };
 
+    public static RefreshTokenEntity ToEntity(RefreshTokenRecord value) =>
+        new()
+        {
+            Id = value.Id,
+            SchemaVersion = value.Version,
+            SessionId = value.SessionId,
+            TokenFamilyId = value.TokenFamilyId,
+            TokenHash = value.TokenHash,
+            CreatedAt = value.CreatedAt,
+            ExpiresAt = value.ExpiresAt,
+            RotatedToTokenId = value.RotatedToTokenId,
+            RevokedAt = value.RevokedAt,
+            ReuseDetectedAt = value.ReuseDetectedAt,
+            Revision = 0,
+        };
+
     private static InvalidOperationException InvalidPersistedData() =>
         new("Persisted identity data is invalid.");
 }

@@ -189,6 +189,12 @@ set, revalidates the persisted rows, and removes only an exact owned link after
 recent-authentication and final-identity protections pass. Every rejected
 decision leaves the database unchanged.
 
+A narrow unregistered refresh-token adapter also uses a serializable
+transaction and the existing pure transition. It revalidates the current
+hashed record, rejects successor ID/hash collisions, updates the current
+successor pointer and optimistic revision, and inserts only the pre-hashed
+successor at revision zero. Every non-`Rotated` result performs no write.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

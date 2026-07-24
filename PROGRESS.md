@@ -434,6 +434,13 @@ present, and the App and Agent do not require elevation.
   account, stale authentication, other-account identity and final-identity
   cases remain unchanged. All 7 focused cases and the complete 291-test
   Integration suite pass; no API registration exists.
+- The eighteenth Phase 2D slice adds narrow serializable hashed refresh-token
+  rotation. It reuses the pure transition, writes only for `Rotated`, rejects
+  successor ID/hash collisions, increments the optimistic current revision and
+  inserts the pre-hashed successor at revision zero in one transaction. All 8
+  focused cases pass. The complete 299-test Integration suite passed on rerun;
+  one unrelated local-video tamper test failed once transiently and passed both
+  its immediate isolated rerun and the complete rerun.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -779,9 +786,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1175 total, 1175 passed, 0 failed,
+- Test: exit code 0 for every test project; 1183 total, 1183 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 291 and Identity 459.
+  Integration 299 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -817,6 +824,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D unlink verification: all 7 atomic removal, ownership,
   recent-authentication, final-identity, validation and cancellation cases and
   the full 291-test Integration suite passed.
+- Phase 2D refresh-rotation verification: all 8 atomic success, missing,
+  family, expiry, idempotency, uniqueness, validation and cancellation cases
+  and the successful full 299-test Integration rerun passed.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1146,6 +1156,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - narrow unregistered serializable unlink adapter.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityUnlinkRepositoryTests.cs`
   - ownership, recent-authentication, final-link and cancellation verification.
+- `src/KeyDeckStudio.Community.Persistence/CommunityIdentityRefreshTokenRepository.cs`
+  - narrow unregistered hashed-token rotation adapter.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRefreshTokenRepositoryTests.cs`
+  - atomicity, idempotency, collision and optimistic-revision verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

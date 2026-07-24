@@ -102,10 +102,10 @@ false-only capability document, provider-neutral five-table model and strict
 unregistered PostgreSQL deployment-intent loader and bounded null
 protected-reference resolver and offline PostgreSQL migration are complete. The
 unregistered hardened unopened data-source factory, narrow transactional
-create/link, unlink and hashed-token rotation adapters and bounded relational
-reader are also complete. The current complete suite has 1183 passing tests
-(Core 135, Application 160, Windows 100, Agent 30, Integration 299, Identity
-459).
+create/link, unlink, hashed-token rotation and authorization-code consume
+adapters and bounded relational reader are also complete. The current complete
+suite has 1190 passing tests (Core 135, Application 160, Windows 100, Agent 30,
+Integration 306, Identity 459).
 
 ## Next user-directed task
 
@@ -114,12 +114,13 @@ false-only capability document, provider-neutral five-table Identity model and
 strict deployment intent and bounded null protected-reference resolver are
 complete, and the pinned Npgsql provider/offline initial migration has no model
 drift. The hardened unopened data-source factory, narrow serializable
-create/link, unlink and hashed-token rotation adapters and bounded relational
-reader are complete. Next add a narrow unregistered serializable authorization
-code consume adapter using hashed inputs, exact redirect/PKCE checks, one-time
-consumption and optimistic revision updates. Do not resolve a real secret,
-contact a deployment database, apply a migration, seed production data, claim
-readiness, map account/token routes, or add App/Agent references in that slice.
+create/link, unlink, hashed-token rotation and authorization-code consume
+adapters and bounded relational reader are complete. Next add the unregistered
+serializable token-family revocation adapter, using capped session/token
+snapshots, the existing pure transition and optimistic revision updates. Do not
+resolve a real secret, contact a deployment database, apply a migration, seed
+production data, claim readiness, map account/token routes, or add App/Agent
+references in that slice.
 
 ## Stable handoff evidence
 

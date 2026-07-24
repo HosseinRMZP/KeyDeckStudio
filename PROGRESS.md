@@ -441,6 +441,12 @@ present, and the App and Agent do not require elevation.
   focused cases pass. The complete 299-test Integration suite passed on rerun;
   one unrelated local-video tamper test failed once transiently and passed both
   its immediate isolated rerun and the complete rerun.
+- The nineteenth Phase 2D slice implements the existing authorization-code
+  consumer port with a serializable exact hash lookup. Persisted rows are
+  revalidated; exact redirect/PKCE, expiry and one-time rules come from the pure
+  transition; and only `Consumed` updates the timestamp and optimistic
+  revision. All 7 focused cases and the complete 306-test Integration suite
+  pass. Plaintext codes/verifiers and API registration remain absent.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -786,9 +792,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1183 total, 1183 passed, 0 failed,
+- Test: exit code 0 for every test project; 1190 total, 1190 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 299 and Identity 459.
+  Integration 306 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -827,6 +833,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D refresh-rotation verification: all 8 atomic success, missing,
   family, expiry, idempotency, uniqueness, validation and cancellation cases
   and the successful full 299-test Integration rerun passed.
+- Phase 2D authorization-code verification: all 7 exact consume, missing,
+  redirect, PKCE, expiry, validation and cancellation cases and the full
+  306-test Integration suite passed.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1160,6 +1169,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - narrow unregistered hashed-token rotation adapter.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRefreshTokenRepositoryTests.cs`
   - atomicity, idempotency, collision and optimistic-revision verification.
+- `src/KeyDeckStudio.Community.Persistence/CommunityIdentityAuthorizationCodeRepository.cs`
+  - unregistered serializable `IAuthorizationCodeConsumer`.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityAuthorizationCodeRepositoryTests.cs`
+  - exact hashed consume, PKCE/redirect, expiry and one-time verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

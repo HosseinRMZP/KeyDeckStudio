@@ -65,6 +65,32 @@ internal static class CommunityIdentityEntityMapper
         return result;
     }
 
+    public static AuthorizationCodeRecord ToAuthorizationCode(AuthorizationCodeEntity value)
+    {
+        if (!Uri.TryCreate(value.RedirectUri, UriKind.Absolute, out var redirectUri))
+        {
+            throw InvalidPersistedData();
+        }
+
+        var result = new AuthorizationCodeRecord(
+            value.SchemaVersion,
+            value.Id,
+            value.UserAccountId,
+            value.CodeHash,
+            redirectUri,
+            value.StateHash,
+            value.NonceHash,
+            new PkceChallenge(
+                value.SchemaVersion,
+                (PkceChallengeMethod)value.PkceMethod,
+                value.PkceChallenge),
+            value.CreatedAt,
+            value.ExpiresAt,
+            value.ConsumedAt);
+        AuthorizationContractValidator.Validate(result);
+        return result;
+    }
+
     public static UserAccountEntity ToEntity(UserAccount value) =>
         new()
         {

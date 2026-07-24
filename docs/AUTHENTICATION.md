@@ -195,6 +195,12 @@ hashed record, rejects successor ID/hash collisions, updates the current
 successor pointer and optimistic revision, and inserts only the pre-hashed
 successor at revision zero. Every non-`Rotated` result performs no write.
 
+The existing authorization-code consumer port now has an unregistered
+serializable EF adapter. It looks up only the hashed code, revalidates the row,
+delegates exact redirect/PKCE, expiry and one-time decisions to the pure
+transition, and increments the optimistic revision only on `Consumed`. It
+never receives a plaintext code or verifier.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

@@ -70,6 +70,9 @@ recent-authentication and final-identity checks pass. It is also unregistered.
 A third narrow serializable adapter rotates hashed refresh-token metadata. It
 delegates decisions to the pure transition and commits the current revision and
 pre-hashed successor together; it never generates or receives plaintext tokens.
+An unregistered authorization-code consumer similarly uses an exact hashed
+lookup and serializable transaction, writing only the pure transition's single
+successful consume timestamp and revision.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

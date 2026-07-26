@@ -6,31 +6,56 @@ namespace KeyDeckStudio.Community.Api;
 /// <summary>Validates an exact unencrypted PKCS#8 ECDSA P-256 private key.</summary>
 public static class CommunityEs256SigningKeyPayloadValidator
 {
-    private const string P256ObjectIdentifier = "1.2.840.10045.3.1.7";
-
     /// <summary>Returns true only for an exact usable ES256 signing key payload.</summary>
     public static bool IsValid(ProtectedConfigurationSecret secret)
     {
+        if (!CommunityEs256KeyImporter.TryImport(secret, out var key))
+        {
+            return false;
+        }
+
+        key.Dispose();
+        return true;
+    }
+}
+
+internal static class CommunityEs256KeyImporter
+{
+    private const string P256ObjectIdentifier = "1.2.840.10045.3.1.7";
+
+    public static bool TryImport(
+        ProtectedConfigurationSecret secret,
+        out ECDsa key)
+    {
         ArgumentNullException.ThrowIfNull(secret);
+        key = null!;
         if (secret.IsDisposed)
         {
             return false;
         }
 
         var temporary = new byte[secret.Length];
+        ECDsa? candidate = null;
         try
         {
             secret.CopyTo(temporary);
-            using var key = ECDsa.Create();
-            key.ImportPkcs8PrivateKey(temporary, out var bytesRead);
-            var publicParameters = key.ExportParameters(includePrivateParameters: false);
-            return bytesRead == temporary.Length &&
-                key.KeySize == 256 &&
-                publicParameters.Curve.IsNamed &&
-                string.Equals(
+            candidate = ECDsa.Create();
+            candidate.ImportPkcs8PrivateKey(temporary, out var bytesRead);
+            var publicParameters = candidate.ExportParameters(includePrivateParameters: false);
+            if (bytesRead != temporary.Length ||
+                candidate.KeySize != 256 ||
+                !publicParameters.Curve.IsNamed ||
+                !string.Equals(
                     publicParameters.Curve.Oid.Value,
                     P256ObjectIdentifier,
-                    StringComparison.Ordinal);
+                    StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            key = candidate;
+            candidate = null;
+            return true;
         }
         catch (Exception exception) when (
             exception is ArgumentException or CryptographicException)
@@ -39,6 +64,7 @@ public static class CommunityEs256SigningKeyPayloadValidator
         }
         finally
         {
+            candidate?.Dispose();
             CryptographicOperations.ZeroMemory(temporary);
         }
     }

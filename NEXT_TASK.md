@@ -105,8 +105,8 @@ unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
 bounded relational reader, complete repository and owned unopened Npgsql
-composition are complete. The current normal suite has 1275 passing tests
-(Core 135, Application 160, Windows 100, Agent 30, Integration 391, Identity
+composition are complete. The current normal suite has 1281 passing tests
+(Core 135, Application 160, Windows 100, Agent 30, Integration 397, Identity
 459).
 An additional explicit real-PostgreSQL acceptance test passed 1/1 on
 2026-07-26 against a fresh PostgreSQL 17 container. The migration converged,
@@ -142,6 +142,8 @@ latest retry with validated payloads also passed 1/1. The normal Integration
 suite is 391/391 with three explicit tests skipped.
 Exact P-256 PKCS#8 and strict versioned Google registration validation now gate
 the two protected-reference readiness claims; all 20 focused cases pass.
+The unregistered non-exporting ES256 signing handle is complete. Its 6 focused
+cases and the complete 397-test normal Integration suite pass.
 
 ## Next user-directed task
 
@@ -149,11 +151,12 @@ Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
 concurrency, bounded create-or-link retry, real `VerifyFull` acceptance and the
 bounded exact schema probe, evidence adapter, protected-reference coordinator
 Windows Credential Manager adapter, owned unopened bootstrap, real temporary
-acceptance and exact signing/provider payload validation are complete. The next
-offline boundary is a disposable ES256 signing-key handle that imports only the
-reviewed payload and exposes signing through a narrow non-exporting port. Do not
-issue a token, provision durable credentials, register routes or add App/Agent
-references before a separately reviewed token envelope and claim policy.
+acceptance, exact protected-payload validation and the disposable ES256 signing
+handle are complete. The next offline boundary is a pure bounded access-token
+envelope and claim policy (issuer, audience, subject, session/security version,
+issued/not-before/expiry and key ID) with no signing or route. Do not issue a
+token, provision durable credentials, register routes or add App/Agent
+references before that policy is reviewed.
 
 ## Stable handoff evidence
 

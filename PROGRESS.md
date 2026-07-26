@@ -543,6 +543,11 @@ present, and the App and Agent do not require elevation.
   Complete key consumption, curve, bounded visible-ASCII fields, client-ID
   suffix, duplicate/unknown/escaped fields and malformed payloads are checked.
   Readiness now claims each reference only after its payload passes validation.
+- The thirty-fifth Phase 2D slice adds an unregistered owned non-exporting
+  `ES256` signing handle. It imports through the shared exact validator, signs
+  only 1-16384 byte inputs with SHA-256 into the required 64-byte IEEE P1363
+  form, serializes signing/disposal and rejects use after disposal. It exposes
+  no key export, JWT or claim API.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1009,6 +1014,11 @@ Latest complete low-resource milestone executed from the repository root on
   with validated payloads and cleanup. The complete normal Integration suite
   passed 391/391 with three external tests skipped by default. The current
   normal cumulative suite is 1275 passing tests.
+- Phase 2D ES256-handle verification: all 6 exact signature/verification,
+  ownership, curve/payload rejection, bounds, destination and disposal cases
+  passed; the combined cryptographic focused run passed 18/18. The complete
+  normal Integration suite passed 397/397 with three external tests skipped by
+  default. The current normal cumulative suite is 1281 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1384,6 +1394,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - explicit temporary native-credential, TLS, migration and cleanup evidence.
 - `src/KeyDeckStudio.Community.Api/CommunityProtectedPayloadValidators.cs`
   - exact ES256 PKCS#8 and strict Google registration payload validation.
+- `src/KeyDeckStudio.Community.Api/CommunityEs256SigningKeyHandle.cs`
+  - disposable non-exporting bounded ES256 signing primitive.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

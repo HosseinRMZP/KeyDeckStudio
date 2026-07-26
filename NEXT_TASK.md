@@ -168,11 +168,17 @@ complete with 26 focused cases: only state/nonce hashes and an opaque
 attempt-owned transient-secret lease are retained, with fixed-time comparison,
 ten-minute expiry and replay rejection. Build has 0 errors and only the known
 `NU1900` warnings; the Identity suite passes 503/503 and the current cumulative
-normal suite is 1361 passing tests. The next offline boundary is an
-unregistered bounded in-memory reference adapter used only to prove atomic
-compare-and-consume and transient-secret disposal under concurrency. Do not add
-a production registration, migration, route, Google token exchange,
-App/Agent reference or durable credential.
+normal suite is 1361 passing tests. The unregistered bounded in-memory reference
+adapter is also complete with 12 focused cases proving one concurrency winner
+and verifier zeroization on take, expiry, pruning and disposal. Build has 0
+errors and only the known `NU1900` warnings; the complete normal Integration
+suite passes 445/445 with three explicit external cases skipped, and the
+cumulative normal suite is 1373 passing tests. The next
+offline boundary is a strict Google callback-result contract plus an
+unregistered exchange port: accept exactly code-or-error with bounded state,
+map public failures generically and expose no provider token. Do not send a
+network request, register a route, add a migration, App/Agent reference or
+durable credential.
 
 ## Stable handoff evidence
 

@@ -578,6 +578,12 @@ present, and the App and Agent do not require elevation.
   for the provider PKCE verifier. Fixed-time state comparison, ten-minute
   expiry, optimistic revision and replay rejection are pure; only an atomic
   consumer port exists, with no migration or implementation.
+- The forty-first Phase 2D slice adds an internal unregistered in-memory
+  reference adapter capped at 128 attempts. Concurrent callback consumption has
+  one winner; a provider verifier can be taken once only after consumption;
+  expiry, pruning, take and disposal remove entries and zero owned buffers.
+  Cancellation and short destinations preserve state safely. It is not a
+  production or multi-instance store.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1071,6 +1077,12 @@ Latest complete low-resource milestone executed from the repository root on
   cases pass. Build has 0 errors and 10 known `NU1900` warnings; the complete
   Identity suite passes 503/503. The current normal cumulative suite is 1361
   passing tests.
+- Phase 2D in-memory attempt-reference verification: all 12 concurrency,
+  mismatch, cancellation, capacity, consume-before-take, short-destination,
+  expiry, pruning, one-use and zeroization cases pass. Build has 0 errors and
+  9 known `NU1900` warnings; the complete normal Integration suite passes
+  445/445 with 3 explicit external cases skipped. The current normal cumulative
+  suite is 1373 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1458,6 +1470,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - pure fixed Google authorization request with state, nonce and PKCE S256.
 - `src/KeyDeckStudio.Identity/ProviderAuthorizationAttemptContracts.cs`
   - hashed one-use provider state and opaque transient-secret ownership.
+- `src/KeyDeckStudio.Community.Api/CommunityInMemoryProviderAuthorizationAttemptStore.cs`
+  - bounded atomic reference adapter with transient-verifier zeroization.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

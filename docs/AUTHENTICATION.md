@@ -201,6 +201,12 @@ delegates exact redirect/PKCE, expiry and one-time decisions to the pure
 transition, and increments the optimistic revision only on `Consumed`. It
 never receives a plaintext code or verifier.
 
+The token-family revoker port now has an unregistered serializable EF adapter.
+It caps and revalidates the matching session/token snapshots, delegates the
+revocation timeline to the pure transition and increments revisions only on
+rows that actually change. Missing and repeated family revocations are
+idempotent no-ops.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

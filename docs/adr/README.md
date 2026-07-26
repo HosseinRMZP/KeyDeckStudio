@@ -103,3 +103,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0105](0105-unregistered-identity-unlink-adapter.md) | narrow serializable unlink with exact ownership and final-identity protection | Accepted for Phase 2D disabled persistence foundation |
 | [0106](0106-unregistered-refresh-token-rotation-adapter.md) | narrow serializable hashed-token rotation with optimistic revision updates | Accepted for Phase 2D disabled persistence foundation |
 | [0107](0107-unregistered-authorization-code-consumer.md) | serializable hashed authorization-code consumption with exact redirect and PKCE checks | Accepted for Phase 2D disabled persistence foundation |
+| [0108](0108-unregistered-token-family-revocation-adapter.md) | bounded idempotent serializable session and hashed-token family revocation | Accepted for Phase 2D disabled persistence foundation |

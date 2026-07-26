@@ -73,6 +73,9 @@ pre-hashed successor together; it never generates or receives plaintext tokens.
 An unregistered authorization-code consumer similarly uses an exact hashed
 lookup and serializable transaction, writing only the pure transition's single
 successful consume timestamp and revision.
+The unregistered family-revocation adapter caps tracked session/token
+snapshots, applies the pure transition and commits only changed revocation
+timestamps plus optimistic revisions in one serializable transaction.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

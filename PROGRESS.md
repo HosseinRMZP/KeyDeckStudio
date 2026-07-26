@@ -470,6 +470,12 @@ present, and the App and Agent do not require elevation.
   over one context factory. All 3 focused composition/isolation cases and the
   complete 331-test Integration suite pass. The API service container remains
   unchanged.
+- The twenty-fourth Phase 2D slice adds one unregistered disposable ownership
+  boundary for the hardened unopened Npgsql handle, EF context factory and
+  complete repository. Disposal blocks repository/context reuse before network
+  access, releases provider-owned credential state once and keeps diagnostics
+  redacted. All 5 focused cases and the complete 336-test Integration suite
+  pass. No connection was opened or service registered.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -815,9 +821,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1215 total, 1215 passed, 0 failed,
+- Test: exit code 0 for every test project; 1220 total, 1220 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 331 and Identity 459.
+  Integration 336 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -871,6 +877,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D repository-composition verification: all 3 complete-interface,
   shared-state, null-factory and pre-cancellation cases and the full 331-test
   Integration suite passed.
+- Phase 2D owned PostgreSQL composition verification: all 5 ownership,
+  idempotent disposal, captured-use rejection, redaction and disposed-input
+  cases and the full 336-test Integration suite passed without network access.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1224,6 +1233,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - unregistered complete Identity repository composition.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityWorkflowRepositoryTests.cs`
   - interface, shared-state and cancellation-isolation verification.
+- `src/KeyDeckStudio.Community.Api/CommunityIdentityRepositoryComposition.cs`
+  - owned unregistered Npgsql/context/repository lifetime.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRepositoryCompositionTests.cs`
+  - ownership, disposal, use-after-dispose and redaction verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

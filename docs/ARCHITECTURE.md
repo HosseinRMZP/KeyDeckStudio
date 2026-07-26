@@ -85,6 +85,9 @@ serializable transaction.
 One unregistered persistence composition implements the complete existing
 `IIdentityWorkflowRepository` by delegating to these reviewed adapters over a
 shared context factory. It adds no behavior and is not registered by the API.
+An unregistered API-side lifetime then binds that repository to the hardened
+unopened Npgsql handle. It blocks context creation after disposal and releases
+provider-owned secret state exactly once; production composition still omits it.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

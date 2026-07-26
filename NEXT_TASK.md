@@ -104,9 +104,10 @@ protected-reference resolver and offline PostgreSQL migration are complete. The
 unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
-bounded relational reader and complete unregistered repository composition are
-complete. The current complete suite has 1215 passing tests (Core 135,
-Application 160, Windows 100, Agent 30, Integration 331, Identity 459).
+bounded relational reader, complete repository and owned unopened Npgsql
+composition are complete. The current complete suite has 1220 passing tests
+(Core 135, Application 160, Windows 100, Agent 30, Integration 336, Identity
+459).
 
 ## Next user-directed task
 
@@ -117,13 +118,14 @@ complete, and the pinned Npgsql provider/offline initial migration has no model
 drift. The hardened unopened data-source factory, narrow serializable
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
-bounded relational reader and complete unregistered repository composition are
-complete. Next add an unregistered disposable composition handle that binds the
-hardened unopened Npgsql data source to an EF context factory and repository
-while preserving one explicit ownership lifetime. Test construction/disposal
-only; do not resolve a real secret, contact a deployment database, apply a
-migration, seed production data, claim readiness, map account/token routes, or
-add App/Agent references in that slice.
+bounded relational reader, complete repository and owned unopened Npgsql
+composition are complete. The next boundary is a real isolated PostgreSQL
+acceptance environment: verify TLS/hostname trust, apply the reviewed migration
+to an empty disposable database, run repository concurrency/rollback tests and
+destroy the database. This requires an explicit test deployment and protected
+connection reference. Do not use a production database, install PostgreSQL or
+Docker, claim readiness, map account/token routes, or add App/Agent references
+without a new explicit user-approved test environment.
 
 ## Stable handoff evidence
 

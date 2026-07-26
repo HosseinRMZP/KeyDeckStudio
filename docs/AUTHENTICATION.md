@@ -224,6 +224,12 @@ delegates over a shared context factory; each operation retains its own bounded
 transaction and validation. No service-container registration or route uses
 the composed repository.
 
+An unregistered async-disposable API composition now owns the hardened unopened
+Npgsql handle, context factory and complete repository under one lifetime.
+Disposal atomically blocks new contexts and releases provider-owned credential
+state; captured repository calls then fail before network access. Diagnostics
+remain redacted.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

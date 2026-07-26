@@ -207,6 +207,11 @@ revocation timeline to the pure transition and increments revisions only on
 rows that actually change. Missing and repeated family revocations are
 idempotent no-ops.
 
+Single-session logout has a separate unregistered serializable adapter. It
+loads the exact session and capped hashed-token family, composes the existing
+pure logout/family transitions and commits only changed revocation timestamps
+and revisions. Missing sessions return null and repeated logout is idempotent.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

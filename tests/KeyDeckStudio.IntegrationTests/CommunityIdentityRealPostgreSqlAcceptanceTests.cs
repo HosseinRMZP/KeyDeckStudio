@@ -94,18 +94,8 @@ public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
         var other = Assert.Single(
             attempts,
             attempt => attempt.Result?.Decision != AccountLinkDecision.Allowed);
-        if (other.Error is null)
-        {
-            Assert.Equal(AccountLinkDecision.LinkedToDifferentAccount, other.Result!.Decision);
-        }
-        else
-        {
-            var postgresError = FindPostgresException(other.Error);
-            Assert.NotNull(postgresError);
-            Assert.True(
-                postgresError.SqlState is PostgresErrorCodes.UniqueViolation
-                    or PostgresErrorCodes.SerializationFailure);
-        }
+        Assert.Null(other.Error);
+        Assert.Equal(AccountLinkDecision.LinkedToDifferentAccount, other.Result!.Decision);
 
         Assert.Equal(1, await CountMatchingAccountsAsync(
             connectionString,

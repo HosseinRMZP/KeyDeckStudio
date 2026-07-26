@@ -24,6 +24,15 @@ public sealed class CommunityIdentityCreateOrLinkRepository(
         IdentityRepositoryContractValidator.Validate(command);
         cancellationToken.ThrowIfCancellationRequested();
 
+        return await CommunityPostgreSqlSerializableRetryExecutor.ExecuteAsync(
+            token => CreateOrLinkOnceAsync(command, token),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    private async ValueTask<CreateOrLinkIdentityResult> CreateOrLinkOnceAsync(
+        CreateOrLinkIdentityCommand command,
+        CancellationToken cancellationToken)
+    {
         await using var context = await contextFactory
             .CreateDbContextAsync(cancellationToken)
             .ConfigureAwait(false);

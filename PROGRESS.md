@@ -481,10 +481,17 @@ present, and the App and Agent do not require elevation.
   migration from an empty database, converged with no pending migration and
   exposed exactly the five Identity tables. The composed unregistered
   repository then passed exact read/write, duplicate-ID rollback and concurrent
-  issuer/subject uniqueness; the losing serializable transaction returned the
+  issuer/subject uniqueness; the losing serializable transaction hit the
   expected PostgreSQL `40001` and left no partial account. The container,
   tmpfs-backed data and newly downloaded image were removed after the run.
   App/Agent registration and runtime capabilities remain unchanged.
+- The twenty-sixth Phase 2D slice handles that observed create-or-link race
+  with at most three complete transaction attempts. Only definitively aborted
+  PostgreSQL serialization/deadlock states (`40001`/`40P01`) are retried with
+  bounded cancellable delays; uniqueness, connectivity and unknown failures
+  fail immediately. Three focused cases prove success, exhaustion and no retry
+  for uniqueness. The repeated real PostgreSQL race converged to the existing
+  `LinkedToDifferentAccount` decision without a leaked provider exception.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -895,9 +902,10 @@ Latest complete low-resource milestone executed from the repository root on
   cases and the full 336-test Integration suite passed without network access.
 - Phase 2D real PostgreSQL acceptance (2026-07-26): the explicit test passed
   1/1 against a fresh disposable PostgreSQL 17 database. The normal
-  Integration run remained isolated and passed 336/336 with the explicit test
+  Integration run remained isolated and passed 339/339 with the explicit test
   skipped by default. Its project build completed with 0 errors and only the
-  known `NU1900` audit-endpoint warnings. Docker cleanup was verified.
+  known `NU1900` audit-endpoint warnings. The current normal cumulative suite
+  is 1223 passing tests; Docker cleanup was verified.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1257,6 +1265,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - ownership, disposal, use-after-dispose and redaction verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRealPostgreSqlAcceptanceTests.cs`
   - opt-in disposable PostgreSQL migration, rollback and concurrency evidence.
+- `src/KeyDeckStudio.Community.Persistence/CommunityPostgreSqlSerializableRetryExecutor.cs`
+  - bounded retry for definitively aborted PostgreSQL create-or-link attempts.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

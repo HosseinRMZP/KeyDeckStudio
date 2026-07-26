@@ -105,26 +105,27 @@ unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
 bounded relational reader, complete repository and owned unopened Npgsql
-composition are complete. The current complete suite has 1220 passing tests
-(Core 135, Application 160, Windows 100, Agent 30, Integration 336, Identity
+composition are complete. The current normal suite has 1223 passing tests
+(Core 135, Application 160, Windows 100, Agent 30, Integration 339, Identity
 459).
 An additional explicit real-PostgreSQL acceptance test passed 1/1 on
 2026-07-26 against a fresh PostgreSQL 17 container. The migration converged,
 all five tables existed, and repository rollback/concurrency semantics held.
 The container, data and downloaded image were removed afterward; the explicit
 test remains excluded from normal runs.
+The observed create-or-link serialization abort now has a three-attempt bounded
+retry limited to PostgreSQL `40001`/`40P01`. Focused tests and the repeated real
+race pass; other workflows remain unchanged.
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. The isolated PostgreSQL migration,
-read/write, rollback and concurrency acceptance is now complete. The next
-offline boundary is a bounded, auditable policy for expected PostgreSQL
-serializable conflicts such as `40001`, with no unbounded retry and no API
-registration. After that, the remaining deployment-only acceptance is
+read/write, rollback, concurrency and bounded create-or-link retry acceptance
+is complete. The next boundary requires user-supplied deployment infrastructure:
 end-to-end `VerifyFull` certificate-chain and DNS-hostname trust against a
-separately reviewed TLS-enabled PostgreSQL deployment. Do not weaken the
-hardened factory, use a production database, claim readiness, map account/token
-routes, or add App/Agent references.
+separately reviewed non-production TLS-enabled PostgreSQL deployment. Do not
+weaken the hardened factory, use a production database, claim readiness, map
+account/token routes, or add App/Agent references.
 
 ## Stable handoff evidence
 

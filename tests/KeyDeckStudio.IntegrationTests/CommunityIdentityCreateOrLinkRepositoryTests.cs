@@ -3,6 +3,7 @@ using KeyDeckStudio.Community.Persistence;
 using KeyDeckStudio.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace KeyDeckStudio.IntegrationTests;
 
@@ -195,6 +196,64 @@ public sealed class CommunityIdentityCreateOrLinkRepositoryTests
         Assert.Equal(0, factory.CallCount);
     }
 
+    [Fact]
+    public async Task CreateOrLinkAsyncRetriesTwoPostgreSqlSerializationAborts()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        var options = new DbContextOptionsBuilder<CommunityIdentityDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        await using (var context = new CommunityIdentityDbContext(options))
+        {
+            await context.Database.EnsureCreatedAsync(TestContext.Current.CancellationToken);
+        }
+
+        var factory = new FailingThenAvailableDbContextFactory(
+            options,
+            PostgresErrorCodes.SerializationFailure,
+            failureCount: 2);
+        var repository = new CommunityIdentityCreateOrLinkRepository(factory);
+
+        var result = await repository.CreateOrLinkAsync(
+            CreateCommand(Guid.NewGuid(), Guid.NewGuid()),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(AccountLinkDecision.Allowed, result.Decision);
+        Assert.Equal(3, factory.CallCount);
+    }
+
+    [Fact]
+    public async Task CreateOrLinkAsyncStopsAfterThreePostgreSqlSerializationAborts()
+    {
+        var factory = new AlwaysFailingPostgreSqlDbContextFactory(
+            PostgresErrorCodes.SerializationFailure);
+        var repository = new CommunityIdentityCreateOrLinkRepository(factory);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            async () => await repository.CreateOrLinkAsync(
+                CreateCommand(Guid.NewGuid(), Guid.NewGuid()),
+                TestContext.Current.CancellationToken));
+
+        Assert.IsType<PostgresException>(exception.InnerException);
+        Assert.Equal(3, factory.CallCount);
+    }
+
+    [Fact]
+    public async Task CreateOrLinkAsyncDoesNotRetryPostgreSqlUniqueViolation()
+    {
+        var factory = new AlwaysFailingPostgreSqlDbContextFactory(
+            PostgresErrorCodes.UniqueViolation);
+        var repository = new CommunityIdentityCreateOrLinkRepository(factory);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            async () => await repository.CreateOrLinkAsync(
+                CreateCommand(Guid.NewGuid(), Guid.NewGuid()),
+                TestContext.Current.CancellationToken));
+
+        Assert.Equal(1, factory.CallCount);
+    }
+
     private static CreateOrLinkIdentityCommand CreateCommand(
         Guid accountId,
         Guid linkId,
@@ -295,4 +354,46 @@ public sealed class CommunityIdentityCreateOrLinkRepositoryTests
             throw new InvalidOperationException("The context must not be created.");
         }
     }
+
+    private sealed class FailingThenAvailableDbContextFactory(
+        DbContextOptions<CommunityIdentityDbContext> options,
+        string sqlState,
+        int failureCount) :
+        IDbContextFactory<CommunityIdentityDbContext>
+    {
+        public int CallCount { get; private set; }
+
+        public CommunityIdentityDbContext CreateDbContext()
+        {
+            CallCount++;
+            if (CallCount <= failureCount)
+            {
+                throw CreateWrappedPostgreSqlException(sqlState);
+            }
+
+            return new CommunityIdentityDbContext(options);
+        }
+    }
+
+    private sealed class AlwaysFailingPostgreSqlDbContextFactory(string sqlState) :
+        IDbContextFactory<CommunityIdentityDbContext>
+    {
+        public int CallCount { get; private set; }
+
+        public CommunityIdentityDbContext CreateDbContext()
+        {
+            CallCount++;
+            throw CreateWrappedPostgreSqlException(sqlState);
+        }
+    }
+
+    private static InvalidOperationException CreateWrappedPostgreSqlException(
+        string sqlState) =>
+        new(
+            "Provider operation failed.",
+            new PostgresException(
+                "PostgreSQL rejected the transaction.",
+                "ERROR",
+                "ERROR",
+                sqlState));
 }

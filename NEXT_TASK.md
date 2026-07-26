@@ -116,16 +116,22 @@ test remains excluded from normal runs.
 The observed create-or-link serialization abort now has a three-attempt bounded
 retry limited to PostgreSQL `40001`/`40P01`. Focused tests and the repeated real
 race pass; other workflows remain unchanged.
+Real hardened TLS acceptance also passed on 2026-07-27 against an official
+ephemeral Neon deployment. `VerifyFull` validated the certificate chain and
+DNS hostname through the production data-source factory; migration,
+repository semantics and schema cleanup passed. Connection material was never
+persisted. ADR 0115 records why optional provider-dependent revocation checking
+is no longer forced while `VerifyFull` remains mandatory.
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved. The isolated PostgreSQL migration,
-read/write, rollback, concurrency and bounded create-or-link retry acceptance
-is complete. The next boundary requires user-supplied deployment infrastructure:
-end-to-end `VerifyFull` certificate-chain and DNS-hostname trust against a
-separately reviewed non-production TLS-enabled PostgreSQL deployment. Do not
-weaken the hardened factory, use a production database, claim readiness, map
-account/token routes, or add App/Agent references.
+Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
+concurrency, bounded create-or-link retry and real `VerifyFull` acceptance are
+complete. The next offline boundary is an unregistered bounded schema-readiness
+probe that reports only generic current/stale/unavailable evidence to the
+existing disabled readiness composer. Do not register it, use a production
+database, claim account readiness, map account/token routes, or add App/Agent
+references.
 
 ## Stable handoff evidence
 

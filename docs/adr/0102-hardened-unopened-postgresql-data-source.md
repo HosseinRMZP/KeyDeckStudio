@@ -1,6 +1,6 @@
 # ADR 0102: Hardened unopened PostgreSQL data source
 
-- Status: Accepted for Phase 2D disabled persistence foundation
+- Status: Accepted; revocation requirement superseded by ADR 0115
 - Date: 2026-07-24
 
 ## Context

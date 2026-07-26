@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using KeyDeckStudio.Community.Api;
 using KeyDeckStudio.Community.Persistence;
 using KeyDeckStudio.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,15 +11,17 @@ namespace KeyDeckStudio.IntegrationTests;
 
 public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
 {
-    private const string ConnectionEnvironmentVariable =
+    private const string LocalConnectionEnvironmentVariable =
         "KEYDECKSTUDIO_POSTGRES_ACCEPTANCE_CONNECTION";
+    private const string TlsConnectionEnvironmentVariable =
+        "KEYDECKSTUDIO_POSTGRES_TLS_ACCEPTANCE_CONNECTION";
     private const string AcceptanceDatabaseName = "keydeck_acceptance";
     private const string InitialMigrationId = "20260723225422_InitialCommunityIdentity";
 
     [Fact(Explicit = true)]
     public async Task DisposablePostgreSqlAppliesMigrationAndPreservesAtomicRepositorySemantics()
     {
-        var connectionString = ReadRestrictedConnectionString();
+        var connectionString = ReadRestrictedLocalConnectionString();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(
             TestContext.Current.CancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(45));
@@ -26,33 +31,95 @@ public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
             .UseNpgsql(connectionString)
             .Options;
         var factory = new PostgreSqlAcceptanceDbContextFactory(options);
+        await RunAcceptanceAsync(
+            factory,
+            new CommunityIdentityWorkflowRepository(factory),
+            connectionString,
+            timeout.Token);
+    }
 
-        await using (var context = factory.CreateDbContext())
+    [Fact(Explicit = true)]
+    public async Task ClaimablePostgreSqlPassesHardenedVerifyFullAcceptance()
+    {
+        var connection = ReadRestrictedTlsConnection();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(
+            TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(90));
+
+        await AssertEmptyDatabaseAsync(connection.DirectConnectionString, timeout.Token);
+        var payloadBytes = Encoding.UTF8.GetBytes(connection.HardenedPayload);
+        using var secret = ProtectedConfigurationSecret.Create(payloadBytes);
+        CryptographicOperations.ZeroMemory(payloadBytes);
+        var intent = new CommunityIdentityPersistenceIntentConfiguration(
+            CommunityIdentityPersistenceIntentConfigurationLoader.CurrentVersion,
+            CommunityIdentityPersistenceProvider.PostgreSql,
+            new ProtectedConfigurationReference(
+                IdentityContractValidator.CurrentVersion,
+                ProtectedConfigurationReferenceKind.DeploymentEnvironment,
+                "postgres-tls-acceptance"),
+            CommandTimeoutSeconds: 20,
+            MaximumPoolSize: 4);
+        var build = CommunityPostgreSqlDataSourceFactory.Build(secret, intent);
+
+        Assert.True(build.IsValid);
+        Assert.Equal(CommunityPostgreSqlDataSourceBuildFailure.None, build.Failure);
+        var handle = Assert.IsType<CommunityPostgreSqlDataSourceHandle>(build.Handle);
+        Assert.True(handle.SecurityOptions.VerifyServerCertificateAndHost);
+        Assert.False(handle.SecurityOptions.CheckCertificateRevocation);
+        await using var composition = CommunityIdentityRepositoryComposition.Create(handle);
+        var options = handle.CreateDbContextOptions();
+        var factory = new PostgreSqlAcceptanceDbContextFactory(options);
+
+        try
         {
-            await context.Database.MigrateAsync(timeout.Token);
-            Assert.Equal([InitialMigrationId], await context.Database.GetAppliedMigrationsAsync(
-                timeout.Token));
-            Assert.Empty(await context.Database.GetPendingMigrationsAsync(timeout.Token));
+            await RunAcceptanceAsync(
+                factory,
+                composition.Repository,
+                connection.DirectConnectionString,
+                timeout.Token);
+        }
+        finally
+        {
+            using var cleanupTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            await ResetPublicSchemaAsync(
+                connection.DirectConnectionString,
+                cleanupTimeout.Token);
         }
 
-        Assert.Equal(5, await CountIdentityTablesAsync(connectionString, timeout.Token));
+        await AssertEmptyDatabaseAsync(connection.DirectConnectionString, timeout.Token);
+    }
 
-        var repository = new CommunityIdentityWorkflowRepository(factory);
+    private static async Task RunAcceptanceAsync(
+        IDbContextFactory<CommunityIdentityDbContext> factory,
+        IIdentityWorkflowRepository repository,
+        string connectionString,
+        CancellationToken cancellationToken)
+    {
+        await using (var context = factory.CreateDbContext())
+        {
+            await context.Database.MigrateAsync(cancellationToken);
+            Assert.Equal([InitialMigrationId], await context.Database.GetAppliedMigrationsAsync(
+                cancellationToken));
+            Assert.Empty(await context.Database.GetPendingMigrationsAsync(cancellationToken));
+        }
+
+        Assert.Equal(5, await CountIdentityTablesAsync(connectionString, cancellationToken));
+
         var first = CreateCommand(
             Guid.NewGuid(),
             Guid.NewGuid(),
             new Uri("https://acceptance-one.example.test"),
             "stable-subject");
-        var created = await repository.CreateOrLinkAsync(first, timeout.Token);
+        var created = await repository.CreateOrLinkAsync(first, cancellationToken);
 
         Assert.Equal(AccountLinkDecision.Allowed, created.Decision);
         Assert.True(created.AccountCreated);
         Assert.Equal(first.ProposedAccount, await repository.GetAccountAsync(
             first.ProposedAccount.Id,
-            timeout.Token));
+            cancellationToken));
         Assert.Equal(first.ProposedLink, await repository.FindIdentityLinkAsync(
             first.ProposedLink.IdentityKey,
-            timeout.Token));
+            cancellationToken));
 
         var duplicateLinkId = CreateCommand(
             Guid.NewGuid(),
@@ -60,20 +127,22 @@ public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
             new Uri("https://acceptance-two.example.test"),
             "other-subject");
         await Assert.ThrowsAsync<InvalidOperationException>(
-            async () => await repository.CreateOrLinkAsync(duplicateLinkId, timeout.Token));
+            async () => await repository.CreateOrLinkAsync(
+                duplicateLinkId,
+                cancellationToken));
         Assert.Equal(1, await CountRowsAsync(
             connectionString,
             "IdentityUserAccounts",
-            timeout.Token));
+            cancellationToken));
         Assert.Equal(1, await CountRowsAsync(
             connectionString,
             "IdentityExternalIdentities",
-            timeout.Token));
+            cancellationToken));
 
         await AssertConcurrentLinkingIsAtomicAsync(
             factory,
             connectionString,
-            timeout.Token);
+            cancellationToken);
     }
 
     private static async Task AssertConcurrentLinkingIsAtomicAsync(
@@ -148,9 +217,9 @@ public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
         return null;
     }
 
-    private static string ReadRestrictedConnectionString()
+    private static string ReadRestrictedLocalConnectionString()
     {
-        var value = Environment.GetEnvironmentVariable(ConnectionEnvironmentVariable);
+        var value = Environment.GetEnvironmentVariable(LocalConnectionEnvironmentVariable);
         if (string.IsNullOrWhiteSpace(value))
         {
             throw new InvalidOperationException(
@@ -174,6 +243,41 @@ public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
         builder.CommandTimeout = 10;
         builder.IncludeErrorDetail = false;
         return builder.ConnectionString;
+    }
+
+    private static TlsAcceptanceConnection ReadRestrictedTlsConnection()
+    {
+        var value = Environment.GetEnvironmentVariable(TlsConnectionEnvironmentVariable);
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException(
+                "The explicit TLS PostgreSQL acceptance connection is unavailable.");
+        }
+
+        var builder = new NpgsqlConnectionStringBuilder(value);
+        var allowedKeys = new HashSet<string>(
+            ["Host", "Port", "Database", "Username", "Password"],
+            StringComparer.OrdinalIgnoreCase);
+        if (!builder.Keys.Cast<string>().All(allowedKeys.Contains)
+            || string.IsNullOrWhiteSpace(builder.Host)
+            || !builder.Host.EndsWith(".neon.tech", StringComparison.OrdinalIgnoreCase)
+            || Uri.CheckHostName(builder.Host) != UriHostNameType.Dns
+            || string.IsNullOrWhiteSpace(builder.Database)
+            || string.IsNullOrWhiteSpace(builder.Username)
+            || string.IsNullOrEmpty(builder.Password))
+        {
+            throw new InvalidOperationException(
+                "The TLS acceptance connection must target an exact Neon DNS endpoint.");
+        }
+
+        var hardenedPayload = builder.ConnectionString;
+        builder.SslMode = SslMode.VerifyFull;
+        builder.CheckCertificateRevocation = false;
+        builder.Pooling = false;
+        builder.Timeout = 10;
+        builder.CommandTimeout = 20;
+        builder.IncludeErrorDetail = false;
+        return new TlsAcceptanceConnection(hardenedPayload, builder.ConnectionString);
     }
 
     private static async Task AssertEmptyDatabaseAsync(
@@ -279,6 +383,20 @@ public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
             CultureInfo.InvariantCulture);
     }
 
+    private static async Task ResetPublicSchemaAsync(
+        string connectionString,
+        CancellationToken cancellationToken)
+    {
+        const string commandText = """
+            DROP SCHEMA public CASCADE;
+            CREATE SCHEMA public;
+            """;
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new NpgsqlCommand(commandText, connection);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     private static CreateOrLinkIdentityCommand CreateCommand(
         Guid accountId,
         Guid linkId,
@@ -319,6 +437,10 @@ public sealed class CommunityIdentityRealPostgreSqlAcceptanceTests
     private sealed record CreateAttempt(
         CreateOrLinkIdentityResult? Result,
         Exception? Error);
+
+    private sealed record TlsAcceptanceConnection(
+        string HardenedPayload,
+        string DirectConnectionString);
 
     private sealed class PostgreSqlAcceptanceDbContextFactory(
         DbContextOptions<CommunityIdentityDbContext> options) :

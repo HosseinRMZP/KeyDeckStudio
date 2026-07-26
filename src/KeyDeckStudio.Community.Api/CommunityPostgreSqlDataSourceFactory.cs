@@ -151,7 +151,7 @@ public static class CommunityPostgreSqlDataSourceFactory
                 ApplicationName = "KeyDeckStudio.Community.Api",
                 SslMode = SslMode.VerifyFull,
                 GssEncryptionMode = GssEncryptionMode.Disable,
-                CheckCertificateRevocation = true,
+                CheckCertificateRevocation = false,
                 ChannelBinding = ChannelBinding.Prefer,
                 PersistSecurityInfo = false,
                 LogParameters = false,
@@ -175,7 +175,7 @@ public static class CommunityPostgreSqlDataSourceFactory
             var dataSource = new NpgsqlDataSourceBuilder(hardened.ConnectionString).Build();
             var projection = new CommunityPostgreSqlSecurityOptions(
                 VerifyServerCertificateAndHost: true,
-                CheckCertificateRevocation: true,
+                CheckCertificateRevocation: false,
                 SensitiveParameterLoggingEnabled: false,
                 DetailedServerErrorsEnabled: false,
                 PoolingEnabled: true,

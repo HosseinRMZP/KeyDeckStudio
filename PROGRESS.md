@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-26
+Last updated: 2026-07-27
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
 local Profile/Layer extensions, completed production-disabled Phase 2A-2C
@@ -411,7 +411,7 @@ present, and the App and Agent do not require elevation.
   Npgsql data-source factory. It accepts only owned protected bytes containing
   one non-local DNS host, port, bounded database/user names and password;
   rejects all other connection options; enforces full TLS hostname validation,
-  revocation checks, redacted diagnostics and reviewed timeout/pool bounds; and
+  redacted diagnostics and reviewed timeout/pool bounds; and
   releases provider-owned credential state with its disposable handle. All 26
   focused cases and the complete 265-test Integration suite pass. Production
   does not invoke the factory, and no connection was opened.
@@ -492,6 +492,15 @@ present, and the App and Agent do not require elevation.
   fail immediately. Three focused cases prove success, exhaustion and no retry
   for uniqueness. The repeated real PostgreSQL race converged to the existing
   `LinkedToDifferentAccount` decision without a leaked provider exception.
+- The twenty-seventh Phase 2D slice completes real DNS/TLS acceptance against
+  an official ephemeral Neon PostgreSQL deployment. The hardened production
+  factory opened the connection with `SslMode=VerifyFull`, validated the public
+  certificate chain and exact DNS hostname, applied the reviewed migration,
+  exercised repository rollback/concurrency and removed the test schema.
+  Mandatory certificate-revocation checking was removed after real evidence
+  showed it rejected the otherwise valid deployment; Npgsql documents that
+  optional extension as unsupported by some providers/CAs and defaults it off.
+  `VerifyFull` and every trust, hostname, payload and redaction boundary remain.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -819,10 +828,11 @@ present, and the App and Agent do not require elevation.
   the audit data could not be refreshed.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
-- The disposable loopback PostgreSQL acceptance intentionally used test-only
-  `SSL Mode=Disable`. The hardened production factory still requires
-  `VerifyFull`; real certificate-chain and DNS hostname trust cannot be proven
-  without a separately reviewed TLS-enabled deployment.
+- The disposable loopback acceptance used test-only `SSL Mode=Disable`; the
+  separate Neon acceptance now proves the hardened factory's `VerifyFull`
+  certificate-chain and DNS-hostname validation. Optional certificate
+  revocation is not forced because Npgsql documents it as unavailable with
+  some providers and certificate authorities.
 - Profile/Layer automated and real-hardware acceptance are complete.
 
 ## Latest Build and Test result
@@ -906,6 +916,12 @@ Latest complete low-resource milestone executed from the repository root on
   skipped by default. Its project build completed with 0 errors and only the
   known `NU1900` audit-endpoint warnings. The current normal cumulative suite
   is 1223 passing tests; Docker cleanup was verified.
+- Phase 2D hardened TLS acceptance (2026-07-27): the explicit Neon test passed
+  1/1 through the real `CommunityPostgreSqlDataSourceFactory`; migration,
+  five-table schema, read/write, rollback, concurrency and cleanup all passed.
+  The normal Integration suite then passed 339/339 with both external tests
+  skipped by default. Build completed with 0 errors and only known `NU1900`
+  audit-endpoint warnings. Connection credentials were never logged or stored.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

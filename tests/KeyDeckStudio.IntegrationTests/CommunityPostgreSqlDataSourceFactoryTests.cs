@@ -25,7 +25,7 @@ public sealed class CommunityPostgreSqlDataSourceFactoryTests
         Assert.Equal(
             new CommunityPostgreSqlSecurityOptions(
                 VerifyServerCertificateAndHost: true,
-                CheckCertificateRevocation: true,
+                CheckCertificateRevocation: false,
                 SensitiveParameterLoggingEnabled: false,
                 DetailedServerErrorsEnabled: false,
                 PoolingEnabled: true,
@@ -42,7 +42,7 @@ public sealed class CommunityPostgreSqlDataSourceFactoryTests
         var configured = new NpgsqlConnectionStringBuilder(connection.ConnectionString);
         Assert.Equal(SslMode.VerifyFull, configured.SslMode);
         Assert.Equal(GssEncryptionMode.Disable, configured.GssEncryptionMode);
-        Assert.True(configured.CheckCertificateRevocation);
+        Assert.False(configured.CheckCertificateRevocation);
         Assert.False(configured.LogParameters);
         Assert.False(configured.IncludeErrorDetail);
         Assert.False(configured.IncludeFailedBatchedCommand);

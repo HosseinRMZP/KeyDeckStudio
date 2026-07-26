@@ -560,6 +560,12 @@ present, and the App and Agent do not require elevation.
   JSON/base64url, verifies the signature before claim parsing and then applies
   issuer, audience, key, time and security-version policy. No route, storage or
   App/Agent registration exists.
+- The thirty-eighth Phase 2D slice adds unregistered access-token issuance
+  admission. It requires a validated active account, exact owned live session
+  and matching owned account security state. Injected time and ID seams are the
+  only generated facts; expiry is capped by both the 15-minute token lifetime
+  and session expiry. Invalid/future/foreign/revoked state and unavailable
+  signing fail closed without a token.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1038,6 +1044,11 @@ Latest complete low-resource milestone executed from the repository root on
   normal test projects pass 1311/1311 with 3 explicit external cases skipped:
   Core 135, Application 160, Windows 100, Agent 30, Integration 409 and
   Identity 477.
+- Phase 2D token-issuance admission verification: all 11 active-account,
+  ownership, revocation, expiry-clamping, time/ID, option and signer cases pass.
+  Build has 0 errors and 9 known `NU1900` warnings; the complete normal
+  Integration suite passes 420/420 with 3 explicit external cases skipped.
+  The current normal cumulative suite is 1322 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1419,6 +1430,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - pure exact short-lived envelope and current-state acceptance policy.
 - `src/KeyDeckStudio.Community.Api/CommunityAccessTokenCodec.cs`
   - unregistered canonical ES256 compact-token issuer and validator.
+- `src/KeyDeckStudio.Community.Api/CommunityAccessTokenIssuanceCoordinator.cs`
+  - unregistered active-account/live-session gate over injected time and ID.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

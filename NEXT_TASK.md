@@ -147,21 +147,23 @@ The unregistered non-exporting ES256 signing handle is complete. Its expanded
 canonical ES256 compact-token codec are also complete. Their 18 Identity and
 11 Integration cases cover exact claims, time boundaries, forgery, different
 keys, wrong audience/key ID and stale security versions.
-The latest Restore and Build exit 0. Build has 0 errors and only the known
-`NU1900` audit-service warnings. The normal suite passes 1311/1311 (Core 135,
-Application 160, Windows 100, Agent 30, Integration 409, Identity 477), with
-three explicit external acceptance cases skipped by default.
+The unregistered issuance-admission coordinator is also complete with 11
+focused cases. It admits only a validated active account, exact owned live
+session and matching account security state, and bounds token expiry by the
+session. Build has 0 errors and only the known `NU1900` warnings. The complete
+normal Integration suite passes 420/420 with three explicit external cases
+skipped; the current cumulative normal suite is 1322 passing tests.
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. The persistence/readiness foundation,
-protected-payload validation, owned ES256 handle, exact access-token envelope
-and canonical signed-token codec are complete. The next offline boundary is an
-unregistered issuance-admission coordinator: it must accept only a validated
-active account, live unrevoked session owned by that account and matching
-account security state before constructing the envelope. Keep time/ID creation
-behind narrow injected seams and add no HTTP route, refresh token, durable
-credential, App/Agent reference or runtime registration.
+protected-payload validation, owned ES256 handle, exact access-token envelope,
+canonical signed-token codec and issuance admission are complete. The next
+offline boundary is a pure Google authorization-attempt contract and canonical
+authorization-URI builder: exact provider endpoint, client ID, redirect URI,
+scope allowlist, state, nonce and PKCE S256 challenge, all bounded and redacted.
+It must make no network request, generate no credential, register no route and
+remain independent of App/Agent.
 
 ## Stable handoff evidence
 

@@ -572,6 +572,12 @@ present, and the App and Agent do not require elevation.
   path and `PKCE S256`; requires distinct canonical 256-bit state/nonce values;
   reuses the exact bounded client-ID policy; and redacts the entire attempt and
   URI. It performs no network request and registers no callback route.
+- The fortieth Phase 2D slice defines provider-neutral single-use authorization
+  attempt state. It stores only canonical SHA-256 hashes of state/nonce, the
+  desktop redirect/challenge and an opaque attempt-owned transient-secret lease
+  for the provider PKCE verifier. Fixed-time state comparison, ten-minute
+  expiry, optimistic revision and replay rejection are pure; only an atomic
+  consumer port exists, with no migration or implementation.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1060,6 +1066,11 @@ Latest complete low-resource milestone executed from the repository root on
   pass. Build has 0 errors and 9 known `NU1900` warnings; the complete normal
   Integration suite passes 433/433 with 3 explicit external cases skipped.
   The current normal cumulative suite is 1335 passing tests.
+- Phase 2D provider-attempt contract verification: all 26 validation,
+  ownership, fixed-time match, expiry, replay, revision, redaction and port
+  cases pass. Build has 0 errors and 10 known `NU1900` warnings; the complete
+  Identity suite passes 503/503. The current normal cumulative suite is 1361
+  passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1445,6 +1456,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - unregistered active-account/live-session gate over injected time and ID.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationRequest.cs`
   - pure fixed Google authorization request with state, nonce and PKCE S256.
+- `src/KeyDeckStudio.Identity/ProviderAuthorizationAttemptContracts.cs`
+  - hashed one-use provider state and opaque transient-secret ownership.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

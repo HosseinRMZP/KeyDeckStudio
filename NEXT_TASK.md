@@ -163,12 +163,16 @@ pure Google authorization-attempt contract and canonical URI builder is also
 complete with 13 focused cases. Build has 0 errors and only the known `NU1900`
 warnings. The complete normal Integration suite passes 433/433 with three
 explicit external cases skipped; the cumulative normal suite is 1335 passing
-tests. The next offline boundary is a single-use
-server-side authorization-attempt state contract: store only bounded hashes
-and protected PKCE-verifier ownership, compare returned state in fixed time,
-expire attempts quickly and reject replay. Define the port and pure policy
-only; do not add a migration, route, Google token exchange, credential,
-App/Agent reference or runtime registration.
+tests. The provider-neutral single-use authorization-attempt contract is also
+complete with 26 focused cases: only state/nonce hashes and an opaque
+attempt-owned transient-secret lease are retained, with fixed-time comparison,
+ten-minute expiry and replay rejection. Build has 0 errors and only the known
+`NU1900` warnings; the Identity suite passes 503/503 and the current cumulative
+normal suite is 1361 passing tests. The next offline boundary is an
+unregistered bounded in-memory reference adapter used only to prove atomic
+compare-and-consume and transient-secret disposal under concurrency. Do not add
+a production registration, migration, route, Google token exchange,
+App/Agent reference or durable credential.
 
 ## Stable handoff evidence
 

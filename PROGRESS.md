@@ -533,6 +533,11 @@ present, and the App and Agent do not require elevation.
   disposes the temporary secret and returns only a disposable repository
   composition. Failures expose four generic categories and never connection
   content.
+- The thirty-third Phase 2D slice adds an explicit real Windows acceptance
+  test. Three unique session credentials are created, read only through the
+  production Credential Manager adapter, used for unopened PostgreSQL
+  bootstrap plus migration/readiness evidence, then deleted. The temporary
+  remote schema and every managed secret buffer are cleared in `finally`.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -979,6 +984,20 @@ Latest complete low-resource milestone executed from the repository root on
   passed. The complete normal Integration suite passed 378/378 with both
   explicit external acceptance tests skipped by default. The current normal
   cumulative suite is 1262 passing tests.
+- Phase 2D real Credential Manager/PostgreSQL acceptance (2026-07-27): the
+  explicit test passed 1/1 against a fresh claimable Neon database through
+  `VerifyFull`. Repository bootstrap, migration, exact schema evidence and both
+  protected-reference claims passed. All three unique Credential Manager
+  entries were absent afterward, the remote `public` schema was empty and the
+  accidentally generated temporary ASP.NET development certificate was removed
+  by exact thumbprint. The normal Integration suite passed 378/378 with all
+  three external tests skipped by default.
+- Acceptance limitation: the first URI-format parsing attempt stopped before
+  credential creation but Npgsql included that first ephemeral connection URI
+  in local runner output. It was never written to the repository, its database
+  remained empty and the unclaimed environment expires automatically after
+  72 hours. Parsing now normalizes the URI without passing it to an exception,
+  and the successful retry emitted no connection material.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1350,6 +1369,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - current-user namespaced read-only protected-secret adapter.
 - `src/KeyDeckStudio.Community.Api/CommunityIdentityRepositoryBootstrap.cs`
   - bounded secret-to-unopened-owned-repository composition.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityCredentialManagerRealAcceptanceTests.cs`
+  - explicit temporary native-credential, TLS, migration and cleanup evidence.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

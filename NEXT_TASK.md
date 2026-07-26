@@ -136,19 +136,21 @@ Integration suite without creating or changing a credential.
 The unregistered owned repository bootstrap is complete. It passed all 7
 focused cases and the complete 378-test normal Integration suite; it returns an
 unopened disposable composition after clearing the connection secret.
+The explicit real Windows Credential Manager/PostgreSQL acceptance also passed
+1/1. Three unique temporary credentials and the remote schema were cleaned; the
+normal Integration suite remains 378/378 with three explicit tests skipped.
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
 concurrency, bounded create-or-link retry, real `VerifyFull` acceptance and the
 bounded exact schema probe, evidence adapter, protected-reference coordinator
-Windows Credential Manager adapter and owned unopened bootstrap are complete.
-The next boundary is manual deployment provisioning: create the three
-namespaced current-user credentials (PostgreSQL connection, signing material
-and provider registration) and select a reviewed database before any gated
-runtime activation test. Do not create or mutate those external resources
-without explicit user approval. Do not register routes or add App/Agent
-references before that acceptance.
+Windows Credential Manager adapter, owned unopened bootstrap and real temporary
+acceptance are complete. Before any readiness activation, the next boundary is
+to choose and validate exact signing-key and Google provider-registration
+payload formats; successful non-empty secret resolution alone must not claim
+those dependencies are operational. Do not provision durable credentials,
+register routes or add App/Agent references before that reviewed decision.
 
 ## Stable handoff evidence
 

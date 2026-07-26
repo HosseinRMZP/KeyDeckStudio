@@ -82,6 +82,9 @@ family commit or roll back together.
 The narrow account-wide logout adapter caps the account at 64 sessions and 128
 tokens per family, then advances security state and revokes every family in one
 serializable transaction.
+One unregistered persistence composition implements the complete existing
+`IIdentityWorkflowRepository` by delegating to these reviewed adapters over a
+shared context factory. It adds no behavior and is not registered by the API.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

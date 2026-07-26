@@ -218,6 +218,12 @@ monotonic account security version/revision, and composes the pure logout-all
 and family transitions. Session/token revisions change only on first
 revocation; the account security state advances on each accepted request.
 
+All reviewed relational adapters are now composed behind one unregistered
+implementation of the existing `IIdentityWorkflowRepository` port. It only
+delegates over a shared context factory; each operation retains its own bounded
+transaction and validation. No service-container registration or route uses
+the composed repository.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

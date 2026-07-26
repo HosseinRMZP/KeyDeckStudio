@@ -106,3 +106,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0108](0108-unregistered-token-family-revocation-adapter.md) | bounded idempotent serializable session and hashed-token family revocation | Accepted for Phase 2D disabled persistence foundation |
 | [0109](0109-unregistered-single-session-logout-adapter.md) | serializable exact-session logout with complete bounded family revocation | Accepted for Phase 2D disabled persistence foundation |
 | [0110](0110-unregistered-account-wide-logout-adapter.md) | bounded serializable account security-version increment and all-family revocation | Accepted for Phase 2D disabled persistence foundation |
+| [0111](0111-unregistered-composed-identity-workflow-repository.md) | no-new-behavior composition of reviewed adapters behind the complete Identity repository port | Accepted for Phase 2D disabled persistence foundation |

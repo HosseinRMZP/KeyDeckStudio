@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-24
+Last updated: 2026-07-26
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
 local Profile/Layer extensions, completed production-disabled Phase 2A-2C
@@ -476,6 +476,15 @@ present, and the App and Agent do not require elevation.
   access, releases provider-owned credential state once and keeps diagnostics
   redacted. All 5 focused cases and the complete 336-test Integration suite
   pass. No connection was opened or service registered.
+- The twenty-fifth Phase 2D slice adds one opt-in loopback-only PostgreSQL
+  acceptance test. A disposable PostgreSQL 17 container received the reviewed
+  migration from an empty database, converged with no pending migration and
+  exposed exactly the five Identity tables. The composed unregistered
+  repository then passed exact read/write, duplicate-ID rollback and concurrent
+  issuer/subject uniqueness; the losing serializable transaction returned the
+  expected PostgreSQL `40001` and left no partial account. The container,
+  tmpfs-backed data and newly downloaded image were removed after the run.
+  App/Agent registration and runtime capabilities remain unchanged.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -803,6 +812,10 @@ present, and the App and Agent do not require elevation.
   the audit data could not be refreshed.
 - No Driver, certificate, privileged helper, or system-wide tool was created,
   built, installed, or tested.
+- The disposable loopback PostgreSQL acceptance intentionally used test-only
+  `SSL Mode=Disable`. The hardened production factory still requires
+  `VerifyFull`; real certificate-chain and DNS hostname trust cannot be proven
+  without a separately reviewed TLS-enabled deployment.
 - Profile/Layer automated and real-hardware acceptance are complete.
 
 ## Latest Build and Test result
@@ -880,6 +893,11 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D owned PostgreSQL composition verification: all 5 ownership,
   idempotent disposal, captured-use rejection, redaction and disposed-input
   cases and the full 336-test Integration suite passed without network access.
+- Phase 2D real PostgreSQL acceptance (2026-07-26): the explicit test passed
+  1/1 against a fresh disposable PostgreSQL 17 database. The normal
+  Integration run remained isolated and passed 336/336 with the explicit test
+  skipped by default. Its project build completed with 0 errors and only the
+  known `NU1900` audit-endpoint warnings. Docker cleanup was verified.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1237,6 +1255,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - owned unregistered Npgsql/context/repository lifetime.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRepositoryCompositionTests.cs`
   - ownership, disposal, use-after-dispose and redaction verification.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityRealPostgreSqlAcceptanceTests.cs`
+  - opt-in disposable PostgreSQL migration, rollback and concurrency evidence.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

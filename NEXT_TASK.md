@@ -108,24 +108,23 @@ bounded relational reader, complete repository and owned unopened Npgsql
 composition are complete. The current complete suite has 1220 passing tests
 (Core 135, Application 160, Windows 100, Agent 30, Integration 336, Identity
 459).
+An additional explicit real-PostgreSQL acceptance test passed 1/1 on
+2026-07-26 against a fresh PostgreSQL 17 container. The migration converged,
+all five tables existed, and repository rollback/concurrency semantics held.
+The container, data and downloaded image were removed afterward; the explicit
+test remains excluded from normal runs.
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved. Its disabled API foundation, immutable
-false-only capability document, provider-neutral five-table Identity model and
-strict deployment intent and bounded null protected-reference resolver are
-complete, and the pinned Npgsql provider/offline initial migration has no model
-drift. The hardened unopened data-source factory, narrow serializable
-create/link, unlink, hashed-token rotation, authorization-code consume and
-token-family revocation, single-session and account-wide logout adapters,
-bounded relational reader, complete repository and owned unopened Npgsql
-composition are complete. The next boundary is a real isolated PostgreSQL
-acceptance environment: verify TLS/hostname trust, apply the reviewed migration
-to an empty disposable database, run repository concurrency/rollback tests and
-destroy the database. This requires an explicit test deployment and protected
-connection reference. Do not use a production database, install PostgreSQL or
-Docker, claim readiness, map account/token routes, or add App/Agent references
-without a new explicit user-approved test environment.
+Phase 2D was explicitly approved. The isolated PostgreSQL migration,
+read/write, rollback and concurrency acceptance is now complete. The next
+offline boundary is a bounded, auditable policy for expected PostgreSQL
+serializable conflicts such as `40001`, with no unbounded retry and no API
+registration. After that, the remaining deployment-only acceptance is
+end-to-end `VerifyFull` certificate-chain and DNS-hostname trust against a
+separately reviewed TLS-enabled PostgreSQL deployment. Do not weaken the
+hardened factory, use a production database, claim readiness, map account/token
+routes, or add App/Agent references.
 
 ## Stable handoff evidence
 

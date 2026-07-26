@@ -108,3 +108,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0110](0110-unregistered-account-wide-logout-adapter.md) | bounded serializable account security-version increment and all-family revocation | Accepted for Phase 2D disabled persistence foundation |
 | [0111](0111-unregistered-composed-identity-workflow-repository.md) | no-new-behavior composition of reviewed adapters behind the complete Identity repository port | Accepted for Phase 2D disabled persistence foundation |
 | [0112](0112-owned-unregistered-postgresql-repository-composition.md) | one disposable redacted lifetime for unopened Npgsql, EF contexts and complete repository | Accepted for Phase 2D disabled persistence foundation |
+| [0113](0113-explicit-disposable-postgresql-acceptance.md) | explicit loopback-only disposable PostgreSQL migration, rollback and concurrency acceptance | Accepted for Phase 2D disabled persistence foundation |

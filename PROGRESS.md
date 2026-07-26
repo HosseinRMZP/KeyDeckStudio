@@ -584,6 +584,11 @@ present, and the App and Agent do not require elevation.
   expiry, pruning, take and disposal remove entries and zero owned buffers.
   Cancellation and short destinations preserve state safely. It is not a
   production or multi-instance store.
+- The forty-second Phase 2D slice defines a strict normalized Google callback
+  with exactly code or a closed error, canonical 256-bit state and generic
+  public outcomes. Its unregistered exchange port borrows disposable code and
+  provider-PKCE buffers, requires a consumed Google attempt and can return only
+  a canonical verified identity or a closed failure—never provider tokens.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1083,6 +1088,12 @@ Latest complete low-resource milestone executed from the repository root on
   9 known `NU1900` warnings; the complete normal Integration suite passes
   445/445 with 3 explicit external cases skipped. The current normal cumulative
   suite is 1373 passing tests.
+- Phase 2D Google callback/exchange-contract verification: all 23 exact
+  code-or-error, state, error mapping, borrowed-secret, consumed-attempt,
+  canonical-issuer, redaction and token-free result cases pass. Build has 0
+  errors and 9 known `NU1900` warnings; the complete normal Integration suite
+  passes 468/468 with 3 explicit external cases skipped. The current normal
+  cumulative suite is 1396 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1472,6 +1483,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - hashed one-use provider state and opaque transient-secret ownership.
 - `src/KeyDeckStudio.Community.Api/CommunityInMemoryProviderAuthorizationAttemptStore.cs`
   - bounded atomic reference adapter with transient-verifier zeroization.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackContracts.cs`
+  - strict code-or-error callback and token-free verified-identity exchange port.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

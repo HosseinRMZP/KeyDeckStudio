@@ -173,12 +173,16 @@ adapter is also complete with 12 focused cases proving one concurrency winner
 and verifier zeroization on take, expiry, pruning and disposal. Build has 0
 errors and only the known `NU1900` warnings; the complete normal Integration
 suite passes 445/445 with three explicit external cases skipped, and the
-cumulative normal suite is 1373 passing tests. The next
-offline boundary is a strict Google callback-result contract plus an
-unregistered exchange port: accept exactly code-or-error with bounded state,
-map public failures generically and expose no provider token. Do not send a
-network request, register a route, add a migration, App/Agent reference or
-durable credential.
+cumulative normal suite is 1373 passing tests. The strict Google callback and
+token-free verified-identity exchange port are also complete with 23 focused
+cases. Build has 0 errors and only the known `NU1900` warnings; the complete
+normal Integration suite passes 468/468 with three explicit external cases
+skipped, and the cumulative normal suite is 1396 passing tests. The next
+offline boundary is an unregistered callback coordinator that
+hashes returned state, atomically consumes the attempt, takes the verifier
+once, invokes a fake exchange port and maps every failure generically while
+disposing code/verifier buffers. Do not implement real HTTP/JWKS access,
+register a route, add a migration, App/Agent reference or durable credential.
 
 ## Stable handoff evidence
 

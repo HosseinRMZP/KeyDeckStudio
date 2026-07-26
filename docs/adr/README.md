@@ -125,3 +125,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0127](0127-pure-google-authorization-request.md) | fixed Google OpenID authorization URI with state, nonce and PKCE S256 | Accepted for Phase 2D disabled identity foundation |
 | [0128](0128-single-use-provider-authorization-attempt.md) | hashed single-use provider state with opaque PKCE-verifier ownership | Accepted for Phase 2D disabled identity foundation |
 | [0129](0129-bounded-in-memory-provider-attempt-reference.md) | unregistered atomic attempt reference with zeroized transient verifier | Accepted for Phase 2D disabled identity foundation |
+| [0130](0130-strict-google-callback-and-exchange-port.md) | exact code-or-error callback and token-free verified-identity exchange port | Accepted for Phase 2D disabled identity foundation |

@@ -76,6 +76,15 @@ public static class CommunityGoogleProviderRegistrationPayloadValidator
     /// <summary>The current registration payload version.</summary>
     public const int CurrentVersion = 1;
 
+    /// <summary>Validates one non-secret Google OAuth client ID.</summary>
+    internal static bool IsValidClientId(string value) =>
+        !string.IsNullOrEmpty(value) &&
+        value.Length is >= 30 and <= 256 &&
+        value.EndsWith(".apps.googleusercontent.com", StringComparison.Ordinal) &&
+        value.All(character =>
+            char.IsAsciiLetterOrDigit(character) ||
+            character is '-' or '_' or '.');
+
     /// <summary>
     /// Returns true only for the exact UTF-8 object:
     /// version, provider, clientId and clientSecret.

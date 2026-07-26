@@ -159,11 +159,16 @@ skipped; the current cumulative normal suite is 1322 passing tests.
 Phase 2D was explicitly approved. The persistence/readiness foundation,
 protected-payload validation, owned ES256 handle, exact access-token envelope,
 canonical signed-token codec and issuance admission are complete. The next
-offline boundary is a pure Google authorization-attempt contract and canonical
-authorization-URI builder: exact provider endpoint, client ID, redirect URI,
-scope allowlist, state, nonce and PKCE S256 challenge, all bounded and redacted.
-It must make no network request, generate no credential, register no route and
-remain independent of App/Agent.
+pure Google authorization-attempt contract and canonical URI builder is also
+complete with 13 focused cases. Build has 0 errors and only the known `NU1900`
+warnings. The complete normal Integration suite passes 433/433 with three
+explicit external cases skipped; the cumulative normal suite is 1335 passing
+tests. The next offline boundary is a single-use
+server-side authorization-attempt state contract: store only bounded hashes
+and protected PKCE-verifier ownership, compare returned state in fixed time,
+expire attempts quickly and reject replay. Define the port and pure policy
+only; do not add a migration, route, Google token exchange, credential,
+App/Agent reference or runtime registration.
 
 ## Stable handoff evidence
 

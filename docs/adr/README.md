@@ -122,3 +122,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0124](0124-bounded-access-token-envelope-policy.md) | exact short-lived claims and current-state validation without serialization | Accepted for Phase 2D disabled identity foundation |
 | [0125](0125-canonical-es256-access-token-codec.md) | canonical bounded compact JWT with strict ES256 verification | Accepted for Phase 2D disabled identity foundation |
 | [0126](0126-unregistered-access-token-issuance-admission.md) | active-account and live-owned-session gate before token issuance | Accepted for Phase 2D disabled identity foundation |
+| [0127](0127-pure-google-authorization-request.md) | fixed Google OpenID authorization URI with state, nonce and PKCE S256 | Accepted for Phase 2D disabled identity foundation |

@@ -186,3 +186,33 @@ public static class CommunityIdentityPersistenceIntentConfigurationLoader
     private static CommunityIdentityPersistenceIntentLoadResult Invalid() =>
         new(false, CommunityIdentityPersistenceIntentConfiguration.Disabled);
 }
+
+internal static class CommunityIdentityPersistenceIntentValidator
+{
+    public static bool IsValid(CommunityIdentityPersistenceIntentConfiguration intent)
+    {
+        ArgumentNullException.ThrowIfNull(intent);
+        if (intent.Version != CommunityIdentityPersistenceIntentConfigurationLoader.CurrentVersion ||
+            intent.Provider != CommunityIdentityPersistenceProvider.PostgreSql ||
+            intent.ConnectionReference is null ||
+            intent.CommandTimeoutSeconds is < 1 or > 30 ||
+            intent.MaximumPoolSize is < 1 or > 100)
+        {
+            return false;
+        }
+
+        try
+        {
+            IdentityStartupGate.Validate(
+                IdentityCapabilityConfiguration.Disabled with
+                {
+                    SigningKeyReference = intent.ConnectionReference,
+                });
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+}

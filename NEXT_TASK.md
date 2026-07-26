@@ -105,8 +105,8 @@ unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
 bounded relational reader, complete repository and owned unopened Npgsql
-composition are complete. The current normal suite has 1255 passing tests
-(Core 135, Application 160, Windows 100, Agent 30, Integration 371, Identity
+composition are complete. The current normal suite has 1262 passing tests
+(Core 135, Application 160, Windows 100, Agent 30, Integration 378, Identity
 459).
 An additional explicit real-PostgreSQL acceptance test passed 1/1 on
 2026-07-26 against a fresh PostgreSQL 17 container. The migration converged,
@@ -133,18 +133,22 @@ temporary secret buffers are disposed and never enter evidence or persistence.
 The unregistered current-user Windows Credential Manager read adapter is
 complete. It passed all 8 focused/native cases and the complete 371-test normal
 Integration suite without creating or changing a credential.
+The unregistered owned repository bootstrap is complete. It passed all 7
+focused cases and the complete 378-test normal Integration suite; it returns an
+unopened disposable composition after clearing the connection secret.
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
 concurrency, bounded create-or-link retry, real `VerifyFull` acceptance and the
 bounded exact schema probe, evidence adapter, protected-reference coordinator
-and Windows Credential Manager adapter are complete. The next offline boundary
-is an unregistered owned bootstrap that resolves only the configured connection
-reference, builds the existing hardened unopened data source, clears the
-temporary secret and returns only a disposable repository composition. Do not
-register it, provision credentials, use a production database, claim account
-readiness, map account/token routes, or add App/Agent references.
+Windows Credential Manager adapter and owned unopened bootstrap are complete.
+The next boundary is manual deployment provisioning: create the three
+namespaced current-user credentials (PostgreSQL connection, signing material
+and provider registration) and select a reviewed database before any gated
+runtime activation test. Do not create or mutate those external resources
+without explicit user approval. Do not register routes or add App/Agent
+references before that acceptance.
 
 ## Stable handoff evidence
 

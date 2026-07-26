@@ -112,7 +112,7 @@ public static class CommunityPostgreSqlDataSourceFactory
     {
         ArgumentNullException.ThrowIfNull(secret);
         ArgumentNullException.ThrowIfNull(intent);
-        if (!IsValidIntent(intent))
+        if (!CommunityIdentityPersistenceIntentValidator.IsValid(intent))
         {
             return Invalid(CommunityPostgreSqlDataSourceBuildFailure.InvalidIntent);
         }
@@ -198,33 +198,6 @@ public static class CommunityPostgreSqlDataSourceFactory
             CryptographicOperations.ZeroMemory(temporaryBytes);
             parsed?.Clear();
             decoded = string.Empty;
-        }
-    }
-
-    private static bool IsValidIntent(
-        CommunityIdentityPersistenceIntentConfiguration intent)
-    {
-        if (intent.Version != CommunityIdentityPersistenceIntentConfigurationLoader.CurrentVersion ||
-            intent.Provider != CommunityIdentityPersistenceProvider.PostgreSql ||
-            intent.ConnectionReference is null ||
-            intent.CommandTimeoutSeconds is < 1 or > 30 ||
-            intent.MaximumPoolSize is < 1 or > 100)
-        {
-            return false;
-        }
-
-        try
-        {
-            IdentityStartupGate.Validate(
-                IdentityCapabilityConfiguration.Disabled with
-                {
-                    SigningKeyReference = intent.ConnectionReference,
-                });
-            return true;
-        }
-        catch (ArgumentException)
-        {
-            return false;
         }
     }
 

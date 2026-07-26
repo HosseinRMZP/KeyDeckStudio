@@ -527,6 +527,12 @@ present, and the App and Agent do not require elevation.
   target names to `KeyDeckStudio/`, reads only the current user's generic
   credential, frees native memory and clears the intermediate managed buffer.
   It never writes, lists or deletes credentials and requires no elevation.
+- The thirty-second Phase 2D slice adds an unregistered owned repository
+  bootstrap. It validates intent before resolution, resolves only the exact
+  connection reference, builds the existing hardened unopened data source,
+  disposes the temporary secret and returns only a disposable repository
+  composition. Failures expose four generic categories and never connection
+  content.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -968,6 +974,11 @@ Latest complete low-resource milestone executed from the repository root on
   guaranteed-missing native-read cases passed. The complete normal Integration
   suite passed 371/371 with both explicit external acceptance tests skipped by
   default. The current normal cumulative suite is 1255 passing tests.
+- Phase 2D owned repository-bootstrap verification: all 7 success, ownership,
+  invalid-intent, unavailable/invalid secret, cancellation and timeout cases
+  passed. The complete normal Integration suite passed 378/378 with both
+  explicit external acceptance tests skipped by default. The current normal
+  cumulative suite is 1262 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1337,6 +1348,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - one bounded exact-reference proof with immediate secret-buffer disposal.
 - `src/KeyDeckStudio.Community.Api/WindowsCredentialManagerProtectedReferenceResolver.cs`
   - current-user namespaced read-only protected-secret adapter.
+- `src/KeyDeckStudio.Community.Api/CommunityIdentityRepositoryBootstrap.cs`
+  - bounded secret-to-unopened-owned-repository composition.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

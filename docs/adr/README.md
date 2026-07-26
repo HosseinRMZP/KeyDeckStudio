@@ -115,3 +115,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0117](0117-unregistered-short-lived-runtime-readiness-adapter.md) | unregistered short-lived schema and exact-reference readiness evidence | Accepted for Phase 2D disabled persistence foundation |
 | [0118](0118-bounded-protected-reference-readiness-coordinator.md) | one bounded unregistered proof of exact reference resolution and secret disposal | Accepted for Phase 2D disabled persistence foundation |
 | [0119](0119-current-user-windows-credential-read-adapter.md) | read-only current-user Credential Manager adapter with namespacing and zeroed buffers | Accepted for Phase 2D disabled persistence foundation |
+| [0120](0120-owned-unopened-repository-bootstrap.md) | bounded connection-reference resolution into an owned unopened repository composition | Accepted for Phase 2D disabled persistence foundation |

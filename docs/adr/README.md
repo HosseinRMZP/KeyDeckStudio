@@ -105,3 +105,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0107](0107-unregistered-authorization-code-consumer.md) | serializable hashed authorization-code consumption with exact redirect and PKCE checks | Accepted for Phase 2D disabled persistence foundation |
 | [0108](0108-unregistered-token-family-revocation-adapter.md) | bounded idempotent serializable session and hashed-token family revocation | Accepted for Phase 2D disabled persistence foundation |
 | [0109](0109-unregistered-single-session-logout-adapter.md) | serializable exact-session logout with complete bounded family revocation | Accepted for Phase 2D disabled persistence foundation |
+| [0110](0110-unregistered-account-wide-logout-adapter.md) | bounded serializable account security-version increment and all-family revocation | Accepted for Phase 2D disabled persistence foundation |

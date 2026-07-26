@@ -79,6 +79,9 @@ timestamps plus optimistic revisions in one serializable transaction.
 The narrow single-session logout adapter composes those same pure transitions
 inside one serializable context so the exact session and complete bounded
 family commit or roll back together.
+The narrow account-wide logout adapter caps the account at 64 sessions and 128
+tokens per family, then advances security state and revokes every family in one
+serializable transaction.
 Other future logical
 boundaries are `.Community`, `.Media`, `.CameraEffects`, `.Moderation`,
 `.Storage`, and `.BackgroundJobs`, with a separate

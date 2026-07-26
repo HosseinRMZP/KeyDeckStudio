@@ -212,6 +212,12 @@ loads the exact session and capped hashed-token family, composes the existing
 pure logout/family transitions and commits only changed revocation timestamps
 and revisions. Missing sessions return null and repeated logout is idempotent.
 
+Account-wide logout has a narrow unregistered serializable adapter. It caps and
+revalidates every account session and hashed-token family, advances the
+monotonic account security version/revision, and composes the pure logout-all
+and family transitions. Session/token revisions change only on first
+revocation; the account security state advances on each accepted request.
+
 ## Components and ownership
 
 - `KeyDeckStudio.Community.Api`: ASP.NET Core Identity backed by PostgreSQL;

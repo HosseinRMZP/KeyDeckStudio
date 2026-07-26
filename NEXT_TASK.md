@@ -103,10 +103,10 @@ unregistered PostgreSQL deployment-intent loader and bounded null
 protected-reference resolver and offline PostgreSQL migration are complete. The
 unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
-token-family revocation and single-session logout adapters and bounded
-relational reader are complete. The current complete suite has 1204 passing
-tests (Core 135, Application 160, Windows 100, Agent 30, Integration 320,
-Identity 459).
+token-family revocation, single-session and account-wide logout adapters and
+bounded relational reader are complete. The current complete suite has 1212
+passing tests (Core 135, Application 160, Windows 100, Agent 30, Integration
+328, Identity 459).
 
 ## Next user-directed task
 
@@ -116,13 +116,13 @@ strict deployment intent and bounded null protected-reference resolver are
 complete, and the pinned Npgsql provider/offline initial migration has no model
 drift. The hardened unopened data-source factory, narrow serializable
 create/link, unlink, hashed-token rotation, authorization-code consume and
-token-family revocation and single-session logout adapters and bounded
-relational reader are complete. Next add narrow unregistered serializable
-logout-all behavior: increment account security version and revoke every
-bounded session/family atomically through the existing pure transition. Do not
-resolve a real secret, contact a deployment database, apply a migration, seed
-production data, claim readiness, map account/token routes, or add App/Agent
-references in that slice.
+token-family revocation, single-session and account-wide logout adapters and
+bounded relational reader are complete. Next compose these reviewed adapters
+behind one unregistered `IIdentityWorkflowRepository` implementation, with no
+new persistence behavior and delegation/isolation tests. Do not resolve a real
+secret, contact a deployment database, apply a migration, seed production
+data, claim readiness, map account/token routes, or add App/Agent references in
+that slice.
 
 ## Stable handoff evidence
 

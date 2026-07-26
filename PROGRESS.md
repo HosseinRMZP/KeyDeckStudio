@@ -459,6 +459,11 @@ present, and the App and Agent do not require elevation.
   changed rows. Missing sessions return null and repeats are idempotent. All 7
   focused cases and the complete 320-test Integration suite pass; no runtime
   registration exists.
+- The twenty-second Phase 2D slice adds narrow serializable account-wide
+  logout. It caps 64 sessions, 128 tokens per family and 8192 tokens total,
+  revalidates all rows, advances the account security version/revision and
+  composes the pure logout-all/family transitions. All 8 focused cases and the
+  complete 328-test Integration suite pass; no production composition exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -804,9 +809,9 @@ Latest complete low-resource milestone executed from the repository root on
   service was unavailable and produced only `NU1900` warnings.
 - Build: exit code 0; 0 errors; 10 `NU1900` warnings caused by that unavailable
   audit endpoint; no compiler or analyzer warning.
-- Test: exit code 0 for every test project; 1204 total, 1204 passed, 0 failed,
+- Test: exit code 0 for every test project; 1212 total, 1212 passed, 0 failed,
   0 skipped. Counts: Core 135, Application 160, Windows 100, Agent 30,
-  Integration 320 and Identity 459.
+  Integration 328 and Identity 459.
 - Phase 2D disabled-host verification: the real-process loopback test passed
   and confirmed only generic health behavior; representative account routing
   remains absent.
@@ -854,6 +859,9 @@ Latest complete low-resource milestone executed from the repository root on
 - Phase 2D single-session logout verification: all 7 atomic, idempotent,
   missing, timeline, bound, validation and cancellation cases and the full
   320-test Integration suite passed.
+- Phase 2D account-wide logout verification: all 8 multi-family, no-session,
+  repeat, missing, timeline, bound, validation and cancellation cases and the
+  full 328-test Integration suite passed.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1199,6 +1207,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - narrow unregistered serializable single-session logout.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityLogoutRepositoryTests.cs`
   - exact session, family atomicity, idempotency and bounds verification.
+- `src/KeyDeckStudio.Community.Persistence/CommunityIdentityLogoutAllRepository.cs`
+  - bounded unregistered serializable account-wide logout.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityLogoutAllRepositoryTests.cs`
+  - security-version, all-family, repeat and bound verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

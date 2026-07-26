@@ -501,6 +501,14 @@ present, and the App and Agent do not require elevation.
   showed it rejected the otherwise valid deployment; Npgsql documents that
   optional extension as unsupported by some providers/CAs and defaults it off.
   `VerifyFull` and every trust, hostname, payload and redaction boundary remain.
+- The twenty-eighth Phase 2D slice adds an unregistered read-only schema
+  readiness probe. It compares the exact known/applied migration sequence and
+  returns only `Unavailable`, `Stale` or `Current`. The caller-selected timeout
+  is capped at five seconds; internal timeout and known provider failures close
+  to unavailable while caller cancellation propagates. Nine focused cases
+  cover current, missing/unknown migrations, provider failure, timeout,
+  cancellation and invalid bounds. Production still registers only the null
+  readiness source.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -922,6 +930,11 @@ Latest complete low-resource milestone executed from the repository root on
   The normal Integration suite then passed 339/339 with both external tests
   skipped by default. Build completed with 0 errors and only known `NU1900`
   audit-endpoint warnings. Connection credentials were never logged or stored.
+- Phase 2D schema-readiness verification: all 9 exact migration, stale,
+  unavailable, timeout, cancellation and bound cases passed. The complete
+  normal Integration suite passed 348/348 with both external acceptance tests
+  skipped by default. The current normal cumulative suite is 1232 passing
+  tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1283,6 +1296,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - opt-in disposable PostgreSQL migration, rollback and concurrency evidence.
 - `src/KeyDeckStudio.Community.Persistence/CommunityPostgreSqlSerializableRetryExecutor.cs`
   - bounded retry for definitively aborted PostgreSQL create-or-link attempts.
+- `src/KeyDeckStudio.Community.Api/CommunityIdentitySchemaReadinessProbe.cs`
+  - unregistered bounded exact-migration readiness with generic outcomes.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

@@ -111,3 +111,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0113](0113-explicit-disposable-postgresql-acceptance.md) | explicit loopback-only disposable PostgreSQL migration, rollback and concurrency acceptance | Accepted for Phase 2D disabled persistence foundation |
 | [0114](0114-bounded-postgresql-serializable-retry.md) | bounded retry of definitively aborted PostgreSQL create-or-link transactions | Accepted for Phase 2D disabled persistence foundation |
 | [0115](0115-portable-verify-full-without-mandatory-revocation.md) | portable VerifyFull chain and hostname validation without mandatory optional revocation | Accepted for Phase 2D disabled persistence foundation |
+| [0116](0116-bounded-exact-schema-readiness-probe.md) | bounded read-only exact migration readiness with generic closed outcomes | Accepted for Phase 2D disabled persistence foundation |

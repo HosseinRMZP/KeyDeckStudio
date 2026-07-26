@@ -105,8 +105,8 @@ unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
 bounded relational reader, complete repository and owned unopened Npgsql
-composition are complete. The current normal suite has 1223 passing tests
-(Core 135, Application 160, Windows 100, Agent 30, Integration 339, Identity
+composition are complete. The current normal suite has 1232 passing tests
+(Core 135, Application 160, Windows 100, Agent 30, Integration 348, Identity
 459).
 An additional explicit real-PostgreSQL acceptance test passed 1/1 on
 2026-07-26 against a fresh PostgreSQL 17 container. The migration converged,
@@ -122,16 +122,19 @@ DNS hostname through the production data-source factory; migration,
 repository semantics and schema cleanup passed. Connection material was never
 persisted. ADR 0115 records why optional provider-dependent revocation checking
 is no longer forced while `VerifyFull` remains mandatory.
+The unregistered exact schema-readiness probe is also complete. It returns only
+current/stale/unavailable, has a five-second maximum bound and passed all 9
+focused cases without production registration.
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
-concurrency, bounded create-or-link retry and real `VerifyFull` acceptance are
-complete. The next offline boundary is an unregistered bounded schema-readiness
-probe that reports only generic current/stale/unavailable evidence to the
-existing disabled readiness composer. Do not register it, use a production
-database, claim account readiness, map account/token routes, or add App/Agent
-references.
+concurrency, bounded create-or-link retry, real `VerifyFull` acceptance and the
+bounded exact schema probe are complete. The next offline boundary is an
+unregistered adapter that converts the probe result plus separately resolved
+exact protected references into short-lived existing runtime-readiness
+evidence. Do not register it, use a production database, claim account
+readiness, map account/token routes, or add App/Agent references.
 
 ## Stable handoff evidence
 

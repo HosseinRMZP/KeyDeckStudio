@@ -509,6 +509,13 @@ present, and the App and Agent do not require elevation.
   cover current, missing/unknown migrations, provider failure, timeout,
   cancellation and invalid bounds. Production still registers only the null
   readiness source.
+- The twenty-ninth Phase 2D slice adds an unregistered adapter that converts
+  the bounded schema result and separately resolved exact opaque references
+  into existing short-lived UTC readiness evidence. Evidence lifetime is
+  capped at five minutes, invalid references fail at construction, provider
+  failure remains generic and caller cancellation propagates. It performs no
+  migration, polling, secret resolution or background work, and production
+  still uses the immutable unavailable source.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -935,6 +942,11 @@ Latest complete low-resource milestone executed from the repository root on
   normal Integration suite passed 348/348 with both external acceptance tests
   skipped by default. The current normal cumulative suite is 1232 passing
   tests.
+- Phase 2D readiness-adapter verification: all 8 focused evidence, stale,
+  unavailable, cancellation, lifetime and invalid-reference cases passed.
+  The complete normal Integration suite passed 356/356 with both explicit
+  external acceptance tests skipped by default. The current normal cumulative
+  suite is 1240 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1298,6 +1310,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - bounded retry for definitively aborted PostgreSQL create-or-link attempts.
 - `src/KeyDeckStudio.Community.Api/CommunityIdentitySchemaReadinessProbe.cs`
   - unregistered bounded exact-migration readiness with generic outcomes.
+- `src/KeyDeckStudio.Community.Api/CommunityPostgreSqlRuntimeReadinessSource.cs`
+  - unregistered short-lived schema and exact-reference evidence adapter.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

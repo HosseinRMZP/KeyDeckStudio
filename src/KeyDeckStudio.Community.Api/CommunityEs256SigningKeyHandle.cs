@@ -108,6 +108,33 @@ public sealed class CommunityEs256SigningKeyHandle : IDisposable
         }
     }
 
+    /// <summary>Verifies one exact fixed-width ES256 signature.</summary>
+    public bool Verify(
+        ReadOnlySpan<byte> signingInput,
+        ReadOnlySpan<byte> signature)
+    {
+        if (signingInput.Length is < 1 or > MaximumSigningInputBytes)
+        {
+            throw new ArgumentOutOfRangeException(nameof(signingInput));
+        }
+
+        if (signature.Length != SignatureSizeBytes)
+        {
+            return false;
+        }
+
+        lock (sync)
+        {
+            var current = key ??
+                throw new ObjectDisposedException(nameof(CommunityEs256SigningKeyHandle));
+            return current.VerifyData(
+                signingInput,
+                signature,
+                HashAlgorithmName.SHA256,
+                DSASignatureFormat.IeeeP1363FixedFieldConcatenation);
+        }
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {

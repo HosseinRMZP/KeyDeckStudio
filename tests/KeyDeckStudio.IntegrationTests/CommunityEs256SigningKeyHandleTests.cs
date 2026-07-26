@@ -27,6 +27,9 @@ public sealed class CommunityEs256SigningKeyHandleTests
             signature,
             HashAlgorithmName.SHA256,
             DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
+        Assert.True(handle.Verify(input, signature));
+        signature[0] ^= 0x01;
+        Assert.False(handle.Verify(input, signature));
     }
 
     [Theory]
@@ -49,6 +52,19 @@ public sealed class CommunityEs256SigningKeyHandleTests
 
         Assert.Throws<ArgumentException>(() =>
             handle.Sign("input"u8, new byte[63]));
+    }
+
+    [Fact]
+    public void VerificationRequiresBoundedInputAndExactSignatureWidth()
+    {
+        using var handle = ValidHandle();
+
+        Assert.False(handle.Verify("input"u8, new byte[63]));
+        Assert.False(handle.Verify("input"u8, new byte[65]));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            handle.Verify([], new byte[64]));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            handle.Verify(new byte[16385], new byte[64]));
     }
 
     [Fact]

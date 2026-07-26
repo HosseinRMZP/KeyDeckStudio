@@ -119,3 +119,5 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0121](0121-explicit-credential-manager-postgresql-acceptance.md) | opt-in real Windows Credential Manager, hardened PostgreSQL and schema-evidence acceptance | Accepted for Phase 2D disabled persistence foundation |
 | [0122](0122-es256-and-google-registration-payload-validation.md) | exact P-256 PKCS#8 signing key and strict Google registration payload readiness | Accepted for Phase 2D disabled persistence foundation |
 | [0123](0123-owned-non-exporting-es256-signing-handle.md) | disposable non-exporting bounded ES256 signing primitive | Accepted for Phase 2D disabled persistence foundation |
+| [0124](0124-bounded-access-token-envelope-policy.md) | exact short-lived claims and current-state validation without serialization | Accepted for Phase 2D disabled identity foundation |
+| [0125](0125-canonical-es256-access-token-codec.md) | canonical bounded compact JWT with strict ES256 verification | Accepted for Phase 2D disabled identity foundation |

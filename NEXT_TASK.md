@@ -142,21 +142,26 @@ latest retry with validated payloads also passed 1/1. The normal Integration
 suite is 391/391 with three explicit tests skipped.
 Exact P-256 PKCS#8 and strict versioned Google registration validation now gate
 the two protected-reference readiness claims; all 20 focused cases pass.
-The unregistered non-exporting ES256 signing handle is complete. Its 6 focused
-cases and the complete 397-test normal Integration suite pass.
+The unregistered non-exporting ES256 signing handle is complete. Its expanded
+7-case suite passes. The pure bounded access-token envelope policy and
+canonical ES256 compact-token codec are also complete. Their 18 Identity and
+11 Integration cases cover exact claims, time boundaries, forgery, different
+keys, wrong audience/key ID and stale security versions.
+The latest Restore and Build exit 0. Build has 0 errors and only the known
+`NU1900` audit-service warnings. The normal suite passes 1311/1311 (Core 135,
+Application 160, Windows 100, Agent 30, Integration 409, Identity 477), with
+three explicit external acceptance cases skipped by default.
 
 ## Next user-directed task
 
-Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
-concurrency, bounded create-or-link retry, real `VerifyFull` acceptance and the
-bounded exact schema probe, evidence adapter, protected-reference coordinator
-Windows Credential Manager adapter, owned unopened bootstrap, real temporary
-acceptance, exact protected-payload validation and the disposable ES256 signing
-handle are complete. The next offline boundary is a pure bounded access-token
-envelope and claim policy (issuer, audience, subject, session/security version,
-issued/not-before/expiry and key ID) with no signing or route. Do not issue a
-token, provision durable credentials, register routes or add App/Agent
-references before that policy is reviewed.
+Phase 2D was explicitly approved. The persistence/readiness foundation,
+protected-payload validation, owned ES256 handle, exact access-token envelope
+and canonical signed-token codec are complete. The next offline boundary is an
+unregistered issuance-admission coordinator: it must accept only a validated
+active account, live unrevoked session owned by that account and matching
+account security state before constructing the envelope. Keep time/ID creation
+behind narrow injected seams and add no HTTP route, refresh token, durable
+credential, App/Agent reference or runtime registration.
 
 ## Stable handoff evidence
 

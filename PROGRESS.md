@@ -548,6 +548,18 @@ present, and the App and Agent do not require elevation.
   only 1-16384 byte inputs with SHA-256 into the required 64-byte IEEE P1363
   form, serializes signing/disposal and rejects use after disposal. It exposes
   no key export, JWT or claim API.
+- The thirty-sixth Phase 2D slice defines the pure access-token envelope and
+  current-state policy. It permits only exact HTTPS issuer/audience, opaque
+  account/session/token IDs, nonnegative security version, whole-second UTC
+  timestamps, a 15-minute maximum lifetime, 30-second maximum not-before
+  backdating and one bounded ASCII key ID. Expiry is exclusive and diagnostics
+  redact identity values.
+- The thirty-seventh Phase 2D slice adds an unregistered canonical compact-JWT
+  codec over the owned `ES256` handle. It fixes the algorithm/header and exact
+  ten-claim payload, caps the token at 4096 characters, requires canonical
+  JSON/base64url, verifies the signature before claim parsing and then applies
+  issuer, audience, key, time and security-version policy. No route, storage or
+  App/Agent registration exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1019,6 +1031,13 @@ Latest complete low-resource milestone executed from the repository root on
   passed; the combined cryptographic focused run passed 18/18. The complete
   normal Integration suite passed 397/397 with three external tests skipped by
   default. The current normal cumulative suite is 1281 passing tests.
+- Phase 2D access-token verification: all 18 envelope-policy cases and all 11
+  canonical codec cases pass. The expanded signer suite passes 7/7, including
+  exact-width verification and tamper rejection. Restore and Build exit 0;
+  Build has 0 errors and only 9 known `NU1900` audit-service warnings. The six
+  normal test projects pass 1311/1311 with 3 explicit external cases skipped:
+  Core 135, Application 160, Windows 100, Agent 30, Integration 409 and
+  Identity 477.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1396,6 +1415,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - exact ES256 PKCS#8 and strict Google registration payload validation.
 - `src/KeyDeckStudio.Community.Api/CommunityEs256SigningKeyHandle.cs`
   - disposable non-exporting bounded ES256 signing primitive.
+- `src/KeyDeckStudio.Identity/AccessTokenContracts.cs`
+  - pure exact short-lived envelope and current-state acceptance policy.
+- `src/KeyDeckStudio.Community.Api/CommunityAccessTokenCodec.cs`
+  - unregistered canonical ES256 compact-token issuer and validator.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

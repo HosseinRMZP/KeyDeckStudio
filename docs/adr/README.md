@@ -117,3 +117,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0119](0119-current-user-windows-credential-read-adapter.md) | read-only current-user Credential Manager adapter with namespacing and zeroed buffers | Accepted for Phase 2D disabled persistence foundation |
 | [0120](0120-owned-unopened-repository-bootstrap.md) | bounded connection-reference resolution into an owned unopened repository composition | Accepted for Phase 2D disabled persistence foundation |
 | [0121](0121-explicit-credential-manager-postgresql-acceptance.md) | opt-in real Windows Credential Manager, hardened PostgreSQL and schema-evidence acceptance | Accepted for Phase 2D disabled persistence foundation |
+| [0122](0122-es256-and-google-registration-payload-validation.md) | exact P-256 PKCS#8 signing key and strict Google registration payload readiness | Accepted for Phase 2D disabled persistence foundation |

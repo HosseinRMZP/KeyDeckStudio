@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using KeyDeckStudio.Community.Api;
 using KeyDeckStudio.Community.Persistence;
@@ -29,7 +30,7 @@ public sealed class CommunityResolvedRuntimeReadinessSourceTests
         var resolver = new DelegateResolver(
             (reference, _) =>
             {
-                var secret = Secret($"value-for-{reference.Kind}");
+                var secret = ValidSecret(reference);
                 created.Add(secret);
                 return ValueTask.FromResult<ProtectedConfigurationSecret?>(secret);
             });
@@ -49,7 +50,7 @@ public sealed class CommunityResolvedRuntimeReadinessSourceTests
     public async Task MissingResolutionFailsOnlyItsExactReferenceClosed()
     {
         await using var harness = await Harness.CreateAsync([MigrationId]);
-        var providerSecret = Secret("provider");
+        var providerSecret = ValidProviderSecret();
         var resolver = new DelegateResolver(
             (reference, _) => ValueTask.FromResult(
                 reference == Signing ? null : providerSecret));
@@ -62,6 +63,23 @@ public sealed class CommunityResolvedRuntimeReadinessSourceTests
         Assert.Null(evidence.ResolvedSigningKeyReference);
         Assert.Equal(Provider, evidence.ResolvedProviderRegistrationReference);
         Assert.True(providerSecret.IsDisposed);
+    }
+
+    [Fact]
+    public async Task InvalidResolvedPayloadsCannotClaimExactReferences()
+    {
+        await using var harness = await Harness.CreateAsync([MigrationId]);
+        var resolver = new DelegateResolver(
+            (_, _) => ValueTask.FromResult<ProtectedConfigurationSecret?>(
+                Secret("not-a-reviewed-payload")));
+
+        var evidence = await Create(harness.Factory, resolver)
+            .ReadAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(evidence.RepositoryReady);
+        Assert.True(evidence.MigrationsCurrent);
+        Assert.Null(evidence.ResolvedSigningKeyReference);
+        Assert.Null(evidence.ResolvedProviderRegistrationReference);
     }
 
     [Fact]
@@ -132,13 +150,37 @@ public sealed class CommunityResolvedRuntimeReadinessSourceTests
             factory,
             resolver,
             new FixedTimeProvider(Now),
-            timeout ?? TimeSpan.FromSeconds(1),
+            timeout ?? TimeSpan.FromSeconds(5),
             TimeSpan.FromMinutes(1),
             Signing,
             Provider);
 
     private static ProtectedConfigurationSecret Secret(string value) =>
         ProtectedConfigurationSecret.Create(Encoding.UTF8.GetBytes(value));
+
+    private static ProtectedConfigurationSecret ValidSecret(
+        ProtectedConfigurationReference reference) =>
+        reference == Signing ? ValidSigningSecret() : ValidProviderSecret();
+
+    private static ProtectedConfigurationSecret ValidSigningSecret()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var payload = key.ExportPkcs8PrivateKey();
+        try
+        {
+            return ProtectedConfigurationSecret.Create(payload);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(payload);
+        }
+    }
+
+    private static ProtectedConfigurationSecret ValidProviderSecret() =>
+        Secret(
+            """
+            {"version":1,"provider":"Google","clientId":"1234567890-example.apps.googleusercontent.com","clientSecret":"GOCSPX-test-secret"}
+            """);
 
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     {

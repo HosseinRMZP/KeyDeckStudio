@@ -538,6 +538,11 @@ present, and the App and Agent do not require elevation.
   production Credential Manager adapter, used for unopened PostgreSQL
   bootstrap plus migration/readiness evidence, then deleted. The temporary
   remote schema and every managed secret buffer are cleared in `finally`.
+- The thirty-fourth Phase 2D slice requires an exact unencrypted PKCS#8 ECDSA
+  P-256 key for `ES256` and an exact versioned Google registration JSON.
+  Complete key consumption, curve, bounded visible-ASCII fields, client-ID
+  suffix, duplicate/unknown/escaped fields and malformed payloads are checked.
+  Readiness now claims each reference only after its payload passes validation.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -998,6 +1003,12 @@ Latest complete low-resource milestone executed from the repository root on
   remained empty and the unclaimed environment expires automatically after
   72 hours. Parsing now normalizes the URI without passing it to an exception,
   and the successful retry emitted no connection material.
+- Phase 2D protected-payload verification: all 20 signing-key, Google envelope,
+  exact-reference, invalid-payload, disposal, timeout and schema cases passed.
+  The real temporary Credential Manager/PostgreSQL acceptance passed 1/1 again
+  with validated payloads and cleanup. The complete normal Integration suite
+  passed 391/391 with three external tests skipped by default. The current
+  normal cumulative suite is 1275 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1371,6 +1382,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - bounded secret-to-unopened-owned-repository composition.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityCredentialManagerRealAcceptanceTests.cs`
   - explicit temporary native-credential, TLS, migration and cleanup evidence.
+- `src/KeyDeckStudio.Community.Api/CommunityProtectedPayloadValidators.cs`
+  - exact ES256 PKCS#8 and strict Google registration payload validation.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

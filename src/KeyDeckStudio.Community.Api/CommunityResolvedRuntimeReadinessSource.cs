@@ -73,13 +73,21 @@ public sealed class CommunityResolvedRuntimeReadinessSource :
         try
         {
             var secrets = await Task.WhenAll(tasks).ConfigureAwait(false);
+            var signingSecret = secrets[0];
+            var providerSecret = secrets[1];
             var source = new CommunityPostgreSqlRuntimeReadinessSource(
                 contextFactory,
                 timeProvider,
                 operationTimeout,
                 evidenceLifetime,
-                secrets[0] is null ? null : signingKeyReference,
-                secrets[1] is null ? null : providerRegistrationReference);
+                signingSecret is not null &&
+                    CommunityEs256SigningKeyPayloadValidator.IsValid(signingSecret)
+                        ? signingKeyReference
+                        : null,
+                providerSecret is not null &&
+                    CommunityGoogleProviderRegistrationPayloadValidator.IsValid(providerSecret)
+                        ? providerRegistrationReference
+                        : null);
             return await source.ReadAsync(token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)

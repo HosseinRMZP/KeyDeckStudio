@@ -31,8 +31,12 @@ public sealed class CommunityCredentialManagerRealAcceptanceTests
             Target(providerReference),
         };
         var connectionBytes = Encoding.UTF8.GetBytes(connection.HardenedPayload);
-        var signingBytes = RandomNumberGenerator.GetBytes(64);
-        var providerBytes = RandomNumberGenerator.GetBytes(64);
+        using var signingKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var signingBytes = signingKey.ExportPkcs8PrivateKey();
+        var providerBytes = Encoding.UTF8.GetBytes(
+            """
+            {"version":1,"provider":"Google","clientId":"1234567890-acceptance.apps.googleusercontent.com","clientSecret":"GOCSPX-acceptance-secret"}
+            """);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(
             TestContext.Current.CancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(90));

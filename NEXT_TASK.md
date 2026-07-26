@@ -105,8 +105,8 @@ unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
 bounded relational reader, complete repository and owned unopened Npgsql
-composition are complete. The current normal suite has 1262 passing tests
-(Core 135, Application 160, Windows 100, Agent 30, Integration 378, Identity
+composition are complete. The current normal suite has 1275 passing tests
+(Core 135, Application 160, Windows 100, Agent 30, Integration 391, Identity
 459).
 An additional explicit real-PostgreSQL acceptance test passed 1/1 on
 2026-07-26 against a fresh PostgreSQL 17 container. The migration converged,
@@ -138,19 +138,22 @@ focused cases and the complete 378-test normal Integration suite; it returns an
 unopened disposable composition after clearing the connection secret.
 The explicit real Windows Credential Manager/PostgreSQL acceptance also passed
 1/1. Three unique temporary credentials and the remote schema were cleaned; the
-normal Integration suite remains 378/378 with three explicit tests skipped.
+latest retry with validated payloads also passed 1/1. The normal Integration
+suite is 391/391 with three explicit tests skipped.
+Exact P-256 PKCS#8 and strict versioned Google registration validation now gate
+the two protected-reference readiness claims; all 20 focused cases pass.
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
 concurrency, bounded create-or-link retry, real `VerifyFull` acceptance and the
 bounded exact schema probe, evidence adapter, protected-reference coordinator
-Windows Credential Manager adapter, owned unopened bootstrap and real temporary
-acceptance are complete. Before any readiness activation, the next boundary is
-to choose and validate exact signing-key and Google provider-registration
-payload formats; successful non-empty secret resolution alone must not claim
-those dependencies are operational. Do not provision durable credentials,
-register routes or add App/Agent references before that reviewed decision.
+Windows Credential Manager adapter, owned unopened bootstrap, real temporary
+acceptance and exact signing/provider payload validation are complete. The next
+offline boundary is a disposable ES256 signing-key handle that imports only the
+reviewed payload and exposes signing through a narrow non-exporting port. Do not
+issue a token, provision durable credentials, register routes or add App/Agent
+references before a separately reviewed token envelope and claim policy.
 
 ## Stable handoff evidence
 

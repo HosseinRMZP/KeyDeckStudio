@@ -105,8 +105,8 @@ unregistered hardened unopened data-source factory, narrow transactional
 create/link, unlink, hashed-token rotation, authorization-code consume and
 token-family revocation, single-session and account-wide logout adapters,
 bounded relational reader, complete repository and owned unopened Npgsql
-composition are complete. The current normal suite has 1240 passing tests
-(Core 135, Application 160, Windows 100, Agent 30, Integration 356, Identity
+composition are complete. The current normal suite has 1247 passing tests
+(Core 135, Application 160, Windows 100, Agent 30, Integration 363, Identity
 459).
 An additional explicit real-PostgreSQL acceptance test passed 1/1 on
 2026-07-26 against a fresh PostgreSQL 17 container. The migration converged,
@@ -127,17 +127,20 @@ current/stale/unavailable, has a five-second maximum bound and passed all 9
 focused cases without production registration.
 The unregistered short-lived readiness-evidence adapter is complete and passed
 all 8 focused cases plus the complete 356-test normal Integration suite.
+The unregistered two-reference readiness coordinator is also complete. It
+passed all 7 focused cases and the complete 363-test normal Integration suite;
+temporary secret buffers are disposed and never enter evidence or persistence.
 
 ## Next user-directed task
 
 Phase 2D was explicitly approved. PostgreSQL migration, read/write, rollback,
 concurrency, bounded create-or-link retry, real `VerifyFull` acceptance and the
-bounded exact schema probe and evidence adapter are complete. The next offline
-boundary is an unregistered coordinator that proves the two configured
-protected references resolve, disposes both temporary secret buffers, and
-passes only their exact opaque references to the evidence adapter. Do not
-register it, use a production database, claim account readiness, map
-account/token routes, or add App/Agent references.
+bounded exact schema probe, evidence adapter and protected-reference
+coordinator are complete. The next boundary requires a separately reviewed
+production protected-reference adapter and deployment policy; do not infer a
+secret source or activate the coordinator. Do not register it, use a production
+database, claim account readiness, map account/token routes, or add App/Agent
+references without explicit direction.
 
 ## Stable handoff evidence
 

@@ -516,6 +516,12 @@ present, and the App and Agent do not require elevation.
   failure remains generic and caller cancellation propagates. It performs no
   migration, polling, secret resolution or background work, and production
   still uses the immutable unavailable source.
+- The thirtieth Phase 2D slice adds an unregistered coordinator for the two
+  exact protected references. Both resolutions share one five-second maximum
+  operation bound, returned secret buffers are always disposed, missing
+  resolution removes only its exact readiness claim, and internal timeout
+  returns immutable unavailable evidence. No secret value reaches schema
+  readiness, diagnostics or persistent state.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -947,6 +953,11 @@ Latest complete low-resource milestone executed from the repository root on
   The complete normal Integration suite passed 356/356 with both explicit
   external acceptance tests skipped by default. The current normal cumulative
   suite is 1240 passing tests.
+- Phase 2D protected-reference coordinator verification: all 7 exact-binding,
+  disposal, missing-resolution, timeout, cancellation and invalid-input cases
+  passed. The complete normal Integration suite passed 363/363 with both
+  explicit external acceptance tests skipped by default. The current normal
+  cumulative suite is 1247 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1312,6 +1323,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - unregistered bounded exact-migration readiness with generic outcomes.
 - `src/KeyDeckStudio.Community.Api/CommunityPostgreSqlRuntimeReadinessSource.cs`
   - unregistered short-lived schema and exact-reference evidence adapter.
+- `src/KeyDeckStudio.Community.Api/CommunityResolvedRuntimeReadinessSource.cs`
+  - one bounded exact-reference proof with immediate secret-buffer disposal.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

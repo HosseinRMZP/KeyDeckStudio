@@ -715,6 +715,11 @@ present, and the App and Agent do not require elevation.
   input, opaque hasher/verifier references, hashed 30-minute one-use recovery
   ownership, independent readiness gates and non-enumerating delivery-start
   results. No password algorithm, store, migration, sender or route exists.
+- The sixty-sixth Phase 2D slice adds pure exact-revision email credential
+  transitions. Registration is idempotent without revealing address collision;
+  verification and recovery require purpose-bound, owner-bound, unexpired,
+  unconsumed fixed-time-matched proofs. Recovery requires a verified address
+  and a new opaque password reference. No persistence or runtime exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1360,6 +1365,11 @@ Latest complete low-resource milestone executed from the repository root on
   pass. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
   warnings. The complete Identity suite passes 553/553; the cumulative normal
   suite is 1687 passing tests.
+- Phase 2D email-transition verification: all 11 registration, collision,
+  replay, proof, expiry, purpose, ownership, revision, verification, recovery
+  and generic-result cases pass. Release Build exits 0 with 0 errors and 14
+  `NU1900` audit-endpoint warnings. The complete Identity suite passes 564/564;
+  the cumulative normal suite is 1698 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1809,6 +1819,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - disabled canonical email, opaque password and recovery security contracts.
 - `tests/KeyDeckStudio.Identity.Tests/EmailAuthenticationContractsTests.cs`
   - complete contract, ownership, readiness and public-result coverage.
+- `src/KeyDeckStudio.Identity/EmailAuthenticationTransitions.cs`
+  - pure exact-revision registration, verification and recovery transitions.
+- `tests/KeyDeckStudio.Identity.Tests/EmailAuthenticationTransitionsTests.cs`
+  - transition replay, proof ownership, revision and generic-result coverage.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

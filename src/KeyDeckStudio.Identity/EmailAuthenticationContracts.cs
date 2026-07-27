@@ -431,7 +431,7 @@ public static class EmailAuthenticationContractPolicy
         return domain.Contains('.');
     }
 
-    private static void ValidateCanonicalHash(string value)
+    internal static void ValidateCanonicalHash(string value)
     {
         if (string.IsNullOrEmpty(value) ||
             value.Length != 43 ||

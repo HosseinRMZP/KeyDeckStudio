@@ -312,7 +312,14 @@ pure email credential registration, verification and recovery state
 transitions over the existing opaque references and hashed one-use proofs.
 Require exact revision/timeline checks and generic closed outcomes. Use fake
 ports only; do not implement a password algorithm, sender, persistence,
-migration, route, runtime registration, or UI.
+migration, route, runtime registration, or UI. Those transitions are now
+complete with 11 focused cases. Release Build has 0 errors; the Identity suite
+passes 564/564 and the cumulative normal suite is 1698 passing tests. Next,
+define a narrow atomic repository port for canonical-address lookup,
+exact-revision credential writes, and purpose-bound proof consumption, then
+prove a thread-safe in-memory test adapter. Store only opaque password
+references and proof digests. Do not add EF mappings, migration, production
+registration, route, sender, password algorithm, or UI.
 
 ## Stable handoff evidence
 

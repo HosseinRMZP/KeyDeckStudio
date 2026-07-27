@@ -149,3 +149,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0151](0151-owned-aspnet-google-start-composition.md) | owned preparation-to-secure-redirect composition without route registration | Accepted for Phase 2D disabled identity foundation |
 | [0152](0152-pure-guest-mode-account-boundary.md) | local Guest Mode remains account-free while every remote operation is independently gated | Accepted for Phase 2D disabled identity foundation |
 | [0153](0153-disabled-email-authentication-security-contracts.md) | canonical email, opaque password ports and hashed one-use recovery without runtime behavior | Accepted for Phase 2D disabled identity foundation |
+| [0154](0154-pure-email-credential-transitions.md) | exact-revision registration, verification and recovery with purpose-bound one-use proofs | Accepted for Phase 2D disabled identity foundation |

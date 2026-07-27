@@ -295,8 +295,17 @@ complete. The final isolation audit confirms every new ASP.NET type is
 `Program.cs` still exposes only liveness, readiness, and disabled capabilities.
 No Google or Identity route exists. This is the stable boundary. The next task
 requires an explicitly reviewed runtime-activation decision before any route,
-registration, or user-visible sign-in work; otherwise continue with a
-different disabled roadmap slice without exposing this host.
+registration, or user-visible sign-in work. The pure Guest Mode account
+boundary is now also complete: its 23 focused cases prove local automation,
+media, playlists and keyboard personalization remain account-free, while every
+remote operation requires the Accounts gate, its independent feature gate and
+a matching active authenticated account. Release Build has 0 errors; the
+Identity suite passes 526/526 and the cumulative normal suite is 1660 passing
+tests. Next, define only the disabled email-authentication security contracts:
+verified canonical address state, password-hasher/verifier ports, generic
+outcomes, recovery-token ownership and abuse-control prerequisites. Do not
+implement a password algorithm, store a password, add a migration, expose a
+route, or register runtime behavior.
 
 ## Stable handoff evidence
 

@@ -705,6 +705,11 @@ present, and the App and Agent do not require elevation.
   Failed preparation and pre-cancellation write nothing, success transfers
   secret ownership directly to the consuming writer, and disposed use is
   rejected. The complete start/callback host remains unregistered.
+- The sixty-fourth Phase 2D slice adds the pure Guest Mode account boundary.
+  Local automation, local media, local playlists and keyboard personalization
+  remain available without Accounts. Every cloud, Community, upload,
+  publishing and social operation requires its independent gate plus a
+  matching authenticated active account. It has no runtime registration.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1340,6 +1345,11 @@ Latest complete low-resource milestone executed from the repository root on
   repository search finds no reference from the Community API composition root,
   App, or Agent. `Program.cs` still maps only `/health/live`,
   `/health/ready`, and `/v1/capabilities`; no Identity or Google route exists.
+- Phase 2D Guest Mode verification: all 23 local-access, remote-denial,
+  independent-gate, ownership, lifecycle and malformed-evidence cases pass.
+  Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings.
+  The complete Identity suite passes 526/526; the cumulative normal suite is
+  1660 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1781,6 +1791,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - owned unregistered authorization start and callback composition.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetAuthorizationStartWriter.cs`
   - exact secure-cookie and Google redirect response writer.
+- `src/KeyDeckStudio.Identity/GuestModeCapabilityPolicy.cs`
+  - pure local-versus-account-gated product-operation boundary.
+- `tests/KeyDeckStudio.Identity.Tests/GuestModeCapabilityPolicyTests.cs`
+  - complete Guest Mode and independent remote-gate matrix.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

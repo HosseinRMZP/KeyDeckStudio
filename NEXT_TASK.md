@@ -205,12 +205,16 @@ generated-key fake-HTTP cases covering the complete verified path, fresh JWKS
 reuse, forged signatures, source unavailability, handler ownership, partial
 construction and disposal. Release Build exits 0 with 0 errors and 14
 `NU1900` audit-endpoint warnings; the complete normal Integration suite passes
-604/604 with three explicit external cases skipped, and the cumulative normal
-suite is 1532 passing tests. Next, add an unregistered owned Google callback
-flow composition that connects the bounded attempt store, callback coordinator
-and reviewed exchange composition, then prove one complete authorization
-attempt through callback with generated keys and fake HTTP only. Do not make a
-real network request, register a route, add a migration, App/Agent reference or
+604/604 with three explicit external cases skipped. The owned unregistered
+Google callback flow is also complete with 6 stored-attempt, wrong-state,
+replay, provider-denial, secret-cleanup and disposal cases through generated
+keys and fake HTTP. Release Build exits 0 with 0 errors and 14 `NU1900`
+audit-endpoint warnings; the complete normal Integration suite passes 610/610
+with three explicit external cases skipped, and the cumulative normal suite is
+1538 passing tests. Next, add a pure strict Google callback-query parser that
+rejects duplicate/unknown/oversized/ambiguous fields and returns only the
+already reviewed normalized callback contract. Do not register a route, accept
+a real request, make a network call, add a migration, App/Agent reference or
 durable credential.
 
 ## Stable handoff evidence
@@ -233,3 +237,5 @@ durable credential.
   owns the complete unregistered token/JWKS/cache/verifier exchange path.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCodeExchangeCompositionTests.cs`
   proves that path using generated keys and fake HTTP only.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackFlowComposition.cs`
+  owns the unregistered stored-attempt-to-verified-identity callback path.

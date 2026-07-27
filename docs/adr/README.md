@@ -133,3 +133,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0135](0135-fixed-https-google-jwks-source.md) | fixed HTTPS Google JWKS source with timeout, redirect and response bounds | Accepted for Phase 2D disabled identity foundation |
 | [0136](0136-fixed-https-google-token-endpoint-transport.md) | fixed HTTPS Google code exchange with protected registration and bounded response | Accepted for Phase 2D disabled identity foundation |
 | [0137](0137-owned-unregistered-google-exchange-composition.md) | owned unregistered token, JWKS cache and local-verifier composition | Accepted for Phase 2D disabled identity foundation |
+| [0138](0138-owned-unregistered-google-callback-flow.md) | owned unregistered attempt-store, callback and verified-exchange flow | Accepted for Phase 2D disabled identity foundation |

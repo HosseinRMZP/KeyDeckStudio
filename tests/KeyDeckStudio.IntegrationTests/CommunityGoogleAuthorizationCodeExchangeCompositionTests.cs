@@ -17,8 +17,12 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
     private const string KeyId = "google-composition-key";
     private const string RawNonce =
         "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo3ODkwMTI";
+    private const string ProviderVerifier =
+        "abcdefghijklmnopqrstuvwxyzABCDE_0123456789A";
     private static readonly DateTimeOffset Now =
         new(2026, 7, 27, 12, 0, 0, TimeSpan.Zero);
+    private static readonly string RawState =
+        Encode(Enumerable.Repeat((byte)0x41, 32).ToArray());
     private static readonly ProtectedConfigurationReference RegistrationReference =
         new(
             IdentityContractValidator.CurrentVersion,
@@ -186,6 +190,178 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
         Assert.Equal(0, jwksHandler.CallCount);
     }
 
+    [Fact]
+    public async Task StoredAttemptCompletesThroughTheVerifiedFakePath()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        var resolver = new RecordingResolver();
+        var buffers = new CapturingBufferFactory();
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            resolver,
+            bufferFactory: buffers);
+        var state = State(consumed: false);
+
+        Assert.True(flow.TryAddAttempt(state, Encoding.ASCII.GetBytes(ProviderVerifier)));
+        var result = await flow.CompleteAsync(
+            Callback(state, RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, result.Status);
+        Assert.Equal("google-composed-subject", result.VerifiedIdentity!.Subject);
+        Assert.All(buffers.LastBuffer!, value => Assert.Equal(0, value));
+        Assert.Equal(1, resolver.CallCount);
+        Assert.Equal(1, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+    }
+
+    [Fact]
+    public async Task WrongStateDoesNotConsumeTheExactAttempt()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        var state = State(consumed: false);
+        Assert.True(flow.TryAddAttempt(state, Encoding.ASCII.GetBytes(ProviderVerifier)));
+
+        var wrong = await flow.CompleteAsync(
+            Callback(
+                state,
+                Encode(Enumerable.Repeat((byte)0x42, 32).ToArray())),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+        var exact = await flow.CompleteAsync(
+            Callback(state, RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Failed, wrong.Status);
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, exact.Status);
+        Assert.Equal(1, tokenHandler.CallCount);
+    }
+
+    [Fact]
+    public async Task CallbackReplayCannotExchangeTwice()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        var state = State(consumed: false);
+        Assert.True(flow.TryAddAttempt(state, Encoding.ASCII.GetBytes(ProviderVerifier)));
+        var callback = Callback(state, RawState);
+
+        var first = await flow.CompleteAsync(
+            callback,
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+        var replay = await flow.CompleteAsync(
+            callback,
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, first.Status);
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Failed, replay.Status);
+        Assert.Equal(1, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+    }
+
+    [Fact]
+    public async Task AccessDeniedConsumesAndClearsWithoutNetwork()
+    {
+        var tokenHandler = new RecordingHandler(NeverSend);
+        var jwksHandler = new RecordingHandler(NeverSend);
+        var resolver = new RecordingResolver();
+        var buffers = new CapturingBufferFactory();
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            resolver,
+            bufferFactory: buffers);
+        var state = State(consumed: false);
+        Assert.True(flow.TryAddAttempt(state, Encoding.ASCII.GetBytes(ProviderVerifier)));
+        var callback = new CommunityGoogleAuthorizationCallback(
+            IdentityContractValidator.CurrentVersion,
+            state.Id,
+            RawState,
+            null,
+            CommunityGoogleAuthorizationError.AccessDenied);
+
+        var result = await flow.CompleteAsync(
+            callback,
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Cancelled, result.Status);
+        Assert.Null(result.VerifiedIdentity);
+        Assert.All(buffers.LastBuffer!, value => Assert.Equal(0, value));
+        Assert.Equal(0, resolver.CallCount);
+        Assert.Equal(0, tokenHandler.CallCount);
+        Assert.Equal(0, jwksHandler.CallCount);
+    }
+
+    [Fact]
+    public void FlowDisposalClearsPendingAttemptAndOwnedHandlers()
+    {
+        var tokenHandler = new RecordingHandler(NeverSend);
+        var jwksHandler = new RecordingHandler(NeverSend);
+        var buffers = new CapturingBufferFactory();
+        var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver(),
+            disposeHandlers: true,
+            bufferFactory: buffers);
+        var state = State(consumed: false);
+        Assert.True(flow.TryAddAttempt(state, Encoding.ASCII.GetBytes(ProviderVerifier)));
+
+        flow.Dispose();
+        flow.Dispose();
+
+        Assert.All(buffers.LastBuffer!, value => Assert.Equal(0, value));
+        Assert.True(tokenHandler.IsDisposed);
+        Assert.True(jwksHandler.IsDisposed);
+        Assert.Throws<ObjectDisposedException>(
+            () => flow.TryAddAttempt(state, Encoding.ASCII.GetBytes(ProviderVerifier)));
+    }
+
+    [Fact]
+    public async Task DisposedFlowRejectsCallbackBeforeAnyPort()
+    {
+        var tokenHandler = new RecordingHandler(NeverSend);
+        var jwksHandler = new RecordingHandler(NeverSend);
+        var resolver = new RecordingResolver();
+        var flow = Flow(tokenHandler, jwksHandler, resolver);
+        var state = State(consumed: false);
+        flow.Dispose();
+
+        await Assert.ThrowsAsync<ObjectDisposedException>(
+            async () => await flow.CompleteAsync(
+                Callback(state, RawState),
+                Now.AddMinutes(1),
+                TestContext.Current.CancellationToken));
+        Assert.Equal(0, resolver.CallCount);
+        Assert.Equal(0, tokenHandler.CallCount);
+        Assert.Equal(0, jwksHandler.CallCount);
+    }
+
     private static CommunityGoogleAuthorizationCodeExchangeComposition Composition(
         HttpMessageHandler tokenHandler,
         HttpMessageHandler jwksHandler,
@@ -203,11 +379,40 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             TimeProvider.System,
             disposeHandlers);
 
+    private static CommunityGoogleAuthorizationCallbackFlowComposition Flow(
+        HttpMessageHandler tokenHandler,
+        HttpMessageHandler jwksHandler,
+        IProtectedConfigurationReferenceResolver resolver,
+        bool disposeHandlers = false,
+        ICommunityTransientSecretBufferFactory? bufferFactory = null) =>
+        CommunityGoogleAuthorizationCallbackFlowComposition.Create(
+            tokenHandler,
+            jwksHandler,
+            resolver,
+            RegistrationReference,
+            ClientId,
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(2),
+            TimeSpan.FromSeconds(2),
+            TimeProvider.System,
+            disposeHandlers,
+            bufferFactory);
+
     private static ExchangeRequestLease Request()
+    {
+        return new ExchangeRequestLease(
+            new CommunityGoogleAuthorizationCodeExchangeRequest(
+                IdentityContractValidator.CurrentVersion,
+                State(consumed: true),
+                Secret("4/composed-code"),
+                Secret(ProviderVerifier)));
+    }
+
+    private static ProviderAuthorizationAttemptState State(bool consumed)
     {
         var id = Guid.NewGuid();
         var expiresAt = Now.AddMinutes(5);
-        var state = new ProviderAuthorizationAttemptState(
+        return new ProviderAuthorizationAttemptState(
             IdentityContractValidator.CurrentVersion,
             id,
             ExternalAuthorizationProvider.Google,
@@ -215,8 +420,8 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             new PkceChallenge(
                 IdentityContractValidator.CurrentVersion,
                 PkceChallengeMethod.S256,
-                "abcdefghijklmnopqrstuvwxyzABCDE_0123456789A"),
-            Encode(Enumerable.Repeat((byte)0x31, 32).ToArray()),
+                ProviderVerifier),
+            HashNonce(RawState),
             HashNonce(RawNonce),
             new TransientSecretLease(
                 IdentityContractValidator.CurrentVersion,
@@ -227,15 +432,19 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
                 expiresAt),
             Now,
             expiresAt,
-            Now,
-            2);
-        return new ExchangeRequestLease(
-            new CommunityGoogleAuthorizationCodeExchangeRequest(
-                IdentityContractValidator.CurrentVersion,
-                state,
-                Secret("4/composed-code"),
-                Secret("abcdefghijklmnopqrstuvwxyzABCDE_0123456789A")));
+            consumed ? Now : null,
+            consumed ? 2 : 1);
     }
+
+    private static CommunityGoogleAuthorizationCallback Callback(
+        ProviderAuthorizationAttemptState state,
+        string rawState) =>
+        new(
+            IdentityContractValidator.CurrentVersion,
+            state.Id,
+            rawState,
+            "4/composed-code",
+            null);
 
     private static HttpResponseMessage TokenResponse(
         HttpRequestMessage request,
@@ -376,6 +585,18 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
                     $$"""{"version":1,"provider":"Google","clientId":"{{ClientId}}","clientSecret":"{{ClientSecret}}"}"""));
             ReturnedSecrets.Add(secret);
             return ValueTask.FromResult<ProtectedConfigurationSecret?>(secret);
+        }
+    }
+
+    private sealed class CapturingBufferFactory :
+        ICommunityTransientSecretBufferFactory
+    {
+        internal byte[]? LastBuffer { get; private set; }
+
+        public byte[] CreateCopy(ReadOnlySpan<byte> value)
+        {
+            LastBuffer = value.ToArray();
+            return LastBuffer;
         }
     }
 

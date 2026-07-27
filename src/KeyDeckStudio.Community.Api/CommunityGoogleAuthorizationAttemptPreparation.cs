@@ -27,13 +27,17 @@ internal sealed class CommunityGoogleAuthorizationPreparationResult : IDisposabl
 
     internal CommunityGoogleAuthorizationPreparationResult(
         Uri authorizationUri,
-        ProtectedConfigurationSecret callbackCorrelationReference)
+        ProtectedConfigurationSecret callbackCorrelationReference,
+        CommunityGoogleCallbackCookieDescriptor cookieDescriptor)
     {
         AuthorizationUri = authorizationUri;
         this.callbackCorrelationReference = callbackCorrelationReference;
+        CookieDescriptor = cookieDescriptor;
     }
 
     internal Uri AuthorizationUri { get; }
+
+    internal CommunityGoogleCallbackCookieDescriptor CookieDescriptor { get; }
 
     internal ProtectedConfigurationSecret CallbackCorrelationReference =>
         Volatile.Read(ref callbackCorrelationReference) ??
@@ -174,6 +178,9 @@ internal sealed class CommunityGoogleAuthorizationAttemptPreparer
                 return null;
             }
 
+            var cookieDescriptor = CommunityGoogleCallbackCookiePolicy.CreateWrite(
+                createdAt,
+                expiresAt);
             var storedState = new ProviderAuthorizationAttemptState(
                 IdentityContractValidator.CurrentVersion,
                 attemptId,
@@ -201,7 +208,8 @@ internal sealed class CommunityGoogleAuthorizationAttemptPreparer
 
             var result = new CommunityGoogleAuthorizationPreparationResult(
                 authorizationRequest.AuthorizationUri,
-                correlationSecret);
+                correlationSecret,
+                cookieDescriptor);
             correlationSecret = null;
             return result;
         }

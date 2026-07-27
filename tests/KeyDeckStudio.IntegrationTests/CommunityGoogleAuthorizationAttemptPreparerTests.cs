@@ -26,6 +26,11 @@ public sealed class CommunityGoogleAuthorizationAttemptPreparerTests
         var correlation = Encode(0x44, 32);
 
         Assert.Equal(6, entropy.FillCount);
+        Assert.Equal(Now, result.CookieDescriptor.CreatedAt);
+        Assert.Equal(
+            Now.Add(CommunityGoogleAuthorizationAttemptPreparer.AttemptLifetime),
+            result.CookieDescriptor.ExpiresAt);
+        CommunityGoogleCallbackCookiePolicy.Validate(result.CookieDescriptor);
         Assert.Equal(state, query["state"]);
         Assert.Equal(nonce, query["nonce"]);
         Assert.Equal(

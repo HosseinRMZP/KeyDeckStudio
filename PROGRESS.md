@@ -654,6 +654,12 @@ present, and the App and Agent do not require elevation.
   cleared, diagnostics redact correlation material, and the owned result
   contains only the authorization URI and disposable browser reference. The
   preparer is composed into the disabled callback flow but remains unregistered.
+- The fifty-fourth Phase 2D slice adds a framework-neutral callback-cookie
+  policy containing no cookie value. The exact fixed name and callback path
+  require `Secure`, `HttpOnly`, `SameSite=Lax`, UTC timestamps and a lifetime
+  aligned with the five-minute attempt. A separate exact deletion descriptor
+  preserves scope and security flags. All hostile metadata mutations fail
+  closed; no HTTP header or cookie is emitted.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1226,6 +1232,12 @@ Latest complete low-resource milestone executed from the repository root on
   `NU1900` audit-endpoint warnings. The complete normal Integration suite passes
   654/654 with 3 explicit external cases skipped; the cumulative normal suite is
   1582 passing tests.
+- Phase 2D callback-cookie-policy verification: all 6 focused exact-write,
+  exact-deletion, hostile-time, hostile-metadata, deletion-mutation and
+  diagnostic-redaction cases pass; preparation alignment is also covered.
+  Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings.
+  The complete normal Integration suite passes 660/660 with 3 explicit external
+  cases skipped; the cumulative normal suite is 1588 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1639,6 +1651,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - owned CSPRNG preparation and atomic private-attempt storage.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationAttemptPreparerTests.cs`
   - deterministic derivation, failure, ownership and storage verification.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackCookiePolicy.cs`
+  - exact value-free secure write/deletion metadata policy.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleCallbackCookiePolicyTests.cs`
+  - exact metadata, hostile mutation and diagnostic verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

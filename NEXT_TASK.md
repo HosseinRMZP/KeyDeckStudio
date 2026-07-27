@@ -228,13 +228,19 @@ PKCE verifier and browser correlation, stores private material atomically, and
 returns only the authorization URI plus an owned browser reference. Release
 Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
 normal Integration suite passes 654/654 with three explicit external cases
-skipped, and the cumulative normal suite is 1582 passing tests. Next, define a
-pure framework-neutral callback-cookie descriptor policy for the owned browser
-reference: fixed name and callback path, `Secure`, `HttpOnly`, `SameSite=Lax`,
-bounded lifetime aligned with the attempt, and an exact deletion descriptor.
-Validate hostile metadata and redact diagnostics. Keep it unregistered and do
-not emit a real cookie, add a route/request, make a network call, change the
-database, or reference App/Agent.
+skipped, and the cumulative normal suite is 1582 passing tests. The pure
+framework-neutral callback-cookie policy is also complete with 6 focused cases:
+fixed name/path, `Secure`, `HttpOnly`, `SameSite=Lax`, attempt-aligned lifetime,
+exact deletion, hostile-metadata rejection, and redacted diagnostics. Release
+Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
+normal Integration suite passes 660/660 with three explicit external cases
+skipped, and the cumulative normal suite is 1588 passing tests. Next, define a
+pure callback browser-response policy that maps verified, cancelled, and failed
+completion to generic no-store result descriptors and always pairs completion
+with the exact cookie-deletion descriptor. Keep response bodies bounded and
+provider details absent. Do not emit HTTP, add a route/request, register the
+disabled identity flow, make a network call, change the database, or reference
+App/Agent.
 
 ## Stable handoff evidence
 
@@ -266,3 +272,5 @@ database, or reference App/Agent.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationAttemptPreparation.cs`
   owns CSPRNG generation, derivation, atomic insertion and browser-reference
   lifetime.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackCookiePolicy.cs`
+  defines exact value-free secure write/deletion metadata for a future host.

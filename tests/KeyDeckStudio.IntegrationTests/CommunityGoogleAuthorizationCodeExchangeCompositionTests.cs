@@ -565,6 +565,64 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
                         Encode(Enumerable.Repeat((byte)0x55, 32).ToArray())))));
     }
 
+    [Fact]
+    public async Task OwnedHostPreparesAndCompletesTheEntireFakeBrowserPath()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var host = Host(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver(),
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        using var prepared = Assert.IsType<CommunityGoogleAuthorizationPreparationResult>(
+            host.PrepareAttempt(PreparationRequest()));
+        var sink = new HostResponseSink();
+
+        await host.HandleCallbackAsync(
+            new CommunityGoogleCallbackRequest(
+                prepared.CallbackCorrelationReference,
+                Query(RawState),
+                Now.AddMinutes(1)),
+            sink,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(200, sink.StatusCode);
+        Assert.Equal(1, sink.DeleteCount);
+        Assert.Contains("Sign-in complete", sink.Body, StringComparison.Ordinal);
+        Assert.Equal(1, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+        Assert.False(prepared.CallbackCorrelationReference.IsDisposed);
+    }
+
+    [Fact]
+    public async Task DisposedOwnedHostRejectsPreparationAndCallback()
+    {
+        var host = Host(
+            new RecordingHandler(NeverSend),
+            new RecordingHandler(NeverSend),
+            new RecordingResolver(),
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        using var correlation = Correlation(0x71);
+        host.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(
+            () => host.PrepareAttempt(PreparationRequest()));
+        await Assert.ThrowsAsync<ObjectDisposedException>(
+            async () => await host.HandleCallbackAsync(
+                new CommunityGoogleCallbackRequest(
+                    correlation,
+                    Query(RawState),
+                    Now),
+                new HostResponseSink(),
+                TestContext.Current.CancellationToken));
+    }
+
     private static CommunityGoogleAuthorizationCodeExchangeComposition Composition(
         HttpMessageHandler tokenHandler,
         HttpMessageHandler jwksHandler,
@@ -603,6 +661,35 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             disposeHandlers,
             bufferFactory,
             entropySource);
+
+    private static CommunityGoogleAuthorizationHostComposition Host(
+        HttpMessageHandler tokenHandler,
+        HttpMessageHandler jwksHandler,
+        IProtectedConfigurationReferenceResolver resolver,
+        ICommunityGoogleAuthorizationEntropySource entropySource,
+        TimeProvider timeProvider) =>
+        CommunityGoogleAuthorizationHostComposition.Create(
+            tokenHandler,
+            jwksHandler,
+            resolver,
+            RegistrationReference,
+            ClientId,
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(2),
+            TimeSpan.FromSeconds(2),
+            timeProvider,
+            entropySource: entropySource);
+
+    private static CommunityGoogleAuthorizationPreparationRequest
+        PreparationRequest() =>
+        new(
+            new Uri("https://identity.keydeck.example/"),
+            ClientId,
+            new Uri("http://127.0.0.1:49152/callback/composed-path"),
+            new PkceChallenge(
+                IdentityContractValidator.CurrentVersion,
+                PkceChallengeMethod.S256,
+                Encode(Enumerable.Repeat((byte)0x55, 32).ToArray())));
 
     private static ExchangeRequestLease Request()
     {
@@ -808,6 +895,32 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
         {
             var value = values.Dequeue();
             value.CopyTo(destination);
+        }
+    }
+
+    private sealed class HostResponseSink : ICommunityGoogleCallbackResponseSink
+    {
+        internal int StatusCode { get; private set; }
+        internal int DeleteCount { get; private set; }
+        internal string? Body { get; private set; }
+
+        public void SetStatusCode(int statusCode) => StatusCode = statusCode;
+
+        public void SetHeader(string name, string value)
+        {
+        }
+
+        public void DeleteCookie(
+            CommunityGoogleCallbackCookieDescriptor deletion) =>
+            DeleteCount++;
+
+        public ValueTask WriteBodyAsync(
+            ReadOnlyMemory<byte> body,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Body = Encoding.ASCII.GetString(body.Span);
+            return ValueTask.CompletedTask;
         }
     }
 

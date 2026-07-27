@@ -257,12 +257,18 @@ focused cases covering exact end-to-end order, invalid input, cancellation,
 borrowed-secret ownership, sink failure and single deletion. Release Build
 exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
 normal Integration suite passes 683/683 with three explicit external cases
-skipped, and the cumulative normal suite is 1611 passing tests. Next, create one
-owned unregistered host composition joining authorization preparation, callback
-flow and the fake host coordinator. Prove prepare-to-callback-to-response with
-generated keys, fake HTTP and a fake sink, including disposal and construction
-failure. Do not add an ASP.NET route, emit a real response, enable identity,
-make a real request, change the database, or reference App/Agent.
+skipped, and the cumulative normal suite is 1611 passing tests. The owned
+unregistered authorization host is also complete: generated keys, fake HTTP,
+protected registration and a fake response sink prove the full
+prepare-to-callback browser path, and disposed use fails explicitly. Release
+Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
+normal Integration suite passes 685/685 with three explicit external cases
+skipped, and the cumulative normal suite is 1613 passing tests. Next, define
+unregistered ASP.NET request-reader and response-sink adapters over
+`DefaultHttpContext` tests. Enforce GET-only callback input, exact cookie/query
+bounds, no form/body reads, fixed response headers and exact cookie deletion.
+Do not map a route, register the identity host, make a real request, change the
+database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -304,3 +310,5 @@ make a real request, change the database, or reference App/Agent.
   revalidates and writes exact response metadata to a fake host sink.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackHostCoordinator.cs`
   joins bounded callback input to exact fake host output.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationHostComposition.cs`
+  owns the full disabled preparation and callback-host lifetime.

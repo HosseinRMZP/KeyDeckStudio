@@ -142,3 +142,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0144](0144-bounded-google-callback-request-adapter.md) | bounded decoded query and borrowed-cookie adapter to generic browser response | Accepted for Phase 2D disabled identity foundation |
 | [0145](0145-framework-neutral-google-callback-response-writer.md) | exact status-header-deletion-body order over a fake host sink | Accepted for Phase 2D disabled identity foundation |
 | [0146](0146-fake-only-google-callback-host-coordinator.md) | fake-only bounded request-to-response callback host orchestration | Accepted for Phase 2D disabled identity foundation |
+| [0147](0147-owned-unregistered-google-authorization-host.md) | owned preparation, verified callback and fake browser-response composition | Accepted for Phase 2D disabled identity foundation |

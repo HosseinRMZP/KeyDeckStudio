@@ -611,6 +611,11 @@ present, and the App and Agent do not require elevation.
   concurrent cold/expired calls have one refresh; cancellation is waiter-local;
   expired keys are never served after malformed or unavailable refreshes, even
   after clock rollback. The cached verifier remains internal and unregistered.
+- The forty-seventh Phase 2D slice adds an internal fixed-HTTPS Google JWKS
+  source. Its default handler disables redirects, cookies, credentials and
+  decompression; requests have bounded timeout/cancellation, require the exact
+  final URI, strict JSON content headers, at most 64 KiB and usable cache
+  freshness. Every test uses an injected fake handler; no real request occurs.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1137,6 +1142,12 @@ Latest complete low-resource milestone executed from the repository root on
   cached-verifier cases pass. Build has 0 errors and 9 known `NU1900` warnings;
   the complete normal Integration suite passes 543/543 with 3 explicit external
   cases skipped. The current normal cumulative suite is 1471 passing tests.
+- Phase 2D HTTPS JWKS-source verification: all 31 exact-request, status,
+  redirect, final-URI, content, cache-control, overflow, timeout, cancellation
+  and hardened-handler cases pass without a real request. Build has 0 errors
+  and 9 known `NU1900` warnings; the complete normal Integration suite passes
+  574/574 with 3 explicit external cases skipped. The current normal cumulative
+  suite is 1502 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

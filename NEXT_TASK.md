@@ -192,12 +192,15 @@ snapshot-cache/refresh policy over a fake source and fake clock, including
 expiry, one refresh winner and closed failure behavior. That cache is complete
 with 14 focused cases. The next boundary is a fixed-HTTPS bounded Google JWKS
 source over an injected fake HTTP handler, with explicit timeout, caller
-cancellation, redirect rejection and response-size/content validation. Build
-has 0 errors and only the known 9 `NU1900` warnings; the complete normal
-Integration suite passes 543/543 with three explicit external cases skipped,
-and the cumulative normal suite is 1471 passing tests. Do not make a real
-network request, accept unsigned claims, register a route, add a migration,
-App/Agent reference or durable credential.
+cancellation, redirect rejection and response-size/content validation. That
+source is complete with 31 fake-handler cases. The next boundary is the fixed
+Google token-endpoint POST transport over an injected fake handler, with exact
+form fields, protected client-secret resolution, bounded response, timeout,
+caller cancellation and redirect rejection. Build has 0 errors and only the
+known 9 `NU1900` warnings; the complete normal Integration suite passes
+574/574 with three explicit external cases skipped, and the cumulative normal
+suite is 1502 passing tests. Do not make a real network request, register a
+route, add a migration, App/Agent reference or durable credential.
 
 ## Stable handoff evidence
 

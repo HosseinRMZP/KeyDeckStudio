@@ -346,8 +346,15 @@ normal suite is 1738 passing tests. Release Build exits 0 with 0 errors and 14
 verification-completion coordinator over an owned presented token, fake
 hashing, and the atomic credential repository. Require the exact proof ID and
 credential revision, dispose the token on every path, and keep public failures
-generic. Do not implement a sender, password algorithm, EF mapping, migration,
-route, runtime registration, session creation, or UI.
+generic. That completion boundary is now complete with 8 focused cases.
+Concurrent consumption performs one mutation, exact replay is idempotent, and
+wrong-token/stale-revision failures are indistinguishable. The Identity suite
+passes 612/612 and the cumulative normal suite is 1746 passing tests. Release
+Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. Next,
+generalize the owned preparation/completion flow for password recovery while
+requiring an already verified address and a replacement opaque password
+reference. Do not implement a sender, password algorithm, EF mapping,
+migration, route, runtime registration, session creation, or UI.
 
 ## Stable handoff evidence
 

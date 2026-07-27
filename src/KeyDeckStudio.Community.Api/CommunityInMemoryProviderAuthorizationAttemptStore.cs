@@ -13,12 +13,31 @@ internal enum CommunityTransientSecretTakeStatus
     DestinationTooSmall = 4,
 }
 
+/// <summary>Owned transient-secret take result; the caller disposes a returned secret.</summary>
+internal sealed record CommunityTransientSecretTakeResult(
+    CommunityTransientSecretTakeStatus Status,
+    ProtectedConfigurationSecret? Secret)
+{
+    public override string ToString() =>
+        $"{nameof(CommunityTransientSecretTakeResult)} {{ Status = {Status}, " +
+        $"Secret = {(Secret is null ? "[MISSING]" : "[REDACTED]")} }}";
+}
+
+/// <summary>Consumes one attempt-owned provider verifier exactly once.</summary>
+internal interface ICommunityProviderPkceVerifierConsumer
+{
+    CommunityTransientSecretTakeResult TryTakeProviderVerifier(
+        TransientSecretLease lease,
+        DateTimeOffset observedAt);
+}
+
 /// <summary>
 /// Bounded in-memory reference adapter for concurrency and secret-lifetime proof.
 /// It is intentionally unregistered.
 /// </summary>
 internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
     IProviderAuthorizationAttemptConsumer,
+    ICommunityProviderPkceVerifierConsumer,
     IDisposable
 {
     internal const int MaximumAttempts = 128;
@@ -151,6 +170,31 @@ internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
             bytesWritten = entry.ProviderPkceVerifier.Length;
             RemoveAndClear(lease.OwnerId, entry);
             return CommunityTransientSecretTakeStatus.Taken;
+        }
+    }
+
+    /// <inheritdoc />
+    public CommunityTransientSecretTakeResult TryTakeProviderVerifier(
+        TransientSecretLease lease,
+        DateTimeOffset observedAt)
+    {
+        Span<byte> temporary = stackalloc byte[128];
+        try
+        {
+            var status = TryTakeProviderVerifier(
+                lease,
+                observedAt,
+                temporary,
+                out var written);
+            return status == CommunityTransientSecretTakeStatus.Taken
+                ? new CommunityTransientSecretTakeResult(
+                    status,
+                    ProtectedConfigurationSecret.Create(temporary[..written]))
+                : new CommunityTransientSecretTakeResult(status, null);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(temporary);
         }
     }
 

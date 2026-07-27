@@ -177,12 +177,16 @@ cumulative normal suite is 1373 passing tests. The strict Google callback and
 token-free verified-identity exchange port are also complete with 23 focused
 cases. Build has 0 errors and only the known `NU1900` warnings; the complete
 normal Integration suite passes 468/468 with three explicit external cases
-skipped, and the cumulative normal suite is 1396 passing tests. The next
-offline boundary is an unregistered callback coordinator that
-hashes returned state, atomically consumes the attempt, takes the verifier
-once, invokes a fake exchange port and maps every failure generically while
-disposing code/verifier buffers. Do not implement real HTTP/JWKS access,
-register a route, add a migration, App/Agent reference or durable credential.
+skipped, and the cumulative normal suite is 1396 passing tests. The
+unregistered callback coordinator is also complete with 11 focused cases:
+state hashing, atomic consumption, one-use verifier, error handling, concurrent
+replay, cancellation, fake exchange and disposal all pass. Build has 0 errors
+and only the known 9 `NU1900` warnings; the complete normal Integration suite
+passes 479/479 with three explicit external cases skipped, and the cumulative
+normal suite is 1407 passing tests. The next offline boundary is a strict Google
+token-response and ID-token verification contract over a fake transport/JWKS
+seam. Do not make real HTTP requests, accept unsigned claims, register a route,
+add a migration, App/Agent reference or durable credential.
 
 ## Stable handoff evidence
 

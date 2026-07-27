@@ -589,6 +589,12 @@ present, and the App and Agent do not require elevation.
   public outcomes. Its unregistered exchange port borrows disposable code and
   provider-PKCE buffers, requires a consumed Google attempt and can return only
   a canonical verified identity or a closed failure—never provider tokens.
+- The forty-third Phase 2D slice adds an internal unregistered callback
+  coordinator. It hashes returned state, atomically consumes the exact attempt,
+  takes its verifier once and invokes exchange only for a successful code
+  callback. Error callbacks clear state without exchange; concurrent replay has
+  one exchange winner; code/verifier buffers are disposed on success, rejection
+  and failure; cancellation propagates.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1094,6 +1100,12 @@ Latest complete low-resource milestone executed from the repository root on
   errors and 9 known `NU1900` warnings; the complete normal Integration suite
   passes 468/468 with 3 explicit external cases skipped. The current normal
   cumulative suite is 1396 passing tests.
+- Phase 2D callback-coordinator verification: all 11 state-hashing, atomic
+  consumption, one-use verifier, provider-error, concurrent-replay,
+  cancellation, fake-exchange and secret-disposal cases pass. Build has 0
+  errors and 9 known `NU1900` warnings; the complete normal Integration suite
+  passes 479/479 with 3 explicit external cases skipped. The current normal
+  cumulative suite is 1407 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1485,6 +1497,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - bounded atomic reference adapter with transient-verifier zeroization.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackContracts.cs`
   - strict code-or-error callback and token-free verified-identity exchange port.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackCoordinator.cs`
+  - unregistered state-consume/exchange orchestration with secret disposal.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

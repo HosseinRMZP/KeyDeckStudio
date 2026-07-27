@@ -199,13 +199,19 @@ covering exact form fields, protected client-secret resolution and disposal,
 bounded response, timeout, caller cancellation, redirects and final-URI
 changes. Restore and Release Build exit 0; Build has 0 errors and 13 `NU1900`
 warnings because the NuGet audit endpoint was unavailable. The complete normal
-Integration suite passes 598/598 with three explicit external cases skipped,
-and the cumulative normal suite is 1526 passing tests. Next, add one owned
-unregistered Google exchange composition that connects the reviewed token
-transport, JWKS source/cache, local verifier and exchange coordinator. Prove
-the complete path with generated keys and fake HTTP handlers only. Do not make
-a real network request, register a route, add a migration, App/Agent reference
-or durable credential.
+Integration suite passes 598/598 with three explicit external cases skipped.
+The owned unregistered Google exchange composition is also complete with 6
+generated-key fake-HTTP cases covering the complete verified path, fresh JWKS
+reuse, forged signatures, source unavailability, handler ownership, partial
+construction and disposal. Release Build exits 0 with 0 errors and 14
+`NU1900` audit-endpoint warnings; the complete normal Integration suite passes
+604/604 with three explicit external cases skipped, and the cumulative normal
+suite is 1532 passing tests. Next, add an unregistered owned Google callback
+flow composition that connects the bounded attempt store, callback coordinator
+and reviewed exchange composition, then prove one complete authorization
+attempt through callback with generated keys and fake HTTP only. Do not make a
+real network request, register a route, add a migration, App/Agent reference or
+durable credential.
 
 ## Stable handoff evidence
 
@@ -223,3 +229,7 @@ or durable credential.
   is the unregistered fixed Google code-exchange transport.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleHttpsTokenEndpointTransportTests.cs`
   contains its fake-only security and lifecycle verification.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCodeExchangeComposition.cs`
+  owns the complete unregistered token/JWKS/cache/verifier exchange path.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCodeExchangeCompositionTests.cs`
+  proves that path using generated keys and fake HTTP only.

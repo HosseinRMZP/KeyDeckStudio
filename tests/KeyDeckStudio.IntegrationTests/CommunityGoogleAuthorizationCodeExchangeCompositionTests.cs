@@ -1,0 +1,410 @@
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using KeyDeckStudio.Community.Api;
+using KeyDeckStudio.Identity;
+
+namespace KeyDeckStudio.IntegrationTests;
+
+public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
+{
+    private const string ClientId =
+        "1234567890-composed-exchange.apps.googleusercontent.com";
+    private const string ClientSecret = "GOCSPX-composition-secret";
+    private const string KeyId = "google-composition-key";
+    private const string RawNonce =
+        "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo3ODkwMTI";
+    private static readonly DateTimeOffset Now =
+        new(2026, 7, 27, 12, 0, 0, TimeSpan.Zero);
+    private static readonly ProtectedConfigurationReference RegistrationReference =
+        new(
+            IdentityContractValidator.CurrentVersion,
+            ProtectedConfigurationReferenceKind.ManagedSecretStore,
+            "community/google/composition");
+
+    [Fact]
+    public async Task CompleteFakePathVerifiesIdentityAndReusesFreshJwks()
+    {
+        using var signingKey = RSA.Create(2048);
+        var compactToken = Issue(signingKey);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, compactToken)));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        var resolver = new RecordingResolver();
+        using var composition = Composition(tokenHandler, jwksHandler, resolver);
+        using var request = Request();
+
+        var first = await composition.ExchangeAndVerifyAsync(
+            request.Value,
+            TestContext.Current.CancellationToken);
+        var second = await composition.ExchangeAndVerifyAsync(
+            request.Value,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCodeExchangeStatus.Verified, first.Status);
+        Assert.Equal(
+            CommunityGoogleAuthorizationCallbackPolicy.CanonicalGoogleIssuer,
+            first.VerifiedIdentity!.Issuer);
+        Assert.Equal("google-composed-subject", first.VerifiedIdentity.Subject);
+        Assert.Equal(first, second);
+        Assert.Equal(2, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+        Assert.Equal(
+            CommunityGoogleHttpsTokenEndpointTransport.CanonicalTokenEndpoint,
+            tokenHandler.LastUri);
+        Assert.Equal(
+            CommunityGoogleHttpsJwksSource.CanonicalJwksEndpoint,
+            jwksHandler.LastUri);
+        Assert.Equal(2, resolver.CallCount);
+        Assert.All(resolver.ReturnedSecrets, secret => Assert.True(secret.IsDisposed));
+    }
+
+    [Fact]
+    public async Task SignatureFromUntrustedKeyIsRejected()
+    {
+        using var trusted = RSA.Create(2048);
+        using var attacker = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(attacker))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, trusted)));
+        using var composition = Composition(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        using var request = Request();
+
+        var result = await composition.ExchangeAndVerifyAsync(
+            request.Value,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCodeExchangeStatus.Rejected, result.Status);
+        Assert.Null(result.VerifiedIdentity);
+    }
+
+    [Fact]
+    public async Task UnavailableJwksReturnsOnlyGenericUnavailable()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+                {
+                    RequestMessage = request,
+                }));
+        using var composition = Composition(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        using var request = Request();
+
+        var result = await composition.ExchangeAndVerifyAsync(
+            request.Value,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCodeExchangeStatus.Unavailable, result.Status);
+        Assert.Null(result.VerifiedIdentity);
+    }
+
+    [Fact]
+    public void HandlerOwnershipIsExplicitAndIdempotent()
+    {
+        var ownedToken = new RecordingHandler(NeverSend);
+        var ownedJwks = new RecordingHandler(NeverSend);
+        var owned = Composition(
+            ownedToken,
+            ownedJwks,
+            new RecordingResolver(),
+            disposeHandlers: true);
+        owned.Dispose();
+        owned.Dispose();
+
+        Assert.True(ownedToken.IsDisposed);
+        Assert.True(ownedJwks.IsDisposed);
+
+        var borrowedToken = new RecordingHandler(NeverSend);
+        var borrowedJwks = new RecordingHandler(NeverSend);
+        using (Composition(
+            borrowedToken,
+            borrowedJwks,
+            new RecordingResolver(),
+            disposeHandlers: false))
+        {
+        }
+
+        Assert.False(borrowedToken.IsDisposed);
+        Assert.False(borrowedJwks.IsDisposed);
+        borrowedToken.Dispose();
+        borrowedJwks.Dispose();
+    }
+
+    [Fact]
+    public void FailedOwnedConstructionDisposesBothHandlers()
+    {
+        var tokenHandler = new RecordingHandler(NeverSend);
+        var jwksHandler = new RecordingHandler(NeverSend);
+
+        Assert.Throws<ArgumentException>(
+            () => new CommunityGoogleAuthorizationCodeExchangeComposition(
+                tokenHandler,
+                jwksHandler,
+                new RecordingResolver(),
+                RegistrationReference,
+                "invalid-client-id",
+                TimeSpan.FromSeconds(1),
+                TimeSpan.FromSeconds(2),
+                TimeSpan.FromSeconds(2),
+                TimeProvider.System,
+                disposeHandlers: true));
+
+        Assert.True(tokenHandler.IsDisposed);
+        Assert.True(jwksHandler.IsDisposed);
+    }
+
+    [Fact]
+    public async Task DisposedCompositionRejectsBeforeResolutionOrHttp()
+    {
+        var tokenHandler = new RecordingHandler(NeverSend);
+        var jwksHandler = new RecordingHandler(NeverSend);
+        var resolver = new RecordingResolver();
+        var composition = Composition(tokenHandler, jwksHandler, resolver);
+        using var request = Request();
+        composition.Dispose();
+
+        await Assert.ThrowsAsync<ObjectDisposedException>(
+            async () => await composition.ExchangeAndVerifyAsync(
+                request.Value,
+                TestContext.Current.CancellationToken));
+        Assert.Equal(0, resolver.CallCount);
+        Assert.Equal(0, tokenHandler.CallCount);
+        Assert.Equal(0, jwksHandler.CallCount);
+    }
+
+    private static CommunityGoogleAuthorizationCodeExchangeComposition Composition(
+        HttpMessageHandler tokenHandler,
+        HttpMessageHandler jwksHandler,
+        IProtectedConfigurationReferenceResolver resolver,
+        bool disposeHandlers = false) =>
+        new(
+            tokenHandler,
+            jwksHandler,
+            resolver,
+            RegistrationReference,
+            ClientId,
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(2),
+            TimeSpan.FromSeconds(2),
+            TimeProvider.System,
+            disposeHandlers);
+
+    private static ExchangeRequestLease Request()
+    {
+        var id = Guid.NewGuid();
+        var expiresAt = Now.AddMinutes(5);
+        var state = new ProviderAuthorizationAttemptState(
+            IdentityContractValidator.CurrentVersion,
+            id,
+            ExternalAuthorizationProvider.Google,
+            new Uri("http://127.0.0.1:49152/callback/composed-path"),
+            new PkceChallenge(
+                IdentityContractValidator.CurrentVersion,
+                PkceChallengeMethod.S256,
+                "abcdefghijklmnopqrstuvwxyzABCDE_0123456789A"),
+            Encode(Enumerable.Repeat((byte)0x31, 32).ToArray()),
+            HashNonce(RawNonce),
+            new TransientSecretLease(
+                IdentityContractValidator.CurrentVersion,
+                Guid.NewGuid(),
+                id,
+                TransientSecretPurpose.ProviderPkceVerifier,
+                Now,
+                expiresAt),
+            Now,
+            expiresAt,
+            Now,
+            2);
+        return new ExchangeRequestLease(
+            new CommunityGoogleAuthorizationCodeExchangeRequest(
+                IdentityContractValidator.CurrentVersion,
+                state,
+                Secret("4/composed-code"),
+                Secret("abcdefghijklmnopqrstuvwxyzABCDE_0123456789A")));
+    }
+
+    private static HttpResponseMessage TokenResponse(
+        HttpRequestMessage request,
+        string idToken)
+    {
+        var body = JsonSerializer.SerializeToUtf8Bytes(
+            new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["access_token"] = "provider-access-token",
+                ["expires_in"] = 3600,
+                ["id_token"] = idToken,
+                ["token_type"] = "Bearer",
+            });
+        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            RequestMessage = request,
+            Content = new ByteArrayContent(body),
+        };
+        response.Content.Headers.ContentType =
+            new MediaTypeHeaderValue("application/json")
+            {
+                CharSet = "utf-8",
+            };
+        return response;
+    }
+
+    private static HttpResponseMessage JwksResponse(
+        HttpRequestMessage request,
+        RSA key)
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            RequestMessage = request,
+            Content = new ByteArrayContent(Encoding.UTF8.GetBytes(Jwks(key))),
+        };
+        response.Content.Headers.ContentType =
+            new MediaTypeHeaderValue("application/json")
+            {
+                CharSet = "utf-8",
+            };
+        response.Headers.CacheControl = new CacheControlHeaderValue
+        {
+            Public = true,
+            MaxAge = TimeSpan.FromMinutes(10),
+        };
+        response.Headers.Age = TimeSpan.Zero;
+        return response;
+    }
+
+    private static string Issue(RSA signingKey)
+    {
+        var header = JsonSerializer.SerializeToUtf8Bytes(
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["alg"] = "RS256",
+                ["kid"] = KeyId,
+                ["typ"] = "JWT",
+            });
+        var payload = JsonSerializer.SerializeToUtf8Bytes(
+            new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["iss"] = "https://accounts.google.com",
+                ["sub"] = "google-composed-subject",
+                ["aud"] = ClientId,
+                ["iat"] = Now.AddMinutes(-1).ToUnixTimeSeconds(),
+                ["exp"] = Now.AddMinutes(59).ToUnixTimeSeconds(),
+                ["nonce"] = RawNonce,
+            });
+        var signingInput = $"{Encode(header)}.{Encode(payload)}";
+        var signature = signingKey.SignData(
+            Encoding.ASCII.GetBytes(signingInput),
+            HashAlgorithmName.SHA256,
+            RSASignaturePadding.Pkcs1);
+        return $"{signingInput}.{Encode(signature)}";
+    }
+
+    private static string Jwks(RSA key)
+    {
+        var parameters = key.ExportParameters(false);
+        return $$"""
+        {"keys":[{
+          "kty":"RSA",
+          "use":"sig",
+          "alg":"RS256",
+          "kid":"{{KeyId}}",
+          "n":"{{Encode(parameters.Modulus!)}}",
+          "e":"{{Encode(parameters.Exponent!)}}"
+        }]}
+        """;
+    }
+
+    private static string HashNonce(string nonce) =>
+        Encode(SHA256.HashData(Encoding.ASCII.GetBytes(nonce)));
+
+    private static string Encode(ReadOnlySpan<byte> value) =>
+        Convert.ToBase64String(value)
+            .TrimEnd('=')
+            .Replace('+', '-')
+            .Replace('/', '_');
+
+    private static ProtectedConfigurationSecret Secret(string value) =>
+        ProtectedConfigurationSecret.Create(Encoding.ASCII.GetBytes(value));
+
+    private static Task<HttpResponseMessage> NeverSend(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("Must not send.");
+
+    private sealed class ExchangeRequestLease(
+        CommunityGoogleAuthorizationCodeExchangeRequest value) : IDisposable
+    {
+        internal CommunityGoogleAuthorizationCodeExchangeRequest Value { get; } = value;
+
+        public void Dispose()
+        {
+            Value.AuthorizationCode.Dispose();
+            Value.ProviderPkceVerifier.Dispose();
+        }
+    }
+
+    private sealed class RecordingResolver : IProtectedConfigurationReferenceResolver
+    {
+        private int callCount;
+
+        internal int CallCount => Volatile.Read(ref callCount);
+
+        internal List<ProtectedConfigurationSecret> ReturnedSecrets { get; } = [];
+
+        public ValueTask<ProtectedConfigurationSecret?> ResolveAsync(
+            ProtectedConfigurationReference reference,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Assert.Equal(RegistrationReference, reference);
+            Interlocked.Increment(ref callCount);
+            var secret = ProtectedConfigurationSecret.Create(
+                Encoding.UTF8.GetBytes(
+                    $$"""{"version":1,"provider":"Google","clientId":"{{ClientId}}","clientSecret":"{{ClientSecret}}"}"""));
+            ReturnedSecrets.Add(secret);
+            return ValueTask.FromResult<ProtectedConfigurationSecret?>(secret);
+        }
+    }
+
+    private sealed class RecordingHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send)
+        : HttpMessageHandler
+    {
+        private int callCount;
+        private int disposed;
+
+        internal int CallCount => Volatile.Read(ref callCount);
+
+        internal bool IsDisposed => Volatile.Read(ref disposed) != 0;
+
+        internal Uri? LastUri { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref callCount);
+            LastUri = request.RequestUri;
+            return send(request, cancellationToken);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            Interlocked.Exchange(ref disposed, 1);
+            base.Dispose(disposing);
+        }
+    }
+}

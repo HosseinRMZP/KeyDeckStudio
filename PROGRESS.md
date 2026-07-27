@@ -623,6 +623,12 @@ present, and the App and Agent do not require elevation.
   URIs, malformed or oversized responses, timeouts and transport failures fail
   closed. Every test uses fake resolution and HTTP; the transport is not
   registered.
+- The forty-ninth Phase 2D slice adds one owned unregistered Google exchange
+  composition. It wires the fixed token transport and separate fixed JWKS
+  source through the single-flight cache, local `RS256` verifier and token-free
+  coordinator. Handler ownership and partial-construction cleanup are explicit;
+  generated keys and fake HTTP prove the complete path without runtime
+  registration.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1163,6 +1169,12 @@ Latest complete low-resource milestone executed from the repository root on
   normal projects pass 1526/1526 with 3 explicit external cases skipped:
   Core 135, Application 160, Windows 100, Agent 30, Integration 598 and
   Identity 503.
+- Phase 2D owned Google-exchange composition verification: all 6 generated-key
+  end-to-end, JWKS-reuse, forged-signature, unavailable-source, ownership,
+  construction-cleanup and disposal cases pass with fake HTTP only. Release
+  Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. The
+  complete normal Integration suite passes 604/604 with 3 explicit external
+  cases skipped; the cumulative normal suite is 1532 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1562,6 +1574,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleHttpsTokenEndpointTransportTests.cs`
   - fake-only exact request, failure, timeout, cancellation and disposal
     verification.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCodeExchangeComposition.cs`
+  - owned unregistered token/JWKS/cache/verifier composition.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCodeExchangeCompositionTests.cs`
+  - generated-key fake-HTTP end-to-end and ownership verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

@@ -98,7 +98,7 @@ internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
             SHA256.HashData(reference, correlationHash);
             return TryAddCore(state, providerPkceVerifier, correlationHash);
         }
-        catch (ObjectDisposedException)
+        catch (ObjectDisposedException) when (!Volatile.Read(ref disposed))
         {
             return false;
         }

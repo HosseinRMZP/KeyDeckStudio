@@ -136,3 +136,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0138](0138-owned-unregistered-google-callback-flow.md) | owned unregistered attempt-store, callback and verified-exchange flow | Accepted for Phase 2D disabled identity foundation |
 | [0139](0139-strict-google-callback-query-parser.md) | strict decoded Google callback query into the normalized callback contract | Accepted for Phase 2D disabled identity foundation |
 | [0140](0140-hashed-server-owned-google-callback-correlation.md) | hashed server-owned browser reference resolves callback attempts outside query data | Accepted for Phase 2D disabled identity foundation |
+| [0141](0141-owned-google-authorization-attempt-preparation.md) | owned CSPRNG Google attempt preparation with atomic private-state storage | Accepted for Phase 2D disabled identity foundation |

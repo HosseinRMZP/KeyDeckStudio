@@ -503,6 +503,68 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
         Assert.Equal(1, jwksHandler.CallCount);
     }
 
+    [Fact]
+    public async Task PreparedAttemptCompletesWithoutCallerSuppliedProviderProofs()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver(),
+            entropySource: new PreparationEntropySource(),
+            timeProvider: new FixedTimeProvider(Now));
+        using var prepared = Assert.IsType<CommunityGoogleAuthorizationPreparationResult>(
+            flow.PrepareAttempt(
+                new CommunityGoogleAuthorizationPreparationRequest(
+                    new Uri("https://identity.keydeck.example/"),
+                    ClientId,
+                    new Uri("http://127.0.0.1:49152/callback/composed-path"),
+                    new PkceChallenge(
+                        IdentityContractValidator.CurrentVersion,
+                        PkceChallengeMethod.S256,
+                        Encode(Enumerable.Repeat((byte)0x55, 32).ToArray())))));
+
+        var result = await flow.CompleteDecodedQueryAsync(
+            prepared.CallbackCorrelationReference,
+            Query(RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Contains(
+            $"state={RawState}",
+            prepared.AuthorizationUri.Query,
+            StringComparison.Ordinal);
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, result.Status);
+        Assert.Equal("google-composed-subject", result.VerifiedIdentity!.Subject);
+        Assert.Equal(1, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+    }
+
+    [Fact]
+    public void DisposedFlowRejectsAttemptPreparation()
+    {
+        var flow = Flow(
+            new RecordingHandler(NeverSend),
+            new RecordingHandler(NeverSend),
+            new RecordingResolver());
+        flow.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(
+            () => flow.PrepareAttempt(
+                new CommunityGoogleAuthorizationPreparationRequest(
+                    new Uri("https://identity.keydeck.example/"),
+                    ClientId,
+                    new Uri("http://127.0.0.1:49152/callback/composed-path"),
+                    new PkceChallenge(
+                        IdentityContractValidator.CurrentVersion,
+                        PkceChallengeMethod.S256,
+                        Encode(Enumerable.Repeat((byte)0x55, 32).ToArray())))));
+    }
+
     private static CommunityGoogleAuthorizationCodeExchangeComposition Composition(
         HttpMessageHandler tokenHandler,
         HttpMessageHandler jwksHandler,
@@ -525,7 +587,9 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
         HttpMessageHandler jwksHandler,
         IProtectedConfigurationReferenceResolver resolver,
         bool disposeHandlers = false,
-        ICommunityTransientSecretBufferFactory? bufferFactory = null) =>
+        ICommunityTransientSecretBufferFactory? bufferFactory = null,
+        ICommunityGoogleAuthorizationEntropySource? entropySource = null,
+        TimeProvider? timeProvider = null) =>
         CommunityGoogleAuthorizationCallbackFlowComposition.Create(
             tokenHandler,
             jwksHandler,
@@ -535,9 +599,10 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             TimeSpan.FromSeconds(1),
             TimeSpan.FromSeconds(2),
             TimeSpan.FromSeconds(2),
-            TimeProvider.System,
+            timeProvider ?? TimeProvider.System,
             disposeHandlers,
-            bufferFactory);
+            bufferFactory,
+            entropySource);
 
     private static ExchangeRequestLease Request()
     {
@@ -700,6 +765,10 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             Encoding.ASCII.GetBytes(
                 Encode(Enumerable.Repeat(value, 32).ToArray())));
 
+    private static byte[] Decode(string value) =>
+        Convert.FromBase64String(
+            value.Replace('-', '+').Replace('_', '/') + "=");
+
     private static Task<HttpResponseMessage> NeverSend(
         HttpRequestMessage request,
         CancellationToken cancellationToken) =>
@@ -714,6 +783,31 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
         {
             Value.AuthorizationCode.Dispose();
             Value.ProviderPkceVerifier.Dispose();
+        }
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    private sealed class PreparationEntropySource :
+        ICommunityGoogleAuthorizationEntropySource
+    {
+        private readonly Queue<byte[]> values = new(
+            [
+                Enumerable.Repeat((byte)0x01, 16).ToArray(),
+                Enumerable.Repeat((byte)0x02, 16).ToArray(),
+                Decode(RawState),
+                Decode(RawNonce),
+                Decode(ProviderVerifier),
+                Enumerable.Repeat((byte)0x44, 32).ToArray(),
+            ]);
+
+        public void Fill(Span<byte> destination)
+        {
+            var value = values.Dequeue();
+            value.CopyTo(destination);
         }
     }
 

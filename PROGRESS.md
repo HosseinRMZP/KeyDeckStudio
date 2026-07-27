@@ -647,6 +647,13 @@ present, and the App and Agent do not require elevation.
   expiry, pruning and disposal clear its correlation. The resolver is composed
   with the strict query parser and callback flow but remains unregistered; no
   cookie or HTTP route exists.
+- The fifty-third Phase 2D slice adds owned Google authorization-attempt
+  preparation. Independent CSPRNG fills create opaque IDs, state, nonce,
+  provider PKCE verifier and browser correlation; only derived hashes and the
+  transient private verifier are stored atomically. Temporary buffers are
+  cleared, diagnostics redact correlation material, and the owned result
+  contains only the authorization URI and disposable browser reference. The
+  preparer is composed into the disabled callback flow but remains unregistered.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1211,6 +1218,14 @@ Latest complete low-resource milestone executed from the repository root on
   Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings.
   The complete normal Integration suite passes 641/641 with 3 explicit external
   cases skipped; the cumulative normal suite is 1569 passing tests.
+- Phase 2D authorization-attempt preparation verification: all 13 new focused
+  cases pass, covering exact CSPRNG derivation, atomic storage, private-value
+  exclusion, redaction, disposal, invalid input, repeated entropy, entropy and
+  clock failure, duplicate IDs, disposed state and generated-attempt callback
+  completion through fake HTTP. Release Build exits 0 with 0 errors and 14
+  `NU1900` audit-endpoint warnings. The complete normal Integration suite passes
+  654/654 with 3 explicit external cases skipped; the cumulative normal suite is
+  1582 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1620,6 +1635,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - pure strict decoded-query to normalized-callback parser.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackCorrelation.cs`
   - redacted server-owned callback-correlation contract.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationAttemptPreparation.cs`
+  - owned CSPRNG preparation and atomic private-attempt storage.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationAttemptPreparerTests.cs`
+  - deterministic derivation, failure, ownership and storage verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

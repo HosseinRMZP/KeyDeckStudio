@@ -11,11 +11,14 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
     private readonly CommunityInMemoryProviderAuthorizationAttemptStore attemptStore;
     private readonly CommunityGoogleAuthorizationCodeExchangeComposition exchange;
     private readonly CommunityGoogleAuthorizationCallbackCoordinator coordinator;
+    private readonly CommunityGoogleAuthorizationAttemptPreparer attemptPreparer;
     private int disposed;
 
     private CommunityGoogleAuthorizationCallbackFlowComposition(
         CommunityInMemoryProviderAuthorizationAttemptStore attemptStore,
-        CommunityGoogleAuthorizationCodeExchangeComposition exchange)
+        CommunityGoogleAuthorizationCodeExchangeComposition exchange,
+        TimeProvider timeProvider,
+        ICommunityGoogleAuthorizationEntropySource entropySource)
     {
         this.attemptStore = attemptStore;
         this.exchange = exchange;
@@ -23,6 +26,10 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
             attemptStore,
             attemptStore,
             exchange);
+        attemptPreparer = new CommunityGoogleAuthorizationAttemptPreparer(
+            attemptStore,
+            timeProvider,
+            entropySource);
     }
 
     internal static CommunityGoogleAuthorizationCallbackFlowComposition Create(
@@ -36,7 +43,8 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
         TimeSpan jwksRequestTimeout,
         TimeProvider timeProvider,
         bool disposeHandlers = false,
-        ICommunityTransientSecretBufferFactory? bufferFactory = null)
+        ICommunityTransientSecretBufferFactory? bufferFactory = null,
+        ICommunityGoogleAuthorizationEntropySource? entropySource = null)
     {
         var store = bufferFactory is null
             ? new CommunityInMemoryProviderAuthorizationAttemptStore()
@@ -57,7 +65,9 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
                     disposeHandlers);
             return new CommunityGoogleAuthorizationCallbackFlowComposition(
                 store,
-                exchange);
+                exchange,
+                timeProvider,
+                entropySource ?? CommunityGoogleAuthorizationEntropySource.Instance);
         }
         catch
         {
@@ -73,8 +83,10 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
         TimeSpan secretResolutionTimeout,
         TimeSpan tokenRequestTimeout,
         TimeSpan jwksRequestTimeout,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        ICommunityGoogleAuthorizationEntropySource? entropySource = null)
     {
+        var effectiveTimeProvider = timeProvider ?? TimeProvider.System;
         var store = new CommunityInMemoryProviderAuthorizationAttemptStore();
         try
         {
@@ -86,16 +98,27 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
                     secretResolutionTimeout,
                     tokenRequestTimeout,
                     jwksRequestTimeout,
-                    timeProvider);
+                    effectiveTimeProvider);
             return new CommunityGoogleAuthorizationCallbackFlowComposition(
                 store,
-                exchange);
+                exchange,
+                effectiveTimeProvider,
+                entropySource ?? CommunityGoogleAuthorizationEntropySource.Instance);
         }
         catch
         {
             store.Dispose();
             throw;
         }
+    }
+
+    internal CommunityGoogleAuthorizationPreparationResult? PrepareAttempt(
+        CommunityGoogleAuthorizationPreparationRequest request)
+    {
+        ObjectDisposedException.ThrowIf(
+            Volatile.Read(ref disposed) != 0,
+            this);
+        return attemptPreparer.Prepare(request);
     }
 
     internal bool TryAddAttempt(

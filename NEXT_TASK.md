@@ -222,13 +222,19 @@ storage, resolves the attempt ID outside query data, and is cleared with its
 state and verifier. Release Build exits 0 with 0 errors and 14 `NU1900`
 audit-endpoint warnings; the complete normal Integration suite passes 641/641
 with three explicit external cases skipped, and the cumulative normal suite is
-1569 passing tests. Next, define an unregistered authorization-attempt
-preparation coordinator that creates independent CSPRNG state, nonce, PKCE
-verifier and browser-correlation values, stores the private attempt material
-atomically, and returns only the authorization URI plus an owned browser-
-correlation reference for a future host adapter. Keep entropy and time
-injectable for deterministic tests. Do not add a cookie, route, real request,
-runtime registration, migration, App/Agent reference or durable credential.
+1569 passing tests. Owned authorization-attempt preparation is also complete
+with 13 focused cases. It creates independent CSPRNG state, nonce, provider
+PKCE verifier and browser correlation, stores private material atomically, and
+returns only the authorization URI plus an owned browser reference. Release
+Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
+normal Integration suite passes 654/654 with three explicit external cases
+skipped, and the cumulative normal suite is 1582 passing tests. Next, define a
+pure framework-neutral callback-cookie descriptor policy for the owned browser
+reference: fixed name and callback path, `Secure`, `HttpOnly`, `SameSite=Lax`,
+bounded lifetime aligned with the attempt, and an exact deletion descriptor.
+Validate hostile metadata and redact diagnostics. Keep it unregistered and do
+not emit a real cookie, add a route/request, make a network call, change the
+database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -257,3 +263,6 @@ runtime registration, migration, App/Agent reference or durable credential.
   attempt ID remains outside query data.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackCorrelation.cs`
   defines the redacted resolver contract used by the in-memory attempt store.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationAttemptPreparation.cs`
+  owns CSPRNG generation, derivation, atomic insertion and browser-reference
+  lifetime.

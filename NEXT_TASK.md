@@ -252,12 +252,17 @@ every outcome, revalidation, pre-cancellation, sink failures and one cookie
 deletion. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
 warnings; the complete normal Integration suite passes 678/678 with three
 explicit external cases skipped, and the cumulative normal suite is 1606
-passing tests. Next, compose the bounded request adapter and response writer
-behind one fake-only host callback coordinator. Prove exact
-request-to-flow-to-response order, cancellation, borrowed-secret ownership and
-single deletion through fake ports. Keep it unregistered; do not add an
-ASP.NET route, emit a real response, enable identity, make a network call,
-change the database, or reference App/Agent.
+passing tests. The fake-only host callback coordinator is also complete with 5
+focused cases covering exact end-to-end order, invalid input, cancellation,
+borrowed-secret ownership, sink failure and single deletion. Release Build
+exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
+normal Integration suite passes 683/683 with three explicit external cases
+skipped, and the cumulative normal suite is 1611 passing tests. Next, create one
+owned unregistered host composition joining authorization preparation, callback
+flow and the fake host coordinator. Prove prepare-to-callback-to-response with
+generated keys, fake HTTP and a fake sink, including disposal and construction
+failure. Do not add an ASP.NET route, emit a real response, enable identity,
+make a real request, change the database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -297,3 +302,5 @@ change the database, or reference App/Agent.
   bounds decoded query and borrowed correlation before invoking the owned flow.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackResponseWriter.cs`
   revalidates and writes exact response metadata to a fake host sink.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackHostCoordinator.cs`
+  joins bounded callback input to exact fake host output.

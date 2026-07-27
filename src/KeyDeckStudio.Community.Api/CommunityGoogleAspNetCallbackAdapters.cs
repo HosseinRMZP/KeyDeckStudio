@@ -124,7 +124,7 @@ internal static class CommunityGoogleAspNetCallbackRequestReader
         return count == 1;
     }
 
-    private static bool IsCanonicalCorrelation(string value)
+    internal static bool IsCanonicalCorrelation(string value)
     {
         if (value.Length != CorrelationLength ||
             value.Any(character =>

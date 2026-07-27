@@ -145,3 +145,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0147](0147-owned-unregistered-google-authorization-host.md) | owned preparation, verified callback and fake browser-response composition | Accepted for Phase 2D disabled identity foundation |
 | [0148](0148-unregistered-aspnet-google-callback-adapters.md) | strict owned ASP.NET callback input and reviewed response output without route registration | Accepted for Phase 2D disabled identity foundation |
 | [0149](0149-owned-unregistered-aspnet-google-authorization-host.md) | owned strict ASP.NET callback composition without route or runtime registration | Accepted for Phase 2D disabled identity foundation |
+| [0150](0150-unregistered-aspnet-google-authorization-start-response.md) | exact owned ASP.NET authorization redirect and secure cookie output without registration | Accepted for Phase 2D disabled identity foundation |

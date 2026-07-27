@@ -277,12 +277,18 @@ including a generated-key complete callback, generic invalid request and
 pre-cancellation with no output. Release Build exits 0 with 0 errors and 14
 `NU1900` audit-endpoint warnings; the complete normal Integration suite passes
 701/701 with three explicit external cases skipped, and the cumulative normal
-suite is 1629 passing tests. Next, define an unregistered ASP.NET
-authorization-start response writer for the already prepared URI and browser
-correlation reference. Require exact secure cookie metadata, a fixed redirect
-status, a same-origin callback policy, response-not-started checks and secret
-disposal tests over `DefaultHttpContext`. Do not map a route, register the
-identity host, start a real server, change the database, or reference App/Agent.
+suite is 1629 passing tests. The unregistered ASP.NET authorization-start writer
+is also complete with 4 focused cases. It revalidates the fixed Google endpoint,
+exact HTTPS callback, secure cookie metadata and canonical correlation, writes
+one no-store `302`, and always disposes the owned secret. Release Build exits 0
+with 0 errors and 14 `NU1900` warnings; the complete normal Integration suite
+passes 705/705 with three explicit external cases skipped, and the cumulative
+normal suite is 1633 passing tests. Next, compose preparation and this exact
+start-response writer into the owned unregistered ASP.NET authorization host.
+Prove success, failed preparation, cancellation and disposal over
+`DefaultHttpContext` with deterministic entropy. Do not map a route, register
+the identity host, start a real server, change the database, or reference
+App/Agent.
 
 ## Stable handoff evidence
 
@@ -332,3 +338,7 @@ identity host, start a real server, change the database, or reference App/Agent.
   proves exact request bounds, no body access, ownership and response deletion.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetAuthorizationHost.cs`
   owns the unregistered strict `HttpContext` callback composition.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetAuthorizationStartWriter.cs`
+  emits the exact unregistered secure-cookie authorization redirect.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAspNetAuthorizationStartWriterTests.cs`
+  proves redirect, rejection, cancellation and owned-secret disposal.

@@ -695,6 +695,11 @@ present, and the App and Agent do not require elevation.
   boundary. Invalid input emits only the generic failure, valid request leases
   are disposed, and pre-cancellation writes nothing. Generated keys and fake
   HTTP prove the complete callback without a route or server.
+- The sixty-second Phase 2D slice adds the unregistered ASP.NET
+  authorization-start writer. It revalidates the fixed Google endpoint, exact
+  HTTPS callback, secure cookie metadata and canonical correlation, emits one
+  no-store `302`, clears temporary bytes and always disposes the prepared
+  secret. No route or runtime registration exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1315,6 +1320,11 @@ Latest complete low-resource milestone executed from the repository root on
   0 errors and 14 `NU1900` audit-endpoint warnings. The complete normal
   Integration suite passes 701/701 with 3 explicit external cases skipped; the
   cumulative normal suite is 1629 passing tests.
+- Phase 2D ASP.NET authorization-start verification: all 4 exact redirect,
+  cookie, cancellation, hostile-endpoint and disposal cases pass. Release Build
+  exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. The complete
+  normal Integration suite passes 705/705 with 3 explicit external cases
+  skipped; the cumulative normal suite is 1633 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

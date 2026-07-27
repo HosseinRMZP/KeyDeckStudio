@@ -151,3 +151,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0153](0153-disabled-email-authentication-security-contracts.md) | canonical email, opaque password ports and hashed one-use recovery without runtime behavior | Accepted for Phase 2D disabled identity foundation |
 | [0154](0154-pure-email-credential-transitions.md) | exact-revision registration, verification and recovery with purpose-bound one-use proofs | Accepted for Phase 2D disabled identity foundation |
 | [0155](0155-atomic-email-credential-repository-port.md) | atomic canonical-address credentials and exact one-use proof consumption | Accepted for Phase 2D disabled identity foundation |
+| [0156](0156-unregistered-email-sign-in-coordinator.md) | generic email sign-in over opaque verification and exact active-account admission | Accepted for Phase 2D disabled identity foundation |

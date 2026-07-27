@@ -324,13 +324,18 @@ boundary is now complete with 9 focused concurrency, rollback and password-
 replacement cases.
 Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings;
 the Identity suite passes 573/573 and the cumulative normal suite is 1707
-passing tests. Next, define only an unregistered email sign-in coordinator over
-a fake `IEmailPasswordVerifier`, canonical repository lookup and the existing
-prerequisite policy. Unknown address and wrong password must have the same
-generic public result; admission requires a verified credential and active
-account. Prove cancellation and secret disposal without claiming equal timing.
+passing tests. The unregistered email sign-in coordinator is now complete with
+13 focused cases. Unknown address, wrong password and every other failure share
+one generic public result; successful admission requires a verified credential,
+opaque password verification and the exact active account. The owned candidate
+is disposed on success, failure and cancellation, without claiming equal
+timing. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
+warnings; the Identity suite passes 586/586 and the cumulative normal suite is
+1720 passing tests. Next, define an atomic account-plus-email registration
+boundary over a fake `IEmailPasswordHasher` and fake writer. It must prevent
+orphan accounts and address races and dispose the owned password on every path.
 Do not implement a password algorithm, sender, EF mapping, migration, route,
-runtime registration, or UI.
+runtime registration, session creation, or UI.
 
 ## Stable handoff evidence
 

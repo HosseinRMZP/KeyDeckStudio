@@ -290,10 +290,13 @@ cancellation and disposal. Release Build exits 0 with 0 errors and 14 `NU1900`
 warnings; the complete normal Integration suite passes 709/709 with three
 explicit external cases skipped, and the cumulative normal suite is 1637
 passing tests. The disabled Identity start/callback host foundation is now
-complete. Next, perform a narrow isolation and public-surface audit and update
-the handoff evidence; do not map or register its routes unless a later,
-explicitly reviewed runtime-activation decision supersedes the current
-Phase 0/1 production boundary.
+complete. The final isolation audit confirms every new ASP.NET type is
+`internal`, App/Agent and the API composition root have no references, and
+`Program.cs` still exposes only liveness, readiness, and disabled capabilities.
+No Google or Identity route exists. This is the stable boundary. The next task
+requires an explicitly reviewed runtime-activation decision before any route,
+registration, or user-visible sign-in work; otherwise continue with a
+different disabled roadmap slice without exposing this host.
 
 ## Stable handoff evidence
 

@@ -1336,6 +1336,10 @@ Latest complete low-resource milestone executed from the repository root on
   14 `NU1900` audit-endpoint warnings. The complete normal Integration suite
   passes 709/709 with 3 explicit external cases skipped; the cumulative normal
   suite is 1637 passing tests.
+- Final disabled-host isolation audit: every new ASP.NET type is `internal`;
+  repository search finds no reference from the Community API composition root,
+  App, or Agent. `Program.cs` still maps only `/health/live`,
+  `/health/ready`, and `/v1/capabilities`; no Identity or Google route exists.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1771,6 +1775,12 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - complete fake host order, cancellation and ownership verification.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationHostComposition.cs`
   - owned unregistered preparation-to-callback host lifetime.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetCallbackAdapters.cs`
+  - strict unregistered callback request/response framework adapters.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetAuthorizationHost.cs`
+  - owned unregistered authorization start and callback composition.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetAuthorizationStartWriter.cs`
+  - exact secure-cookie and Google redirect response writer.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

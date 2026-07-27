@@ -240,13 +240,18 @@ outcomes use bounded generic plain text, no-store/no-referrer/nosniff metadata,
 no identity/provider detail, and mandatory exact cookie deletion. Release Build
 exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
 normal Integration suite passes 666/666 with three explicit external cases
-skipped, and the cumulative normal suite is 1594 passing tests. Next, define a
-strict framework-neutral callback request adapter contract that accepts only
-decoded ordered query pairs plus one borrowed correlation-cookie value, applies
-explicit query/cookie size bounds, and produces the existing browser-response
-descriptor while disposing no borrowed secret. Keep it fake and unregistered;
-do not add an ASP.NET route, emit HTTP, enable identity, make a real request,
-change the database, or reference App/Agent.
+skipped, and the cumulative normal suite is 1594 passing tests. The strict
+framework-neutral callback request adapter is also complete with 5 focused
+cases covering exact forwarding, all outer bounds, generic failure,
+cancellation, borrowed-secret ownership and diagnostics. Release Build exits 0
+with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete normal
+Integration suite passes 671/671 with three explicit external cases skipped,
+and the cumulative normal suite is 1599 passing tests. Next, define a pure host
+response-writer contract that translates the reviewed response and cookie
+descriptors to a test sink, validates every field again, writes headers before
+the bounded body, and guarantees one cookie deletion. Keep it fake and
+unregistered; do not add an ASP.NET route, emit a real response, enable
+identity, make a network call, change the database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -282,3 +287,5 @@ change the database, or reference App/Agent.
   defines exact value-free secure write/deletion metadata for a future host.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackBrowserResponsePolicy.cs`
   maps callback completion to generic bounded no-store browser metadata.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackRequestAdapter.cs`
+  bounds decoded query and borrowed correlation before invoking the owned flow.

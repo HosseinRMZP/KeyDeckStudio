@@ -305,7 +305,14 @@ tests. Next, define only the disabled email-authentication security contracts:
 verified canonical address state, password-hasher/verifier ports, generic
 outcomes, recovery-token ownership and abuse-control prerequisites. Do not
 implement a password algorithm, store a password, add a migration, expose a
-route, or register runtime behavior.
+route, or register runtime behavior. Those contracts are now complete with 27
+focused cases. Release Build has 0 errors; the complete Identity suite passes
+553/553 and the cumulative normal suite is 1687 passing tests. Next, define
+pure email credential registration, verification and recovery state
+transitions over the existing opaque references and hashed one-use proofs.
+Require exact revision/timeline checks and generic closed outcomes. Use fake
+ports only; do not implement a password algorithm, sender, persistence,
+migration, route, runtime registration, or UI.
 
 ## Stable handoff evidence
 

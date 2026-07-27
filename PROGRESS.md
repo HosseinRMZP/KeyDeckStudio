@@ -710,6 +710,11 @@ present, and the App and Agent do not require elevation.
   remain available without Accounts. Every cloud, Community, upload,
   publishing and social operation requires its independent gate plus a
   matching authenticated active account. It has no runtime registration.
+- The sixty-fifth Phase 2D slice adds disabled email-authentication security
+  contracts: canonical bounded ASCII address identity, disposable password
+  input, opaque hasher/verifier references, hashed 30-minute one-use recovery
+  ownership, independent readiness gates and non-enumerating delivery-start
+  results. No password algorithm, store, migration, sender or route exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1350,6 +1355,11 @@ Latest complete low-resource milestone executed from the repository root on
   Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings.
   The complete Identity suite passes 526/526; the cumulative normal suite is
   1660 passing tests.
+- Phase 2D email-contract verification: all 27 canonical-address, opaque-port,
+  secret-bound, credential/recovery, prerequisite and generic-result cases
+  pass. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
+  warnings. The complete Identity suite passes 553/553; the cumulative normal
+  suite is 1687 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1795,6 +1805,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - pure local-versus-account-gated product-operation boundary.
 - `tests/KeyDeckStudio.Identity.Tests/GuestModeCapabilityPolicyTests.cs`
   - complete Guest Mode and independent remote-gate matrix.
+- `src/KeyDeckStudio.Identity/EmailAuthenticationContracts.cs`
+  - disabled canonical email, opaque password and recovery security contracts.
+- `tests/KeyDeckStudio.Identity.Tests/EmailAuthenticationContractsTests.cs`
+  - complete contract, ownership, readiness and public-result coverage.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

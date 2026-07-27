@@ -273,6 +273,15 @@ Account linking requires recent authentication and prevents silent merging by
 email alone. Email/password is deferred and requires verified email, modern
 password hashing, throttling, recovery and breach-abuse controls.
 
+The disabled email-authentication foundation now accepts only bounded
+lowercase-canonical ASCII addresses; internationalized addresses remain
+unsupported pending a separate policy. Password bytes remain caller-owned and
+disposable across opaque hasher/verifier ports, and no password hash is exposed
+to the domain contract. Verification/recovery stores only a bounded one-use
+token digest, while delivery-start results are identical for existing and
+missing addresses. No email route, sender, password algorithm, store, or
+runtime registration exists.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

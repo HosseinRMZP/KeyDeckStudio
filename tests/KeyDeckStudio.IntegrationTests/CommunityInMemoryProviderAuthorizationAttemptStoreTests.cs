@@ -220,6 +220,138 @@ public sealed class CommunityInMemoryProviderAuthorizationAttemptStoreTests
     }
 
     [Fact]
+    public async Task CorrelationResolvesWithoutConsumingAndDisappearsWithAttempt()
+    {
+        using var store = new CommunityInMemoryProviderAuthorizationAttemptStore();
+        var state = State();
+        using var correlation = Correlation(0x51);
+        Assert.True(store.TryAdd(state, Verifier(), correlation));
+
+        var first = await store.ResolveAsync(
+            correlation,
+            Now.AddMinutes(1),
+            CancellationToken.None);
+        var second = await store.ResolveAsync(
+            correlation,
+            Now.AddMinutes(1),
+            CancellationToken.None);
+        await store.TryConsumeAsync(Request(state), CancellationToken.None);
+        using var taken = store.TryTakeProviderVerifier(
+            state.ProviderSecretLease,
+            Now.AddMinutes(1)).Secret;
+        var removed = await store.ResolveAsync(
+            correlation,
+            Now.AddMinutes(1),
+            CancellationToken.None);
+
+        Assert.Equal(CommunityGoogleCallbackCorrelationStatus.Resolved, first.Status);
+        Assert.Equal(state.Id, first.AuthorizationAttemptId);
+        Assert.Equal(first, second);
+        Assert.Equal(CommunityGoogleCallbackCorrelationStatus.NotFound, removed.Status);
+        Assert.Null(removed.AuthorizationAttemptId);
+        Assert.DoesNotContain(state.Id.ToString(), first.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WrongCorrelationDoesNotAffectExactReference()
+    {
+        using var store = new CommunityInMemoryProviderAuthorizationAttemptStore();
+        var state = State();
+        using var exact = Correlation(0x52);
+        using var wrong = Correlation(0x53);
+        Assert.True(store.TryAdd(state, Verifier(), exact));
+
+        var mismatch = await store.ResolveAsync(
+            wrong,
+            Now.AddMinutes(1),
+            CancellationToken.None);
+        var resolved = await store.ResolveAsync(
+            exact,
+            Now.AddMinutes(1),
+            CancellationToken.None);
+
+        Assert.Equal(CommunityGoogleCallbackCorrelationStatus.NotFound, mismatch.Status);
+        Assert.Equal(CommunityGoogleCallbackCorrelationStatus.Resolved, resolved.Status);
+        Assert.Equal(state.Id, resolved.AuthorizationAttemptId);
+    }
+
+    [Fact]
+    public async Task ExpiredCorrelationRemovesAttemptAndClearsVerifier()
+    {
+        var buffers = new CapturingBufferFactory();
+        using var store = new CommunityInMemoryProviderAuthorizationAttemptStore(buffers);
+        var state = State();
+        using var correlation = Correlation(0x54);
+        Assert.True(store.TryAdd(state, Verifier(), correlation));
+        var ownedVerifier = buffers.LastBuffer!;
+
+        var result = await store.ResolveAsync(
+            correlation,
+            state.ExpiresAt,
+            CancellationToken.None);
+
+        Assert.Equal(CommunityGoogleCallbackCorrelationStatus.Expired, result.Status);
+        Assert.Null(result.AuthorizationAttemptId);
+        Assert.All(ownedVerifier, value => Assert.Equal(0, value));
+    }
+
+    [Fact]
+    public async Task InvalidOrDisposedCorrelationFailsWithoutPartialAttempt()
+    {
+        using var store = new CommunityInMemoryProviderAuthorizationAttemptStore();
+        var state = State();
+        using var invalid = ProtectedConfigurationSecret.Create(
+            Encoding.ASCII.GetBytes(new string('!', 43)));
+        Assert.False(store.TryAdd(state, Verifier(), invalid));
+        Assert.True(store.TryAdd(state, Verifier()));
+
+        var disposed = Correlation(0x55);
+        disposed.Dispose();
+        var result = await store.ResolveAsync(
+            disposed,
+            Now.AddMinutes(1),
+            CancellationToken.None);
+
+        Assert.Equal(CommunityGoogleCallbackCorrelationStatus.NotFound, result.Status);
+    }
+
+    [Fact]
+    public void DuplicateCorrelationDoesNotPartiallyInsertSecondAttempt()
+    {
+        using var store = new CommunityInMemoryProviderAuthorizationAttemptStore();
+        var first = State();
+        var second = State();
+        using var shared = Correlation(0x56);
+        using var distinct = Correlation(0x57);
+
+        Assert.True(store.TryAdd(first, Verifier(), shared));
+        Assert.False(store.TryAdd(second, Verifier(), shared));
+        Assert.True(store.TryAdd(second, Verifier(), distinct));
+    }
+
+    [Fact]
+    public async Task CorrelationResolutionHonorsCallerCancellation()
+    {
+        using var store = new CommunityInMemoryProviderAuthorizationAttemptStore();
+        var state = State();
+        using var correlation = Correlation(0x58);
+        Assert.True(store.TryAdd(state, Verifier(), correlation));
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            async () => await store.ResolveAsync(
+                correlation,
+                Now.AddMinutes(1),
+                cancellation.Token));
+        var exact = await store.ResolveAsync(
+            correlation,
+            Now.AddMinutes(1),
+            CancellationToken.None);
+        Assert.Equal(CommunityGoogleCallbackCorrelationStatus.Resolved, exact.Status);
+    }
+
+    [Fact]
     public async Task DisposeIsIdempotentClearsSecretsAndRejectsUse()
     {
         var factory = new CapturingBufferFactory();
@@ -237,6 +369,12 @@ public sealed class CommunityInMemoryProviderAuthorizationAttemptStoreTests
         Assert.Throws<ObjectDisposedException>(() => store.TryAdd(State(), Verifier()));
         await Assert.ThrowsAsync<ObjectDisposedException>(async () =>
             await store.TryConsumeAsync(Request(state), CancellationToken.None));
+        using var correlation = Correlation(0x59);
+        await Assert.ThrowsAsync<ObjectDisposedException>(async () =>
+            await store.ResolveAsync(
+                correlation,
+                Now.AddMinutes(1),
+                CancellationToken.None));
     }
 
     private static ProviderAuthorizationAttemptState State()
@@ -278,6 +416,14 @@ public sealed class CommunityInMemoryProviderAuthorizationAttemptStoreTests
     private static byte[] Verifier() =>
         Encoding.ASCII.GetBytes(
             "abcdefghijklmnopqrstuvwxyzABCDE_0123456789A");
+
+    private static ProtectedConfigurationSecret Correlation(byte value) =>
+        ProtectedConfigurationSecret.Create(
+            Encoding.ASCII.GetBytes(
+                Convert.ToBase64String(Enumerable.Repeat(value, 32).ToArray())
+                    .TrimEnd('=')
+                    .Replace('+', '-')
+                    .Replace('/', '_')));
 
     private static string Hash(byte value)
     {

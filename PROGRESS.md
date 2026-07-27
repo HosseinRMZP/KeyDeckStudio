@@ -639,6 +639,14 @@ present, and the App and Agent do not require elevation.
   exact single `state` plus one `code` or closed `error`, rejects ambiguity and
   bounds, and receives the server-selected opaque attempt ID separately so
   query data cannot choose it. It parses no raw URI and registers no route.
+- The fifty-second Phase 2D slice adds short-lived server-owned Google callback
+  correlation. A canonical 256-bit browser reference is hashed before storage,
+  resolves the attempt ID outside query data, and is inserted and cleared
+  atomically with the state and transient verifier. Wrong references and
+  malformed callbacks do not consume a valid attempt; successful completion,
+  expiry, pruning and disposal clear its correlation. The resolver is composed
+  with the strict query parser and callback flow but remains unregistered; no
+  cookie or HTTP route exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1197,6 +1205,12 @@ Latest complete low-resource milestone executed from the repository root on
   0 errors and 14 `NU1900` audit-endpoint warnings. The complete normal
   Integration suite passes 631/631 with 3 explicit external cases skipped; the
   cumulative normal suite is 1559 passing tests.
+- Phase 2D server-owned callback-correlation verification: all 10 new focused
+  cases pass, including exact and wrong references, expiry and zeroization,
+  duplicate atomicity, cancellation, malformed-query recovery and replay.
+  Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings.
+  The complete normal Integration suite passes 641/641 with 3 explicit external
+  cases skipped; the cumulative normal suite is 1569 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1604,6 +1618,8 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - owned unregistered attempt-store/callback/verified-exchange flow.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackQueryParser.cs`
   - pure strict decoded-query to normalized-callback parser.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackCorrelation.cs`
+  - redacted server-owned callback-correlation contract.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

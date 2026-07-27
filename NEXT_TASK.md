@@ -216,11 +216,19 @@ wrong-case, null, empty, oversized, control, malformed-state and ambiguity
 cases. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
 warnings; the complete normal Integration suite passes 631/631 with three
 explicit external cases skipped, and the cumulative normal suite is 1559
-passing tests. Next, define a short-lived server-owned callback-correlation
-contract that resolves an opaque browser reference to the attempt ID outside
-query data, then compose that fake resolver with the strict parser and callback
-flow. Keep it unregistered and do not add a real cookie, route, request,
-network call, migration, App/Agent reference or durable credential.
+passing tests. Short-lived server-owned callback correlation is also complete
+with 10 focused cases: a canonical 256-bit browser reference is hashed before
+storage, resolves the attempt ID outside query data, and is cleared with its
+state and verifier. Release Build exits 0 with 0 errors and 14 `NU1900`
+audit-endpoint warnings; the complete normal Integration suite passes 641/641
+with three explicit external cases skipped, and the cumulative normal suite is
+1569 passing tests. Next, define an unregistered authorization-attempt
+preparation coordinator that creates independent CSPRNG state, nonce, PKCE
+verifier and browser-correlation values, stores the private attempt material
+atomically, and returns only the authorization URI plus an owned browser-
+correlation reference for a future host adapter. Keep entropy and time
+injectable for deterministic tests. Do not add a cookie, route, real request,
+runtime registration, migration, App/Agent reference or durable credential.
 
 ## Stable handoff evidence
 
@@ -247,3 +255,5 @@ network call, migration, App/Agent reference or durable credential.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackQueryParser.cs`
   strictly converts decoded query pairs into the normalized callback while the
   attempt ID remains outside query data.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackCorrelation.cs`
+  defines the redacted resolver contract used by the in-memory attempt store.

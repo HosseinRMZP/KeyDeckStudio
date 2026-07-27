@@ -108,6 +108,20 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
         return attemptStore.TryAdd(state, providerPkceVerifier);
     }
 
+    internal bool TryAddAttempt(
+        ProviderAuthorizationAttemptState state,
+        ReadOnlySpan<byte> providerPkceVerifier,
+        ProtectedConfigurationSecret callbackCorrelationReference)
+    {
+        ObjectDisposedException.ThrowIf(
+            Volatile.Read(ref disposed) != 0,
+            this);
+        return attemptStore.TryAdd(
+            state,
+            providerPkceVerifier,
+            callbackCorrelationReference);
+    }
+
     internal ValueTask<CommunityGoogleCallbackCompletionResult> CompleteAsync(
         CommunityGoogleAuthorizationCallback callback,
         DateTimeOffset observedAt,
@@ -119,6 +133,52 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
         return coordinator.CompleteAsync(callback, observedAt, cancellationToken);
     }
 
+    internal async ValueTask<CommunityGoogleCallbackCompletionResult>
+        CompleteDecodedQueryAsync(
+            ProtectedConfigurationSecret callbackCorrelationReference,
+            IReadOnlyList<KeyValuePair<string, string?>> parameters,
+            DateTimeOffset observedAt,
+            CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(
+            Volatile.Read(ref disposed) != 0,
+            this);
+        ArgumentNullException.ThrowIfNull(callbackCorrelationReference);
+        ArgumentNullException.ThrowIfNull(parameters);
+        CommunityGoogleCallbackCorrelationResult correlation;
+        try
+        {
+            correlation = await attemptStore.ResolveAsync(
+                callbackCorrelationReference,
+                observedAt,
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            return Failed();
+        }
+
+        if (correlation.Status != CommunityGoogleCallbackCorrelationStatus.Resolved ||
+            correlation.AuthorizationAttemptId is null ||
+            !CommunityGoogleAuthorizationCallbackQueryParser.TryParse(
+                correlation.AuthorizationAttemptId.Value,
+                parameters,
+                out var callback) ||
+            callback is null)
+        {
+            return Failed();
+        }
+
+        return await coordinator.CompleteAsync(
+            callback,
+            observedAt,
+            cancellationToken).ConfigureAwait(false);
+    }
+
     public void Dispose()
     {
         if (Interlocked.Exchange(ref disposed, 1) == 0)
@@ -127,4 +187,7 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
             exchange.Dispose();
         }
     }
+
+    private static CommunityGoogleCallbackCompletionResult Failed() =>
+        new(CommunityGoogleCallbackCompletionStatus.Failed, null);
 }

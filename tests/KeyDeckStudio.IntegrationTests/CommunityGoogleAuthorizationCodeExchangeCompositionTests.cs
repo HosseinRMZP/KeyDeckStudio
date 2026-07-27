@@ -362,6 +362,147 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
         Assert.Equal(0, jwksHandler.CallCount);
     }
 
+    [Fact]
+    public async Task CorrelatedDecodedQueryCompletesTheVerifiedPath()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        var state = State(consumed: false);
+        using var correlation = Correlation(0x61);
+        Assert.True(flow.TryAddAttempt(
+            state,
+            Encoding.ASCII.GetBytes(ProviderVerifier),
+            correlation));
+
+        var result = await flow.CompleteDecodedQueryAsync(
+            correlation,
+            Query(RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, result.Status);
+        Assert.Equal("google-composed-subject", result.VerifiedIdentity!.Subject);
+        Assert.Equal(1, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+    }
+
+    [Fact]
+    public async Task WrongBrowserReferenceDoesNotBlockTheExactCallback()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        var state = State(consumed: false);
+        using var exact = Correlation(0x62);
+        using var wrong = Correlation(0x63);
+        Assert.True(flow.TryAddAttempt(
+            state,
+            Encoding.ASCII.GetBytes(ProviderVerifier),
+            exact));
+
+        var mismatch = await flow.CompleteDecodedQueryAsync(
+            wrong,
+            Query(RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+        var verified = await flow.CompleteDecodedQueryAsync(
+            exact,
+            Query(RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Failed, mismatch.Status);
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, verified.Status);
+        Assert.Equal(1, tokenHandler.CallCount);
+    }
+
+    [Fact]
+    public async Task MalformedQueryDoesNotConsumeCorrelationOrAttempt()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        var state = State(consumed: false);
+        using var correlation = Correlation(0x64);
+        Assert.True(flow.TryAddAttempt(
+            state,
+            Encoding.ASCII.GetBytes(ProviderVerifier),
+            correlation));
+
+        var malformed = await flow.CompleteDecodedQueryAsync(
+            correlation,
+            [
+                new("state", RawState),
+                new("scope", "openid"),
+            ],
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+        var verified = await flow.CompleteDecodedQueryAsync(
+            correlation,
+            Query(RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Failed, malformed.Status);
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, verified.Status);
+        Assert.Equal(1, tokenHandler.CallCount);
+    }
+
+    [Fact]
+    public async Task CorrelatedDecodedQueryReplayCannotExchangeTwice()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var flow = Flow(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver());
+        var state = State(consumed: false);
+        using var correlation = Correlation(0x65);
+        Assert.True(flow.TryAddAttempt(
+            state,
+            Encoding.ASCII.GetBytes(ProviderVerifier),
+            correlation));
+
+        var first = await flow.CompleteDecodedQueryAsync(
+            correlation,
+            Query(RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+        var replay = await flow.CompleteDecodedQueryAsync(
+            correlation,
+            Query(RawState),
+            Now.AddMinutes(1),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Verified, first.Status);
+        Assert.Equal(CommunityGoogleCallbackCompletionStatus.Failed, replay.Status);
+        Assert.Equal(1, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+    }
+
     private static CommunityGoogleAuthorizationCodeExchangeComposition Composition(
         HttpMessageHandler tokenHandler,
         HttpMessageHandler jwksHandler,
@@ -445,6 +586,12 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             rawState,
             "4/composed-code",
             null);
+
+    private static IReadOnlyList<KeyValuePair<string, string?>> Query(string state) =>
+        [
+            new("state", state),
+            new("code", "4/composed-code"),
+        ];
 
     private static HttpResponseMessage TokenResponse(
         HttpRequestMessage request,
@@ -547,6 +694,11 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
 
     private static ProtectedConfigurationSecret Secret(string value) =>
         ProtectedConfigurationSecret.Create(Encoding.ASCII.GetBytes(value));
+
+    private static ProtectedConfigurationSecret Correlation(byte value) =>
+        ProtectedConfigurationSecret.Create(
+            Encoding.ASCII.GetBytes(
+                Encode(Enumerable.Repeat(value, 32).ToArray())));
 
     private static Task<HttpResponseMessage> NeverSend(
         HttpRequestMessage request,

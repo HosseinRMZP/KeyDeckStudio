@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Buffers.Text;
 using System.Security.Cryptography;
 using KeyDeckStudio.Identity;
 
@@ -38,6 +40,7 @@ internal interface ICommunityProviderPkceVerifierConsumer
 internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
     IProviderAuthorizationAttemptConsumer,
     ICommunityProviderPkceVerifierConsumer,
+    ICommunityGoogleCallbackCorrelationResolver,
     IDisposable
 {
     internal const int MaximumAttempts = 128;
@@ -62,7 +65,54 @@ internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
     /// <summary>Adds one validated state and copies one exact PKCE verifier.</summary>
     internal bool TryAdd(
         ProviderAuthorizationAttemptState state,
-        ReadOnlySpan<byte> providerPkceVerifier)
+        ReadOnlySpan<byte> providerPkceVerifier) =>
+        TryAddCore(state, providerPkceVerifier, []);
+
+    /// <summary>
+    /// Atomically adds an attempt, verifier and hashed browser correlation reference.
+    /// </summary>
+    internal bool TryAdd(
+        ProviderAuthorizationAttemptState state,
+        ReadOnlySpan<byte> providerPkceVerifier,
+        ProtectedConfigurationSecret callbackCorrelationReference)
+    {
+        ArgumentNullException.ThrowIfNull(callbackCorrelationReference);
+        ProviderAuthorizationAttemptPolicy.Validate(state);
+        ValidateVerifier(providerPkceVerifier);
+        Span<byte> reference = stackalloc byte[43];
+        Span<byte> correlationHash = stackalloc byte[32];
+        try
+        {
+            if (callbackCorrelationReference.IsDisposed ||
+                callbackCorrelationReference.Length != reference.Length)
+            {
+                return false;
+            }
+
+            callbackCorrelationReference.CopyTo(reference);
+            if (!IsCanonicalReference(reference))
+            {
+                return false;
+            }
+
+            SHA256.HashData(reference, correlationHash);
+            return TryAddCore(state, providerPkceVerifier, correlationHash);
+        }
+        catch (ObjectDisposedException)
+        {
+            return false;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(reference);
+            CryptographicOperations.ZeroMemory(correlationHash);
+        }
+    }
+
+    private bool TryAddCore(
+        ProviderAuthorizationAttemptState state,
+        ReadOnlySpan<byte> providerPkceVerifier,
+        ReadOnlySpan<byte> callbackCorrelationHash)
     {
         ProviderAuthorizationAttemptPolicy.Validate(state);
         ValidateVerifier(providerPkceVerifier);
@@ -74,29 +124,116 @@ internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
                 entries.ContainsKey(state.Id) ||
                 entries.Values.Any(entry =>
                     entry.State.ProviderSecretLease.ReferenceId ==
-                    state.ProviderSecretLease.ReferenceId))
+                    state.ProviderSecretLease.ReferenceId) ||
+                !callbackCorrelationHash.IsEmpty &&
+                ContainsCorrelationHash(callbackCorrelationHash))
             {
                 return false;
             }
 
             var owned = bufferFactory.CreateCopy(providerPkceVerifier);
-            if (owned.Length != providerPkceVerifier.Length ||
-                !owned.AsSpan().SequenceEqual(providerPkceVerifier))
-            {
-                CryptographicOperations.ZeroMemory(owned);
-                throw new InvalidOperationException("Transient secret buffer copy failed.");
-            }
-
+            byte[]? ownedCorrelationHash = null;
             try
             {
-                entries.Add(state.Id, new Entry(state, owned));
+                ownedCorrelationHash = callbackCorrelationHash.IsEmpty
+                    ? null
+                    : callbackCorrelationHash.ToArray();
+                if (owned.Length != providerPkceVerifier.Length ||
+                    !owned.AsSpan().SequenceEqual(providerPkceVerifier))
+                {
+                    throw new InvalidOperationException(
+                        "Transient secret buffer copy failed.");
+                }
+
+                entries.Add(
+                    state.Id,
+                    new Entry(state, owned, ownedCorrelationHash));
                 return true;
             }
             catch
             {
                 CryptographicOperations.ZeroMemory(owned);
+                if (ownedCorrelationHash is not null)
+                {
+                    CryptographicOperations.ZeroMemory(ownedCorrelationHash);
+                }
+
                 throw;
             }
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask<CommunityGoogleCallbackCorrelationResult> ResolveAsync(
+        ProtectedConfigurationSecret reference,
+        DateTimeOffset observedAt,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (observedAt.Offset != TimeSpan.Zero)
+        {
+            throw new ArgumentException(
+                "Observed time must be represented in UTC.",
+                nameof(observedAt));
+        }
+
+        lock (sync)
+        {
+            ThrowIfDisposed();
+        }
+
+        Span<byte> temporary = stackalloc byte[43];
+        Span<byte> correlationHash = stackalloc byte[32];
+        try
+        {
+            if (reference.IsDisposed || reference.Length != temporary.Length)
+            {
+                return ValueTask.FromResult(NotFoundCorrelation());
+            }
+
+            reference.CopyTo(temporary);
+            if (!IsCanonicalReference(temporary))
+            {
+                return ValueTask.FromResult(NotFoundCorrelation());
+            }
+
+            SHA256.HashData(temporary, correlationHash);
+            lock (sync)
+            {
+                ThrowIfDisposed();
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!TryFindCorrelation(
+                        correlationHash,
+                        out var matchedId,
+                        out var matchedEntry))
+                {
+                    return ValueTask.FromResult(NotFoundCorrelation());
+                }
+
+                if (observedAt >= matchedEntry!.State.ExpiresAt)
+                {
+                    RemoveAndClear(matchedId, matchedEntry);
+                    return ValueTask.FromResult(
+                        new CommunityGoogleCallbackCorrelationResult(
+                            CommunityGoogleCallbackCorrelationStatus.Expired,
+                            null));
+                }
+
+                return ValueTask.FromResult(
+                    new CommunityGoogleCallbackCorrelationResult(
+                        CommunityGoogleCallbackCorrelationStatus.Resolved,
+                        matchedId));
+            }
+        }
+        catch (ObjectDisposedException) when (!Volatile.Read(ref disposed))
+        {
+            return ValueTask.FromResult(NotFoundCorrelation());
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(temporary);
+            CryptographicOperations.ZeroMemory(correlationHash);
         }
     }
 
@@ -235,6 +372,10 @@ internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
             foreach (var entry in entries.Values)
             {
                 CryptographicOperations.ZeroMemory(entry.ProviderPkceVerifier);
+                if (entry.CallbackCorrelationHash is not null)
+                {
+                    CryptographicOperations.ZeroMemory(entry.CallbackCorrelationHash);
+                }
             }
 
             entries.Clear();
@@ -275,10 +416,118 @@ internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
         }
     }
 
+    private static bool IsCanonicalReference(ReadOnlySpan<byte> value)
+    {
+        if (value.Length != 43)
+        {
+            return false;
+        }
+
+        Span<byte> padded = stackalloc byte[44];
+        Span<byte> decoded = stackalloc byte[32];
+        Span<byte> canonical = stackalloc byte[44];
+        try
+        {
+            value.CopyTo(padded);
+            for (var index = 0; index < value.Length; index++)
+            {
+                padded[index] = padded[index] switch
+                {
+                    (byte)'-' => (byte)'+',
+                    (byte)'_' => (byte)'/',
+                    var current => current,
+                };
+            }
+
+            padded[^1] = (byte)'=';
+            if (Base64.DecodeFromUtf8(
+                    padded,
+                    decoded,
+                    out var consumed,
+                    out var written) != OperationStatus.Done ||
+                consumed != padded.Length ||
+                written != decoded.Length ||
+                Base64.EncodeToUtf8(
+                    decoded,
+                    canonical,
+                    out var encodedConsumed,
+                    out var encodedWritten) != OperationStatus.Done ||
+                encodedConsumed != decoded.Length ||
+                encodedWritten != canonical.Length)
+            {
+                return false;
+            }
+
+            for (var index = 0; index < value.Length; index++)
+            {
+                canonical[index] = canonical[index] switch
+                {
+                    (byte)'+' => (byte)'-',
+                    (byte)'/' => (byte)'_',
+                    var current => current,
+                };
+            }
+
+            return canonical[^1] == (byte)'=' &&
+                CryptographicOperations.FixedTimeEquals(
+                    canonical[..^1],
+                    value);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(padded);
+            CryptographicOperations.ZeroMemory(decoded);
+            CryptographicOperations.ZeroMemory(canonical);
+        }
+    }
+
+    private bool ContainsCorrelationHash(ReadOnlySpan<byte> value)
+    {
+        foreach (var entry in entries.Values)
+        {
+            if (entry.CallbackCorrelationHash is not null &&
+                CryptographicOperations.FixedTimeEquals(
+                    entry.CallbackCorrelationHash,
+                    value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool TryFindCorrelation(
+        ReadOnlySpan<byte> value,
+        out Guid id,
+        out Entry? entry)
+    {
+        foreach (var pair in entries)
+        {
+            if (pair.Value.CallbackCorrelationHash is not null &&
+                CryptographicOperations.FixedTimeEquals(
+                    pair.Value.CallbackCorrelationHash,
+                    value))
+            {
+                id = pair.Key;
+                entry = pair.Value;
+                return true;
+            }
+        }
+
+        id = Guid.Empty;
+        entry = null;
+        return false;
+    }
+
     private void RemoveAndClear(Guid id, Entry entry)
     {
         entries.Remove(id);
         CryptographicOperations.ZeroMemory(entry.ProviderPkceVerifier);
+        if (entry.CallbackCorrelationHash is not null)
+        {
+            CryptographicOperations.ZeroMemory(entry.CallbackCorrelationHash);
+        }
     }
 
     private void ThrowIfDisposed()
@@ -288,12 +537,18 @@ internal sealed class CommunityInMemoryProviderAuthorizationAttemptStore :
 
     private sealed class Entry(
         ProviderAuthorizationAttemptState state,
-        byte[] providerPkceVerifier)
+        byte[] providerPkceVerifier,
+        byte[]? callbackCorrelationHash)
     {
         internal ProviderAuthorizationAttemptState State { get; set; } = state;
 
         internal byte[] ProviderPkceVerifier { get; } = providerPkceVerifier;
+
+        internal byte[]? CallbackCorrelationHash { get; } = callbackCorrelationHash;
     }
+
+    private static CommunityGoogleCallbackCorrelationResult NotFoundCorrelation() =>
+        new(CommunityGoogleCallbackCorrelationStatus.NotFound, null);
 }
 
 /// <summary>Creates an owned copy so tests can observe exact zeroization.</summary>

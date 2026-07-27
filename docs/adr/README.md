@@ -135,3 +135,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0137](0137-owned-unregistered-google-exchange-composition.md) | owned unregistered token, JWKS cache and local-verifier composition | Accepted for Phase 2D disabled identity foundation |
 | [0138](0138-owned-unregistered-google-callback-flow.md) | owned unregistered attempt-store, callback and verified-exchange flow | Accepted for Phase 2D disabled identity foundation |
 | [0139](0139-strict-google-callback-query-parser.md) | strict decoded Google callback query into the normalized callback contract | Accepted for Phase 2D disabled identity foundation |
+| [0140](0140-hashed-server-owned-google-callback-correlation.md) | hashed server-owned browser reference resolves callback attempts outside query data | Accepted for Phase 2D disabled identity foundation |

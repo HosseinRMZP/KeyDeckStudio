@@ -263,12 +263,19 @@ protected registration and a fake response sink prove the full
 prepare-to-callback browser path, and disposed use fails explicitly. Release
 Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
 normal Integration suite passes 685/685 with three explicit external cases
-skipped, and the cumulative normal suite is 1613 passing tests. Next, define
-unregistered ASP.NET request-reader and response-sink adapters over
-`DefaultHttpContext` tests. Enforce GET-only callback input, exact cookie/query
-bounds, no form/body reads, fixed response headers and exact cookie deletion.
-Do not map a route, register the identity host, make a real request, change the
-database, or reference App/Agent.
+skipped, and the cumulative normal suite is 1613 passing tests. Strict
+unregistered ASP.NET request-reader and response-sink adapters are now complete
+with 13 focused `DefaultHttpContext` cases. They enforce exact HTTPS `GET`
+input, one canonical cookie, bounded decoded query, no form/body reads, owned
+secret disposal, fixed response headers and exact secure cookie deletion.
+Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings;
+the complete normal Integration suite passes 698/698 with three explicit
+external cases skipped, and the cumulative normal suite is 1626 passing tests.
+Next, compose these adapters and the owned authorization host behind one
+unregistered `HttpContext` handler method. Test only with `DefaultHttpContext`,
+generated keys and fake HTTP, including lease disposal and generic
+invalid-request output. Do not map a route, register the identity host, start a
+real server, change the database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -312,3 +319,7 @@ database, or reference App/Agent.
   joins bounded callback input to exact fake host output.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationHostComposition.cs`
   owns the full disabled preparation and callback-host lifetime.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetCallbackAdapters.cs`
+  provides strict unregistered ASP.NET request and response boundaries.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAspNetCallbackAdaptersTests.cs`
+  proves exact request bounds, no body access, ownership and response deletion.

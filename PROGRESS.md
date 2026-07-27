@@ -684,6 +684,12 @@ present, and the App and Agent do not require elevation.
   callback flow, bounded host coordination and fake response output behind one
   lifetime, and rejects preparation or callback after disposal. Generated keys
   and fake HTTP prove the full browser path without runtime registration.
+- The sixtieth Phase 2D slice adds strict unregistered ASP.NET callback
+  adapters. The request reader accepts only the exact HTTPS `GET` path, one
+  canonical correlation cookie and two bounded single-value decoded query
+  fields without reading form or body; its owned lease clears the copied
+  secret. The response sink revalidates exact secure cookie deletion and emits
+  only the reviewed fixed response. No route or runtime registration exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1292,6 +1298,12 @@ Latest complete low-resource milestone executed from the repository root on
   `NU1900` audit-endpoint warnings. The complete normal Integration suite passes
   685/685 with 3 explicit external cases skipped; the cumulative normal suite is
   1613 passing tests.
+- Phase 2D ASP.NET callback-adapter verification: all 13 exact request,
+  rejection, no-body-read, owned-secret, response and deletion cases pass over
+  `DefaultHttpContext`. Release Build exits 0 with 0 errors and 14 `NU1900`
+  audit-endpoint warnings. The complete normal Integration suite passes
+  698/698 with 3 explicit external cases skipped; the cumulative normal suite
+  is 1626 passing tests. No route or host registration is present.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

@@ -138,3 +138,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0140](0140-hashed-server-owned-google-callback-correlation.md) | hashed server-owned browser reference resolves callback attempts outside query data | Accepted for Phase 2D disabled identity foundation |
 | [0141](0141-owned-google-authorization-attempt-preparation.md) | owned CSPRNG Google attempt preparation with atomic private-state storage | Accepted for Phase 2D disabled identity foundation |
 | [0142](0142-framework-neutral-google-callback-cookie-policy.md) | exact secure callback-cookie metadata without HTTP emission | Accepted for Phase 2D disabled identity foundation |
+| [0143](0143-generic-google-callback-browser-response.md) | bounded generic no-store callback response with mandatory cookie deletion | Accepted for Phase 2D disabled identity foundation |

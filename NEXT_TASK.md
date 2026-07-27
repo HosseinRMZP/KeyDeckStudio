@@ -234,13 +234,19 @@ fixed name/path, `Secure`, `HttpOnly`, `SameSite=Lax`, attempt-aligned lifetime,
 exact deletion, hostile-metadata rejection, and redacted diagnostics. Release
 Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
 normal Integration suite passes 660/660 with three explicit external cases
-skipped, and the cumulative normal suite is 1588 passing tests. Next, define a
-pure callback browser-response policy that maps verified, cancelled, and failed
-completion to generic no-store result descriptors and always pairs completion
-with the exact cookie-deletion descriptor. Keep response bodies bounded and
-provider details absent. Do not emit HTTP, add a route/request, register the
-disabled identity flow, make a network call, change the database, or reference
-App/Agent.
+skipped, and the cumulative normal suite is 1588 passing tests. The pure
+callback browser-response policy is also complete with 6 focused cases: all
+outcomes use bounded generic plain text, no-store/no-referrer/nosniff metadata,
+no identity/provider detail, and mandatory exact cookie deletion. Release Build
+exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete
+normal Integration suite passes 666/666 with three explicit external cases
+skipped, and the cumulative normal suite is 1594 passing tests. Next, define a
+strict framework-neutral callback request adapter contract that accepts only
+decoded ordered query pairs plus one borrowed correlation-cookie value, applies
+explicit query/cookie size bounds, and produces the existing browser-response
+descriptor while disposing no borrowed secret. Keep it fake and unregistered;
+do not add an ASP.NET route, emit HTTP, enable identity, make a real request,
+change the database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -274,3 +280,5 @@ App/Agent.
   lifetime.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackCookiePolicy.cs`
   defines exact value-free secure write/deletion metadata for a future host.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackBrowserResponsePolicy.cs`
+  maps callback completion to generic bounded no-store browser metadata.

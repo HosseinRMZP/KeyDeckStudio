@@ -606,6 +606,11 @@ present, and the App and Agent do not require elevation.
   precedes claim parsing; issuer, audience/`azp`, time, nonce hash and stable
   subject are checked before returning only a canonical external identity.
   Generated fake RSA keys cover forgery, JOSE confusion and malformed JWKS.
+- The forty-sixth Phase 2D slice adds a bounded single-flight JWKS cache over
+  an injected source and `TimeProvider`. Fresh immutable snapshots are shared;
+  concurrent cold/expired calls have one refresh; cancellation is waiter-local;
+  expired keys are never served after malformed or unavailable refreshes, even
+  after clock rollback. The cached verifier remains internal and unregistered.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1127,6 +1132,11 @@ Latest complete low-resource milestone executed from the repository root on
   pass. Build has 0 errors and 9 known `NU1900` warnings; the complete normal
   Integration suite passes 529/529 with 3 explicit external cases skipped. The
   current normal cumulative suite is 1457 passing tests.
+- Phase 2D JWKS-cache verification: all 14 freshness, exact-expiry,
+  single-flight, cancellation, clock-rollback, retry, malformed-source and
+  cached-verifier cases pass. Build has 0 errors and 9 known `NU1900` warnings;
+  the complete normal Integration suite passes 543/543 with 3 explicit external
+  cases skipped. The current normal cumulative suite is 1471 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

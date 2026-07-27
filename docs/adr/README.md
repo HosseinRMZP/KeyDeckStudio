@@ -129,3 +129,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0131](0131-unregistered-google-callback-coordinator.md) | ordered state consume, one-use verifier, exchange and secret disposal | Accepted for Phase 2D disabled identity foundation |
 | [0132](0132-token-response-and-jwks-verification-seams.md) | bounded token response parsing and token-free JWKS verification seams | Accepted for Phase 2D disabled identity foundation |
 | [0133](0133-local-google-rs256-id-token-verification.md) | bounded immutable JWKS and local RS256 signature/claim verification | Accepted for Phase 2D disabled identity foundation |
+| [0134](0134-bounded-single-flight-google-jwks-cache.md) | bounded fail-closed single-flight cache for immutable Google JWKS snapshots | Accepted for Phase 2D disabled identity foundation |

@@ -189,12 +189,15 @@ complete with 20 focused cases. The immutable bounded Google JWKS parser and
 local `RS256` signature/claim verifier are also complete with 30 focused cases
 using generated fake keys. The next offline boundary is a bounded JWKS
 snapshot-cache/refresh policy over a fake source and fake clock, including
-expiry, one refresh winner and closed failure behavior. Build has 0 errors and
-only the known 9 `NU1900` warnings; the complete normal Integration suite
-passes 529/529 with three explicit external cases skipped, and the cumulative
-normal suite is 1457 passing tests. Do not fetch keys over the network, accept
-unsigned claims, register a route, add a migration, App/Agent reference or
-durable credential.
+expiry, one refresh winner and closed failure behavior. That cache is complete
+with 14 focused cases. The next boundary is a fixed-HTTPS bounded Google JWKS
+source over an injected fake HTTP handler, with explicit timeout, caller
+cancellation, redirect rejection and response-size/content validation. Build
+has 0 errors and only the known 9 `NU1900` warnings; the complete normal
+Integration suite passes 543/543 with three explicit external cases skipped,
+and the cumulative normal suite is 1471 passing tests. Do not make a real
+network request, accept unsigned claims, register a route, add a migration,
+App/Agent reference or durable credential.
 
 ## Stable handoff evidence
 

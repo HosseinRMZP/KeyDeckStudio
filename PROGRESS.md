@@ -690,6 +690,11 @@ present, and the App and Agent do not require elevation.
   fields without reading form or body; its owned lease clears the copied
   secret. The response sink revalidates exact secure cookie deletion and emits
   only the reviewed fixed response. No route or runtime registration exists.
+- The sixty-first Phase 2D slice composes those adapters with the owned
+  authorization host behind one disposable, unregistered `HttpContext`
+  boundary. Invalid input emits only the generic failure, valid request leases
+  are disposed, and pre-cancellation writes nothing. Generated keys and fake
+  HTTP prove the complete callback without a route or server.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1304,6 +1309,12 @@ Latest complete low-resource milestone executed from the repository root on
   audit-endpoint warnings. The complete normal Integration suite passes
   698/698 with 3 explicit external cases skipped; the cumulative normal suite
   is 1626 passing tests. No route or host registration is present.
+- Phase 2D owned ASP.NET authorization-host verification: all 20 focused
+  composition cases pass, including complete generated-key callback, generic
+  invalid request and cancellation with no output. Release Build exits 0 with
+  0 errors and 14 `NU1900` audit-endpoint warnings. The complete normal
+  Integration suite passes 701/701 with 3 explicit external cases skipped; the
+  cumulative normal suite is 1629 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

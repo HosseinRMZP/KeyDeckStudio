@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using KeyDeckStudio.Community.Api;
 using KeyDeckStudio.Identity;
+using Microsoft.AspNetCore.Http;
 
 namespace KeyDeckStudio.IntegrationTests;
 
@@ -623,6 +624,78 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
                 TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task AspNetHostCompletesPreparedCallbackWithoutRoute()
+    {
+        using var signingKey = RSA.Create(2048);
+        var tokenHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(TokenResponse(request, Issue(signingKey))));
+        var jwksHandler = new RecordingHandler(
+            (request, _) => Task.FromResult(JwksResponse(request, signingKey)));
+        using var host = AspNetHost(
+            tokenHandler,
+            jwksHandler,
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        using var prepared = Assert.IsType<CommunityGoogleAuthorizationPreparationResult>(
+            host.PrepareAttempt(PreparationRequest()));
+        var context = CallbackContext();
+
+        await host.HandleCallbackAsync(context);
+
+        Assert.Equal(200, context.Response.StatusCode);
+        Assert.Single(context.Response.Headers.SetCookie);
+        Assert.Equal(1, tokenHandler.CallCount);
+        Assert.Equal(1, jwksHandler.CallCount);
+        Assert.False(prepared.CallbackCorrelationReference.IsDisposed);
+        context.Response.Body.Position = 0;
+        using var reader = new StreamReader(context.Response.Body, Encoding.ASCII);
+        Assert.Equal(
+            "Sign-in complete. Return to KeyDeck Studio.",
+            await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task AspNetHostInvalidRequestWritesGenericFailureWithoutExchange()
+    {
+        var tokenHandler = new RecordingHandler(NeverSend);
+        var jwksHandler = new RecordingHandler(NeverSend);
+        using var host = AspNetHost(
+            tokenHandler,
+            jwksHandler,
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        var context = CallbackContext();
+        context.Request.Method = HttpMethods.Post;
+
+        await host.HandleCallbackAsync(context);
+
+        Assert.Equal(400, context.Response.StatusCode);
+        Assert.Single(context.Response.Headers.SetCookie);
+        Assert.Equal(0, tokenHandler.CallCount);
+        Assert.Equal(0, jwksHandler.CallCount);
+    }
+
+    [Fact]
+    public async Task AspNetHostCancellationWritesNothing()
+    {
+        using var host = AspNetHost(
+            new RecordingHandler(NeverSend),
+            new RecordingHandler(NeverSend),
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        var context = CallbackContext();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        context.RequestAborted = cancellation.Token;
+
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            async () => await host.HandleCallbackAsync(context));
+
+        Assert.False(context.Response.HasStarted);
+        Assert.Empty(context.Response.Headers);
+    }
+
     private static CommunityGoogleAuthorizationCodeExchangeComposition Composition(
         HttpMessageHandler tokenHandler,
         HttpMessageHandler jwksHandler,
@@ -679,6 +752,38 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             TimeSpan.FromSeconds(2),
             timeProvider,
             entropySource: entropySource);
+
+    private static CommunityGoogleAspNetAuthorizationHost AspNetHost(
+        HttpMessageHandler tokenHandler,
+        HttpMessageHandler jwksHandler,
+        ICommunityGoogleAuthorizationEntropySource entropySource,
+        TimeProvider timeProvider) =>
+        CommunityGoogleAspNetAuthorizationHost.Create(
+            tokenHandler,
+            jwksHandler,
+            new RecordingResolver(),
+            RegistrationReference,
+            ClientId,
+            TimeSpan.FromSeconds(1),
+            TimeSpan.FromSeconds(2),
+            TimeSpan.FromSeconds(2),
+            timeProvider,
+            entropySource: entropySource);
+
+    private static DefaultHttpContext CallbackContext()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Method = HttpMethods.Get;
+        context.Request.Scheme = "https";
+        context.Request.Path =
+            CommunityGoogleAuthorizationRequestBuilder.CallbackPath;
+        context.Request.QueryString =
+            new QueryString($"?state={RawState}&code=4/composed-code");
+        context.Request.Headers.Cookie =
+            $"{CommunityGoogleCallbackCookiePolicy.Name}={Encode(Enumerable.Repeat((byte)0x44, 32).ToArray())}";
+        context.Response.Body = new MemoryStream();
+        return context;
+    }
 
     private static CommunityGoogleAuthorizationPreparationRequest
         PreparationRequest() =>

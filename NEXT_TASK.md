@@ -271,11 +271,18 @@ secret disposal, fixed response headers and exact secure cookie deletion.
 Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings;
 the complete normal Integration suite passes 698/698 with three explicit
 external cases skipped, and the cumulative normal suite is 1626 passing tests.
-Next, compose these adapters and the owned authorization host behind one
-unregistered `HttpContext` handler method. Test only with `DefaultHttpContext`,
-generated keys and fake HTTP, including lease disposal and generic
-invalid-request output. Do not map a route, register the identity host, start a
-real server, change the database, or reference App/Agent.
+The adapters and owned authorization host are now composed behind one
+unregistered `HttpContext` boundary. All 20 focused composition cases pass,
+including a generated-key complete callback, generic invalid request and
+pre-cancellation with no output. Release Build exits 0 with 0 errors and 14
+`NU1900` audit-endpoint warnings; the complete normal Integration suite passes
+701/701 with three explicit external cases skipped, and the cumulative normal
+suite is 1629 passing tests. Next, define an unregistered ASP.NET
+authorization-start response writer for the already prepared URI and browser
+correlation reference. Require exact secure cookie metadata, a fixed redirect
+status, a same-origin callback policy, response-not-started checks and secret
+disposal tests over `DefaultHttpContext`. Do not map a route, register the
+identity host, start a real server, change the database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -323,3 +330,5 @@ real server, change the database, or reference App/Agent.
   provides strict unregistered ASP.NET request and response boundaries.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAspNetCallbackAdaptersTests.cs`
   proves exact request bounds, no body access, ownership and response deletion.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAspNetAuthorizationHost.cs`
+  owns the unregistered strict `HttpContext` callback composition.

@@ -337,12 +337,17 @@ commit together, concurrent address races expose the same accepted public
 result, injected failure leaves neither object, and the owned password is
 disposed on every path. The Identity suite passes 595/595 and the cumulative
 normal suite is 1729 passing tests. Release Build exits 0 with 0 errors and 14
-`NU1900` audit-endpoint warnings. Next, define a bounded owned
-verification-proof preparation boundary over fake randomness, hashing, proof
-storage and delivery ports. Persist only the canonical digest and dispose the
-raw token on success, failure and cancellation. Do not implement a sender,
-password algorithm, EF mapping, migration, route, runtime registration,
-session creation, or UI.
+`NU1900` audit-endpoint warnings. Owned verification-proof preparation is now
+complete with 9 focused cases. Only a canonical digest enters the reservation;
+fake delivery success commits it, while every failure rolls it back and
+disposes the raw token. The Identity suite passes 604/604 and the cumulative
+normal suite is 1738 passing tests. Release Build exits 0 with 0 errors and 14
+`NU1900` audit-endpoint warnings. Next, define a bounded
+verification-completion coordinator over an owned presented token, fake
+hashing, and the atomic credential repository. Require the exact proof ID and
+credential revision, dispose the token on every path, and keep public failures
+generic. Do not implement a sender, password algorithm, EF mapping, migration,
+route, runtime registration, session creation, or UI.
 
 ## Stable handoff evidence
 

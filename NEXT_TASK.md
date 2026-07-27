@@ -246,12 +246,18 @@ cases covering exact forwarding, all outer bounds, generic failure,
 cancellation, borrowed-secret ownership and diagnostics. Release Build exits 0
 with 0 errors and 14 `NU1900` audit-endpoint warnings; the complete normal
 Integration suite passes 671/671 with three explicit external cases skipped,
-and the cumulative normal suite is 1599 passing tests. Next, define a pure host
-response-writer contract that translates the reviewed response and cookie
-descriptors to a test sink, validates every field again, writes headers before
-the bounded body, and guarantees one cookie deletion. Keep it fake and
-unregistered; do not add an ASP.NET route, emit a real response, enable
-identity, make a network call, change the database, or reference App/Agent.
+and the cumulative normal suite is 1599 passing tests. The pure host response
+writer is also complete with 7 focused cases covering exact mutation order,
+every outcome, revalidation, pre-cancellation, sink failures and one cookie
+deletion. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
+warnings; the complete normal Integration suite passes 678/678 with three
+explicit external cases skipped, and the cumulative normal suite is 1606
+passing tests. Next, compose the bounded request adapter and response writer
+behind one fake-only host callback coordinator. Prove exact
+request-to-flow-to-response order, cancellation, borrowed-secret ownership and
+single deletion through fake ports. Keep it unregistered; do not add an
+ASP.NET route, emit a real response, enable identity, make a network call,
+change the database, or reference App/Agent.
 
 ## Stable handoff evidence
 
@@ -289,3 +295,5 @@ identity, make a network call, change the database, or reference App/Agent.
   maps callback completion to generic bounded no-store browser metadata.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackRequestAdapter.cs`
   bounds decoded query and borrowed correlation before invoking the owned flow.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackResponseWriter.cs`
+  revalidates and writes exact response metadata to a fake host sink.

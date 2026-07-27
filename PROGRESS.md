@@ -670,6 +670,10 @@ present, and the App and Agent do not require elevation.
   correlation-cookie value before invoking the owned flow, maps failures to the
   generic browser response, propagates caller cancellation, and never copies or
   disposes the borrowed secret. It remains fake-only and unregistered.
+- The fifty-seventh Phase 2D slice adds a framework-neutral callback response
+  writer. It revalidates the descriptor, writes status and fixed headers before
+  exactly one cookie deletion and the bounded body, clears temporary bytes, and
+  never retries a partially failed sink. It emits no real HTTP response.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1260,6 +1264,12 @@ Latest complete low-resource milestone executed from the repository root on
   audit-endpoint warnings. The complete normal Integration suite passes 671/671
   with 3 explicit external cases skipped; the cumulative normal suite is 1599
   passing tests.
+- Phase 2D callback-response-writer verification: all 7 focused outcome/order,
+  invalid-descriptor, pre-cancellation, header-failure, body-failure and
+  single-deletion cases pass. Release Build exits 0 with 0 errors and 14
+  `NU1900` audit-endpoint warnings. The complete normal Integration suite passes
+  678/678 with 3 explicit external cases skipped; the cumulative normal suite is
+  1606 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1685,6 +1695,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - bounded decoded-query and borrowed-cookie orchestration boundary.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleCallbackRequestAdapterTests.cs`
   - exact forwarding, bounds, ownership and cancellation verification.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleCallbackResponseWriter.cs`
+  - exact validated host mutation ordering over a fake response sink.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleCallbackResponseWriterTests.cs`
+  - ordering, cancellation, failure and single-deletion verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

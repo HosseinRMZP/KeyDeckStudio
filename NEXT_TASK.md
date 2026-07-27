@@ -193,14 +193,19 @@ expiry, one refresh winner and closed failure behavior. That cache is complete
 with 14 focused cases. The next boundary is a fixed-HTTPS bounded Google JWKS
 source over an injected fake HTTP handler, with explicit timeout, caller
 cancellation, redirect rejection and response-size/content validation. That
-source is complete with 31 fake-handler cases. The next boundary is the fixed
-Google token-endpoint POST transport over an injected fake handler, with exact
-form fields, protected client-secret resolution, bounded response, timeout,
-caller cancellation and redirect rejection. Build has 0 errors and only the
-known 9 `NU1900` warnings; the complete normal Integration suite passes
-574/574 with three explicit external cases skipped, and the cumulative normal
-suite is 1502 passing tests. Do not make a real network request, register a
-route, add a migration, App/Agent reference or durable credential.
+source is complete with 31 fake-handler cases. The fixed Google token-endpoint
+POST transport is also complete with 24 fake-resolver/fake-handler cases
+covering exact form fields, protected client-secret resolution and disposal,
+bounded response, timeout, caller cancellation, redirects and final-URI
+changes. Restore and Release Build exit 0; Build has 0 errors and 13 `NU1900`
+warnings because the NuGet audit endpoint was unavailable. The complete normal
+Integration suite passes 598/598 with three explicit external cases skipped,
+and the cumulative normal suite is 1526 passing tests. Next, add one owned
+unregistered Google exchange composition that connects the reviewed token
+transport, JWKS source/cache, local verifier and exchange coordinator. Prove
+the complete path with generated keys and fake HTTP handlers only. Do not make
+a real network request, register a route, add a migration, App/Agent reference
+or durable credential.
 
 ## Stable handoff evidence
 
@@ -214,3 +219,7 @@ route, add a migration, App/Agent reference or durable credential.
   covers migration, isolation, lifecycle and revision checks.
 - `docs/PHASE1_VERIFICATION_STATUS.md` records the successful real-hardware
   two-layer and restart evidence.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleHttpsTokenEndpointTransport.cs`
+  is the unregistered fixed Google code-exchange transport.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleHttpsTokenEndpointTransportTests.cs`
+  contains its fake-only security and lifecycle verification.

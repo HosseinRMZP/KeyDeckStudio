@@ -616,6 +616,13 @@ present, and the App and Agent do not require elevation.
   decompression; requests have bounded timeout/cancellation, require the exact
   final URI, strict JSON content headers, at most 64 KiB and usable cache
   freshness. Every test uses an injected fake handler; no real request occurs.
+- The forty-eighth Phase 2D slice adds an internal fixed-HTTPS Google token
+  endpoint transport. It resolves and validates the exact protected provider
+  registration, requires the reviewed client ID, sends only the six fixed OAuth
+  form fields and zeroes the sensitive form after use. Redirects, changed final
+  URIs, malformed or oversized responses, timeouts and transport failures fail
+  closed. Every test uses fake resolution and HTTP; the transport is not
+  registered.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1148,6 +1155,14 @@ Latest complete low-resource milestone executed from the repository root on
   and 9 known `NU1900` warnings; the complete normal Integration suite passes
   574/574 with 3 explicit external cases skipped. The current normal cumulative
   suite is 1502 passing tests.
+- Phase 2D HTTPS token-endpoint verification: all 24 exact-form, protected
+  registration, status, redirect/final-URI, content, overflow, timeout,
+  cancellation, disposal and hardened-handler cases pass without a real
+  request. Restore and Release Build exit 0; Build has 0 errors and 13
+  `NU1900` warnings because the NuGet audit endpoint was unavailable. The six
+  normal projects pass 1526/1526 with 3 explicit external cases skipped:
+  Core 135, Application 160, Windows 100, Agent 30, Integration 598 and
+  Identity 503.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1541,6 +1556,12 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - strict code-or-error callback and token-free verified-identity exchange port.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackCoordinator.cs`
   - unregistered state-consume/exchange orchestration with secret disposal.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleHttpsTokenEndpointTransport.cs`
+  - unregistered fixed Google code exchange with protected registration,
+    bounded response and zeroed sensitive form bytes.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleHttpsTokenEndpointTransportTests.cs`
+  - fake-only exact request, failure, timeout, cancellation and disposal
+    verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

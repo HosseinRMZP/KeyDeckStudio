@@ -28,6 +28,7 @@ internal sealed record RegisterEmailCredentialCommand(
 internal sealed record ConsumeEmailProofCommand(
     int Version,
     Guid CredentialId,
+    Guid ProofId,
     long ExpectedRevision,
     string PresentedTokenHash,
     DateTimeOffset ConsumedAt,
@@ -141,6 +142,7 @@ internal static class EmailAuthenticationTransitions
         Validate(proof);
         Validate(command);
         if (aggregate.Credential.Id != command.CredentialId ||
+            proof.Token.Id != command.ProofId ||
             proof.Token.EmailCredentialId != command.CredentialId ||
             proof.Purpose != requiredPurpose)
         {
@@ -245,7 +247,7 @@ internal static class EmailAuthenticationTransitions
                     command.ReplacementPasswordReference;
     }
 
-    private static void Validate(RegisterEmailCredentialCommand command)
+    internal static void Validate(RegisterEmailCredentialCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
         ValidateVersion(command.Version);
@@ -256,11 +258,12 @@ internal static class EmailAuthenticationTransitions
         ValidateUtc(command.RegisteredAt, nameof(command.RegisteredAt));
     }
 
-    private static void Validate(ConsumeEmailProofCommand command)
+    internal static void Validate(ConsumeEmailProofCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
         ValidateVersion(command.Version);
         ValidateId(command.CredentialId, nameof(command.CredentialId));
+        ValidateId(command.ProofId, nameof(command.ProofId));
         if (command.ExpectedRevision < 1)
         {
             throw new ArgumentOutOfRangeException(
@@ -273,7 +276,7 @@ internal static class EmailAuthenticationTransitions
         ValidateUtc(command.ConsumedAt, nameof(command.ConsumedAt));
     }
 
-    private static void Validate(EmailCredentialAggregate aggregate)
+    internal static void Validate(EmailCredentialAggregate aggregate)
     {
         ArgumentNullException.ThrowIfNull(aggregate);
         EmailAuthenticationContractPolicy.Validate(aggregate.Credential);
@@ -285,7 +288,7 @@ internal static class EmailAuthenticationTransitions
         }
     }
 
-    private static void Validate(EmailAuthenticationProofState proof)
+    internal static void Validate(EmailAuthenticationProofState proof)
     {
         ArgumentNullException.ThrowIfNull(proof);
         ValidateVersion(proof.Version);

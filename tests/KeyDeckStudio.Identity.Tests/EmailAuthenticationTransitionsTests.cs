@@ -274,6 +274,7 @@ public sealed class EmailAuthenticationTransitionsTests
         new(
             1,
             aggregate.Credential.Id,
+            proof.Token.Id,
             aggregate.Revision,
             proof.Token.TokenHash,
             Now.AddMinutes(1),

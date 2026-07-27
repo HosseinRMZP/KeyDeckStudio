@@ -268,7 +268,7 @@ unregistered ASP.NET request-reader and response-sink adapters are now complete
 with 13 focused `DefaultHttpContext` cases. They enforce exact HTTPS `GET`
 input, one canonical cookie, bounded decoded query, no form/body reads, owned
 secret disposal, fixed response headers and exact secure cookie deletion.
-Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings;
+Release Build exits 0 with 0 errors and 13 `NU1900` audit-endpoint warnings;
 the complete normal Integration suite passes 698/698 with three explicit
 external cases skipped, and the cumulative normal suite is 1626 passing tests.
 The adapters and owned authorization host are now composed behind one
@@ -319,7 +319,18 @@ define a narrow atomic repository port for canonical-address lookup,
 exact-revision credential writes, and purpose-bound proof consumption, then
 prove a thread-safe in-memory test adapter. Store only opaque password
 references and proof digests. Do not add EF mappings, migration, production
-registration, route, sender, password algorithm, or UI.
+registration, route, sender, password algorithm, or UI. That atomic repository
+boundary is now complete with 9 focused concurrency, rollback and password-
+replacement cases.
+Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings;
+the Identity suite passes 573/573 and the cumulative normal suite is 1707
+passing tests. Next, define only an unregistered email sign-in coordinator over
+a fake `IEmailPasswordVerifier`, canonical repository lookup and the existing
+prerequisite policy. Unknown address and wrong password must have the same
+generic public result; admission requires a verified credential and active
+account. Prove cancellation and secret disposal without claiming equal timing.
+Do not implement a password algorithm, sender, EF mapping, migration, route,
+runtime registration, or UI.
 
 ## Stable handoff evidence
 

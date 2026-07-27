@@ -720,6 +720,12 @@ present, and the App and Agent do not require elevation.
   verification and recovery require purpose-bound, owner-bound, unexpired,
   unconsumed fixed-time-matched proofs. Recovery requires a verified address
   and a new opaque password reference. No persistence or runtime exists.
+- The sixty-seventh Phase 2D slice adds a narrow atomic email credential
+  repository port and a thread-safe in-memory test adapter. Registration,
+  purpose-bound proof insertion and exact-proof consumption are one mutation
+  boundary; failed and stale operations preserve both credential and proof
+  state. Only canonical addresses, opaque password references and proof
+  digests cross the boundary. No production persistence or runtime exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1370,6 +1376,12 @@ Latest complete low-resource milestone executed from the repository root on
   and generic-result cases pass. Release Build exits 0 with 0 errors and 14
   `NU1900` audit-endpoint warnings. The complete Identity suite passes 564/564;
   the cumulative normal suite is 1698 passing tests.
+- Phase 2D atomic email-repository verification: all 9 concurrency, collision,
+  canonical lookup, active-proof, replay, invalid-proof, stale-revision,
+  password-replacement and cancellation cases pass. Release Build exits 0 with
+  0 errors and 13 `NU1900` audit-endpoint warnings. The complete Identity suite
+  passes 573/573;
+  the cumulative normal suite is 1707 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1485,6 +1497,12 @@ Phase 2D Authentication began after explicit user approval. Its first executable
 slice is the health-only disabled `KeyDeckStudio.Community.Api`; continue with
 small fail-closed server boundaries and keep all account/token/provider/database
 routes absent until their individual prerequisites and tests exist. The
+atomic email credential repository port and its in-memory concurrency proof are
+complete. Continue with an unregistered email sign-in coordinator over fake
+repository and password-verifier ports. Keep unknown-address and
+wrong-password responses generic, require a verified active account, and add no
+password algorithm, persistence, route, registration, sender, or UI.
+The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.
@@ -1823,6 +1841,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - pure exact-revision registration, verification and recovery transitions.
 - `tests/KeyDeckStudio.Identity.Tests/EmailAuthenticationTransitionsTests.cs`
   - transition replay, proof ownership, revision and generic-result coverage.
+- `src/KeyDeckStudio.Identity/EmailCredentialRepositoryContracts.cs`
+  - narrow atomic canonical-address and purpose-bound proof repository port.
+- `tests/KeyDeckStudio.Identity.Tests/EmailCredentialRepositoryTests.cs`
+  - concurrency, replay, rollback, lookup and cancellation verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

@@ -331,11 +331,18 @@ opaque password verification and the exact active account. The owned candidate
 is disposed on success, failure and cancellation, without claiming equal
 timing. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
 warnings; the Identity suite passes 586/586 and the cumulative normal suite is
-1720 passing tests. Next, define an atomic account-plus-email registration
-boundary over a fake `IEmailPasswordHasher` and fake writer. It must prevent
-orphan accounts and address races and dispose the owned password on every path.
-Do not implement a password algorithm, sender, EF mapping, migration, route,
-runtime registration, session creation, or UI.
+1720 passing tests. The atomic account-plus-email registration boundary is now
+also complete with 9 focused cases. One account and its unverified credential
+commit together, concurrent address races expose the same accepted public
+result, injected failure leaves neither object, and the owned password is
+disposed on every path. The Identity suite passes 595/595 and the cumulative
+normal suite is 1729 passing tests. Release Build exits 0 with 0 errors and 14
+`NU1900` audit-endpoint warnings. Next, define a bounded owned
+verification-proof preparation boundary over fake randomness, hashing, proof
+storage and delivery ports. Persist only the canonical digest and dispose the
+raw token on success, failure and cancellation. Do not implement a sender,
+password algorithm, EF mapping, migration, route, runtime registration,
+session creation, or UI.
 
 ## Stable handoff evidence
 

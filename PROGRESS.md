@@ -732,6 +732,12 @@ present, and the App and Agent do not require elevation.
   disposes the candidate secret, and returns an account ID only on complete
   authentication. Every failure remains the same generic public result; no
   equal-timing claim, session creation or runtime registration is added.
+- The sixty-ninth Phase 2D slice adds an atomic account-plus-email registration
+  boundary. The exact account owner and unverified credential commit together;
+  concurrent canonical-address races create one pair and expose only accepted
+  public results. The coordinator owns the candidate password and receives
+  only an opaque reference from a fake hasher. No production password,
+  persistence, delivery, route, session or runtime exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1393,6 +1399,11 @@ Latest complete low-resource milestone executed from the repository root on
   cancellation and secret-disposal cases pass. Release Build exits 0 with 0
   errors and 14 `NU1900` audit-endpoint warnings. The complete Identity suite
   passes 586/586; the cumulative normal suite is 1720 passing tests.
+- Phase 2D atomic registration verification: all 9 success, replay, concurrent
+  address-race, readiness, hasher failure, atomic rollback, cancellation,
+  disposal and ownership cases pass. Release Build exits 0 with 0 errors and
+  14 `NU1900` audit-endpoint warnings. The complete Identity suite passes
+  595/595; the cumulative normal suite is 1729 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1509,11 +1520,12 @@ slice is the health-only disabled `KeyDeckStudio.Community.Api`; continue with
 small fail-closed server boundaries and keep all account/token/provider/database
 routes absent until their individual prerequisites and tests exist. The
 atomic email credential repository port and its in-memory concurrency proof are
-complete. The unregistered email sign-in coordinator is also complete. Continue
-with an atomic account-plus-email registration boundary over a fake password
-hasher and fake writer. Prevent orphan accounts and address races, dispose the
-owned candidate secret, and add no password algorithm, persistence, migration,
-route, registration, sender, session, or UI.
+complete. The unregistered email sign-in coordinator and atomic
+account-plus-email registration boundary are also complete. Continue with a
+bounded owned verification-proof preparation boundary over fake randomness,
+hashing, proof storage and delivery ports. Store only the digest, dispose the
+raw token on every path and add no sender, persistence, route, registration,
+session or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
@@ -1861,6 +1873,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - unregistered generic sign-in ordering and active-account admission.
 - `tests/KeyDeckStudio.Identity.Tests/EmailSignInCoordinatorTests.cs`
   - fake-only failure parity, lifecycle, cancellation and disposal coverage.
+- `src/KeyDeckStudio.Identity/EmailAccountRegistration.cs`
+  - unregistered coordinator and atomic account-plus-credential writer port.
+- `tests/KeyDeckStudio.Identity.Tests/EmailAccountRegistrationTests.cs`
+  - concurrency, idempotency, rollback, cancellation and disposal coverage.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

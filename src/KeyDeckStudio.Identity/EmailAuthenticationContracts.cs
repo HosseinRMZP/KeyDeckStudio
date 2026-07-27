@@ -375,7 +375,7 @@ public static class EmailAuthenticationContractPolicy
                 IdentityPublicErrorCode.AuthenticationFailed);
     }
 
-    private static void Validate(EmailPasswordCredentialReference value)
+    internal static void Validate(EmailPasswordCredentialReference value)
     {
         ArgumentNullException.ThrowIfNull(value);
         ValidateVersion(value.Version);

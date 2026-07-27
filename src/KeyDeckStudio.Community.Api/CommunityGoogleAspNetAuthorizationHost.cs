@@ -65,6 +65,27 @@ internal sealed class CommunityGoogleAspNetAuthorizationHost : IDisposable
         return host.PrepareAttempt(request);
     }
 
+    internal bool PrepareAndWriteStart(
+        CommunityGoogleAuthorizationPreparationRequest request,
+        HttpContext context)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(context);
+        ThrowIfDisposed();
+        context.RequestAborted.ThrowIfCancellationRequested();
+        var preparation = host.PrepareAttempt(request);
+        if (preparation is null)
+        {
+            return false;
+        }
+
+        CommunityGoogleAspNetAuthorizationStartWriter.WriteAndDispose(
+            preparation,
+            context.Response,
+            context.RequestAborted);
+        return true;
+    }
+
     internal async ValueTask HandleCallbackAsync(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

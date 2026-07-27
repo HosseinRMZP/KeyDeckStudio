@@ -283,12 +283,17 @@ exact HTTPS callback, secure cookie metadata and canonical correlation, writes
 one no-store `302`, and always disposes the owned secret. Release Build exits 0
 with 0 errors and 14 `NU1900` warnings; the complete normal Integration suite
 passes 705/705 with three explicit external cases skipped, and the cumulative
-normal suite is 1633 passing tests. Next, compose preparation and this exact
-start-response writer into the owned unregistered ASP.NET authorization host.
-Prove success, failed preparation, cancellation and disposal over
-`DefaultHttpContext` with deterministic entropy. Do not map a route, register
-the identity host, start a real server, change the database, or reference
-App/Agent.
+normal suite is 1633 passing tests. Preparation and the start-response writer
+are now composed inside the owned unregistered ASP.NET host. All 27 focused
+host cases pass, including exact start, closed preparation failure,
+cancellation and disposal. Release Build exits 0 with 0 errors and 14 `NU1900`
+warnings; the complete normal Integration suite passes 709/709 with three
+explicit external cases skipped, and the cumulative normal suite is 1637
+passing tests. The disabled Identity start/callback host foundation is now
+complete. Next, perform a narrow isolation and public-surface audit and update
+the handoff evidence; do not map or register its routes unless a later,
+explicitly reviewed runtime-activation decision supersedes the current
+Phase 0/1 production boundary.
 
 ## Stable handoff evidence
 

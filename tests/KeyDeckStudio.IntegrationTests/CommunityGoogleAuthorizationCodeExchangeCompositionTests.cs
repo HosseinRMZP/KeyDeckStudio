@@ -696,6 +696,78 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
         Assert.Empty(context.Response.Headers);
     }
 
+    [Fact]
+    public void AspNetHostPreparesAndWritesExactStartResponse()
+    {
+        using var host = AspNetHost(
+            new RecordingHandler(NeverSend),
+            new RecordingHandler(NeverSend),
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        var context = new DefaultHttpContext();
+
+        var success = host.PrepareAndWriteStart(PreparationRequest(), context);
+
+        Assert.True(success);
+        Assert.Equal(StatusCodes.Status302Found, context.Response.StatusCode);
+        Assert.StartsWith(
+            CommunityGoogleAuthorizationRequestBuilder.AuthorizationEndpoint.AbsoluteUri,
+            context.Response.Headers.Location.ToString(),
+            StringComparison.Ordinal);
+        Assert.Single(context.Response.Headers.SetCookie);
+    }
+
+    [Fact]
+    public void AspNetHostFailedPreparationWritesNothing()
+    {
+        using var host = AspNetHost(
+            new RecordingHandler(NeverSend),
+            new RecordingHandler(NeverSend),
+            new ThrowingPreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        var context = new DefaultHttpContext();
+
+        var success = host.PrepareAndWriteStart(PreparationRequest(), context);
+
+        Assert.False(success);
+        Assert.Empty(context.Response.Headers);
+    }
+
+    [Fact]
+    public void AspNetHostCancelledStartWritesNothing()
+    {
+        using var host = AspNetHost(
+            new RecordingHandler(NeverSend),
+            new RecordingHandler(NeverSend),
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        var context = new DefaultHttpContext();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        context.RequestAborted = cancellation.Token;
+
+        Assert.Throws<OperationCanceledException>(
+            () => host.PrepareAndWriteStart(PreparationRequest(), context));
+
+        Assert.Empty(context.Response.Headers);
+    }
+
+    [Fact]
+    public void DisposedAspNetHostRejectsStart()
+    {
+        var host = AspNetHost(
+            new RecordingHandler(NeverSend),
+            new RecordingHandler(NeverSend),
+            new PreparationEntropySource(),
+            new FixedTimeProvider(Now));
+        host.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(
+            () => host.PrepareAndWriteStart(
+                PreparationRequest(),
+                new DefaultHttpContext()));
+    }
+
     private static CommunityGoogleAuthorizationCodeExchangeComposition Composition(
         HttpMessageHandler tokenHandler,
         HttpMessageHandler jwksHandler,
@@ -1001,6 +1073,13 @@ public sealed class CommunityGoogleAuthorizationCodeExchangeCompositionTests
             var value = values.Dequeue();
             value.CopyTo(destination);
         }
+    }
+
+    private sealed class ThrowingPreparationEntropySource :
+        ICommunityGoogleAuthorizationEntropySource
+    {
+        public void Fill(Span<byte> destination) =>
+            throw new CryptographicException("Deterministic preparation failure.");
     }
 
     private sealed class HostResponseSink : ICommunityGoogleCallbackResponseSink

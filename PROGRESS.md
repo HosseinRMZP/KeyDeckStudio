@@ -700,6 +700,11 @@ present, and the App and Agent do not require elevation.
   HTTPS callback, secure cookie metadata and canonical correlation, emits one
   no-store `302`, clears temporary bytes and always disposes the prepared
   secret. No route or runtime registration exists.
+- The sixty-third Phase 2D slice composes preparation and the exact
+  authorization-start response inside the owned unregistered ASP.NET host.
+  Failed preparation and pre-cancellation write nothing, success transfers
+  secret ownership directly to the consuming writer, and disposed use is
+  rejected. The complete start/callback host remains unregistered.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1325,6 +1330,12 @@ Latest complete low-resource milestone executed from the repository root on
   exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. The complete
   normal Integration suite passes 705/705 with 3 explicit external cases
   skipped; the cumulative normal suite is 1633 passing tests.
+- Phase 2D composed ASP.NET authorization-start verification: all 27 focused
+  host-composition cases pass, including exact start, closed preparation
+  failure, cancellation and disposal. Release Build exits 0 with 0 errors and
+  14 `NU1900` audit-endpoint warnings. The complete normal Integration suite
+  passes 709/709 with 3 explicit external cases skipped; the cumulative normal
+  suite is 1637 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

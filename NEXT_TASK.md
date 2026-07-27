@@ -183,10 +183,16 @@ state hashing, atomic consumption, one-use verifier, error handling, concurrent
 replay, cancellation, fake exchange and disposal all pass. Build has 0 errors
 and only the known 9 `NU1900` warnings; the complete normal Integration suite
 passes 479/479 with three explicit external cases skipped, and the cumulative
-normal suite is 1407 passing tests. The next offline boundary is a strict Google
-token-response and ID-token verification contract over a fake transport/JWKS
-seam. Do not make real HTTP requests, accept unsigned claims, register a route,
-add a migration, App/Agent reference or durable credential.
+normal suite is 1407 passing tests. The strict bounded token-response parser,
+token-free exchange coordinator and fake transport/JWKS-verifier seams are now
+complete with 20 focused cases. The next offline boundary is an immutable
+bounded Google JWKS snapshot parser and local `RS256` signature/claim verifier
+behind the existing seam, tested only with generated fake keys. Build has 0
+errors and only the known 9 `NU1900` warnings; the complete normal Integration
+suite passes 499/499 with three explicit external cases skipped, and the
+cumulative normal suite is 1427 passing tests. Do not fetch keys over the
+network, accept unsigned claims, register a route, add a migration, App/Agent
+reference or durable credential.
 
 ## Stable handoff evidence
 

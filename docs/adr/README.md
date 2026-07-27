@@ -127,3 +127,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0129](0129-bounded-in-memory-provider-attempt-reference.md) | unregistered atomic attempt reference with zeroized transient verifier | Accepted for Phase 2D disabled identity foundation |
 | [0130](0130-strict-google-callback-and-exchange-port.md) | exact code-or-error callback and token-free verified-identity exchange port | Accepted for Phase 2D disabled identity foundation |
 | [0131](0131-unregistered-google-callback-coordinator.md) | ordered state consume, one-use verifier, exchange and secret disposal | Accepted for Phase 2D disabled identity foundation |
+| [0132](0132-token-response-and-jwks-verification-seams.md) | bounded token response parsing and token-free JWKS verification seams | Accepted for Phase 2D disabled identity foundation |

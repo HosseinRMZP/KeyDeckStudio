@@ -595,6 +595,12 @@ present, and the App and Agent do not require elevation.
   callback. Error callbacks clear state without exchange; concurrent replay has
   one exchange winner; code/verifier buffers are disposed on success, rejection
   and failure; cancellation propagates.
+- The forty-fourth Phase 2D slice adds unregistered token-endpoint and JWKS
+  verification seams plus a token-free coordinator. A bounded successful JSON
+  response must contain one access token, positive expiry, exact `Bearer` type
+  and compact ID token. Only the ID token reaches the verifier; temporary
+  response/token buffers are cleared and no provider token reaches the result.
+  Fake ports cover malformed input, closed failures, redaction and cancellation.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1106,6 +1112,11 @@ Latest complete low-resource milestone executed from the repository root on
   errors and 9 known `NU1900` warnings; the complete normal Integration suite
   passes 479/479 with 3 explicit external cases skipped. The current normal
   cumulative suite is 1407 passing tests.
+- Phase 2D token/JWKS-seam verification: all 20 bounded response, malformed
+  input, fake transport, fake verifier, cancellation, redaction and disposal
+  cases pass. Build has 0 errors and 9 known `NU1900` warnings; the complete
+  normal Integration suite passes 499/499 with 3 explicit external cases
+  skipped. The current normal cumulative suite is 1427 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and

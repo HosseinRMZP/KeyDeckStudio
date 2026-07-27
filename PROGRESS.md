@@ -634,6 +634,11 @@ present, and the App and Agent do not require elevation.
   composition. Exact state consumes once, the stored verifier is cleared before
   exchange, denial consumes without network, wrong state leaves the exact
   attempt usable and replay cannot exchange twice. No callback route exists.
+- The fifty-first Phase 2D slice adds a pure strict parser from decoded ordered
+  callback query pairs to the reviewed normalized callback. It accepts only
+  exact single `state` plus one `code` or closed `error`, rejects ambiguity and
+  bounds, and receives the server-selected opaque attempt ID separately so
+  query data cannot choose it. It parses no raw URI and registers no route.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1186,6 +1191,12 @@ Latest complete low-resource milestone executed from the repository root on
   exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. The complete
   normal Integration suite passes 610/610 with 3 explicit external cases
   skipped; the cumulative normal suite is 1538 passing tests.
+- Phase 2D Google callback-query verification: all 21 exact code/error,
+  duplicate, unknown, wrong-case, null, empty, oversized, control,
+  noncanonical-state and ambiguity cases pass. Release Build exits 0 with
+  0 errors and 14 `NU1900` audit-endpoint warnings. The complete normal
+  Integration suite passes 631/631 with 3 explicit external cases skipped; the
+  cumulative normal suite is 1559 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1591,6 +1602,10 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - generated-key fake-HTTP end-to-end and ownership verification.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackFlowComposition.cs`
   - owned unregistered attempt-store/callback/verified-exchange flow.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackQueryParser.cs`
+  - pure strict decoded-query to normalized-callback parser.
+- `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
+  - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`
   - offline provider, SQL-shape, no-secret and model-drift verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPersistenceModelTests.cs`

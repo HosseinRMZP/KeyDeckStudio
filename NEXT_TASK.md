@@ -210,12 +210,17 @@ Google callback flow is also complete with 6 stored-attempt, wrong-state,
 replay, provider-denial, secret-cleanup and disposal cases through generated
 keys and fake HTTP. Release Build exits 0 with 0 errors and 14 `NU1900`
 audit-endpoint warnings; the complete normal Integration suite passes 610/610
-with three explicit external cases skipped, and the cumulative normal suite is
-1538 passing tests. Next, add a pure strict Google callback-query parser that
-rejects duplicate/unknown/oversized/ambiguous fields and returns only the
-already reviewed normalized callback contract. Do not register a route, accept
-a real request, make a network call, add a migration, App/Agent reference or
-durable credential.
+with three explicit external cases skipped. The pure strict Google callback
+query parser is also complete with 21 exact code/error, duplicate, unknown,
+wrong-case, null, empty, oversized, control, malformed-state and ambiguity
+cases. Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint
+warnings; the complete normal Integration suite passes 631/631 with three
+explicit external cases skipped, and the cumulative normal suite is 1559
+passing tests. Next, define a short-lived server-owned callback-correlation
+contract that resolves an opaque browser reference to the attempt ID outside
+query data, then compose that fake resolver with the strict parser and callback
+flow. Keep it unregistered and do not add a real cookie, route, request,
+network call, migration, App/Agent reference or durable credential.
 
 ## Stable handoff evidence
 
@@ -239,3 +244,6 @@ durable credential.
   proves that path using generated keys and fake HTTP only.
 - `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackFlowComposition.cs`
   owns the unregistered stored-attempt-to-verified-identity callback path.
+- `src/KeyDeckStudio.Community.Api/CommunityGoogleAuthorizationCallbackQueryParser.cs`
+  strictly converts decoded query pairs into the normalized callback while the
+  attempt ID remains outside query data.

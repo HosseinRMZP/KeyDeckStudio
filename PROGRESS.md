@@ -1695,6 +1695,17 @@ UI. The complete normal Integration suite passes 767 tests with 3 explicit
 external cases skipped; the cumulative normal suite is 1893 passing tests.
 Release Build exits 0 with 0 errors and 27 known `NU1900` audit-endpoint
 warnings.
+The protected-reference authenticated sign-in builder is complete. It captures
+the repository-backed email reader before ownership transfer and reuses the
+bounded distinct signing/refresh-hash key builder to return one higher-level
+owned composition. Operational failure and cancellation release the unopened
+repository plus all partial secrets, keys and compositions; invalid programmer
+input transfers no ownership. All 8 generated-payload and fake-authentication
+cases pass. The complete normal Integration suite passes 775 tests with 3
+explicit external cases skipped; the cumulative normal suite is 1901 passing
+tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings. No route, runtime registration, response serialization
+or UI was added.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

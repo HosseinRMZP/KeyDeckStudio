@@ -58,6 +58,23 @@ repository plus every partial key/composition on failure. Keep it unregistered
 and use generated protected payloads and fake authentication only; add no route,
 runtime registration, response serialization or UI.
 
+That higher-level protected-reference builder is complete with 8
+generated-payload and fake-authentication cases. It captures the repository
+reader before transfer, reuses the bounded distinct-key policy, returns one
+owned sign-in composition, and releases the repository plus every partial
+secret, key and composition on failure. The complete normal Integration suite
+passes 775 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 1901 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings.
+
+Next, add one internal three-reference bootstrap builder that combines the
+existing protected connection-reference repository bootstrap with the owned
+authenticated sign-in builder. Require distinct connection, signing and
+refresh-hash references, preserve the existing independent bounds, and release
+every secret, data-source handle, repository and partial composition on failure.
+Keep it unregistered and fake-only; add no route, runtime registration, response
+serialization or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

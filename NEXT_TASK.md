@@ -426,6 +426,15 @@ skipped; the cumulative normal suite is 1816 passing tests. Release Build exits
 session-bootstrap writer and account-security-state reader only through the
 existing owned, unregistered repository composition. Add no route, runtime
 registration, response serialization or UI.
+Those internal lifetime-bound seams are complete. The owned repository
+composition constructs both adapters over one context factory, and direct or
+captured calls after disposal fail before connection creation. All 6
+composition cases pass. The Integration suite passes 729 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 1817 passing tests.
+Release Build exits 0 with 0 errors and 13 `NU1900` audit-endpoint warnings.
+Next, define a CSPRNG refresh-credential lease factory over a non-exporting
+keyed-hash handle, using generated fake key material only. Add no secret-store
+registration, route, response serialization or UI.
 
 ## Stable handoff evidence
 

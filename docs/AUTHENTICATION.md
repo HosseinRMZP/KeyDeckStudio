@@ -321,6 +321,11 @@ has a narrow unregistered no-tracking relational reader. Persisted security
 versions are revalidated and missing accounts return no state. The reader is
 not exposed by the owned repository composition or registered at runtime.
 
+The owned unopened repository composition now exposes that security reader and
+the atomic session-bootstrap writer only through internal lifetime-bound seams.
+Direct and previously captured access fails before connection creation after
+the composition is disposed. Neither seam is registered as a service or route.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

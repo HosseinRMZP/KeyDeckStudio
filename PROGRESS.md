@@ -1620,6 +1620,14 @@ skipped. Release Build exits 0 with 0 errors and 13 known `NU1900`
 audit-endpoint warnings. Continue by exposing the session-bootstrap writer and
 security-state reader only through the existing owned, unregistered repository
 composition. Add no route, runtime registration or UI.
+Those lifetime-bound seams are complete. The owned repository composition now
+constructs both adapters over its single context factory; direct and captured
+use after disposal fails before any connection. All 6 composition cases pass.
+The complete Integration suite passes 729 tests with 3 explicit external cases
+skipped. Release Build exits 0 with 0 errors and 13 known `NU1900`
+audit-endpoint warnings. Continue with a CSPRNG refresh-credential lease factory
+over a non-exporting keyed-hash handle, using generated fake key material only.
+Add no secret-store registration, route, response serialization or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

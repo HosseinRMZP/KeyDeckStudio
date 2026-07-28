@@ -11,13 +11,19 @@ public sealed class CommunityIdentityRepositoryComposition : IAsyncDisposable
 {
     private readonly CompositionLifetime lifetime;
     private readonly CommunityIdentityWorkflowRepository repository;
+    private readonly CommunityIdentitySessionBootstrapWriter sessionBootstrapWriter;
+    private readonly CommunityIdentityAccountSecurityStateReader securityStateReader;
 
     private CommunityIdentityRepositoryComposition(
         CommunityPostgreSqlDataSourceHandle dataSourceHandle)
     {
         lifetime = new CompositionLifetime(dataSourceHandle);
-        repository = new CommunityIdentityWorkflowRepository(
-            new OwnedDbContextFactory(lifetime));
+        var contextFactory = new OwnedDbContextFactory(lifetime);
+        repository = new CommunityIdentityWorkflowRepository(contextFactory);
+        sessionBootstrapWriter =
+            new CommunityIdentitySessionBootstrapWriter(contextFactory);
+        securityStateReader =
+            new CommunityIdentityAccountSecurityStateReader(contextFactory);
     }
 
     /// <summary>Gets the repository while this composition owns a live data source.</summary>
@@ -27,6 +33,24 @@ public sealed class CommunityIdentityRepositoryComposition : IAsyncDisposable
         {
             lifetime.ThrowIfDisposed();
             return repository;
+        }
+    }
+
+    internal IAuthenticatedSessionBootstrapWriter SessionBootstrapWriter
+    {
+        get
+        {
+            lifetime.ThrowIfDisposed();
+            return sessionBootstrapWriter;
+        }
+    }
+
+    internal IAuthenticatedAccountSecurityStateReader AccountSecurityStateReader
+    {
+        get
+        {
+            lifetime.ThrowIfDisposed();
+            return securityStateReader;
         }
     }
 

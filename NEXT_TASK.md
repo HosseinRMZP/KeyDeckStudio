@@ -391,6 +391,16 @@ implementation of `IAuthenticatedSessionBootstrapWriter` over the existing
 account/session/refresh tables. Require a serializable transaction, exact
 active-account snapshot, zero partial writes, exact replay and collision
 rejection. Do not add a migration, route, runtime registration or UI.
+That unregistered writer is complete with 9 focused relational cases. Its
+serializable transaction revalidates the exact active account, rejects
+session/family/record/hash collisions and the 64-session bound, and creates
+both revision-zero rows or neither. The Integration suite passes 718 tests with
+3 explicit external cases skipped; the cumulative normal suite is 1796 passing
+tests. Release Build exits 0 with 0 errors and 13 `NU1900` audit-endpoint
+warnings. Next, define a fake-only coordinator that composes the owned session
+bootstrap with short-lived access-token issuance and preserves exact ownership
+and cleanup on every failure. Do not expose a route, register runtime services,
+generate production credentials, or add UI.
 
 ## Stable handoff evidence
 

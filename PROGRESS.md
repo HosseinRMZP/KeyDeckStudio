@@ -1587,7 +1587,15 @@ Continue with a narrow unregistered PostgreSQL implementation of the atomic
 session-bootstrap writer over the existing account/session/refresh tables.
 Require a serializable transaction, exact active-account snapshot, zero
 partial writes, exact replay and collision rejection. Add no migration, route,
-runtime registration or UI.
+runtime registration or UI. That writer is complete and remains unregistered.
+Its serializable transaction revalidates the exact active account, rejects
+session/family/record/hash collisions and the 64-session bound, and writes both
+revision-zero rows or neither. All 9 focused relational cases pass. The
+complete Integration suite passes 718 tests with 3 explicit external cases
+skipped. Release Build exits 0 with 0 errors and 13 known `NU1900`
+audit-endpoint warnings. Continue by composing the owned session bootstrap and
+short-lived access-token issuance behind fake-only ports, with exact ownership
+and cleanup on every failure. Do not register a route or add UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

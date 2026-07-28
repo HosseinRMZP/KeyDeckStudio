@@ -115,6 +115,19 @@ internal static class CommunityIdentityEntityMapper
             Revision = 0,
         };
 
+    public static UserSessionEntity ToEntity(UserSession value) =>
+        new()
+        {
+            Id = value.Id,
+            SchemaVersion = value.Version,
+            UserAccountId = value.UserAccountId,
+            TokenFamilyId = value.TokenFamilyId,
+            CreatedAt = value.CreatedAt,
+            ExpiresAt = value.ExpiresAt,
+            RevokedAt = value.RevokedAt,
+            Revision = 0,
+        };
+
     public static RefreshTokenEntity ToEntity(RefreshTokenRecord value) =>
         new()
         {

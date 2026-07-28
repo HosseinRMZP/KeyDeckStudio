@@ -297,6 +297,13 @@ caller-supplied buffer before disposal clears the bytes. Rejection, failure and
 cancellation clear the fake credential without transferring it. No production
 credential generator or runtime consumer exists.
 
+The existing relational tables now have a narrow unregistered session-bootstrap
+writer. A serializable transaction exactly compares the active account,
+rejects session/family/record/hash collisions and the 64-session bound, and
+inserts the session plus first hashed refresh record together at revision zero.
+It adds no model or migration change and is not exposed by repository
+composition or any runtime route.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

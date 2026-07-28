@@ -1685,6 +1685,16 @@ cases pass. No runtime path, route, serialization or UI was added.
 The complete Identity suite passes 701/701 and the cumulative normal suite is
 1885 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
 audit-endpoint warnings.
+The disabled authenticated sign-in composition now joins that common
+email/external coordinator to the owned token service and the same
+repository-backed email reader. One lifetime owns the unopened repository,
+ES256 signing key, refresh-hash key and token service; full completion is
+serialized against disposal. All 8 generated-key and fake-authentication cases
+pass without adding a route, runtime registration, response serialization or
+UI. The complete normal Integration suite passes 767 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 1893 passing tests.
+Release Build exits 0 with 0 errors and 27 known `NU1900` audit-endpoint
+warnings.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

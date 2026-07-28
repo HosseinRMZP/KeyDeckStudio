@@ -43,11 +43,20 @@ The complete Identity suite passes 701/701 and the cumulative normal suite is
 1885 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
 audit-endpoint warnings.
 
-Next, compose the unified coordinator with the owned unregistered token service
-inside one higher-level disabled authentication composition. Keep repository,
-key and token ownership exact. Use generated keys and fake authentication
-outcomes only; add no route, runtime registration, response serialization or
-UI.
+The higher-level disabled authenticated sign-in composition is complete with 8
+generated-key and fake-authentication cases. It serializes the full email or
+external completion operation against disposal and owns the token service,
+repository, signing key and refresh-hash key through one exact lifetime.
+The complete normal Integration suite passes 767 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 1893 passing tests. Release Build
+exits 0 with 0 errors and 27 known `NU1900` audit-endpoint warnings.
+
+Next, add an internal protected-reference builder for the higher-level sign-in
+composition. Reuse the existing bounded distinct-key resolution policy, capture
+the repository-backed email reader before ownership transfer, and release the
+repository plus every partial key/composition on failure. Keep it unregistered
+and use generated protected payloads and fake authentication only; add no route,
+runtime registration, response serialization or UI.
 
 ## Current state
 

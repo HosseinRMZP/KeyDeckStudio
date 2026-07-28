@@ -170,3 +170,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0172](0172-provider-neutral-owned-sign-in-completion.md) | generic owned account-to-token completion with exact cleanup | Accepted for Phase 2D disabled identity foundation |
 | [0173](0173-owned-authenticated-account-lease-adapters.md) | exact email and external-identity outcomes into one owned account lease | Accepted for Phase 2D disabled identity foundation |
 | [0174](0174-unified-email-external-sign-in-completion.md) | both accepted sign-in outcomes through one owned completion boundary | Accepted for Phase 2D disabled identity foundation |
+| [0175](0175-owned-disabled-authenticated-sign-in-composition.md) | owned disabled email/external sign-in and token-service composition | Accepted for Phase 2D disabled identity foundation |

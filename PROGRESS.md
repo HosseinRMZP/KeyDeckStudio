@@ -1650,6 +1650,17 @@ Integration suite passes 749 tests with 3 explicit external cases skipped; the
 cumulative normal suite is 1837 passing tests. Restore and Release Build exit
 0; Build has 0 errors and 13 `NU1900` warnings because the NuGet audit endpoint
 is unavailable.
+The next protected-key builder is also complete and unregistered. It resolves
+distinct signing and refresh-hash references through the existing bounded
+resolver, imports only exact P-256 PKCS#8 and 32-byte HMAC payloads, disposes
+resolved secrets immediately, and releases the unopened repository plus every
+partial handle on failure or cancellation. All 10 generated-payload cases pass.
+No production reference, route, runtime registration, response serialization
+or UI was added.
+The complete normal Integration suite now passes 759 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 1847 passing tests.
+Release Build exits 0 with 0 errors and 13 `NU1900` warnings because the NuGet
+audit endpoint is unavailable.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

@@ -12,11 +12,19 @@ constructor. Restore and Release Build exit 0 with 0 Build errors and 13 known
 749 tests with 3 explicit external cases skipped, and the cumulative normal
 suite is 1837 passing tests.
 
-Next, define a narrow unregistered builder that resolves the signing and
-refresh-hash protected references into owned handles, composes this service,
-and clears every temporary secret on partial failure. Use fake resolvers and
-generated payloads only. Add no route, runtime registration, response
-serialization or UI.
+The narrow protected-key builder is now complete with 10 generated-payload
+cases. It resolves distinct signing and refresh-hash references with the
+existing hard bound, composes the owned token service, and disposes every
+temporary secret, partial key and unopened repository on failure.
+The complete normal Integration suite passes 759 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 1847 passing tests. Release Build
+exits 0 with 0 errors and 13 known `NU1900` audit-endpoint warnings.
+
+Next, define a provider-neutral internal sign-in completion coordinator that
+accepts only an owned authenticated account result and delegates to the owned
+token service. Preserve generic public failures and exact disposal on every
+path. Use fakes and generated keys only; add no route, runtime registration,
+response serialization or UI.
 
 ## Current state
 

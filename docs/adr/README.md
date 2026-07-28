@@ -166,3 +166,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0168](0168-owned-repository-session-seams.md) | lifetime-bound session writer and security reader in owned repository composition | Accepted for Phase 2D disabled composition |
 | [0169](0169-csprng-keyed-refresh-credential-lease.md) | CSPRNG raw refresh ownership with non-exporting HMAC-SHA256 persistence hash | Accepted for Phase 2D disabled identity foundation |
 | [0170](0170-owned-unregistered-authenticated-token-service.md) | lifetime-owned atomic access/refresh session composition | Accepted for Phase 2D disabled identity foundation |
+| [0171](0171-protected-key-authenticated-token-service-builder.md) | bounded protected-key resolution into an owned unregistered token service | Accepted for Phase 2D disabled identity foundation |

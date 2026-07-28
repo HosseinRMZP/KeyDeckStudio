@@ -342,6 +342,13 @@ the canonical signed-token result rather than recomputing it. This service has
 no protected-reference resolver, route, runtime registration, response
 serialization or UI.
 
+An internal builder can now create that service from two distinct opaque
+protected references. It applies the existing bounded resolver independently
+to the P-256 signing payload and exact 32-byte refresh HMAC key, immediately
+disposes both resolved buffers, and releases the unopened repository plus every
+partial handle on failure or cancellation. No reference is configured or
+resolved by production startup, and the builder remains unregistered.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

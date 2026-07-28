@@ -189,10 +189,117 @@ public sealed class EmailPasswordRecoveryCompletionTests
         Assert.Equal(0, hasher.Calls);
     }
 
+    [Fact]
+    public async Task OwnedReplacementCommitsLeaseAfterPasswordReplacement()
+    {
+        var setup = await Setup();
+        var leaseFactory = new LeaseFactory(Reference());
+        var token = new Token();
+        var password = new PasswordSecret();
+
+        var result = await OwnedCoordinator(
+            leaseFactory,
+            new Hasher(Hash(0x55)),
+            setup.Repository).CompleteAsync(
+                Enabled(),
+                OwnedRequest(setup),
+                token,
+                password,
+                CancellationToken.None);
+
+        Assert.Equal(
+            EmailPasswordRecoveryCompletionStatus.PasswordReplaced,
+            result.Status);
+        Assert.True(Assert.Single(leaseFactory.Leases).Committed);
+        Assert.True(token.IsDisposed);
+        Assert.True(password.IsDisposed);
+    }
+
+    [Fact]
+    public async Task RejectedProofRollsBackReplacementLease()
+    {
+        var setup = await Setup();
+        var leaseFactory = new LeaseFactory(Reference());
+
+        var result = await OwnedCoordinator(
+            leaseFactory,
+            new Hasher(Hash(0x66)),
+            setup.Repository).CompleteAsync(
+                Enabled(),
+                OwnedRequest(setup),
+                new Token(),
+                new PasswordSecret(),
+                CancellationToken.None);
+
+        Assert.Equal(
+            EmailPasswordRecoveryCompletionStatus.Rejected,
+            result.Status);
+        Assert.True(Assert.Single(leaseFactory.Leases).RolledBack);
+    }
+
+    [Fact]
+    public async Task DisabledOwnedRecoveryCreatesNoLeaseAndDisposesSecrets()
+    {
+        var setup = await Setup();
+        var leaseFactory = new LeaseFactory(Reference());
+        var token = new Token();
+        var password = new PasswordSecret();
+
+        var result = await OwnedCoordinator(
+            leaseFactory,
+            new Hasher(Hash(0x55)),
+            setup.Repository).CompleteAsync(
+                EmailAuthenticationPrerequisites.Disabled,
+                OwnedRequest(setup),
+                token,
+                password,
+                CancellationToken.None);
+
+        Assert.Equal(
+            EmailPasswordRecoveryCompletionStatus.Unavailable,
+            result.Status);
+        Assert.Empty(leaseFactory.Leases);
+        Assert.True(token.IsDisposed);
+        Assert.True(password.IsDisposed);
+    }
+
+    [Fact]
+    public async Task LeaseFactoryCancellationDisposesBothOwnedSecrets()
+    {
+        var setup = await Setup();
+        var token = new Token();
+        var password = new PasswordSecret();
+        using var cancellation = new CancellationTokenSource();
+        var leaseFactory = new LeaseFactory(Reference())
+        {
+            BeforeReturn = cancellation.Cancel,
+        };
+
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            async () => await OwnedCoordinator(
+                leaseFactory,
+                new Hasher(Hash(0x55)),
+                setup.Repository).CompleteAsync(
+                    Enabled(),
+                    OwnedRequest(setup),
+                    token,
+                    password,
+                    cancellation.Token));
+
+        Assert.True(token.IsDisposed);
+        Assert.True(password.IsDisposed);
+    }
+
     private static EmailPasswordRecoveryCompletionCoordinator Coordinator(
         IEmailVerificationProofHasher hasher,
         IEmailCredentialRepository repository) =>
         new(hasher, repository);
+
+    private static OwnedEmailPasswordRecoveryCompletionCoordinator OwnedCoordinator(
+        IEmailPasswordCredentialLeaseFactory leaseFactory,
+        IEmailVerificationProofHasher hasher,
+        IEmailCredentialRepository repository) =>
+        new(leaseFactory, Coordinator(hasher, repository));
 
     private static EmailAuthenticationPrerequisites Enabled() =>
         new(1, true, true, true, true, true);
@@ -211,6 +318,16 @@ public sealed class EmailPasswordRecoveryCompletionTests
             setup.Aggregate.Revision,
             Now.AddMinutes(1),
             replacement);
+
+    private static CompleteOwnedEmailPasswordRecoveryRequest OwnedRequest(
+        SetupState setup) =>
+        new(
+            1,
+            Context(),
+            setup.Aggregate.Credential.Id,
+            setup.Proof.Token.Id,
+            setup.Aggregate.Revision,
+            Now.AddMinutes(1));
 
     private static async Task<SetupState> Setup()
     {
@@ -330,6 +447,63 @@ public sealed class EmailPasswordRecoveryCompletionTests
             RecoveryCalls++;
             return inner.RecoverPasswordAsync(command, cancellationToken);
         }
+    }
+
+    private sealed class LeaseFactory(
+        EmailPasswordCredentialReference reference) :
+        IEmailPasswordCredentialLeaseFactory
+    {
+        public Action? BeforeReturn { get; init; }
+        public List<Lease> Leases { get; } = [];
+
+        public ValueTask<IEmailPasswordCredentialLease?> CreateAsync(
+            IEmailPasswordSecret password,
+            CancellationToken cancellationToken)
+        {
+            BeforeReturn?.Invoke();
+            cancellationToken.ThrowIfCancellationRequested();
+            var lease = new Lease(reference);
+            Leases.Add(lease);
+            return ValueTask.FromResult<IEmailPasswordCredentialLease?>(lease);
+        }
+    }
+
+    private sealed class Lease(
+        EmailPasswordCredentialReference reference) :
+        IEmailPasswordCredentialLease
+    {
+        public EmailPasswordCredentialReference Reference { get; } = reference;
+        public bool Committed { get; private set; }
+        public bool RolledBack { get; private set; }
+
+        public void Commit() => Committed = true;
+
+        public ValueTask DisposeAsync()
+        {
+            RolledBack = !Committed;
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    private sealed class PasswordSecret : IEmailPasswordSecret
+    {
+        private int disposed;
+
+        public int Length => IsDisposed ? 0 : 16;
+        public bool IsDisposed => Volatile.Read(ref disposed) != 0;
+
+        public void CopyTo(Span<byte> destination)
+        {
+            ObjectDisposedException.ThrowIf(IsDisposed, this);
+            if (destination.Length < Length)
+            {
+                throw new ArgumentException(
+                    "Destination is too small.",
+                    nameof(destination));
+            }
+        }
+
+        public void Dispose() => Interlocked.Exchange(ref disposed, 1);
     }
 
     private sealed class Token : IEmailVerificationToken

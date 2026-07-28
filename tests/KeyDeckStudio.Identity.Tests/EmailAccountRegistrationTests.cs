@@ -9,11 +9,11 @@ public sealed class EmailAccountRegistrationTests
     public async Task RegistrationCommitsAccountAndCredentialTogether()
     {
         var writer = new AtomicWriter();
-        var hasher = new PasswordHasher(Reference());
+        var leaseFactory = new LeaseFactory(Reference());
         var password = new PasswordSecret();
         var request = Request();
 
-        var result = await Coordinator(hasher, writer).RegisterAsync(
+        var result = await Coordinator(leaseFactory, writer).RegisterAsync(
             Enabled(),
             request,
             password,
@@ -25,6 +25,7 @@ public sealed class EmailAccountRegistrationTests
         Assert.Equal(1, writer.AccountCount);
         Assert.Equal(1, writer.CredentialCount);
         Assert.True(password.IsDisposed);
+        Assert.True(Assert.Single(leaseFactory.Leases).Committed);
     }
 
     [Fact]
@@ -33,16 +34,17 @@ public sealed class EmailAccountRegistrationTests
         var writer = new AtomicWriter();
         var reference = Reference();
         var request = Request();
+        var leaseFactory = new LeaseFactory(reference);
 
         var first = await Coordinator(
-            new PasswordHasher(reference),
+            leaseFactory,
             writer).RegisterAsync(
                 Enabled(),
                 request,
                 new PasswordSecret(),
                 CancellationToken.None);
         var replay = await Coordinator(
-            new PasswordHasher(reference),
+            leaseFactory,
             writer).RegisterAsync(
                 Enabled(),
                 request,
@@ -55,15 +57,19 @@ public sealed class EmailAccountRegistrationTests
             replay.Status);
         Assert.Equal(1, writer.AccountCount);
         Assert.Equal(1, writer.CredentialCount);
+        Assert.All(leaseFactory.Leases, lease => Assert.True(lease.Committed));
     }
 
     [Fact]
     public async Task ConcurrentAddressRaceHasOneAccountAndGenericPublicResults()
     {
         var writer = new AtomicWriter();
-        var tasks = Enumerable.Range(0, 32)
-            .Select(_ => Coordinator(
-                new PasswordHasher(Reference()),
+        var factories = Enumerable.Range(0, 32)
+            .Select(_ => new LeaseFactory(Reference()))
+            .ToArray();
+        var tasks = factories
+            .Select(factory => Coordinator(
+                factory,
                 writer).RegisterAsync(
                     Enabled(),
                     Request(),
@@ -88,13 +94,21 @@ public sealed class EmailAccountRegistrationTests
                 result.PublicResult.Outcome));
         Assert.Equal(1, writer.AccountCount);
         Assert.Equal(1, writer.CredentialCount);
+        Assert.Equal(
+            1,
+            factories.SelectMany(factory => factory.Leases)
+                .Count(lease => lease.Committed));
+        Assert.Equal(
+            31,
+            factories.SelectMany(factory => factory.Leases)
+                .Count(lease => lease.RolledBack));
     }
 
     [Fact]
     public async Task DisabledPrerequisiteSkipsHasherAndWriter()
     {
         var writer = new AtomicWriter();
-        var hasher = new PasswordHasher(Reference());
+        var hasher = new LeaseFactory(Reference());
 
         var result = await Coordinator(hasher, writer).RegisterAsync(
             EmailAuthenticationPrerequisites.Disabled,
@@ -114,7 +128,7 @@ public sealed class EmailAccountRegistrationTests
         var password = new PasswordSecret();
 
         var result = await Coordinator(
-            new PasswordHasher(null),
+            new LeaseFactory(null),
             writer).RegisterAsync(
                 Enabled(),
                 Request(),
@@ -133,9 +147,10 @@ public sealed class EmailAccountRegistrationTests
     public async Task WriterFailureLeavesNoPartialAccountOrCredential()
     {
         var writer = new AtomicWriter { FailBeforeCommit = true };
+        var leaseFactory = new LeaseFactory(Reference());
 
         var result = await Coordinator(
-            new PasswordHasher(Reference()),
+            leaseFactory,
             writer).RegisterAsync(
                 Enabled(),
                 Request(),
@@ -145,13 +160,14 @@ public sealed class EmailAccountRegistrationTests
         Assert.Equal(EmailAccountRegistrationWriteStatus.Unavailable, result.Status);
         Assert.Equal(0, writer.AccountCount);
         Assert.Equal(0, writer.CredentialCount);
+        Assert.True(Assert.Single(leaseFactory.Leases).RolledBack);
     }
 
     [Fact]
     public async Task PreCancellationDisposesPasswordWithoutCallingDependencies()
     {
         var writer = new AtomicWriter();
-        var hasher = new PasswordHasher(Reference());
+        var hasher = new LeaseFactory(Reference());
         var password = new PasswordSecret();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
@@ -174,7 +190,7 @@ public sealed class EmailAccountRegistrationTests
         var writer = new AtomicWriter();
         var password = new PasswordSecret();
         using var cancellation = new CancellationTokenSource();
-        var hasher = new PasswordHasher(Reference())
+        var hasher = new LeaseFactory(Reference())
         {
             BeforeReturn = cancellation.Cancel,
         };
@@ -216,7 +232,7 @@ public sealed class EmailAccountRegistrationTests
     }
 
     private static EmailAccountRegistrationCoordinator Coordinator(
-        IEmailPasswordHasher hasher,
+        IEmailPasswordCredentialLeaseFactory hasher,
         IEmailAccountRegistrationWriter writer) =>
         new(hasher, writer);
 
@@ -302,20 +318,51 @@ public sealed class EmailAccountRegistrationTests
         }
     }
 
-    private sealed class PasswordHasher(
-        EmailPasswordCredentialReference? reference) : IEmailPasswordHasher
+    private sealed class LeaseFactory(
+        EmailPasswordCredentialReference? reference) :
+        IEmailPasswordCredentialLeaseFactory
     {
+        private readonly object sync = new();
         public int CreateCalls { get; private set; }
         public Action? BeforeReturn { get; init; }
+        public List<Lease> Leases { get; } = [];
 
-        public ValueTask<EmailPasswordCredentialReference?> CreateAsync(
+        public ValueTask<IEmailPasswordCredentialLease?> CreateAsync(
             IEmailPasswordSecret password,
             CancellationToken cancellationToken)
         {
             CreateCalls++;
             BeforeReturn?.Invoke();
             cancellationToken.ThrowIfCancellationRequested();
-            return ValueTask.FromResult(reference);
+            if (reference is null)
+            {
+                return ValueTask.FromResult<IEmailPasswordCredentialLease?>(null);
+            }
+
+            var lease = new Lease(reference);
+            lock (sync)
+            {
+                Leases.Add(lease);
+            }
+
+            return ValueTask.FromResult<IEmailPasswordCredentialLease?>(lease);
+        }
+    }
+
+    private sealed class Lease(
+        EmailPasswordCredentialReference reference) :
+        IEmailPasswordCredentialLease
+    {
+        public EmailPasswordCredentialReference Reference { get; } = reference;
+        public bool Committed { get; private set; }
+        public bool RolledBack { get; private set; }
+
+        public void Commit() => Committed = true;
+
+        public ValueTask DisposeAsync()
+        {
+            RolledBack = !Committed;
+            return ValueTask.CompletedTask;
         }
     }
 

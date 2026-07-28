@@ -362,7 +362,15 @@ audit-endpoint warnings. Next, define a staged opaque password-credential lease 
 fake commit/rollback semantics and use it in registration and recovery so a
 failed atomic write cannot orphan a newly created password reference. Do not
 implement a password algorithm, EF mapping, migration, route, runtime
-registration, session creation, or UI.
+registration, session creation, or UI. That staged lease is now complete and is
+used by both paths. All 20 affected tests pass, including 4 new owned-recovery
+commit/rollback and dual-secret lifecycle cases. The Identity suite passes
+630/630 and the cumulative normal suite is 1764 passing tests. Release Build
+exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. Next, define a
+provider-neutral authenticated-session bootstrap contract over an exact active
+account, a new session/family, and pre-hashed refresh metadata. Use fake
+sources and an atomic fake writer only. Do not implement a token generator,
+password algorithm, EF mapping, migration, route, runtime registration, or UI.
 
 ## Stable handoff evidence
 

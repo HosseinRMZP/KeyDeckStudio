@@ -755,6 +755,11 @@ present, and the App and Agent do not require elevation.
   the exact proof/revision and replaces the credential with a different opaque
   password reference. Raw tokens are disposed and rejected states remain
   generic; no password or sender implementation exists.
+- The seventy-third Phase 2D slice adds staged opaque password-credential
+  leases. Registration commits the lease only after its atomic writer succeeds;
+  recovery commits only after exact replacement. Address-race losers, rejected
+  proofs, failures and cancellation roll back the staged reference. Raw
+  passwords and presented proof tokens remain owned and are always disposed.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1437,6 +1442,11 @@ Latest complete low-resource milestone executed from the repository root on
   Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings.
   The complete Identity suite passes 626/626; the cumulative normal suite is
   1760 passing tests.
+- Phase 2D staged password-lease verification: all 20 affected registration and
+  recovery cases pass, including 4 new commit, rollback, readiness,
+  cancellation and dual-secret disposal cases. Release Build exits 0 with 0
+  errors and 14 `NU1900` audit-endpoint warnings. The complete Identity suite
+  passes 630/630; the cumulative normal suite is 1764 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1558,9 +1568,11 @@ account-plus-email registration boundary are also complete. Continue with a
 bounded verification-completion coordinator over an owned presented token,
 fake hashing and the atomic credential repository is complete. Continue by
 adding a staged opaque password-credential lease with fake commit/rollback
-semantics, then use it in registration and recovery so a failed atomic write
-cannot orphan a newly created password reference. Add no password algorithm,
-persistence, route, registration, session or UI.
+semantics is complete and both registration and recovery use it. Continue with
+a provider-neutral authenticated-session bootstrap contract over an exact
+active account, a new session/family, and pre-hashed refresh metadata. Use fake
+sources and an atomic fake writer only; add no token generator, persistence,
+route, registration or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
@@ -1927,6 +1939,11 @@ or acceptance task remains pending. Do not enable unrelated future services.
 - `tests/KeyDeckStudio.Identity.Tests/EmailPasswordRecoveryProofPreparationTests.cs`
   and `EmailPasswordRecoveryCompletionTests.cs`
   - recovery no-op, rollback, concurrency, replacement and lifecycle coverage.
+- `src/KeyDeckStudio.Identity/EmailPasswordCredentialLease.cs`
+  - staged opaque password-reference commit/rollback ownership contract.
+- `src/KeyDeckStudio.Identity/EmailAccountRegistration.cs`
+  and `EmailPasswordRecoveryCompletion.cs`
+  - lease-integrated registration and owned recovery completion.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

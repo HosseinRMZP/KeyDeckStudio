@@ -99,16 +99,16 @@ internal static class EmailAccountRegistrationPolicy
 /// </summary>
 internal sealed class EmailAccountRegistrationCoordinator
 {
-    private readonly IEmailPasswordHasher passwordHasher;
+    private readonly IEmailPasswordCredentialLeaseFactory passwordLeaseFactory;
     private readonly IEmailAccountRegistrationWriter writer;
 
     internal EmailAccountRegistrationCoordinator(
-        IEmailPasswordHasher passwordHasher,
+        IEmailPasswordCredentialLeaseFactory passwordLeaseFactory,
         IEmailAccountRegistrationWriter writer)
     {
-        ArgumentNullException.ThrowIfNull(passwordHasher);
+        ArgumentNullException.ThrowIfNull(passwordLeaseFactory);
         ArgumentNullException.ThrowIfNull(writer);
-        this.passwordHasher = passwordHasher;
+        this.passwordLeaseFactory = passwordLeaseFactory;
         this.writer = writer;
     }
 
@@ -132,10 +132,10 @@ internal sealed class EmailAccountRegistrationCoordinator
                 return Unavailable(request.Context);
             }
 
-            EmailPasswordCredentialReference? passwordReference;
+            IEmailPasswordCredentialLease? passwordLease;
             try
             {
-                passwordReference = await passwordHasher.CreateAsync(
+                passwordLease = await passwordLeaseFactory.CreateAsync(
                     ownedPassword,
                     cancellationToken).ConfigureAwait(false);
             }
@@ -148,73 +148,81 @@ internal sealed class EmailAccountRegistrationCoordinator
                 return Unavailable(request.Context);
             }
 
-            if (passwordReference is null)
+            if (passwordLease is null)
             {
                 return Unavailable(request.Context);
             }
 
-            try
+            await using (passwordLease.ConfigureAwait(false))
             {
-                EmailAuthenticationContractPolicy.Validate(passwordReference);
-            }
-            catch (ArgumentException)
-            {
-                return Unavailable(request.Context);
-            }
+                EmailPasswordCredentialReference passwordReference;
+                try
+                {
+                    passwordReference =
+                        EmailPasswordCredentialLeasePolicy.Validate(passwordLease);
+                }
+                catch (ArgumentException)
+                {
+                    return Unavailable(request.Context);
+                }
 
-            var account = new UserAccount(
-                IdentityContractValidator.CurrentVersion,
-                request.ProposedAccountId,
-                UserAccountStatus.Active,
-                request.RegisteredAt,
-                request.RegisteredAt);
-            var command = new EmailAccountRegistrationCommand(
-                IdentityContractValidator.CurrentVersion,
-                account,
-                new RegisterEmailCredentialCommand(
+                var account = new UserAccount(
                     IdentityContractValidator.CurrentVersion,
-                    request.ProposedCredentialId,
                     request.ProposedAccountId,
-                    request.Address,
-                    passwordReference,
-                    request.RegisteredAt));
-            EmailAccountRegistrationPolicy.Validate(command);
+                    UserAccountStatus.Active,
+                    request.RegisteredAt,
+                    request.RegisteredAt);
+                var command = new EmailAccountRegistrationCommand(
+                    IdentityContractValidator.CurrentVersion,
+                    account,
+                    new RegisterEmailCredentialCommand(
+                        IdentityContractValidator.CurrentVersion,
+                        request.ProposedCredentialId,
+                        request.ProposedAccountId,
+                        request.Address,
+                        passwordReference,
+                        request.RegisteredAt));
+                EmailAccountRegistrationPolicy.Validate(command);
 
-            EmailAccountRegistrationWriteStatus status;
-            try
-            {
-                status = await writer.RegisterAsync(
-                    command,
-                    cancellationToken).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch
-            {
-                return Unavailable(request.Context);
-            }
+                EmailAccountRegistrationWriteStatus status;
+                try
+                {
+                    status = await writer.RegisterAsync(
+                        command,
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (
+                    cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch
+                {
+                    return Unavailable(request.Context);
+                }
 
-            if (!Enum.IsDefined(status) ||
-                status == EmailAccountRegistrationWriteStatus.Unavailable)
-            {
-                return Unavailable(request.Context);
-            }
+                if (!Enum.IsDefined(status) ||
+                    status == EmailAccountRegistrationWriteStatus.Unavailable)
+                {
+                    return Unavailable(request.Context);
+                }
 
-            var accepted = EmailAuthenticationContractPolicy.CreatePublicResult(
-                request.Context,
-                EmailAuthenticationOperation.Register,
-                internalSucceeded: true);
-            return status switch
-            {
-                EmailAccountRegistrationWriteStatus.Registered or
-                    EmailAccountRegistrationWriteStatus.AlreadyApplied =>
-                    new(status, request.ProposedAccountId, accepted),
-                EmailAccountRegistrationWriteStatus.AddressUnavailable =>
-                    new(status, null, accepted),
-                _ => Unavailable(request.Context),
-            };
+                var accepted =
+                    EmailAuthenticationContractPolicy.CreatePublicResult(
+                        request.Context,
+                        EmailAuthenticationOperation.Register,
+                        internalSucceeded: true);
+                if (status is EmailAccountRegistrationWriteStatus.Registered or
+                    EmailAccountRegistrationWriteStatus.AlreadyApplied)
+                {
+                    passwordLease.Commit();
+                    return new(status, request.ProposedAccountId, accepted);
+                }
+
+                return status == EmailAccountRegistrationWriteStatus.AddressUnavailable
+                    ? new(status, null, accepted)
+                    : Unavailable(request.Context);
+            }
         }
     }
 

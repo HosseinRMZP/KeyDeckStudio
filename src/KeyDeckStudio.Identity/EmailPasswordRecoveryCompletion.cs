@@ -21,6 +21,169 @@ internal sealed record EmailPasswordRecoveryCompletionResult(
     EmailPasswordRecoveryCompletionStatus Status,
     IdentityPublicResult PublicResult);
 
+internal sealed record CompleteOwnedEmailPasswordRecoveryRequest(
+    int Version,
+    IdentityApiRequestContext Context,
+    Guid CredentialId,
+    Guid ProofId,
+    long ExpectedRevision,
+    DateTimeOffset ConsumedAt);
+
+/// <summary>
+/// Owns replacement password staging before invoking digest-only recovery completion.
+/// </summary>
+internal sealed class OwnedEmailPasswordRecoveryCompletionCoordinator
+{
+    private readonly IEmailPasswordCredentialLeaseFactory passwordLeaseFactory;
+    private readonly EmailPasswordRecoveryCompletionCoordinator completion;
+
+    internal OwnedEmailPasswordRecoveryCompletionCoordinator(
+        IEmailPasswordCredentialLeaseFactory passwordLeaseFactory,
+        EmailPasswordRecoveryCompletionCoordinator completion)
+    {
+        ArgumentNullException.ThrowIfNull(passwordLeaseFactory);
+        ArgumentNullException.ThrowIfNull(completion);
+        this.passwordLeaseFactory = passwordLeaseFactory;
+        this.completion = completion;
+    }
+
+    internal async ValueTask<EmailPasswordRecoveryCompletionResult> CompleteAsync(
+        EmailAuthenticationPrerequisites prerequisites,
+        CompleteOwnedEmailPasswordRecoveryRequest request,
+        IEmailVerificationToken ownedToken,
+        IEmailPasswordSecret ownedReplacementPassword,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(ownedToken);
+        ArgumentNullException.ThrowIfNull(ownedReplacementPassword);
+        var tokenTransferred = false;
+        try
+        {
+            using (ownedReplacementPassword)
+            {
+                Validate(request);
+                EmailAuthenticationContractPolicy.Validate(ownedReplacementPassword);
+                var failure = EmailAuthenticationContractPolicy.CreatePublicResult(
+                    request.Context,
+                    EmailAuthenticationOperation.CompleteRecovery,
+                    internalSucceeded: false);
+                var admission = EmailAuthenticationContractPolicy.Evaluate(
+                    prerequisites,
+                    EmailAuthenticationOperation.CompleteRecovery);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!admission.Allowed)
+                {
+                    return new(
+                        EmailPasswordRecoveryCompletionStatus.Unavailable,
+                        failure);
+                }
+
+                IEmailPasswordCredentialLease? lease;
+                try
+                {
+                    lease = await passwordLeaseFactory.CreateAsync(
+                        ownedReplacementPassword,
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (
+                    cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch
+                {
+                    return new(
+                        EmailPasswordRecoveryCompletionStatus.Unavailable,
+                        failure);
+                }
+
+                if (lease is null)
+                {
+                    return new(
+                        EmailPasswordRecoveryCompletionStatus.Unavailable,
+                        failure);
+                }
+
+                await using (lease.ConfigureAwait(false))
+                {
+                    EmailPasswordCredentialReference reference;
+                    try
+                    {
+                        reference =
+                            EmailPasswordCredentialLeasePolicy.Validate(lease);
+                    }
+                    catch (ArgumentException)
+                    {
+                        return new(
+                            EmailPasswordRecoveryCompletionStatus.Unavailable,
+                            failure);
+                    }
+
+                    tokenTransferred = true;
+                    var result = await completion.CompleteAsync(
+                        prerequisites,
+                        new CompleteEmailPasswordRecoveryRequest(
+                            request.Version,
+                            request.Context,
+                            request.CredentialId,
+                            request.ProofId,
+                            request.ExpectedRevision,
+                            request.ConsumedAt,
+                            reference),
+                        ownedToken,
+                        cancellationToken).ConfigureAwait(false);
+                    if (result.Status is
+                        EmailPasswordRecoveryCompletionStatus.PasswordReplaced or
+                        EmailPasswordRecoveryCompletionStatus.AlreadyApplied)
+                    {
+                        lease.Commit();
+                    }
+
+                    return result;
+                }
+            }
+        }
+        finally
+        {
+            if (!tokenTransferred)
+            {
+                ownedToken.Dispose();
+            }
+        }
+    }
+
+    private static void Validate(CompleteOwnedEmailPasswordRecoveryRequest request)
+    {
+        ArgumentOutOfRangeException.ThrowIfNotEqual(
+            request.Version,
+            IdentityContractValidator.CurrentVersion);
+        EmailAuthenticationContractPolicy.CreatePublicResult(
+            request.Context,
+            EmailAuthenticationOperation.CompleteRecovery,
+            internalSucceeded: false);
+        if (request.CredentialId == Guid.Empty ||
+            request.ProofId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Credential and proof IDs cannot be empty.",
+                nameof(request));
+        }
+
+        if (request.ExpectedRevision < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request));
+        }
+
+        if (request.ConsumedAt.Offset != TimeSpan.Zero)
+        {
+            throw new ArgumentException(
+                "Consumption time must be UTC.",
+                nameof(request));
+        }
+    }
+}
+
 /// <summary>
 /// Unregistered recovery completion over a digest and replacement opaque reference.
 /// </summary>

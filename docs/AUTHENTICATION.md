@@ -310,6 +310,12 @@ both access and refresh credentials only after successful persistence. Both are
 copy-only disposable buffers and every failure clears both. No production
 issuer adapter, response serializer, route, or runtime registration exists.
 
+An unregistered adapter now bridges the canonical ES256 issuer into that owned
+access-token lease after reading an exact account security state. Temporary
+UTF-8 bytes are cleared and lease expiry matches the signed lifetime bound.
+Only fake security readers and generated signing keys are tested; no runtime
+registration or route exists.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

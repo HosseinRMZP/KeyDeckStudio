@@ -1604,7 +1604,14 @@ Release Build exits 0 with 0 errors and 14 known `NU1900` audit-endpoint
 warnings. Continue with an unregistered adapter from the existing canonical
 `CommunityAccessTokenIssuanceCoordinator` into the owned access-token lease,
 using generated fake signing keys only. Add no route, runtime registration,
-response serialization or UI.
+response serialization or UI. That adapter is complete. It requires exact
+account security state, reuses canonical ES256 admission/signing, transfers the
+compact token into clearable owned bytes and preserves the signed/session
+expiry bound. All 6 focused cases pass. The complete Integration suite passes
+724 tests with 3 explicit external cases skipped. Release Build exits 0 with 0
+errors and 13 known `NU1900` audit-endpoint warnings. Continue with a narrow
+unregistered PostgreSQL account-security-state reader for this adapter. Add no
+route, runtime registration, response serialization or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

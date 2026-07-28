@@ -409,7 +409,15 @@ exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. Next, add an
 unregistered adapter from the existing canonical
 `CommunityAccessTokenIssuanceCoordinator` into the owned access-token lease.
 Use generated fake signing keys only and add no route, runtime registration,
-response serialization or UI.
+response serialization or UI. That owned canonical adapter is complete with 6
+generated-key cases. It requires exact account security state, reuses canonical
+ES256 admission/signing, copies the compact token into clearable bytes and
+preserves the signed/session expiry bound. The Integration suite passes 724
+tests with 3 explicit external cases skipped; the cumulative normal suite is
+1812 passing tests. Release Build exits 0 with 0 errors and 13 `NU1900`
+audit-endpoint warnings. Next, add a narrow unregistered PostgreSQL
+account-security-state reader for this adapter. Add no route, runtime
+registration, response serialization or UI.
 
 ## Stable handoff evidence
 

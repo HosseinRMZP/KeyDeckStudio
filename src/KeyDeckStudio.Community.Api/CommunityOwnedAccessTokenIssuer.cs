@@ -10,8 +10,8 @@ namespace KeyDeckStudio.Community.Api;
 /// </summary>
 internal sealed class CommunityOwnedAccessTokenIssuer(
     CommunityAccessTokenIssuanceCoordinator coordinator,
-    IAuthenticatedAccountSecurityStateReader securityStateReader,
-    DateTimeOffset expectedIssuedAt) : IAuthenticatedAccessTokenIssuer
+    IAuthenticatedAccountSecurityStateReader securityStateReader) :
+    IAuthenticatedAccessTokenIssuer
 {
     public async ValueTask<IAuthenticatedAccessTokenLease?> IssueAsync(
         UserAccount account,
@@ -20,12 +20,6 @@ internal sealed class CommunityOwnedAccessTokenIssuer(
     {
         ArgumentNullException.ThrowIfNull(account);
         ArgumentNullException.ThrowIfNull(proposedSession);
-        if (expectedIssuedAt.Offset != TimeSpan.Zero)
-        {
-            throw new InvalidOperationException(
-                "Composed expected issuance time must be UTC.");
-        }
-
         cancellationToken.ThrowIfCancellationRequested();
         AccountSecurityState? securityState;
         try
@@ -59,7 +53,8 @@ internal sealed class CommunityOwnedAccessTokenIssuer(
         }
 
         if (issued.Status != CommunityAccessTokenIssuanceStatus.Issued ||
-            issued.Token is null)
+            issued.Token is null ||
+            issued.ExpiresAt is null)
         {
             return null;
         }
@@ -76,21 +71,10 @@ internal sealed class CommunityOwnedAccessTokenIssuer(
 
         try
         {
-            var issuedAt = DateTimeOffset.FromUnixTimeSeconds(
-                expectedIssuedAt.ToUnixTimeSeconds());
-            var sessionExpiry = DateTimeOffset.FromUnixTimeSeconds(
-                proposedSession.ExpiresAt.ToUnixTimeSeconds());
-            var expiresAt = issuedAt.Add(
-                AccessTokenEnvelopePolicy.MaximumLifetime);
-            if (sessionExpiry < expiresAt)
-            {
-                expiresAt = sessionExpiry;
-            }
-
             var lease = new OwnedLease(
                 account.Id,
                 proposedSession.Id,
-                expiresAt,
+                issued.ExpiresAt.Value,
                 bytes);
             AuthenticatedAccessTokenLeasePolicy.Validate(
                 lease,

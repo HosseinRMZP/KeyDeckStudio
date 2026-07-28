@@ -34,6 +34,7 @@ public sealed class CommunityAccessTokenIssuanceCoordinatorTests
         Assert.Equal(Now, validated.Envelope.IssuedAt);
         Assert.Equal(Now.AddSeconds(-30), validated.Envelope.NotBefore);
         Assert.Equal(Now.AddMinutes(15), validated.Envelope.ExpiresAt);
+        Assert.Equal(validated.Envelope.ExpiresAt, result.ExpiresAt);
         Assert.DoesNotContain(token, result.ToString(), StringComparison.Ordinal);
     }
 
@@ -50,6 +51,7 @@ public sealed class CommunityAccessTokenIssuanceCoordinatorTests
             Context(Now));
 
         Assert.Equal(Now.AddMinutes(3), validated.Envelope!.ExpiresAt);
+        Assert.Equal(validated.Envelope.ExpiresAt, result.ExpiresAt);
     }
 
     [Theory]
@@ -67,6 +69,7 @@ public sealed class CommunityAccessTokenIssuanceCoordinatorTests
 
         Assert.Equal(CommunityAccessTokenIssuanceStatus.AccountUnavailable, result.Status);
         Assert.Null(result.Token);
+        Assert.Null(result.ExpiresAt);
     }
 
     [Fact]

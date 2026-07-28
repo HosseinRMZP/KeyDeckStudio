@@ -332,6 +332,16 @@ HMAC-SHA256 value under an owned non-exporting 32-byte key handle. Raw
 credentials, temporary hashes and key copies are zeroed through disposal, with
 finalizers as a last-resort cleanup. No secret reference is resolved at runtime.
 
+One internal unregistered service now owns the complete generated-key
+access/refresh bootstrap composition. It binds the CSPRNG refresh factory,
+canonical ES256 issuer, exact security-state reader and atomic relational
+writer to the repository and key lifetimes. Creation is serialized against
+disposal, and both credentials become caller-owned only after persistence
+accepts the exact session. The access lease uses the exact expiry emitted by
+the canonical signed-token result rather than recomputing it. This service has
+no protected-reference resolver, route, runtime registration, response
+serialization or UI.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

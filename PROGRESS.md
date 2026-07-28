@@ -1638,6 +1638,18 @@ unregistered composition of the refresh factory, canonical access issuer,
 token-pair coordinator and lifetime-bound repository seams using generated
 keys only. Add no protected-reference resolution, route, runtime registration,
 response serialization or UI.
+That owned composition is complete and remains internal and unregistered. It
+owns the repository plus both signing/hash handles, serializes creation against
+disposal, and transfers the exact valid ES256 access token and CSPRNG refresh
+credential only after the atomic session write. The canonical issuance result
+now carries its exact signed expiry so the owned adapter does not duplicate
+clock calculations. All 10 new composition cases plus the 11 issuance and 6
+owned-adapter regressions pass. No protected reference, route, runtime
+registration, response serialization or UI was added. The complete normal
+Integration suite passes 749 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 1837 passing tests. Restore and Release Build exit
+0; Build has 0 errors and 13 `NU1900` warnings because the NuGet audit endpoint
+is unavailable.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

@@ -1,5 +1,23 @@
 # Next task
 
+## Latest continuation
+
+The owned unregistered authenticated-token service is complete with 10
+generated-key cases. It produces an exact valid ES256 access token and
+HMAC-bound raw refresh credential, persists only the hash, owns repository/key
+lifetimes, closes failure paths and clears both outputs. The canonical issuance
+result now exposes the exact signed expiry without changing its positional
+constructor. Restore and Release Build exit 0 with 0 Build errors and 13 known
+`NU1900` audit-endpoint warnings. The complete normal Integration suite passes
+749 tests with 3 explicit external cases skipped, and the cumulative normal
+suite is 1837 passing tests.
+
+Next, define a narrow unregistered builder that resolves the signing and
+refresh-hash protected references into owned handles, composes this service,
+and clears every temporary secret on partial failure. Use fake resolvers and
+generated payloads only. Add no route, runtime registration, response
+serialization or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

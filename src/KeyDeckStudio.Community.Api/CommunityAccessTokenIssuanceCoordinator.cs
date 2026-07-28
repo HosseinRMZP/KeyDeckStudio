@@ -47,6 +47,9 @@ public sealed record CommunityAccessTokenIssuanceResult(
     CommunityAccessTokenIssuanceStatus Status,
     string? Token)
 {
+    /// <summary>Gets the exact expiry encoded into an issued token.</summary>
+    public DateTimeOffset? ExpiresAt { get; init; }
+
     /// <inheritdoc />
     public override string ToString() =>
         $"{nameof(CommunityAccessTokenIssuanceResult)} {{ Status = {Status}, " +
@@ -159,6 +162,9 @@ public sealed class CommunityAccessTokenIssuanceCoordinator
             ? new CommunityAccessTokenIssuanceResult(
                 CommunityAccessTokenIssuanceStatus.Issued,
                 issued.Token)
+            {
+                ExpiresAt = envelope.ExpiresAt,
+            }
             : Result(CommunityAccessTokenIssuanceStatus.SigningUnavailable);
     }
 

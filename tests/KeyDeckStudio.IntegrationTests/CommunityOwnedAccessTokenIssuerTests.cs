@@ -139,8 +139,7 @@ public sealed class CommunityOwnedAccessTokenIssuerTests
                 new TimeSource(),
                 new IdSource(),
                 key),
-            reader,
-            Now);
+            reader);
 
     private static UserAccount Account() =>
         new(1, Guid.Parse("cbe80622-9a9d-4c20-940a-a43474fe2734"),

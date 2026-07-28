@@ -1627,7 +1627,17 @@ The complete Integration suite passes 729 tests with 3 explicit external cases
 skipped. Release Build exits 0 with 0 errors and 13 known `NU1900`
 audit-endpoint warnings. Continue with a CSPRNG refresh-credential lease factory
 over a non-exporting keyed-hash handle, using generated fake key material only.
-Add no secret-store registration, route, response serialization or UI.
+Add no secret-store registration, route, response serialization or UI. That
+factory is complete. It creates 48-byte CSPRNG credentials, independent
+session/family/record IDs and only a keyed HMAC-SHA256 persistence value under
+a non-exporting 32-byte handle. Disposal and finalization clear raw/key
+material. All 10 focused cases pass. The complete Integration suite passes 739
+tests with 3 explicit external cases skipped. Release Build exits 0 with 0
+errors and 13 known `NU1900` audit-endpoint warnings. Continue with an owned
+unregistered composition of the refresh factory, canonical access issuer,
+token-pair coordinator and lifetime-bound repository seams using generated
+keys only. Add no protected-reference resolution, route, runtime registration,
+response serialization or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

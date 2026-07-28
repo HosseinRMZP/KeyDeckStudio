@@ -326,6 +326,12 @@ the atomic session-bootstrap writer only through internal lifetime-bound seams.
 Direct and previously captured access fails before connection creation after
 the composition is disposed. Neither seam is registered as a service or route.
 
+The unregistered refresh factory now creates 48-byte CSPRNG credentials and
+three independent opaque IDs. Persistence material receives only an
+HMAC-SHA256 value under an owned non-exporting 32-byte key handle. Raw
+credentials, temporary hashes and key copies are zeroed through disposal, with
+finalizers as a last-resort cleanup. No secret reference is resolved at runtime.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

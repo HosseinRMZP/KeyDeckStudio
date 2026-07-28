@@ -434,7 +434,17 @@ external cases skipped; the cumulative normal suite is 1817 passing tests.
 Release Build exits 0 with 0 errors and 13 `NU1900` audit-endpoint warnings.
 Next, define a CSPRNG refresh-credential lease factory over a non-exporting
 keyed-hash handle, using generated fake key material only. Add no secret-store
-registration, route, response serialization or UI.
+registration, route, response serialization or UI. That factory is complete
+with 10 focused cases. It creates 48-byte raw credentials, three independent
+opaque IDs and only an HMAC-SHA256 persistence value under a non-exporting
+32-byte key handle. Disposal and finalization clear raw/key material. The
+Integration suite passes 739 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 1827 passing tests. Release Build exits 0 with 0
+errors and 13 `NU1900` audit-endpoint warnings. Next, compose the refresh
+factory, canonical access issuer, token-pair coordinator and lifetime-bound
+repository seams into one owned unregistered service using generated keys only.
+Add no protected-reference resolution, route, runtime registration, response
+serialization or UI.
 
 ## Stable handoff evidence
 

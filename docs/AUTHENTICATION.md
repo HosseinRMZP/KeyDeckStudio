@@ -304,6 +304,12 @@ inserts the session plus first hashed refresh record together at revision zero.
 It adds no model or migration change and is not exposed by repository
 composition or any runtime route.
 
+A fake-only token-pair coordinator now prepares a short-lived owned access
+token for the exact proposed session before the atomic write, then transfers
+both access and refresh credentials only after successful persistence. Both are
+copy-only disposable buffers and every failure clears both. No production
+issuer adapter, response serializer, route, or runtime registration exists.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

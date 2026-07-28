@@ -1595,7 +1595,16 @@ complete Integration suite passes 718 tests with 3 explicit external cases
 skipped. Release Build exits 0 with 0 errors and 13 known `NU1900`
 audit-endpoint warnings. Continue by composing the owned session bootstrap and
 short-lived access-token issuance behind fake-only ports, with exact ownership
-and cleanup on every failure. Do not register a route or add UI.
+and cleanup on every failure. Do not register a route or add UI. That owned
+token-pair coordinator is complete. It validates an access-token lease against
+the exact proposed account/session, transfers both credentials only after the
+atomic writer succeeds, and clears both on every earlier failure or final
+disposal. All 10 focused cases and the complete 663-test Identity suite pass.
+Release Build exits 0 with 0 errors and 14 known `NU1900` audit-endpoint
+warnings. Continue with an unregistered adapter from the existing canonical
+`CommunityAccessTokenIssuanceCoordinator` into the owned access-token lease,
+using generated fake signing keys only. Add no route, runtime registration,
+response serialization or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

@@ -160,3 +160,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0162](0162-provider-neutral-authenticated-session-bootstrap.md) | exact active-account session/family creation with pre-hashed refresh metadata | Accepted for Phase 2D disabled identity foundation |
 | [0163](0163-owned-refresh-credential-bootstrap-lease.md) | disposable raw refresh ownership transferred only after atomic session creation | Accepted for Phase 2D disabled identity foundation |
 | [0164](0164-unregistered-session-bootstrap-writer.md) | serializable exact-account creation of one session and first hashed refresh record | Accepted for Phase 2D disabled persistence foundation |
+| [0165](0165-owned-authenticated-token-pair.md) | dual credential ownership transferred only after exact session persistence | Accepted for Phase 2D disabled identity foundation |

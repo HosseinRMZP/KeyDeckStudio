@@ -400,7 +400,16 @@ tests. Release Build exits 0 with 0 errors and 13 `NU1900` audit-endpoint
 warnings. Next, define a fake-only coordinator that composes the owned session
 bootstrap with short-lived access-token issuance and preserves exact ownership
 and cleanup on every failure. Do not expose a route, register runtime services,
-generate production credentials, or add UI.
+generate production credentials, or add UI. That fake-only token-pair
+coordinator is complete with 10 focused cases. It binds the access lease to the
+exact proposed account/session, transfers both credentials only after atomic
+persistence, and clears both on failure or disposal. The Identity suite passes
+663/663 and the cumulative normal suite is 1806 passing tests. Release Build
+exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. Next, add an
+unregistered adapter from the existing canonical
+`CommunityAccessTokenIssuanceCoordinator` into the owned access-token lease.
+Use generated fake signing keys only and add no route, runtime registration,
+response serialization or UI.
 
 ## Stable handoff evidence
 

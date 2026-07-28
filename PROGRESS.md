@@ -1661,6 +1661,16 @@ The complete normal Integration suite now passes 759 tests with 3 explicit
 external cases skipped; the cumulative normal suite is 1847 passing tests.
 Release Build exits 0 with 0 errors and 13 `NU1900` warnings because the NuGet
 audit endpoint is unavailable.
+The provider-neutral owned sign-in completion boundary is complete. It accepts
+only a validated active account lease, calls the token-pair service once,
+transfers only a complete bounded pair and disposes the account lease on
+success, failure or cancellation. All 12 fake-only cases pass. The Community
+token service implements the new internal port, but no authentication flow,
+route, registration, response serialization or UI reaches it.
+The complete Identity suite passes 675/675 and the cumulative normal suite is
+1859 passing tests. Release Build exits 0 with 0 errors and 14 `NU1900`
+warnings from the unavailable NuGet audit endpoint, including one temporary
+WPF build project.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

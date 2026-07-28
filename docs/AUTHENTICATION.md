@@ -349,6 +349,14 @@ disposes both resolved buffers, and releases the unopened repository plus every
 partial handle on failure or cancellation. No reference is configured or
 resolved by production startup, and the builder remains unregistered.
 
+A provider-neutral internal completion boundary now accepts only an owned
+authenticated account snapshot. It revalidates the exact active account and
+authentication instant, delegates one normalized request to the token service,
+and always disposes the account lease. Every rejection, malformed or incomplete
+output, dependency failure and cleanup failure maps to one generic internal
+failure; successful result disposal clears both credentials. No provider or
+email flow is connected to this boundary yet.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

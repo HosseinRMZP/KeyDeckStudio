@@ -20,11 +20,19 @@ The complete normal Integration suite passes 759 tests with 3 explicit external
 cases skipped; the cumulative normal suite is 1847 passing tests. Release Build
 exits 0 with 0 errors and 13 known `NU1900` audit-endpoint warnings.
 
-Next, define a provider-neutral internal sign-in completion coordinator that
-accepts only an owned authenticated account result and delegates to the owned
-token service. Preserve generic public failures and exact disposal on every
-path. Use fakes and generated keys only; add no route, runtime registration,
-response serialization or UI.
+The provider-neutral internal sign-in completion coordinator is complete with
+12 fake-only cases. It accepts only a valid active owned account snapshot,
+transfers only a complete bounded token pair, maps all failures identically and
+cleans the account plus both credentials on every path.
+The complete Identity suite passes 675/675 and the cumulative normal suite is
+1859 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
+audit-endpoint warnings.
+
+Next, define narrow owned-account lease adapters for an already authenticated
+email account ID and an already accepted external-identity create/link result.
+Re-read the exact active account snapshot where required and preserve generic
+failure behavior. Use fake repositories only; add no route, runtime
+registration, response serialization or UI.
 
 ## Current state
 

@@ -6,6 +6,7 @@ namespace KeyDeckStudio.Community.Api;
 /// Owns the complete unregistered access/refresh session-bootstrap boundary.
 /// </summary>
 internal sealed class CommunityAuthenticatedTokenServiceComposition :
+    IAuthenticatedTokenPairService,
     IAsyncDisposable
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);
@@ -92,6 +93,12 @@ internal sealed class CommunityAuthenticatedTokenServiceComposition :
             operationGate.Release();
         }
     }
+
+    ValueTask<OwnedAuthenticatedTokenPairResult>
+        IAuthenticatedTokenPairService.CreateAsync(
+            AuthenticatedSessionBootstrapRequest request,
+            CancellationToken cancellationToken) =>
+        CreateAsync(request, cancellationToken);
 
     public async ValueTask DisposeAsync()
     {

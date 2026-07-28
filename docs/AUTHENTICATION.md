@@ -357,6 +357,12 @@ output, dependency failure and cleanup failure maps to one generic internal
 failure; successful result disposal clears both credentials. No provider or
 email flow is connected to this boundary yet.
 
+Two internal adapters now bridge already accepted authentication outcomes into
+that owned account lease. Email success requires a generic accepted result and
+fresh exact active-account read. External identity success requires an allowed
+or already-linked decision with a valid matching account/link snapshot. Every
+other state returns no lease, and disposal releases the snapshot.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

@@ -168,3 +168,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0170](0170-owned-unregistered-authenticated-token-service.md) | lifetime-owned atomic access/refresh session composition | Accepted for Phase 2D disabled identity foundation |
 | [0171](0171-protected-key-authenticated-token-service-builder.md) | bounded protected-key resolution into an owned unregistered token service | Accepted for Phase 2D disabled identity foundation |
 | [0172](0172-provider-neutral-owned-sign-in-completion.md) | generic owned account-to-token completion with exact cleanup | Accepted for Phase 2D disabled identity foundation |
+| [0173](0173-owned-authenticated-account-lease-adapters.md) | exact email and external-identity outcomes into one owned account lease | Accepted for Phase 2D disabled identity foundation |

@@ -28,11 +28,18 @@ The complete Identity suite passes 675/675 and the cumulative normal suite is
 1859 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
 audit-endpoint warnings.
 
-Next, define narrow owned-account lease adapters for an already authenticated
-email account ID and an already accepted external-identity create/link result.
-Re-read the exact active account snapshot where required and preserve generic
-failure behavior. Use fake repositories only; add no route, runtime
-registration, response serialization or UI.
+The owned account-lease adapters are complete with 15 fake-only cases. Accepted
+email results re-read the exact active account; accepted external-identity
+results validate the exact matching account/link snapshot. All other states
+return no lease and disposal releases the snapshot.
+The complete Identity suite passes 690/690 and the cumulative normal suite is
+1874 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
+audit-endpoint warnings.
+
+Next, compose each adapter with the provider-neutral sign-in completion
+coordinator behind separate internal email and external-identity methods. Use
+fakes only and retain one generic failure. Add no route, runtime registration,
+response serialization or UI.
 
 ## Current state
 

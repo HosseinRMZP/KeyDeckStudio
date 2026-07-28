@@ -1671,6 +1671,13 @@ The complete Identity suite passes 675/675 and the cumulative normal suite is
 1859 passing tests. Release Build exits 0 with 0 errors and 14 `NU1900`
 warnings from the unavailable NuGet audit endpoint, including one temporary
 WPF build project.
+Owned account-lease adapters for accepted email and external-identity results
+are complete. Email performs a fresh exact active-account read; external
+identity validates the accepted account/link snapshot. All 15 fake-only cases
+pass, with generic null failure and exact disposal. No runtime path uses them.
+The complete Identity suite passes 690/690 and the cumulative normal suite is
+1874 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
+audit-endpoint warnings.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

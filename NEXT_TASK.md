@@ -381,7 +381,16 @@ define an owned refresh-credential bootstrap lease that exposes raw credential
 bytes only through a disposable owner, supplies the pre-hashed material, and
 commits only after the atomic session write. Use fake-only lease/writer
 implementations. Do not add a credential generator implementation, persistence,
-migration, route, runtime registration, or UI.
+migration, route, runtime registration, or UI. That owned lease is complete
+with 11 focused cases. Raw refresh bytes transfer only after `Created` or exact
+`AlreadyApplied`; every rejected, failed, cancelled or disposed path clears
+them. The Identity suite passes 653/653 and the cumulative normal suite is 1787
+passing tests. Release Build exits 0 with 0 errors and 14 `NU1900`
+audit-endpoint warnings. Next, add a narrow unregistered PostgreSQL
+implementation of `IAuthenticatedSessionBootstrapWriter` over the existing
+account/session/refresh tables. Require a serializable transaction, exact
+active-account snapshot, zero partial writes, exact replay and collision
+rejection. Do not add a migration, route, runtime registration or UI.
 
 ## Stable handoff evidence
 

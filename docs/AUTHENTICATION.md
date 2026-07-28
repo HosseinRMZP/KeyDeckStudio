@@ -290,6 +290,13 @@ rechecking that exact account. Only test fakes exist; no refresh credential is
 generated or returned and no persistence adapter, route, registration, or UI
 uses this boundary.
 
+An additional owned lease keeps the future raw refresh credential paired with
+that pre-hashed material. The coordinator transfers the lease only after the
+atomic write succeeds, and the result permits only bounded copying into a
+caller-supplied buffer before disposal clears the bytes. Rejection, failure and
+cancellation clear the fake credential without transferring it. No production
+credential generator or runtime consumer exists.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

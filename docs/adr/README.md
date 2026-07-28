@@ -158,3 +158,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0160](0160-owned-email-password-recovery-flow.md) | purpose-bound recovery preparation and exact opaque-password replacement | Accepted for Phase 2D disabled identity foundation |
 | [0161](0161-staged-password-credential-lease.md) | commit-or-rollback ownership for newly created opaque password references | Accepted for Phase 2D disabled identity foundation |
 | [0162](0162-provider-neutral-authenticated-session-bootstrap.md) | exact active-account session/family creation with pre-hashed refresh metadata | Accepted for Phase 2D disabled identity foundation |
+| [0163](0163-owned-refresh-credential-bootstrap-lease.md) | disposable raw refresh ownership transferred only after atomic session creation | Accepted for Phase 2D disabled identity foundation |

@@ -1578,7 +1578,16 @@ audit-endpoint warnings. Continue with an owned refresh-credential bootstrap
 lease that exposes raw credential bytes only through a disposable owner,
 supplies the pre-hashed material, and commits only after the atomic session
 write. Use fake-only lease/writer implementations; add no credential generator
-implementation, persistence, route, runtime registration or UI.
+implementation, persistence, route, runtime registration or UI. That owned
+lease is complete: raw refresh bytes transfer only after `Created` or exact
+`AlreadyApplied`, and rejection, failure, cancellation and disposal clear them.
+All 11 focused cases and the complete 653-test Identity suite pass. Release
+Build exits 0 with 0 errors and 14 known `NU1900` audit-endpoint warnings.
+Continue with a narrow unregistered PostgreSQL implementation of the atomic
+session-bootstrap writer over the existing account/session/refresh tables.
+Require a serializable transaction, exact active-account snapshot, zero
+partial writes, exact replay and collision rejection. Add no migration, route,
+runtime registration or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

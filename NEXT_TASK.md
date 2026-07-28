@@ -353,8 +353,16 @@ passes 612/612 and the cumulative normal suite is 1746 passing tests. Release
 Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. Next,
 generalize the owned preparation/completion flow for password recovery while
 requiring an already verified address and a replacement opaque password
-reference. Do not implement a sender, password algorithm, EF mapping,
-migration, route, runtime registration, session creation, or UI.
+reference. That recovery flow is now complete with 14 focused cases. Only
+verified addresses prepare a purpose-bound digest; completion has one atomic
+replacement winner, exact replay is idempotent, and rejected states remain
+generic. The Identity suite passes 626/626 and the cumulative normal suite is
+1760 passing tests. Release Build exits 0 with 0 errors and 14 `NU1900`
+audit-endpoint warnings. Next, define a staged opaque password-credential lease with
+fake commit/rollback semantics and use it in registration and recovery so a
+failed atomic write cannot orphan a newly created password reference. Do not
+implement a password algorithm, EF mapping, migration, route, runtime
+registration, session creation, or UI.
 
 ## Stable handoff evidence
 

@@ -749,6 +749,12 @@ present, and the App and Agent do not require elevation.
   exact proof ID and exact credential revision reach the atomic repository.
   Concurrent consumption has one mutation and exact replays are idempotent;
   wrong tokens and stale revisions share one generic public failure.
+- The seventy-second Phase 2D slice adds the owned password-recovery proof
+  flow. Preparation requires an already verified address and stores a
+  purpose-bound digest only after fake delivery acceptance. Completion consumes
+  the exact proof/revision and replaces the credential with a different opaque
+  password reference. Raw tokens are disposed and rejected states remain
+  generic; no password or sender implementation exists.
 - Community Phase A now includes bounded transport-neutral Identity API
   contracts for authorization, callback completion, redemption, refresh and
   logout operations. Protocol/deadline/correlation/proof validation fails
@@ -1425,6 +1431,12 @@ Latest complete low-resource milestone executed from the repository root on
   disposal cases pass. Release Build exits 0 with 0 errors and 14 `NU1900`
   audit-endpoint warnings. The complete Identity suite passes 612/612; the
   cumulative normal suite is 1746 passing tests.
+- Phase 2D password-recovery verification: all 14 preparation, verified-owner,
+  no-op parity, purpose, active-proof, rollback, replacement, concurrency,
+  replay, generic-failure, readiness, cancellation and disposal cases pass.
+  Release Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings.
+  The complete Identity suite passes 626/626; the cumulative normal suite is
+  1760 passing tests.
 - Phase 2C isolation audit: repository search found the new adapters and
   coordinators only at their definitions/tests and false-default gate reads;
   no App/Agent composition-root registration exists, and
@@ -1545,10 +1557,10 @@ complete. The unregistered email sign-in coordinator and atomic
 account-plus-email registration boundary are also complete. Continue with a
 bounded verification-completion coordinator over an owned presented token,
 fake hashing and the atomic credential repository is complete. Continue by
-generalizing the owned preparation/completion path for password recovery while
-requiring an already verified address and a replacement opaque password
-reference. Add no sender, password algorithm, persistence, route,
-registration, session or UI.
+adding a staged opaque password-credential lease with fake commit/rollback
+semantics, then use it in registration and recovery so a failed atomic write
+cannot orphan a newly created password reference. Add no password algorithm,
+persistence, route, registration, session or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
@@ -1908,6 +1920,13 @@ or acceptance task remains pending. Do not enable unrelated future services.
   - exact proof/revision completion with owned presented-token disposal.
 - `tests/KeyDeckStudio.Identity.Tests/EmailVerificationCompletionTests.cs`
   - concurrent consumption, replay, failure parity and lifecycle coverage.
+- `src/KeyDeckStudio.Identity/EmailPasswordRecoveryProofPreparation.cs`
+  - verified-address recovery proof reservation and fake-delivery boundary.
+- `src/KeyDeckStudio.Identity/EmailPasswordRecoveryCompletion.cs`
+  - exact recovery consumption and opaque password-reference replacement.
+- `tests/KeyDeckStudio.Identity.Tests/EmailPasswordRecoveryProofPreparationTests.cs`
+  and `EmailPasswordRecoveryCompletionTests.cs`
+  - recovery no-op, rollback, concurrency, replacement and lifecycle coverage.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityGoogleAuthorizationCallbackQueryParserTests.cs`
   - exact, ambiguous, duplicate, unknown and bounded query verification.
 - `tests/KeyDeckStudio.IntegrationTests/CommunityIdentityPostgreSqlMigrationTests.cs`

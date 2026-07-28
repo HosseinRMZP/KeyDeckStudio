@@ -129,7 +129,7 @@ public sealed class CommunityOwnedAccessTokenIssuerTests
 
     private static CommunityOwnedAccessTokenIssuer Adapter(
         CommunityEs256SigningKeyHandle key,
-        ICommunityAccountSecurityStateReader reader) =>
+        IAuthenticatedAccountSecurityStateReader reader) =>
         new(
             new CommunityAccessTokenIssuanceCoordinator(
                 new CommunityAccessTokenIssuanceOptions(
@@ -173,7 +173,7 @@ public sealed class CommunityOwnedAccessTokenIssuerTests
     }
 
     private sealed class SecurityReader(AccountSecurityState? state) :
-        ICommunityAccountSecurityStateReader
+        IAuthenticatedAccountSecurityStateReader
     {
         public int Calls { get; private set; }
 

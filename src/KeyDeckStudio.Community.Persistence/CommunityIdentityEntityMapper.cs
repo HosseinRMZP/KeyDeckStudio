@@ -34,6 +34,17 @@ internal static class CommunityIdentityEntityMapper
         return result;
     }
 
+    public static AccountSecurityState ToSecurityState(UserAccountEntity value)
+    {
+        var result = new AccountSecurityState(
+            value.SchemaVersion,
+            value.Id,
+            value.SecurityVersion,
+            value.UpdatedAt);
+        AccountSessionContractValidator.Validate(result);
+        return result;
+    }
+
     public static UserSession ToSession(UserSessionEntity value)
     {
         var result = new UserSession(

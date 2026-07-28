@@ -1611,7 +1611,15 @@ expiry bound. All 6 focused cases pass. The complete Integration suite passes
 724 tests with 3 explicit external cases skipped. Release Build exits 0 with 0
 errors and 13 known `NU1900` audit-endpoint warnings. Continue with a narrow
 unregistered PostgreSQL account-security-state reader for this adapter. Add no
-route, runtime registration, response serialization or UI.
+route, runtime registration, response serialization or UI. That reader is
+complete. Its port remains in Identity to preserve dependency direction; the
+EF adapter performs one exact no-tracking lookup and revalidates persisted
+security state. All 4 new reader cases and all 6 issuer-adapter cases pass. The
+complete Integration suite passes 728 tests with 3 explicit external cases
+skipped. Release Build exits 0 with 0 errors and 13 known `NU1900`
+audit-endpoint warnings. Continue by exposing the session-bootstrap writer and
+security-state reader only through the existing owned, unregistered repository
+composition. Add no route, runtime registration or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

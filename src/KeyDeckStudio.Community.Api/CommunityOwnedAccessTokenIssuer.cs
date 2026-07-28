@@ -4,20 +4,13 @@ using KeyDeckStudio.Identity;
 
 namespace KeyDeckStudio.Community.Api;
 
-internal interface ICommunityAccountSecurityStateReader
-{
-    ValueTask<AccountSecurityState?> GetAsync(
-        Guid userAccountId,
-        CancellationToken cancellationToken);
-}
-
 /// <summary>
 /// Unregistered adapter from canonical ES256 issuance into clearable owned
 /// access-token bytes.
 /// </summary>
 internal sealed class CommunityOwnedAccessTokenIssuer(
     CommunityAccessTokenIssuanceCoordinator coordinator,
-    ICommunityAccountSecurityStateReader securityStateReader,
+    IAuthenticatedAccountSecurityStateReader securityStateReader,
     DateTimeOffset expectedIssuedAt) : IAuthenticatedAccessTokenIssuer
 {
     public async ValueTask<IAuthenticatedAccessTokenLease?> IssueAsync(

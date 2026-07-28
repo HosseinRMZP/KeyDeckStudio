@@ -316,6 +316,11 @@ UTF-8 bytes are cleared and lease expiry matches the signed lifetime bound.
 Only fake security readers and generated signing keys are tested; no runtime
 registration or route exists.
 
+The exact account-security-state port now belongs to the Identity boundary and
+has a narrow unregistered no-tracking relational reader. Persisted security
+versions are revalidated and missing accounts return no state. The reader is
+not exposed by the owned repository composition or registered at runtime.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

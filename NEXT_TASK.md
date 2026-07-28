@@ -417,6 +417,14 @@ tests with 3 explicit external cases skipped; the cumulative normal suite is
 1812 passing tests. Release Build exits 0 with 0 errors and 13 `NU1900`
 audit-endpoint warnings. Next, add a narrow unregistered PostgreSQL
 account-security-state reader for this adapter. Add no route, runtime
+registration, response serialization or UI. That reader is complete with 4
+focused relational cases, and all 6 owned-issuer cases still pass. The port
+stays in Identity while persistence performs one exact no-tracking validated
+read. The Integration suite passes 728 tests with 3 explicit external cases
+skipped; the cumulative normal suite is 1816 passing tests. Release Build exits
+0 with 0 errors and 13 `NU1900` audit-endpoint warnings. Next, expose the
+session-bootstrap writer and account-security-state reader only through the
+existing owned, unregistered repository composition. Add no route, runtime
 registration, response serialization or UI.
 
 ## Stable handoff evidence

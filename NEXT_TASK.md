@@ -75,6 +75,23 @@ every secret, data-source handle, repository and partial composition on failure.
 Keep it unregistered and fake-only; add no route, runtime registration, response
 serialization or UI.
 
+That three-reference bootstrap is complete with 13 generated-payload and
+fake-authentication cases. It validates all inputs before resolution, preserves
+independent connection/key bounds, resolves in exact connection-signing-refresh
+order and transfers one unopened repository into the owned sign-in composition.
+Every staged failure or cancellation releases all partial secrets, handles,
+keys, repositories and compositions. The complete normal Integration suite
+passes 788 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 1914 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings.
+
+Next, add an internal fake-only external sign-in coordinator that accepts a
+verified external identity, delegates the existing atomic create-or-link
+repository operation, and forwards only an accepted exact result into the owned
+authenticated sign-in composition. Preserve generic failure parity and exact
+ownership/cancellation; add no Google host wiring, route, runtime registration,
+response serialization or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

@@ -1706,6 +1706,17 @@ explicit external cases skipped; the cumulative normal suite is 1901 passing
 tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
 audit-endpoint warnings. No route, runtime registration, response serialization
 or UI was added.
+The internal three-reference authenticated sign-in bootstrap is complete. It
+validates the persistence intent, pairwise-distinct connection/signing/
+refresh-hash references and independent timeouts before any resolution. It then
+composes the existing unopened repository bootstrap with the protected-key
+sign-in builder in exact connection-signing-refresh order. All 13
+generated-payload and fake-authentication cases pass, including every staged
+cleanup and key-stage cancellation. The complete normal Integration suite
+passes 788 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 1914 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings. No connection was opened and no route, runtime
+registration, response serialization or UI was added.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

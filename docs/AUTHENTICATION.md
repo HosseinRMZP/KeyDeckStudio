@@ -363,6 +363,11 @@ fresh exact active-account read. External identity success requires an allowed
 or already-linked decision with a valid matching account/link snapshot. Every
 other state returns no lease, and disposal releases the snapshot.
 
+One internal coordinator now joins those two adapters to the same sign-in
+completion boundary. Email and external-identity methods retain separate
+validated inputs but share account ownership, session creation, token transfer,
+generic failure and cancellation behavior. It remains unreachable at runtime.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

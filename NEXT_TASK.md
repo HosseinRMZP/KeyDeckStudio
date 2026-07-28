@@ -36,10 +36,18 @@ The complete Identity suite passes 690/690 and the cumulative normal suite is
 1874 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
 audit-endpoint warnings.
 
-Next, compose each adapter with the provider-neutral sign-in completion
-coordinator behind separate internal email and external-identity methods. Use
-fakes only and retain one generic failure. Add no route, runtime registration,
-response serialization or UI.
+The unified email/external sign-in completion coordinator is complete with 11
+fake-only cases. Both accepted paths delegate through the same owned
+account-to-token boundary and retain identical failure behavior.
+The complete Identity suite passes 701/701 and the cumulative normal suite is
+1885 passing tests. Release Build exits 0 with 0 errors and 14 known `NU1900`
+audit-endpoint warnings.
+
+Next, compose the unified coordinator with the owned unregistered token service
+inside one higher-level disabled authentication composition. Keep repository,
+key and token ownership exact. Use generated keys and fake authentication
+outcomes only; add no route, runtime registration, response serialization or
+UI.
 
 ## Current state
 

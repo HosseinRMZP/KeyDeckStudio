@@ -6,6 +6,7 @@ namespace KeyDeckStudio.Community.Api;
 /// Owns the complete unregistered authenticated sign-in completion boundary.
 /// </summary>
 internal sealed class CommunityAuthenticatedSignInComposition :
+    ICommunityExternalIdentitySignInCompletion,
     IAsyncDisposable
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);
@@ -72,6 +73,16 @@ internal sealed class CommunityAuthenticatedSignInComposition :
                 result,
                 authenticatedAt,
                 cancellationToken),
+            cancellationToken);
+
+    ValueTask<AuthenticatedSignInCompletionResult>
+        ICommunityExternalIdentitySignInCompletion.CompleteAsync(
+            CreateOrLinkIdentityResult result,
+            DateTimeOffset authenticatedAt,
+            CancellationToken cancellationToken) =>
+        CompleteExternalIdentityAsync(
+            result,
+            authenticatedAt,
             cancellationToken);
 
     public async ValueTask DisposeAsync()

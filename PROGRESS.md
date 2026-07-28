@@ -1717,6 +1717,16 @@ passes 788 tests with 3 explicit external cases skipped; the cumulative normal
 suite is 1914 passing tests. Release Build exits 0 with 0 errors and 26 known
 `NU1900` audit-endpoint warnings. No connection was opened and no route, runtime
 registration, response serialization or UI was added.
+The internal verified external-identity sign-in coordinator is complete. It
+reads an existing exact link and fresh active account before atomic
+create-or-link, while new identities receive two independent fake-sourced opaque
+IDs. Only a complete exact `Allowed` or `AlreadyLinked` repository result reaches
+the common owned sign-in composition; malformed successes and all closed
+failures remain generic. All 13 fake-only cases pass. The complete normal
+Integration suite passes 801 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 1927 passing tests. Release Build exits 0 with 0
+errors and 26 known `NU1900` audit-endpoint warnings. No Google host, route,
+runtime registration, response serialization or UI was added.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

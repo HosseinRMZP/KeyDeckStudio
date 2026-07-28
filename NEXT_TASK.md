@@ -92,6 +92,23 @@ authenticated sign-in composition. Preserve generic failure parity and exact
 ownership/cancellation; add no Google host wiring, route, runtime registration,
 response serialization or UI.
 
+That verified external-identity sign-in coordinator is complete with 13
+fake-only cases. It distinguishes existing links before command creation,
+re-reads their exact active account, generates independent account/link IDs
+only for new identities, and forwards only a fully validated `Allowed` or
+`AlreadyLinked` result into the owned sign-in completion port. All other states
+are one generic failure and cancellation propagates. The complete normal
+Integration suite passes 801 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 1927 passing tests. Release Build exits 0 with 0
+errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, compose the owned Google callback flow with this verified
+external-identity sign-in coordinator behind one internal fake-only completion
+boundary. Only a `Verified` callback result may reach repository create-or-link;
+cancelled, failed, malformed and replayed callbacks must remain generic and
+token-free. Add no ASP.NET host wiring, route, runtime registration, response
+serialization or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

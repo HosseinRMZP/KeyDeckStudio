@@ -173,3 +173,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0175](0175-owned-disabled-authenticated-sign-in-composition.md) | owned disabled email/external sign-in and token-service composition | Accepted for Phase 2D disabled identity foundation |
 | [0176](0176-protected-reference-authenticated-sign-in-builder.md) | bounded protected-key builder for the owned disabled sign-in composition | Accepted for Phase 2D disabled identity foundation |
 | [0177](0177-three-reference-authenticated-sign-in-bootstrap.md) | owned three-reference repository and authenticated sign-in bootstrap | Accepted for Phase 2D disabled identity foundation |
+| [0178](0178-verified-external-identity-sign-in-coordinator.md) | verified identity through atomic create-or-link into owned sign-in completion | Accepted for Phase 2D disabled identity foundation |

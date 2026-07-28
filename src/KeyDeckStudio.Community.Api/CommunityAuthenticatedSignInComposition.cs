@@ -6,7 +6,7 @@ namespace KeyDeckStudio.Community.Api;
 /// Owns the complete unregistered authenticated sign-in completion boundary.
 /// </summary>
 internal sealed class CommunityAuthenticatedSignInComposition :
-    ICommunityExternalIdentitySignInCompletion,
+    ICommunityOwnedExternalIdentitySignInCompletion,
     IAsyncDisposable
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);

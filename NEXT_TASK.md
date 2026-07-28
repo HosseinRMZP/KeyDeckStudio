@@ -109,6 +109,22 @@ cancelled, failed, malformed and replayed callbacks must remain generic and
 token-free. Add no ASP.NET host wiring, route, runtime registration, response
 serialization or UI.
 
+That owned callback-to-sign-in composition is complete with 10 fake-only cases.
+One gate covers callback verification, atomic create-or-link, token completion
+and disposal. Only a well-formed `Verified` result advances; cancelled, failed,
+malformed, replayed and exceptional callback results remain generic and
+token-free. Both callback and sign-in lifetimes are released exactly, including
+exceptional callback disposal. The complete normal Integration suite passes
+811 tests with 3 explicit external cases skipped; the cumulative normal suite
+is 1937 passing tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings.
+
+Next, extend this owned composition with an internal decoded-query completion
+entry that reuses the existing server-owned callback correlation and strict
+query parser. Preserve borrowed correlation-reference ownership, generic
+failure/replay behavior and the same operation/disposal gate. Add no ASP.NET
+host wiring, route, runtime registration, response serialization or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

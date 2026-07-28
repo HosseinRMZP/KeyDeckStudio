@@ -6,6 +6,7 @@ namespace KeyDeckStudio.Community.Api;
 /// Owned unregistered in-memory Google callback flow for the disabled foundation.
 /// </summary>
 internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
+    ICommunityOwnedGoogleCallbackCompletionFlow,
     ICommunityGoogleDecodedCallbackFlow,
     IDisposable
 {
@@ -156,6 +157,13 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
             this);
         return coordinator.CompleteAsync(callback, observedAt, cancellationToken);
     }
+
+    ValueTask<CommunityGoogleCallbackCompletionResult>
+        ICommunityOwnedGoogleCallbackCompletionFlow.CompleteAsync(
+            CommunityGoogleAuthorizationCallback callback,
+            DateTimeOffset observedAt,
+            CancellationToken cancellationToken) =>
+        CompleteAsync(callback, observedAt, cancellationToken);
 
     internal async ValueTask<CommunityGoogleCallbackCompletionResult>
         CompleteDecodedQueryAsync(

@@ -19,6 +19,12 @@ internal interface ICommunityExternalIdentitySignInCompletion
         CancellationToken cancellationToken);
 }
 
+internal interface ICommunityOwnedExternalIdentitySignInCompletion :
+    ICommunityExternalIdentitySignInCompletion,
+    IAsyncDisposable
+{
+}
+
 /// <summary>
 /// Joins one verified external identity to atomic create-or-link and the common
 /// owned authenticated sign-in completion boundary.

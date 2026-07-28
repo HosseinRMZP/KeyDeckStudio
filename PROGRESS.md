@@ -1727,6 +1727,16 @@ Integration suite passes 801 tests with 3 explicit external cases skipped; the
 cumulative normal suite is 1927 passing tests. Release Build exits 0 with 0
 errors and 26 known `NU1900` audit-endpoint warnings. No Google host, route,
 runtime registration, response serialization or UI was added.
+The owned Google callback-to-sign-in composition is complete. One serialized
+lifetime now covers callback verification, exact external create-or-link,
+authenticated token completion and disposal. Only a well-formed `Verified`
+result advances; cancelled, failed, malformed, replayed and exceptional results
+remain generic and token-free. All 10 fake-only ownership and behavior cases
+pass. The complete normal Integration suite passes 811 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 1937 passing tests.
+Release Build exits 0 with 0 errors and 26 known `NU1900` audit-endpoint
+warnings. No decoded-query host, ASP.NET wiring, route, runtime registration,
+response serialization or UI was added.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

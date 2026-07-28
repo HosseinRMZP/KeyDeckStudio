@@ -282,6 +282,14 @@ token digest, while delivery-start results are identical for existing and
 missing addresses. No email route, sender, password algorithm, store, or
 runtime registration exists.
 
+The provider-neutral authenticated-session bootstrap remains internal and
+unregistered. It accepts one exact active-account snapshot and material
+containing independent opaque IDs plus only a pre-hashed refresh value. Its
+atomic writer must create the session and first refresh record together after
+rechecking that exact account. Only test fakes exist; no refresh credential is
+generated or returned and no persistence adapter, route, registration, or UI
+uses this boundary.
+
 Account deletion is a resumable server workflow covering identity, sessions,
 profile, private objects, public-content disposition, legal holds, audit
 retention and user confirmation. Export produces a bounded, authenticated,

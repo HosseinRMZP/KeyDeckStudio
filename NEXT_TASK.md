@@ -371,6 +371,17 @@ provider-neutral authenticated-session bootstrap contract over an exact active
 account, a new session/family, and pre-hashed refresh metadata. Use fake
 sources and an atomic fake writer only. Do not implement a token generator,
 password algorithm, EF mapping, migration, route, runtime registration, or UI.
+That bootstrap boundary is now complete with 12 focused cases. It validates the
+exact active-account snapshot, independent IDs, bounded nested expiry and
+pre-hashed refresh metadata; the atomic fake writer creates both records or
+neither and concurrent exact replay has one mutation winner. The Identity suite
+passes 642/642 and the cumulative normal suite is 1776 passing tests. Release
+Build exits 0 with 0 errors and 14 `NU1900` audit-endpoint warnings. Next,
+define an owned refresh-credential bootstrap lease that exposes raw credential
+bytes only through a disposable owner, supplies the pre-hashed material, and
+commits only after the atomic session write. Use fake-only lease/writer
+implementations. Do not add a credential generator implementation, persistence,
+migration, route, runtime registration, or UI.
 
 ## Stable handoff evidence
 

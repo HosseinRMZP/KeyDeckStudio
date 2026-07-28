@@ -1569,10 +1569,16 @@ bounded verification-completion coordinator over an owned presented token,
 fake hashing and the atomic credential repository is complete. Continue by
 adding a staged opaque password-credential lease with fake commit/rollback
 semantics is complete and both registration and recovery use it. Continue with
-a provider-neutral authenticated-session bootstrap contract over an exact
-active account, a new session/family, and pre-hashed refresh metadata. Use fake
-sources and an atomic fake writer only; add no token generator, persistence,
-route, registration or UI.
+the provider-neutral authenticated-session bootstrap is complete. It requires
+an exact active-account snapshot, independent session/family/record IDs,
+bounded nested expiry and pre-hashed refresh metadata; its fake atomic writer
+creates both records or neither. All 12 focused cases and the complete 642-test
+Identity suite pass. Release Build exits 0 with 0 errors and 14 known `NU1900`
+audit-endpoint warnings. Continue with an owned refresh-credential bootstrap
+lease that exposes raw credential bytes only through a disposable owner,
+supplies the pre-hashed material, and commits only after the atomic session
+write. Use fake-only lease/writer implementations; add no credential generator
+implementation, persistence, route, runtime registration or UI.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

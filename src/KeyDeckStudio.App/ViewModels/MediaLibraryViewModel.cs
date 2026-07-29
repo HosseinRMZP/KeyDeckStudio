@@ -14,9 +14,16 @@ internal sealed class MediaLibraryViewModel : ObservableObject
     private readonly ILocalMediaPlaylistRepository playlistRepository;
     private readonly AsyncRelayCommand createPlaylistCommand;
     private readonly AsyncRelayCommand addToPlaylistCommand;
+    private readonly AsyncRelayCommand renamePlaylistCommand;
+    private readonly AsyncRelayCommand removePlaylistItemCommand;
+    private readonly AsyncRelayCommand movePlaylistItemUpCommand;
+    private readonly AsyncRelayCommand movePlaylistItemDownCommand;
+    private readonly AsyncRelayCommand deletePlaylistCommand;
     private MediaLibraryItemViewModel? selectedItem;
     private MediaPlaylistViewModel? selectedPlaylist;
+    private MediaPlaylistItemViewModel? selectedPlaylistItem;
     private string playlistName = string.Empty;
+    private string editedPlaylistName = string.Empty;
 
     internal MediaLibraryViewModel(
         ILocalMediaCatalog audioCatalog,
@@ -34,8 +41,28 @@ internal sealed class MediaLibraryViewModel : ObservableObject
         addToPlaylistCommand = new AsyncRelayCommand(
             _ => AddToPlaylistAsync(),
             _ => SelectedItem is not null && SelectedPlaylist is not null);
+        renamePlaylistCommand = new AsyncRelayCommand(
+            _ => RenamePlaylistAsync(),
+            _ => CanRenamePlaylist());
+        removePlaylistItemCommand = new AsyncRelayCommand(
+            _ => RemovePlaylistItemAsync(),
+            _ => SelectedPlaylist is not null && SelectedPlaylistItem is not null);
+        movePlaylistItemUpCommand = new AsyncRelayCommand(
+            _ => MovePlaylistItemAsync(-1),
+            _ => CanMovePlaylistItem(-1));
+        movePlaylistItemDownCommand = new AsyncRelayCommand(
+            _ => MovePlaylistItemAsync(1),
+            _ => CanMovePlaylistItem(1));
+        deletePlaylistCommand = new AsyncRelayCommand(
+            _ => DeletePlaylistAsync(),
+            _ => SelectedPlaylist is not null);
         CreatePlaylistCommand = createPlaylistCommand;
         AddToPlaylistCommand = addToPlaylistCommand;
+        RenamePlaylistCommand = renamePlaylistCommand;
+        RemovePlaylistItemCommand = removePlaylistItemCommand;
+        MovePlaylistItemUpCommand = movePlaylistItemUpCommand;
+        MovePlaylistItemDownCommand = movePlaylistItemDownCommand;
+        DeletePlaylistCommand = deletePlaylistCommand;
     }
 
     public ObservableCollection<MediaLibraryItemViewModel> Items { get; } = [];
@@ -49,6 +76,16 @@ internal sealed class MediaLibraryViewModel : ObservableObject
     public ICommand CreatePlaylistCommand { get; }
 
     public ICommand AddToPlaylistCommand { get; }
+
+    public ICommand RenamePlaylistCommand { get; }
+
+    public ICommand RemovePlaylistItemCommand { get; }
+
+    public ICommand MovePlaylistItemUpCommand { get; }
+
+    public ICommand MovePlaylistItemDownCommand { get; }
+
+    public ICommand DeletePlaylistCommand { get; }
 
     public MediaLibraryItemViewModel? SelectedItem
     {
@@ -69,7 +106,22 @@ internal sealed class MediaLibraryViewModel : ObservableObject
         {
             if (SetProperty(ref selectedPlaylist, value))
             {
+                SelectedPlaylistItem = null;
+                EditedPlaylistName = value?.Name ?? string.Empty;
                 addToPlaylistCommand.RaiseCanExecuteChanged();
+                RaisePlaylistCommandStates();
+            }
+        }
+    }
+
+    public MediaPlaylistItemViewModel? SelectedPlaylistItem
+    {
+        get => selectedPlaylistItem;
+        set
+        {
+            if (SetProperty(ref selectedPlaylistItem, value))
+            {
+                RaisePlaylistCommandStates();
             }
         }
     }
@@ -82,6 +134,18 @@ internal sealed class MediaLibraryViewModel : ObservableObject
             if (SetProperty(ref playlistName, value))
             {
                 createPlaylistCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    public string EditedPlaylistName
+    {
+        get => editedPlaylistName;
+        set
+        {
+            if (SetProperty(ref editedPlaylistName, value))
+            {
+                renamePlaylistCommand.RaiseCanExecuteChanged();
             }
         }
     }
@@ -102,7 +166,7 @@ internal sealed class MediaLibraryViewModel : ObservableObject
         Playlists.Clear();
         foreach (var playlist in playlists)
         {
-            Playlists.Add(new MediaPlaylistViewModel(playlist));
+            Playlists.Add(new MediaPlaylistViewModel(playlist, ResolveDisplayName));
         }
 
         SelectedPlaylist = Playlists.FirstOrDefault();
@@ -196,7 +260,7 @@ internal sealed class MediaLibraryViewModel : ObservableObject
             return false;
         }
 
-        var viewModel = new MediaPlaylistViewModel(playlist);
+        var viewModel = new MediaPlaylistViewModel(playlist, ResolveDisplayName);
         Playlists.Insert(0, viewModel);
         SelectedPlaylist = viewModel;
         PlaylistName = string.Empty;
@@ -222,11 +286,169 @@ internal sealed class MediaLibraryViewModel : ObservableObject
             CancellationToken.None);
         if (result.Playlist is { } updated)
         {
-            playlist.Update(updated);
+            playlist.Update(updated, ResolveDisplayName);
             return true;
         }
 
         return false;
+    }
+
+    private bool CanRenamePlaylist()
+    {
+        if (SelectedPlaylist is null ||
+            string.Equals(EditedPlaylistName, SelectedPlaylist.Name, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        try
+        {
+            LocalMediaPlaylist.ValidateName(EditedPlaylistName);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    internal async Task<bool> RenamePlaylistAsync()
+    {
+        if (!CanRenamePlaylist() || SelectedPlaylist is not { } playlist)
+        {
+            return false;
+        }
+
+        return await ApplyPlaylistMutationAsync(
+            playlist,
+            new LocalMediaPlaylistMutation(
+                Guid.NewGuid(),
+                playlist.Revision,
+                LocalMediaPlaylistMutationKind.Rename,
+                Name: EditedPlaylistName));
+    }
+
+    internal async Task<bool> RemovePlaylistItemAsync()
+    {
+        if (SelectedPlaylist is not { } playlist ||
+            SelectedPlaylistItem is not { } item)
+        {
+            return false;
+        }
+
+        var applied = await ApplyPlaylistMutationAsync(
+            playlist,
+            new LocalMediaPlaylistMutation(
+                Guid.NewGuid(),
+                playlist.Revision,
+                LocalMediaPlaylistMutationKind.RemoveItem,
+                ItemId: item.ItemId));
+        if (applied)
+        {
+            SelectedPlaylistItem = null;
+        }
+
+        return applied;
+    }
+
+    internal async Task<bool> MovePlaylistItemAsync(int offset)
+    {
+        if (SelectedPlaylist is not { } playlist ||
+            SelectedPlaylistItem is not { } item)
+        {
+            return false;
+        }
+
+        var currentIndex = playlist.Items.IndexOf(item);
+        var destination = currentIndex + offset;
+        if (destination < 0 || destination >= playlist.Items.Count)
+        {
+            return false;
+        }
+
+        var applied = await ApplyPlaylistMutationAsync(
+            playlist,
+            new LocalMediaPlaylistMutation(
+                Guid.NewGuid(),
+                playlist.Revision,
+                LocalMediaPlaylistMutationKind.ReorderItem,
+                ItemId: item.ItemId,
+                DestinationIndex: destination));
+        if (applied)
+        {
+            SelectedPlaylistItem = playlist.Items[destination];
+        }
+
+        return applied;
+    }
+
+    internal async Task<bool> DeletePlaylistAsync()
+    {
+        if (SelectedPlaylist is not { } playlist)
+        {
+            return false;
+        }
+
+        var status = await playlistRepository.DeleteAsync(
+            playlist.PlaylistId,
+            playlist.Revision,
+            CancellationToken.None);
+        if (status != LocalMediaPlaylistDeleteStatus.Deleted)
+        {
+            return false;
+        }
+
+        var index = Playlists.IndexOf(playlist);
+        Playlists.Remove(playlist);
+        SelectedPlaylist = Playlists.Count == 0
+            ? null
+            : Playlists[Math.Min(index, Playlists.Count - 1)];
+        return true;
+    }
+
+    private async Task<bool> ApplyPlaylistMutationAsync(
+        MediaPlaylistViewModel playlist,
+        LocalMediaPlaylistMutation mutation)
+    {
+        var result = await playlistRepository.ApplyAsync(
+            playlist.PlaylistId,
+            mutation,
+            CancellationToken.None);
+        if (result.Playlist is not { } updated)
+        {
+            return false;
+        }
+
+        playlist.Update(updated, ResolveDisplayName);
+        EditedPlaylistName = playlist.Name;
+        RaisePlaylistCommandStates();
+        return true;
+    }
+
+    private string ResolveDisplayName(string referenceId) =>
+        Items.FirstOrDefault(item =>
+            string.Equals(item.ReferenceId, referenceId, StringComparison.Ordinal))?.DisplayName ??
+        referenceId;
+
+    private bool CanMovePlaylistItem(int offset)
+    {
+        if (SelectedPlaylist is not { } playlist ||
+            SelectedPlaylistItem is not { } item)
+        {
+            return false;
+        }
+
+        var destination = playlist.Items.IndexOf(item) + offset;
+        return destination >= 0 && destination < playlist.Items.Count;
+    }
+
+    private void RaisePlaylistCommandStates()
+    {
+        renamePlaylistCommand.RaiseCanExecuteChanged();
+        removePlaylistItemCommand.RaiseCanExecuteChanged();
+        movePlaylistItemUpCommand.RaiseCanExecuteChanged();
+        movePlaylistItemDownCommand.RaiseCanExecuteChanged();
+        deletePlaylistCommand.RaiseCanExecuteChanged();
     }
 }
 
@@ -248,22 +470,32 @@ internal sealed class MediaLibraryItemViewModel(LocalMediaAsset asset)
 
 internal sealed class MediaPlaylistViewModel : ObservableObject
 {
+    private string name;
     private long revision;
     private int itemCount;
 
-    internal MediaPlaylistViewModel(LocalMediaPlaylist playlist)
+    internal MediaPlaylistViewModel(
+        LocalMediaPlaylist playlist,
+        Func<string, string> resolveDisplayName)
     {
         PlaylistId = playlist.PlaylistId;
-        Name = playlist.Name;
+        name = playlist.Name;
         revision = playlist.Revision;
         itemCount = playlist.Items.Count;
+        ReplaceItems(playlist, resolveDisplayName);
     }
 
     internal Guid PlaylistId { get; }
 
     internal long Revision => revision;
 
-    public string Name { get; }
+    public string Name
+    {
+        get => name;
+        private set => SetProperty(ref name, value);
+    }
+
+    public ObservableCollection<MediaPlaylistItemViewModel> Items { get; } = [];
 
     public int ItemCount
     {
@@ -273,10 +505,43 @@ internal sealed class MediaPlaylistViewModel : ObservableObject
 
     public string Detail => $"{ItemCount} item(s)";
 
-    internal void Update(LocalMediaPlaylist playlist)
+    internal void Update(
+        LocalMediaPlaylist playlist,
+        Func<string, string> resolveDisplayName)
     {
+        Name = playlist.Name;
         revision = playlist.Revision;
         ItemCount = playlist.Items.Count;
+        ReplaceItems(playlist, resolveDisplayName);
         OnPropertyChanged(nameof(Detail));
     }
+
+    private void ReplaceItems(
+        LocalMediaPlaylist playlist,
+        Func<string, string> resolveDisplayName)
+    {
+        Items.Clear();
+        foreach (var item in playlist.Items)
+        {
+            Items.Add(new MediaPlaylistItemViewModel(
+                item.ItemId,
+                resolveDisplayName(item.MediaReferenceId),
+                item.MediaReferenceId,
+                item.Kind));
+        }
+    }
+}
+
+internal sealed class MediaPlaylistItemViewModel(
+    Guid itemId,
+    string displayName,
+    string referenceId,
+    LocalMediaKind kind)
+{
+    internal Guid ItemId { get; } = itemId;
+
+    public string DisplayName { get; } = displayName;
+
+    public string Detail { get; } =
+        $"{(kind == LocalMediaKind.Audio ? "VOICE / SOUND" : "VIDEO MEME")} · {referenceId}";
 }

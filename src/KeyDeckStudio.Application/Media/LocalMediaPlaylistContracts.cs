@@ -21,6 +21,25 @@ public interface ILocalMediaPlaylistRepository
         Guid playlistId,
         LocalMediaPlaylistMutation mutation,
         CancellationToken cancellationToken);
+
+    /// <summary>Deletes one playlist only at the exact expected revision.</summary>
+    Task<LocalMediaPlaylistDeleteStatus> DeleteAsync(
+        Guid playlistId,
+        long expectedRevision,
+        CancellationToken cancellationToken);
+}
+
+/// <summary>Closed exact-revision playlist deletion outcomes.</summary>
+public enum LocalMediaPlaylistDeleteStatus
+{
+    /// <summary>The exact current playlist was deleted.</summary>
+    Deleted = 0,
+
+    /// <summary>The playlist exists at a different revision.</summary>
+    RevisionConflict = 1,
+
+    /// <summary>No playlist with the requested identity exists.</summary>
+    PlaylistNotFound = 2,
 }
 
 /// <summary>Validated playlist creation input.</summary>

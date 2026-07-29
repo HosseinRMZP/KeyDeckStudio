@@ -163,6 +163,46 @@ public sealed class LocalMediaPlaylistRepository(IDbContextFactory<KeyDeckDbCont
         }
     }
 
+    /// <inheritdoc />
+    public async Task<LocalMediaPlaylistDeleteStatus> DeleteAsync(
+        Guid playlistId,
+        long expectedRevision,
+        CancellationToken cancellationToken)
+    {
+        if (playlistId == Guid.Empty)
+        {
+            throw new ArgumentException("A playlist ID is required.", nameof(playlistId));
+        }
+
+        if (expectedRevision < 1)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(expectedRevision),
+                expectedRevision,
+                "An expected positive revision is required.");
+        }
+
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var deleted = await context.LocalMediaPlaylists
+            .Where(candidate =>
+                candidate.Id == playlistId &&
+                candidate.Revision == expectedRevision)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (deleted == 1)
+        {
+            return LocalMediaPlaylistDeleteStatus.Deleted;
+        }
+
+        return await context.LocalMediaPlaylists
+            .AsNoTracking()
+            .AnyAsync(candidate => candidate.Id == playlistId, cancellationToken)
+            .ConfigureAwait(false)
+            ? LocalMediaPlaylistDeleteStatus.RevisionConflict
+            : LocalMediaPlaylistDeleteStatus.PlaylistNotFound;
+    }
+
     private async Task<LocalMediaPlaylistTransitionResult> ReevaluateCreateAsync(
         LocalMediaPlaylistCreateRequest request,
         CancellationToken cancellationToken)

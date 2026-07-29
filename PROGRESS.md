@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The persisted playlist editor now displays ordered items with resolved local
+  media names and supports exact-revision rename, remove, move up/down and
+  deletion. Deletion uses one atomic revision predicate, so a stale App view
+  cannot erase a newer playlist. Focused editor/persistence tests pass 12/12,
+  the full normal Integration suite passes 1031 tests with 3 explicit external
+  cases skipped, and Release Build exits 0 with 0 errors and 14 known `NU1900`
+  warnings. Key assignment remains deferred because the current audio action
+  accepts a filesystem path rather than the controlled catalog reference.
 - The Media Library now restores up to 1,000 validated audio and video assets
   from the controlled catalogs after restart, ordered newest-first, and skips
   corrupt or inaccessible entries. Users can create persisted mixed playlists

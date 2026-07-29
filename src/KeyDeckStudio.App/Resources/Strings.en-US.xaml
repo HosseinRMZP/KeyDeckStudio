@@ -171,4 +171,11 @@
   <sys:String x:Key="PlaylistNameHint">Playlist name</sys:String>
   <sys:String x:Key="CreatePlaylist">CREATE PLAYLIST</sys:String>
   <sys:String x:Key="AddSelectedToPlaylist">ADD SELECTED MEDIA</sys:String>
+  <sys:String x:Key="PlaylistContents">PLAYLIST CONTENTS</sys:String>
+  <sys:String x:Key="PlaylistEmpty">This playlist is empty.</sys:String>
+  <sys:String x:Key="RenamePlaylist">RENAME</sys:String>
+  <sys:String x:Key="RemovePlaylistItem">REMOVE ITEM</sys:String>
+  <sys:String x:Key="MovePlaylistItemUp">MOVE UP</sys:String>
+  <sys:String x:Key="MovePlaylistItemDown">MOVE DOWN</sys:String>
+  <sys:String x:Key="DeletePlaylist">DELETE PLAYLIST</sys:String>
 </ResourceDictionary>

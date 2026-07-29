@@ -2,20 +2,19 @@
 
 ## Latest continuation
 
-Persisted Media Library restart enumeration and the first real playlist editor
-increment are complete. The App restores validated controlled audio/video
-entries, creates mixed playlists and adds the selected media item through the
-existing revisioned SQLite repository. Focused media tests pass 23/23, all 14
-App/Agent handshake tests pass, the full normal Integration suite passes 1029
-tests with 3 explicit external cases skipped, and Release Build exits 0 with 0
-errors and 14 known `NU1900` warnings.
+The persisted local playlist editor is complete: it displays ordered items,
+renames playlists, removes and reorders items, and deletes only at the exact
+current revision. Focused editor/persistence tests pass 12/12, the full normal
+Integration suite passes 1031 tests with 3 explicit external cases skipped,
+and Release Build exits 0 with 0 errors and 14 known `NU1900` warnings.
 
-Next, complete local playlist editing with item display, rename, remove,
-reorder and delete operations, then allow a validated playlist item to be
-selected by the existing key-assignment workflow without introducing automatic
-playback. Keep online sign-in, profile-photo upload and public publishing
-disabled until their credential-delivery, upload and deployment boundaries
-are complete.
+Next, define a controlled-reference local-media binding action so both audio
+and video key assignment resolve only opaque validated catalog references.
+Then connect the selected playlist item to the existing reviewed key-assignment
+workflow. Do not reuse the current path-based audio action, auto-play media, or
+activate incomplete playlist playback. Keep online sign-in, profile-photo
+upload and public publishing disabled until their credential-delivery, upload
+and deployment boundaries are complete.
 
 A fresh user-deliverable Phase 1 x64 bundle is complete. The published folder
 contains 58 top-level files with colocated App/Agent executables and .NET 10

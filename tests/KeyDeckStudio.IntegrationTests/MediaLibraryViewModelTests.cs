@@ -115,6 +115,55 @@ public sealed class MediaLibraryViewModelTests
         Assert.Equal(audio.ReferenceId, Assert.Single(repository.Current!.Items).MediaReferenceId);
     }
 
+    [Fact]
+    public async Task RenamesReordersRemovesAndDeletesPlaylist()
+    {
+        var first = Asset(
+            "aud_11111111111111111111111111111111",
+            LocalMediaKind.Audio,
+            "First",
+            ".wav");
+        var second = Asset(
+            "vid_22222222222222222222222222222222",
+            LocalMediaKind.Video,
+            "Second",
+            ".mp4");
+        var repository = new PlaylistRepository();
+        var viewModel = new MediaLibraryViewModel(
+            new AudioCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath),
+                [first]),
+            new VideoCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath),
+                [second]),
+            repository);
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.PlaylistName = "Original";
+        Assert.True(await viewModel.CreatePlaylistAsync());
+        viewModel.SelectedItem = viewModel.Items.Single(item => item.DisplayName == "First");
+        Assert.True(await viewModel.AddToPlaylistAsync());
+        viewModel.SelectedItem = viewModel.Items.Single(item => item.DisplayName == "Second");
+        Assert.True(await viewModel.AddToPlaylistAsync());
+
+        viewModel.EditedPlaylistName = "Renamed";
+        Assert.True(await viewModel.RenamePlaylistAsync());
+        var playlist = Assert.Single(viewModel.Playlists);
+        Assert.Equal("Renamed", playlist.Name);
+        Assert.Equal(["First", "Second"], playlist.Items.Select(item => item.DisplayName));
+
+        viewModel.SelectedPlaylistItem = playlist.Items[1];
+        Assert.True(await viewModel.MovePlaylistItemAsync(-1));
+        Assert.Equal(["Second", "First"], playlist.Items.Select(item => item.DisplayName));
+
+        viewModel.SelectedPlaylistItem = playlist.Items[0];
+        Assert.True(await viewModel.RemovePlaylistItemAsync());
+        Assert.Equal("First", Assert.Single(playlist.Items).DisplayName);
+
+        Assert.True(await viewModel.DeletePlaylistAsync());
+        Assert.Empty(viewModel.Playlists);
+        Assert.Null(repository.Current);
+    }
+
     private static LocalMediaAsset Asset(
         string id,
         LocalMediaKind kind,
@@ -211,6 +260,25 @@ public sealed class MediaLibraryViewModelTests
                 DateTimeOffset.UtcNow);
             Current = result.Playlist ?? Current;
             return Task.FromResult(result);
+        }
+
+        public Task<LocalMediaPlaylistDeleteStatus> DeleteAsync(
+            Guid playlistId,
+            long expectedRevision,
+            CancellationToken cancellationToken)
+        {
+            if (Current?.PlaylistId != playlistId)
+            {
+                return Task.FromResult(LocalMediaPlaylistDeleteStatus.PlaylistNotFound);
+            }
+
+            if (Current.Revision != expectedRevision)
+            {
+                return Task.FromResult(LocalMediaPlaylistDeleteStatus.RevisionConflict);
+            }
+
+            Current = null;
+            return Task.FromResult(LocalMediaPlaylistDeleteStatus.Deleted);
         }
     }
 }

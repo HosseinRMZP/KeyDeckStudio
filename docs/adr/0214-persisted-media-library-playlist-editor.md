@@ -40,7 +40,8 @@ Imported media and created playlists survive restart. The UI displays only
 validated controlled-catalog metadata and opaque references continue to be the
 playlist trust boundary.
 
-Rename, remove, reorder, delete, item inspection and connection to key
-assignment remain follow-up local editor work. This decision adds no Driver,
-route, online runtime, response serialization, profile upload, publishing or
-automatic playback.
+Rename, remove, reorder, delete and item inspection are specified by ADR 0215.
+Connection to key assignment still requires a controlled-reference action
+because the existing audio action carries a filesystem path. This decision
+adds no Driver, route, online runtime, response serialization, profile upload,
+publishing or automatic playback.

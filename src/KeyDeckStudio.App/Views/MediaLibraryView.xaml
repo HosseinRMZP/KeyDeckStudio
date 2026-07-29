@@ -117,6 +117,64 @@
                     Content="{DynamicResource AddSelectedToPlaylist}"
                     Command="{Binding AddToPlaylistCommand}" />
           </Grid>
+          <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Text="{Binding EditedPlaylistName, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{DynamicResource PlaylistNameHint}" />
+            <Button Grid.Column="1" Margin="10,0,0,0"
+                    Content="{DynamicResource RenamePlaylist}"
+                    Command="{Binding RenamePlaylistCommand}" />
+            <Button Grid.Column="2" Margin="10,0,0,0"
+                    Content="{DynamicResource DeletePlaylist}"
+                    Command="{Binding DeletePlaylistCommand}" />
+          </Grid>
+          <TextBlock Margin="0,18,0,0"
+                     Text="{DynamicResource PlaylistContents}"
+                     Style="{StaticResource SectionLabel}" />
+          <TextBlock Margin="0,8,0,0"
+                     Text="{DynamicResource PlaylistEmpty}"
+                     Foreground="{StaticResource MutedTextBrush}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding SelectedPlaylist.Items.Count}" Value="0">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <ListBox Margin="0,8,0,0"
+                   ItemsSource="{Binding SelectedPlaylist.Items}"
+                   SelectedItem="{Binding SelectedPlaylistItem, Mode=TwoWay}"
+                   Background="Transparent" BorderThickness="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="0,0,0,6" Padding="10"
+                        CornerRadius="6"
+                        Background="{StaticResource SurfaceRaisedBrush}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                    <TextBlock Margin="0,3,0,0" Text="{Binding Detail}"
+                               Foreground="{StaticResource MutedTextBrush}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+            <Button Content="{DynamicResource MovePlaylistItemUp}"
+                    Command="{Binding MovePlaylistItemUpCommand}" />
+            <Button Content="{DynamicResource MovePlaylistItemDown}"
+                    Command="{Binding MovePlaylistItemDownCommand}" />
+            <Button Content="{DynamicResource RemovePlaylistItem}"
+                    Command="{Binding RemovePlaylistItemCommand}" />
+          </StackPanel>
         </StackPanel>
       </Border>
     </StackPanel>

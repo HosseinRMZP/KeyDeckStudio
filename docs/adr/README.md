@@ -210,3 +210,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0212](0212-observe-google-runtime-shutdown.md) | observe exactly one post-transition runtime shutdown outcome | Accepted for Phase 2D disabled identity foundation |
 | [0213](0213-local-media-library-ui.md) | expose validated local sound and video-meme import in the desktop App | Accepted for the local desktop product |
 | [0214](0214-persisted-media-library-playlist-editor.md) | restore validated local media and create/add persisted playlists | Accepted for the local desktop product |
+| [0215](0215-complete-local-playlist-editor.md) | inspect, rename, reorder, remove and exact-revision delete local playlists | Accepted for the local desktop product |

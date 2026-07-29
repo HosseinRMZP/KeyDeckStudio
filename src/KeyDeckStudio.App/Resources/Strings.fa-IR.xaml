@@ -171,4 +171,11 @@
   <sys:String x:Key="PlaylistNameHint">نام پلی‌لیست</sys:String>
   <sys:String x:Key="CreatePlaylist">ساخت پلی‌لیست</sys:String>
   <sys:String x:Key="AddSelectedToPlaylist">افزودن رسانهٔ انتخاب‌شده</sys:String>
+  <sys:String x:Key="PlaylistContents">محتوای پلی‌لیست</sys:String>
+  <sys:String x:Key="PlaylistEmpty">این پلی‌لیست خالی است.</sys:String>
+  <sys:String x:Key="RenamePlaylist">تغییر نام</sys:String>
+  <sys:String x:Key="RemovePlaylistItem">حذف آیتم</sys:String>
+  <sys:String x:Key="MovePlaylistItemUp">انتقال به بالا</sys:String>
+  <sys:String x:Key="MovePlaylistItemDown">انتقال به پایین</sys:String>
+  <sys:String x:Key="DeletePlaylist">حذف پلی‌لیست</sys:String>
 </ResourceDictionary>

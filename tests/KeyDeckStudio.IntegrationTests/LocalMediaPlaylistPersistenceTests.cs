@@ -112,6 +112,40 @@ public sealed class LocalMediaPlaylistPersistenceTests
     }
 
     [Fact]
+    public async Task DeleteRequiresExactRevisionAndSurvivesRestart()
+    {
+        await WithDatabaseAsync(async factory =>
+        {
+            var repository = new LocalMediaPlaylistRepository(factory);
+            var created = await repository.CreateAsync(
+                CreateRequest(LocalMediaPlaylistKind.Mixed),
+                TestContext.Current.CancellationToken);
+
+            var conflict = await repository.DeleteAsync(
+                created.Playlist!.PlaylistId,
+                created.Playlist.Revision + 1,
+                TestContext.Current.CancellationToken);
+            var deleted = await repository.DeleteAsync(
+                created.Playlist.PlaylistId,
+                created.Playlist.Revision,
+                TestContext.Current.CancellationToken);
+            var missing = await new LocalMediaPlaylistRepository(
+                    new KeyDeckDbContextFactory(new DataPathResolver()))
+                .DeleteAsync(
+                    created.Playlist.PlaylistId,
+                    created.Playlist.Revision,
+                    TestContext.Current.CancellationToken);
+
+            Assert.Equal(LocalMediaPlaylistDeleteStatus.RevisionConflict, conflict);
+            Assert.Equal(LocalMediaPlaylistDeleteStatus.Deleted, deleted);
+            Assert.Equal(LocalMediaPlaylistDeleteStatus.PlaylistNotFound, missing);
+            Assert.Null(await repository.GetAsync(
+                created.Playlist.PlaylistId,
+                TestContext.Current.CancellationToken));
+        });
+    }
+
+    [Fact]
     public async Task RepositoryPreservesReplayConflictAndMissingSemantics()
     {
         await WithDatabaseAsync(async factory =>

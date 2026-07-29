@@ -189,12 +189,23 @@ normal Integration suite passes 851 tests with 3 explicit external cases
 skipped; the cumulative normal suite is 1977 passing tests. Release Build exits
 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
 
-Next, add one internal framework-neutral bounded authorization-preparation
-request adapter before this final composition. Reuse the existing public-origin,
-Google client-ID, loopback redirect and PKCE policies, preserve caller ownership
-of the returned browser reference, and map invalid input or dependency failure
-to one generic missing result while cancellation propagates. Keep it
-unregistered and fake-only; add no ASP.NET host wiring, route, runtime
+That internal framework-neutral bounded authorization-preparation request
+adapter is complete with 5 fake-only cases. It requires all four inputs and
+reuses the existing public HTTPS origin, Google client-ID, explicit-port HTTP
+loopback redirect and current-version S256 PKCE policies before delegation.
+Invalid input and dependency failure are one generic missing result,
+cancellation propagates and the browser correlation reference remains
+caller-owned. All 24 focused adapter/preparer/composition cases pass. The
+complete normal Integration suite passes 856 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 1982 passing tests. Release Build
+exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, integrate this bounded preparation adapter into the final owned
+preparation-and-authenticated-callback composition so every builder-created
+preparation path is bounded by construction and no raw preparation entry
+remains exposed at that boundary. Preserve its single shared flow and disposal
+gate, generic missing behavior, cancellation and browser-reference ownership.
+Keep it unregistered and fake-only; add no ASP.NET host wiring, route, runtime
 registration, response serialization or UI.
 
 ## Current state

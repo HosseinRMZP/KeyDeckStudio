@@ -7,6 +7,7 @@ namespace KeyDeckStudio.Community.Api;
 /// completion over one shared unregistered flow lifetime.
 /// </summary>
 internal sealed class CommunityGooglePreparationAuthenticatedCallbackComposition :
+    ICommunityGoogleAuthorizationAttemptPreparationFlow,
     IAsyncDisposable
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);
@@ -56,6 +57,12 @@ internal sealed class CommunityGooglePreparationAuthenticatedCallbackComposition
             operationGate.Release();
         }
     }
+
+    ValueTask<CommunityGoogleAuthorizationPreparationResult?>
+        ICommunityGoogleAuthorizationAttemptPreparationFlow.PrepareAsync(
+            CommunityGoogleAuthorizationPreparationRequest request,
+            CancellationToken cancellationToken) =>
+        PrepareAsync(request, cancellationToken);
 
     internal async ValueTask<AuthenticatedSignInCompletionResult> CompleteAsync(
         CommunityGoogleCallbackRequest request,

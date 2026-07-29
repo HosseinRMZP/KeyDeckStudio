@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The internal Google runtime minimal-audit envelope now contains exactly
+  version, normalized category/outcome and UTC occurrence time, with no
+  identifier or correlation. Its unregistered writer validates five-minute
+  freshness, bounds sink observation to 500 ms, never retries or buffers and
+  maps failures to one unavailable result. The focused suite passes 13/13 and
+  the related runtime suite passes 110/110. The full normal Integration suite
+  passes 1007 tests with 3 explicit external cases skipped; cumulative normal
+  passing tests are 2133. Release Build exits 0 with 0 errors and 26 known
+  `NU1900` audit-endpoint warnings. No audit sink was added.
 - The final internal Google host owner now gates its one startup attempt on
   exact fresh four-reference readiness. Blocked/failed evidence closes the host
   before handler creation, concurrent starts share one evidence read and stop

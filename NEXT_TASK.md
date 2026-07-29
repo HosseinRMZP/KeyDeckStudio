@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+The selected value-free minimal-audit envelope is complete. Its version-one
+event contains only normalized category/outcome and UTC occurrence time, with
+no identifier or correlation. The unregistered writer enforces five-minute
+freshness, a 500 ms sink bound, no retry/buffering and one generic unavailable
+result. The focused suite passes 13/13 and the related runtime suite passes
+110/110. The complete normal Integration suite passes 1007 tests with 3
+explicit external cases skipped; the cumulative normal suite is 2133 passing
+tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings.
+
+Minimal audit still needs a selected deployment sink, retention/access policy
+and explicit pre-/post-transition integration behavior. No next prerequisite
+is selected. Do not add a production sink, file/database/network write,
+runtime registration, route, listener, response serialization or UI without
+separate explicit authority.
+
 The selected readiness-to-startup ownership gate is complete. One internal
 unregistered owner now performs exactly one serialized evidence read, admits
 only fresh exact four-reference repository/current-migration evidence and

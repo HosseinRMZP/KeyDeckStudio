@@ -155,13 +155,25 @@ suite passes 827 tests with 3 explicit external cases skipped; the cumulative
 normal suite is 1953 passing tests. Release Build exits 0 with 0 errors and 26
 known `NU1900` audit-endpoint warnings.
 
-Next, add one internal protected-reference bootstrap for the final owned
-authenticated Google callback request composition. Reuse the existing callback
-flow and three-reference authenticated sign-in builders, preserve every
-independent bound and exact partial-resource cleanup, and keep the result
-framework-neutral and unregistered. Use generated protected payloads and fake
-authentication only; add no ASP.NET host wiring, route, runtime registration,
-response serialization or UI.
+That internal protected-reference bootstrap for the final owned authenticated
+Google callback request composition is complete with 7 generated-payload and
+fake-callback cases. It accepts ownership of the callback flow, reuses the
+three-reference authenticated sign-in bootstrap, carries only its
+lifetime-bound borrowed repository port into create-or-link construction and
+releases every partial resource on failure, exception or cancellation. All 27
+focused bootstrap/composition cases pass. The complete normal Integration suite
+passes 834 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 1960 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings.
+
+Next, add one internal four-reference builder that creates the owned Google
+callback flow from its protected registration reference and then delegates to
+this final request bootstrap. Require the registration, connection, signing and
+refresh-hash references to be distinct, preserve their independent timeout
+bounds and release handlers, callback state and every partial sign-in resource
+on failure. Keep it unregistered and use generated keys plus fake HTTP only;
+add no ASP.NET host wiring, route, runtime registration, response serialization
+or UI.
 
 ## Current state
 

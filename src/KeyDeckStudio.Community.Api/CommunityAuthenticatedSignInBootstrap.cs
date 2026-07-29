@@ -21,6 +21,8 @@ internal sealed record CommunityAuthenticatedSignInBootstrapResult(
     CommunityAuthenticatedSignInBootstrapFailure Failure,
     CommunityAuthenticatedSignInComposition? Composition)
 {
+    internal IIdentityWorkflowRepository? Repository { get; init; }
+
     public override string ToString() =>
         $"{nameof(CommunityAuthenticatedSignInBootstrapResult)} {{ " +
         $"IsValid = {IsValid}, Failure = {Failure}, " +
@@ -83,6 +85,7 @@ internal static class CommunityAuthenticatedSignInBootstrap
             return Failure(Map(repository.Failure));
         }
 
+        var workflowRepository = repository.Composition.Repository;
         var signIn = await CommunityAuthenticatedSignInBuilder.CreateAsync(
             repository.Composition,
             resolver,
@@ -98,6 +101,9 @@ internal static class CommunityAuthenticatedSignInBootstrap
                 true,
                 CommunityAuthenticatedSignInBootstrapFailure.None,
                 signIn.Composition)
+            {
+                Repository = workflowRepository,
+            }
             : Failure(Map(signIn.Failure));
     }
 

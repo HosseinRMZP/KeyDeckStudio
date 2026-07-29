@@ -1770,6 +1770,19 @@ passes 827 tests with 3 explicit external cases skipped; the cumulative normal
 suite is 1953 passing tests. Release Build exits 0 with 0 errors and 26 known
 `NU1900` audit-endpoint warnings. No ASP.NET host wiring, route, runtime
 registration, response serialization or UI was added.
+The protected-reference authenticated Google callback request bootstrap is
+complete. It accepts one owned callback flow, reuses the existing three-reference
+sign-in bootstrap and carries only a lifetime-bound borrowed repository port
+into external create-or-link construction. Success transfers callback,
+repository and both generated keys into the final owned request composition;
+failure, validation exceptions and cancellation release the callback plus every
+partial secret, key, repository and data-source handle. Seven generated-payload
+and fake-callback cases pass, and all 27 focused bootstrap/composition cases
+pass. The complete normal Integration suite passes 834 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 1960 passing tests.
+Release Build exits 0 with 0 errors and 26 known `NU1900` audit-endpoint
+warnings. No ASP.NET host wiring, route, runtime registration, response
+serialization or UI was added.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

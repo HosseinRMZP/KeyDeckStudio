@@ -36,6 +36,8 @@ public sealed class CommunityAuthenticatedSignInBootstrapTests
         var composition =
             Assert.IsType<CommunityAuthenticatedSignInComposition>(
                 result.Composition);
+        var borrowedRepository = Assert.IsAssignableFrom<IIdentityWorkflowRepository>(
+            result.Repository);
         Assert.Equal(
             new[]
             {
@@ -51,6 +53,10 @@ public sealed class CommunityAuthenticatedSignInBootstrapTests
         await composition.DisposeAsync();
 
         Assert.True(composition.IsDisposed);
+        await Assert.ThrowsAsync<ObjectDisposedException>(
+            async () => await borrowedRepository.GetAccountAsync(
+                Guid.NewGuid(),
+                CancellationToken.None));
     }
 
     [Fact]

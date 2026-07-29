@@ -1,0 +1,148 @@
+using KeyDeckStudio.Identity;
+
+namespace KeyDeckStudio.Community.Api;
+
+/// <summary>
+/// Owns one unregistered host lifetime and permits its one startup attempt only
+/// after exact four-reference readiness admission.
+/// </summary>
+internal sealed class CommunityGoogleReadinessGatedHostLifetime :
+    IAsyncDisposable
+{
+    private readonly SemaphoreSlim startupGate = new(1, 1);
+    private readonly CommunityGoogleAuthenticatedRuntimeActivationPlan plan;
+    private readonly ICommunityGoogleAuthenticatedRuntimeReadinessEvidenceSource
+        readinessSource;
+    private readonly CommunityGoogleAuthenticatedRuntimeHostLifetime host;
+    private readonly TimeProvider timeProvider;
+    private int shutdownRequested;
+    private int state;
+
+    internal CommunityGoogleReadinessGatedHostLifetime(
+        CommunityGoogleAuthenticatedRuntimeActivationPlan plan,
+        ICommunityGoogleAuthenticatedRuntimeReadinessEvidenceSource
+            readinessSource,
+        CommunityGoogleAuthenticatedRuntimeHostLifetime host,
+        TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(readinessSource);
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        if (!plan.IsAdmissible)
+        {
+            throw new ArgumentException(
+                "An admissible activation plan is required.",
+                nameof(plan));
+        }
+
+        this.plan = plan;
+        this.readinessSource = readinessSource;
+        this.host = host;
+        this.timeProvider = timeProvider;
+    }
+
+    internal bool IsShutdownRequested =>
+        Volatile.Read(ref shutdownRequested) != 0;
+
+    internal async ValueTask<
+        CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult> StartAsync(
+            CancellationToken cancellationToken)
+    {
+        if (IsShutdownRequested)
+        {
+            return CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                .Closed;
+        }
+
+        await startupGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (IsShutdownRequested || state == (int)GateState.Closed)
+            {
+                return CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                    .Closed;
+            }
+
+            if (state == (int)GateState.Started)
+            {
+                return CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                    .Started;
+            }
+
+            try
+            {
+                var evidence = await readinessSource.ReadAsync(
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                var admission =
+                    CommunityGoogleAuthenticatedRuntimeReadinessAdmission
+                        .Evaluate(
+                            plan,
+                            evidence,
+                            timeProvider.GetUtcNow().ToUniversalTime());
+                if (!admission.IsReady || IsShutdownRequested)
+                {
+                    state = (int)GateState.Closed;
+                    await host.DisposeAsync().ConfigureAwait(false);
+                    return
+                        CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                            .Closed;
+                }
+
+                var result = await host.StartAsync(cancellationToken)
+                    .ConfigureAwait(false);
+                state = result.IsStarted
+                    ? (int)GateState.Started
+                    : (int)GateState.Closed;
+                return result;
+            }
+            catch
+            {
+                state = (int)GateState.Closed;
+                await host.DisposeAsync().ConfigureAwait(false);
+                throw;
+            }
+        }
+        finally
+        {
+            startupGate.Release();
+        }
+    }
+
+    internal ValueTask<CommunityGoogleAuthorizationPreparationResult?>
+        PrepareAsync(
+            CommunityGoogleBoundAuthorizationPreparationRequest request,
+            CancellationToken cancellationToken) =>
+        host.PrepareAsync(request, cancellationToken);
+
+    internal ValueTask<AuthenticatedSignInCompletionResult> CompleteAsync(
+        CommunityGoogleCallbackRequest request,
+        CancellationToken cancellationToken) =>
+        host.CompleteAsync(request, cancellationToken);
+
+    internal ValueTask<CommunityGoogleAuthenticatedRuntimeHostStopResult>
+        StopAsync(CancellationToken cancellationToken)
+    {
+        Interlocked.Exchange(ref shutdownRequested, 1);
+        return host.StopAsync(cancellationToken);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Interlocked.Exchange(ref shutdownRequested, 1);
+        await host.DisposeAsync().ConfigureAwait(false);
+    }
+
+    public override string ToString() =>
+        $"{nameof(CommunityGoogleReadinessGatedHostLifetime)} {{ " +
+        $"ShutdownRequested = {IsShutdownRequested}, " +
+        $"Readiness = [REDACTED], Runtime = [REDACTED] }}";
+
+    private enum GateState
+    {
+        Fresh = 0,
+        Started = 1,
+        Closed = 2,
+    }
+}

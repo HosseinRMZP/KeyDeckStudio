@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The final internal Google host owner now gates its one startup attempt on
+  exact fresh four-reference readiness. Blocked/failed evidence closes the host
+  before handler creation, concurrent starts share one evidence read and stop
+  racing a delayed read prevents later startup. The focused lifetime suite
+  passes 25/25 and the related runtime suite passes 97/97. The full normal
+  Integration suite passes 994 tests with 3 explicit external cases skipped;
+  cumulative normal passing tests are 2120. Release Build exits 0 with 0 errors
+  and 26 known `NU1900` audit-endpoint warnings. The gate remains unregistered.
 - The internal unregistered Google readiness source now resolves all four exact
   activation references concurrently under one bound, validates typed
   provider/signing/refresh payloads, delegates the owned connection only to a

@@ -18,11 +18,18 @@ internal interface ICommunityGoogleConnectionSchemaReadinessProbe
         CancellationToken cancellationToken);
 }
 
+internal interface ICommunityGoogleAuthenticatedRuntimeReadinessEvidenceSource
+{
+    ValueTask<CommunityGoogleAuthenticatedRuntimeReadinessEvidence> ReadAsync(
+        CancellationToken cancellationToken);
+}
+
 /// <summary>
 /// Resolves the exact four plan references under one bound and emits only
 /// short-lived non-secret readiness evidence.
 /// </summary>
-internal sealed class CommunityGoogleAuthenticatedRuntimeReadinessSource
+internal sealed class CommunityGoogleAuthenticatedRuntimeReadinessSource :
+    ICommunityGoogleAuthenticatedRuntimeReadinessEvidenceSource
 {
     private readonly CommunityGoogleAuthenticatedRuntimeActivationPlan plan;
     private readonly IProtectedConfigurationReferenceResolver resolver;
@@ -75,7 +82,7 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeReadinessSource
         this.evidenceLifetime = evidenceLifetime;
     }
 
-    internal async ValueTask<
+    public async ValueTask<
         CommunityGoogleAuthenticatedRuntimeReadinessEvidence> ReadAsync(
             CancellationToken cancellationToken)
     {

@@ -581,6 +581,124 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task ReadinessGateStartsHostOnceAfterExactEvidence()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var factory = HandlerFactory.Returning(token, jwks);
+        var source = EvidenceSource.Returning(ReadinessEvidence());
+        var gated = GatedHost(factory, source);
+
+        var first = gated.StartAsync(
+            TestContext.Current.CancellationToken).AsTask();
+        var second = gated.StartAsync(
+            TestContext.Current.CancellationToken).AsTask();
+        var results = await Task.WhenAll(first, second);
+
+        Assert.All(results, result => Assert.True(result.IsStarted));
+        Assert.Equal(1, source.Calls);
+        Assert.Equal(["token", "jwks"], factory.Calls);
+
+        await gated.DisposeAsync();
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+    }
+
+    [Fact]
+    public async Task ReadinessGateBlocksBeforeAnyHandlerCreation()
+    {
+        var factory = HandlerFactory.Throwing();
+        var source = EvidenceSource.Returning(
+            CommunityGoogleAuthenticatedRuntimeReadinessEvidence.Unavailable);
+        var gated = GatedHost(factory, source);
+
+        var result = await gated.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStarted);
+        Assert.Equal(1, source.Calls);
+        Assert.Empty(factory.Calls);
+
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task StopRacingReadinessPreventsRuntimeStart()
+    {
+        var entered = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var source = new EvidenceSource(
+            async cancellationToken =>
+            {
+                entered.SetResult();
+                await release.Task.WaitAsync(cancellationToken);
+                return ReadinessEvidence();
+            });
+        var factory = HandlerFactory.Throwing();
+        var gated = GatedHost(factory, source);
+
+        var start = gated.StartAsync(
+            TestContext.Current.CancellationToken).AsTask();
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        var stop = await gated.StopAsync(
+            TestContext.Current.CancellationToken);
+        release.SetResult();
+
+        Assert.True(stop.IsStopped);
+        Assert.False((await start).IsStarted);
+        Assert.True(gated.IsShutdownRequested);
+        Assert.Empty(factory.Calls);
+    }
+
+    [Fact]
+    public async Task ReadinessFailureClosesOwnedHostBeforeRethrow()
+    {
+        var factory = HandlerFactory.Throwing();
+        var gated = GatedHost(
+            factory,
+            new EvidenceSource(
+                _ => throw new InvalidOperationException("fake readiness")));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => gated.StartAsync(
+                TestContext.Current.CancellationToken).AsTask());
+        var later = await gated.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(later.IsStarted);
+        Assert.Empty(factory.Calls);
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public void ReadinessGateRequiresPlanAndRedactsDiagnostics()
+    {
+        var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+            Lifetime(
+                Configuration(),
+                HandlerFactory.Throwing(),
+                ValidResolver()));
+
+        Assert.Throws<ArgumentException>(
+            () => new CommunityGoogleReadinessGatedHostLifetime(
+                CommunityGoogleAuthenticatedRuntimeActivationPlan.Disabled,
+                EvidenceSource.Returning(ReadinessEvidence()),
+                host,
+                new FixedTimeProvider(Now)));
+        Assert.Equal(
+            "CommunityGoogleReadinessGatedHostLifetime { " +
+            "ShutdownRequested = False, Readiness = [REDACTED], " +
+            "Runtime = [REDACTED] }",
+            new CommunityGoogleReadinessGatedHostLifetime(
+                ActivationPlan(),
+                EvidenceSource.Returning(ReadinessEvidence()),
+                host,
+                new FixedTimeProvider(Now)).ToString());
+    }
+
+    [Fact]
     public void DiagnosticsExposeNoInputsOrRuntimeDetails()
     {
         var lifetime = Lifetime(
@@ -613,6 +731,50 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
             new IdSource(),
             new FixedTimeProvider(Now),
             new EntropySource());
+
+    private static CommunityGoogleReadinessGatedHostLifetime GatedHost(
+        HandlerFactory factory,
+        EvidenceSource source) =>
+        new(
+            ActivationPlan(),
+            source,
+            new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+                Lifetime(Configuration(), factory, ValidResolver())),
+            new FixedTimeProvider(Now));
+
+    private static CommunityGoogleAuthenticatedRuntimeActivationPlan
+        ActivationPlan()
+    {
+        var configuration = Configuration();
+        var capability =
+            CommunityApiIdentityConfigurationLoader.Load(configuration);
+        var persistence =
+            CommunityIdentityPersistenceIntentConfigurationLoader.Load(
+                configuration);
+        var activation =
+            CommunityGoogleAuthenticatedRuntimeActivationIntentLoader.Load(
+                configuration);
+        return CommunityGoogleAuthenticatedRuntimeActivationAdmission.Evaluate(
+            capability.Configuration,
+            persistence.Configuration,
+            activation.Intent);
+    }
+
+    private static CommunityGoogleAuthenticatedRuntimeReadinessEvidence
+        ReadinessEvidence()
+    {
+        var activation = ActivationPlan().ActivationIntent!;
+        return new(
+            IdentityContractValidator.CurrentVersion,
+            Now,
+            Now.AddMinutes(1),
+            true,
+            true,
+            activation.ProviderRegistrationReference,
+            activation.ConnectionReference,
+            activation.SigningKeyReference,
+            activation.RefreshHashKeyReference);
+    }
 
     private static IConfiguration Configuration() =>
         new ConfigurationBuilder()
@@ -906,5 +1068,25 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    private sealed class EvidenceSource(
+        Func<CancellationToken, ValueTask<
+            CommunityGoogleAuthenticatedRuntimeReadinessEvidence>> read) :
+        ICommunityGoogleAuthenticatedRuntimeReadinessEvidenceSource
+    {
+        internal int Calls { get; private set; }
+
+        internal static EvidenceSource Returning(
+            CommunityGoogleAuthenticatedRuntimeReadinessEvidence evidence) =>
+            new(_ => ValueTask.FromResult(evidence));
+
+        public ValueTask<
+            CommunityGoogleAuthenticatedRuntimeReadinessEvidence> ReadAsync(
+                CancellationToken cancellationToken)
+        {
+            Calls++;
+            return read(cancellationToken);
+        }
     }
 }

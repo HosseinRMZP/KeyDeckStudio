@@ -2,6 +2,23 @@
 
 ## Latest continuation
 
+The selected readiness-to-startup ownership gate is complete. One internal
+unregistered owner now performs exactly one serialized evidence read, admits
+only fresh exact four-reference repository/current-migration evidence and
+prevents any handler/runtime construction when evidence is blocked, fails or
+races shutdown. The focused lifetime suite passes 25/25 and the related runtime
+suite passes 97/97. The complete normal Integration suite passes 994 tests with
+3 explicit external cases skipped; the cumulative normal suite is 2120 passing
+tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings.
+
+The internal readiness/startup chain is complete but unregistered. Deployment
+still requires explicit choices for the offline migration runner, DDL role,
+read-only PostgreSQL schema-probe adapter and target-topology acceptance. No
+next prerequisite is selected. Do not add a real connection, migration
+execution, production resolver, runtime registration, `IHostedService`, route,
+listener, response serialization or UI without separate explicit authority.
+
 The selected bounded four-reference readiness source is complete. It resolves
 the exact provider-registration, PostgreSQL connection, ES256 signing and
 refresh-HMAC references concurrently under one total bound, validates typed

@@ -1853,6 +1853,19 @@ suite is 1985 passing tests. Release Build exits 0 with 0 errors and 26 known
 once, then passed 5/5 in isolation and the repeated full suite passed. This is
 the stable disabled boundary; runtime activation requires a new explicit
 reviewed decision.
+The first post-closure runtime-activation decision is now recorded in ADR 0189.
+Direct activation remains rejected: the host uses the always-unavailable
+readiness source, its exact endpoint manifest permits only three disabled-host
+GET routes, the listener is HTTP loopback-only, and no single non-secret
+configuration supplies the final builder's distinct registration, connection,
+signing and refresh-hash references plus timeout bounds. Runtime lifetime
+ownership, public HTTPS termination, abuse admission and an authenticated
+response contract are also intentionally undecided. No production code, route,
+registration, serialization, listener or UI changed. The next permitted step
+is only a strict disabled activation-intent configuration contract that remains
+unconsumed by `Program.cs`. All 66 focused configuration, readiness,
+endpoint-manifest and disabled-host process cases pass. Release Build exits 0
+with 0 errors and 26 known `NU1900` audit-endpoint warnings.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

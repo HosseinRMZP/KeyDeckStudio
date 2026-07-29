@@ -227,10 +227,25 @@ tests with 3 explicit external cases skipped; the cumulative normal suite is
 audit-endpoint warnings. One unrelated local-video tamper case failed once,
 then passed 5/5 in isolation and the repeated full suite passed.
 
-This is the stable production-disabled boundary. No further implementation task
-is authorized for this foundation. Any route, runtime registration, response
-serialization or user-visible sign-in work requires a new explicit reviewed
-runtime-activation decision.
+ADR 0189 records the first explicit runtime-activation decision. Direct
+activation remains rejected because the current host deliberately uses
+unavailable readiness, permits only its three disabled routes, listens on HTTP
+loopback, and lacks one complete non-secret configuration for the final
+builder's four references and independent bounds. Runtime lifetime ownership,
+public HTTPS termination, abuse admission and authenticated response shape also
+remain undecided. No production code, route, registration, serialization,
+listener or UI changed. All 66 focused configuration, readiness,
+endpoint-manifest and disabled-host process cases pass. Release Build exits 0
+with 0 errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, add one strict non-secret Google authenticated-runtime activation-intent
+configuration contract and loader. It must carry distinct provider-registration,
+PostgreSQL-connection, ES256-signing and refresh-hash protected references plus
+the existing bounded registration, token, JWKS, connection and key timeouts.
+Reject unknown, missing, partial, duplicate or out-of-range values and return a
+disabled generic result. Store no secret payload and do not consume the result
+from `Program.cs`; add no route, runtime registration, response serialization,
+listener change or UI.
 
 ## Current state
 

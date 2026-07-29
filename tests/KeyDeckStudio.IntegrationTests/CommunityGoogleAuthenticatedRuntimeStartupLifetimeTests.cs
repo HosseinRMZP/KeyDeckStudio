@@ -763,6 +763,106 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task RejectedStartupIsAuditedAfterOwnedCleanup()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var sink = new AuditSink();
+        var gated = GatedHost(
+            HandlerFactory.Returning(token, jwks),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink,
+            new Resolver(
+                (SigningReference, SigningSecret()),
+                (RefreshReference, HashSecret())));
+
+        var result = await gated.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStarted);
+        Assert.Collection(
+            sink.Events,
+            auditEvent => Assert.Equal(
+                CommunityGoogleAuditCategory.ReadinessAdmission,
+                auditEvent.Category),
+            auditEvent =>
+            {
+                Assert.Equal(
+                    CommunityGoogleAuditCategory.RuntimeStartup,
+                    auditEvent.Category);
+                Assert.Equal(
+                    CommunityGoogleAuditOutcome.Rejected,
+                    auditEvent.Outcome);
+                Assert.Equal(Now, auditEvent.OccurredAtUtc);
+                Assert.Equal(1, token.DisposeCount);
+                Assert.Equal(1, jwks.DisposeCount);
+            });
+
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task FailedStartupAuditCannotReplaceOriginalFailure()
+    {
+        var sink = new AuditSink(failOnCall: 2);
+        var gated = GatedHost(
+            HandlerFactory.Throwing(),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => gated.StartAsync(
+                TestContext.Current.CancellationToken).AsTask());
+
+        Assert.Equal("must not run", failure.Message);
+        var readinessAudit = Assert.Single(sink.Events);
+        Assert.Equal(
+            CommunityGoogleAuditCategory.ReadinessAdmission,
+            readinessAudit.Category);
+
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task CancelledStartupIsObservedWithoutCallerToken()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var sink = new AuditSink();
+        var factory = new HandlerFactory(
+            cancellationToken =>
+            {
+                cancellation.Cancel();
+                return ValueTask.FromCanceled<HttpMessageHandler>(
+                    cancellationToken);
+            },
+            _ => throw new InvalidOperationException("must not run"));
+        var gated = GatedHost(
+            factory,
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => gated.StartAsync(cancellation.Token).AsTask());
+
+        Assert.Collection(
+            sink.Events,
+            auditEvent => Assert.Equal(
+                CommunityGoogleAuditCategory.ReadinessAdmission,
+                auditEvent.Category),
+            auditEvent =>
+            {
+                Assert.Equal(
+                    CommunityGoogleAuditCategory.RuntimeStartup,
+                    auditEvent.Category);
+                Assert.Equal(
+                    CommunityGoogleAuditOutcome.Cancelled,
+                    auditEvent.Outcome);
+            });
+
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
     public void ReadinessGateRequiresPlanAndRedactsDiagnostics()
     {
         var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
@@ -827,13 +927,17 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     private static CommunityGoogleReadinessGatedHostLifetime GatedHost(
         HandlerFactory factory,
         EvidenceSource source,
-        AuditSink? auditSink = null) =>
+        AuditSink? auditSink = null,
+        Resolver? resolver = null) =>
         new(
             ActivationPlan(),
             source,
             AuditWriter(auditSink ?? new AuditSink()),
             new CommunityGoogleAuthenticatedRuntimeHostLifetime(
-                Lifetime(Configuration(), factory, ValidResolver())),
+                Lifetime(
+                    Configuration(),
+                    factory,
+                    resolver ?? ValidResolver())),
             new FixedTimeProvider(Now));
 
     private static CommunityGoogleMinimalAuditWriter AuditWriter(

@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The readiness-gated Google host now observes every post-readiness startup
+  outcome with a value-free `RuntimeStartup` event: closed is `Rejected`,
+  cancellation is `Cancelled` and other exceptions are `Failed`. Observation
+  occurs after owned cleanup and unavailable delivery cannot replace the
+  original result or exception. The focused lifetime suite passes 31/31 and
+  the related runtime suite passes 116/116. The full normal Integration suite
+  passes 1013 tests with 3 explicit external cases skipped; cumulative normal
+  passing tests are 2139. Release Build exits 0 with 0 errors and 26 known
+  `NU1900` audit-endpoint warnings. No production audit sink was registered.
 - The readiness-gated Google host now requires a delivered value-free
   `RuntimeStartup`/`Accepted` event after successful owned construction.
   Unavailable delivery closes the gate, disposes both constructed handlers

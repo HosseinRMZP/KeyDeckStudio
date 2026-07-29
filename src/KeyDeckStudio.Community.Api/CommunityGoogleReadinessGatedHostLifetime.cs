@@ -113,10 +113,33 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
                             .Closed;
                 }
 
-                var result = await host.StartAsync(cancellationToken)
-                    .ConfigureAwait(false);
+                CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                    result;
+                try
+                {
+                    result = await host.StartAsync(cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    await ObserveStartupOutcomeAsync(
+                            CommunityGoogleAuditOutcome.Cancelled)
+                        .ConfigureAwait(false);
+                    throw;
+                }
+                catch
+                {
+                    await ObserveStartupOutcomeAsync(
+                            CommunityGoogleAuditOutcome.Failed)
+                        .ConfigureAwait(false);
+                    throw;
+                }
+
                 if (!result.IsStarted)
                 {
+                    await ObserveStartupOutcomeAsync(
+                            CommunityGoogleAuditOutcome.Rejected)
+                        .ConfigureAwait(false);
                     state = (int)GateState.Closed;
                     return result;
                 }
@@ -183,6 +206,19 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
         $"ShutdownRequested = {IsShutdownRequested}, " +
         $"Readiness = [REDACTED], Audit = [REDACTED], " +
         $"Runtime = [REDACTED] }}";
+
+    private async ValueTask ObserveStartupOutcomeAsync(
+        CommunityGoogleAuditOutcome outcome)
+    {
+        _ = await auditWriter.WriteAsync(
+                new CommunityGoogleAuditEvent(
+                    IdentityContractValidator.CurrentVersion,
+                    CommunityGoogleAuditCategory.RuntimeStartup,
+                    outcome,
+                    timeProvider.GetUtcNow().ToUniversalTime()),
+                CancellationToken.None)
+            .ConfigureAwait(false);
+    }
 
     private enum GateState
     {

@@ -2,6 +2,23 @@
 
 ## Latest continuation
 
+The selected startup-failure audit observation is complete. After successful
+readiness admission, generic closed startup maps to
+`RuntimeStartup`/`Rejected`, caller cancellation maps to `Cancelled`, and
+other exceptions map to `Failed`. These bounded observations occur after owned
+cleanup; unavailable delivery cannot replace the original result or exception.
+The focused lifetime suite passes 31/31 and the related runtime suite passes
+116/116. The complete normal Integration suite passes 1013 tests with 3
+explicit external cases skipped; the cumulative normal suite is 2139 passing
+tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings.
+
+Minimal audit still needs a selected deployment sink, retention/access policy
+and explicit decisions for authorization preparation, callback completion and
+shutdown points. No next prerequisite is selected. Do not add a production
+sink, file/database/network write, runtime registration, route, listener,
+response serialization or UI without separate explicit authority.
+
 The selected accepted-startup audit compensation is complete. After owned
 runtime construction succeeds, the gate returns a started result only when
 one value-free `RuntimeStartup`/`Accepted` event is delivered. Unavailable

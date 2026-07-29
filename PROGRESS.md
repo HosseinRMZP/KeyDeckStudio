@@ -1879,6 +1879,18 @@ tests. Release Build exits 0 with 0 errors and 26 known
 `NU1900` audit-endpoint warnings. Search confirms `Program.cs`, App and Agent do
 not consume the new contract, and no route, registration, response
 serialization, listener change or UI was added.
+The pure internal Google runtime activation-admission policy is complete. It
+aligns all four identity capability flags, the non-loopback public HTTPS origin,
+valid PostgreSQL persistence intent and the configured activation intent before
+returning an internal plan. Provider, signing and connection references must
+match exactly; malformed or mismatched input returns one singleton disabled
+plan. Repository and migration readiness remain separate runtime evidence.
+Sixteen new cases pass, and combined intent/admission coverage is 54/54. The
+complete normal Integration suite passes 913 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 2039 passing tests. Release Build
+exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings. The policy
+has no production consumer, resolves nothing and adds no route, registration,
+serialization, listener change or UI.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

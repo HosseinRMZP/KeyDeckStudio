@@ -251,15 +251,25 @@ tests with 3 explicit external cases skipped; the cumulative normal suite is
 audit-endpoint warnings. `Program.cs`, App and Agent do not consume the
 contract.
 
-Next, add one pure unregistered activation-admission policy that aligns the new
-intent with the existing identity capability and PostgreSQL persistence-intent
-configurations. Require all four capability flags, exact matching provider,
-signing and connection references, a configured PostgreSQL intent, distinct
-refresh-hash reference and the existing public non-loopback HTTPS origin.
-Return only a generic disabled or internally admissible plan; resolve no
-reference and construct no handler, repository or runtime service. Do not
-consume it from `Program.cs` or add a route, registration, response
-serialization, listener change or UI.
+The pure internal activation-admission policy is complete. It aligns all four
+identity capability flags, the non-loopback public HTTPS origin, valid
+PostgreSQL persistence intent and configured activation intent. Provider,
+signing and connection references must match exactly; malformed or mismatched
+input returns one singleton disabled plan. Repository and migration readiness
+remain separate runtime evidence. Sixteen new cases pass, and combined
+intent/admission coverage is 54/54. The complete normal Integration suite
+passes 913 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 2039 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings. The policy has no production consumer.
+
+Next, extend the disabled activation-intent contract with the remaining
+non-secret final-builder inputs: exact expected Google client ID and access-token
+issuer, audience and signing-key ID. Reuse the existing validators, require
+complete versioned input, revalidate public-record mutation, redact every value
+and carry the aligned values into the internal admissible plan. Keep the schema
+unconsumed by `Program.cs`; resolve no reference and add no handler, repository,
+runtime service, route, registration, response serialization, listener change
+or UI.
 
 ## Current state
 

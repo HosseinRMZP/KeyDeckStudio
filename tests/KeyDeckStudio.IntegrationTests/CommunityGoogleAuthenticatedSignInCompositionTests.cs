@@ -101,6 +101,126 @@ public sealed class CommunityGoogleAuthenticatedSignInCompositionTests
     }
 
     [Fact]
+    public async Task DecodedVerifiedCallbackForwardsBorrowedInputs()
+    {
+        var flow = new CallbackFlow(Verified(Identity()));
+        var repository = new Repository();
+        using var correlation = Correlation();
+        var query = Query();
+        await using var composition = Composition(
+            flow,
+            repository,
+            new SignInCompletion());
+
+        await using var result = await composition.CompleteDecodedQueryAsync(
+            correlation,
+            query,
+            Now,
+            CancellationToken.None);
+
+        Assert.Equal(AuthenticatedSignInCompletionStatus.Failed, result.Status);
+        Assert.Same(correlation, flow.Correlation);
+        Assert.Same(query, flow.Parameters);
+        Assert.False(correlation.IsDisposed);
+        Assert.Equal(1, repository.CreateCalls);
+    }
+
+    [Fact]
+    public async Task DecodedClosedResultDoesNotReachRepository()
+    {
+        var repository = new Repository();
+        using var correlation = Correlation();
+        await using var composition = Composition(
+            new CallbackFlow(
+                new(
+                    CommunityGoogleCallbackCompletionStatus.Failed,
+                    null)),
+            repository,
+            new SignInCompletion());
+
+        await using var result = await composition.CompleteDecodedQueryAsync(
+            correlation,
+            Query(),
+            Now,
+            CancellationToken.None);
+
+        Assert.Equal(AuthenticatedSignInCompletionStatus.Failed, result.Status);
+        Assert.Equal(0, repository.CreateCalls);
+        Assert.False(correlation.IsDisposed);
+    }
+
+    [Fact]
+    public async Task DecodedReplayCannotCreateSecondAccount()
+    {
+        var flow = new CallbackFlow(Verified(Identity()))
+        {
+            ReplayFails = true,
+        };
+        var repository = new Repository();
+        using var correlation = Correlation();
+        await using var composition = Composition(
+            flow,
+            repository,
+            new SignInCompletion());
+
+        await using var first = await composition.CompleteDecodedQueryAsync(
+            correlation,
+            Query(),
+            Now,
+            CancellationToken.None);
+        await using var replay = await composition.CompleteDecodedQueryAsync(
+            correlation,
+            Query(),
+            Now,
+            CancellationToken.None);
+
+        Assert.Equal(first.Status, replay.Status);
+        Assert.Equal(1, repository.CreateCalls);
+    }
+
+    [Fact]
+    public async Task DecodedFlowFailureIsGenericAndKeepsBorrowedReference()
+    {
+        using var correlation = Correlation();
+        await using var composition = Composition(
+            new CallbackFlow(Verified(Identity())) { Throw = true },
+            new Repository(),
+            new SignInCompletion());
+
+        await using var result = await composition.CompleteDecodedQueryAsync(
+            correlation,
+            Query(),
+            Now,
+            CancellationToken.None);
+
+        Assert.Equal(AuthenticatedSignInCompletionStatus.Failed, result.Status);
+        Assert.False(correlation.IsDisposed);
+    }
+
+    [Fact]
+    public async Task DecodedPreCancellationCallsNoFlow()
+    {
+        var flow = new CallbackFlow(Verified(Identity()));
+        using var correlation = Correlation();
+        await using var composition = Composition(
+            flow,
+            new Repository(),
+            new SignInCompletion());
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            async () => await composition.CompleteDecodedQueryAsync(
+                correlation,
+                Query(),
+                Now,
+                cancellation.Token));
+
+        Assert.Equal(0, flow.Calls);
+        Assert.False(correlation.IsDisposed);
+    }
+
+    [Fact]
     public async Task CallbackFailureMapsToGenericFailure()
     {
         var repository = new Repository();
@@ -216,6 +336,16 @@ public sealed class CommunityGoogleAuthenticatedSignInCompositionTests
             new string('B', 32),
             null);
 
+    private static ProtectedConfigurationSecret Correlation() =>
+        ProtectedConfigurationSecret.Create(new byte[43]);
+
+    private static KeyValuePair<string, string?>[] Query() =>
+        new[]
+        {
+            KeyValuePair.Create<string, string?>("state", new string('A', 43)),
+            KeyValuePair.Create<string, string?>("code", new string('B', 32)),
+        };
+
     private sealed class CallbackFlow(
         CommunityGoogleCallbackCompletionResult result) :
         ICommunityOwnedGoogleCallbackCompletionFlow
@@ -225,6 +355,12 @@ public sealed class CommunityGoogleAuthenticatedSignInCompositionTests
         public bool ReplayFails { get; init; }
         public bool Throw { get; init; }
         public bool ThrowOnDispose { get; init; }
+        public ProtectedConfigurationSecret? Correlation { get; private set; }
+        public IReadOnlyList<KeyValuePair<string, string?>>? Parameters
+        {
+            get;
+            private set;
+        }
 
         public ValueTask<CommunityGoogleCallbackCompletionResult> CompleteAsync(
             CommunityGoogleAuthorizationCallback callback,
@@ -243,6 +379,18 @@ public sealed class CommunityGoogleAuthenticatedSignInCompositionTests
                         CommunityGoogleCallbackCompletionStatus.Failed,
                         null)
                     : result);
+        }
+
+        public ValueTask<CommunityGoogleCallbackCompletionResult>
+            CompleteDecodedQueryAsync(
+                ProtectedConfigurationSecret callbackCorrelationReference,
+                IReadOnlyList<KeyValuePair<string, string?>> parameters,
+                DateTimeOffset observedAt,
+                CancellationToken cancellationToken)
+        {
+            Correlation = callbackCorrelationReference;
+            Parameters = parameters;
+            return CompleteAsync(Callback(), observedAt, cancellationToken);
         }
 
         public void Dispose()

@@ -125,6 +125,22 @@ query parser. Preserve borrowed correlation-reference ownership, generic
 failure/replay behavior and the same operation/disposal gate. Add no ASP.NET
 host wiring, route, runtime registration, response serialization or UI.
 
+That decoded-query authenticated sign-in entry is complete with 5 additional
+fake-only cases, bringing the focused owned composition suite to 15. It
+delegates correlation resolution and strict parsing to the existing callback
+flow under the same operation/disposal gate. The correlation reference remains
+borrowed and undisposed; closed results, replay and dependency failures remain
+generic and token-free. The complete normal Integration suite passes 816 tests
+with 3 explicit external cases skipped; the cumulative normal suite is 1942
+passing tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings.
+
+Next, add one internal framework-neutral authenticated callback request adapter
+that applies the existing exact outer bounds to `CommunityGoogleCallbackRequest`
+before invoking the decoded-query sign-in entry. Preserve borrowed correlation
+ownership, generic failure and cancellation behavior; add no ASP.NET host
+wiring, route, runtime registration, response serialization or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

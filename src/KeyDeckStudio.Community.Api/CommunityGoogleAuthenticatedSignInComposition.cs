@@ -2,7 +2,9 @@ using KeyDeckStudio.Identity;
 
 namespace KeyDeckStudio.Community.Api;
 
-internal interface ICommunityOwnedGoogleCallbackCompletionFlow : IDisposable
+internal interface ICommunityOwnedGoogleCallbackCompletionFlow :
+    ICommunityGoogleDecodedCallbackFlow,
+    IDisposable
 {
     ValueTask<CommunityGoogleCallbackCompletionResult> CompleteAsync(
         CommunityGoogleAuthorizationCallback callback,
@@ -78,8 +80,61 @@ internal sealed class CommunityGoogleAuthenticatedSignInComposition :
                 return AuthenticatedSignInCompletionResult.Failed();
             }
 
-            return await signIn.CompleteAsync(
-                callbackResult.VerifiedIdentity!,
+            return await CompleteVerifiedAsync(
+                signIn,
+                callbackResult,
+                observedAt,
+                cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    internal async ValueTask<AuthenticatedSignInCompletionResult>
+        CompleteDecodedQueryAsync(
+            ProtectedConfigurationSecret callbackCorrelationReference,
+            IReadOnlyList<KeyValuePair<string, string?>> parameters,
+            DateTimeOffset observedAt,
+            CancellationToken cancellationToken)
+    {
+        await operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var flow = callbackFlow ??
+                throw new ObjectDisposedException(
+                    nameof(CommunityGoogleAuthenticatedSignInComposition));
+            var signIn = externalSignIn ??
+                throw new ObjectDisposedException(
+                    nameof(CommunityGoogleAuthenticatedSignInComposition));
+            CommunityGoogleCallbackCompletionResult callbackResult;
+            try
+            {
+                callbackResult = await flow.CompleteDecodedQueryAsync(
+                    callbackCorrelationReference,
+                    parameters,
+                    observedAt,
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (
+                cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch
+            {
+                return AuthenticatedSignInCompletionResult.Failed();
+            }
+
+            if (!IsVerified(callbackResult))
+            {
+                return AuthenticatedSignInCompletionResult.Failed();
+            }
+
+            return await CompleteVerifiedAsync(
+                signIn,
+                callbackResult,
                 observedAt,
                 cancellationToken).ConfigureAwait(false);
         }
@@ -143,4 +198,15 @@ internal sealed class CommunityGoogleAuthenticatedSignInComposition :
             return false;
         }
     }
+
+    private static ValueTask<AuthenticatedSignInCompletionResult>
+        CompleteVerifiedAsync(
+            CommunityExternalIdentitySignInCoordinator signIn,
+            CommunityGoogleCallbackCompletionResult callbackResult,
+            DateTimeOffset observedAt,
+            CancellationToken cancellationToken) =>
+        signIn.CompleteAsync(
+            callbackResult.VerifiedIdentity!,
+            observedAt,
+            cancellationToken);
 }

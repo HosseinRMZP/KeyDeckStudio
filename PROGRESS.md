@@ -1737,6 +1737,16 @@ external cases skipped; the cumulative normal suite is 1937 passing tests.
 Release Build exits 0 with 0 errors and 26 known `NU1900` audit-endpoint
 warnings. No decoded-query host, ASP.NET wiring, route, runtime registration,
 response serialization or UI was added.
+The owned Google callback-to-sign-in composition now also accepts decoded query
+input through the existing server-owned correlation resolver and strict parser.
+The borrowed correlation reference is forwarded exactly and is never copied,
+retained or disposed by the higher composition. Five new fake-only cases cover
+forwarding, closed results, replay, failure and cancellation; all 15 focused
+composition cases pass. The complete normal Integration suite passes 816 tests
+with 3 explicit external cases skipped; the cumulative normal suite is 1942
+passing tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings. No request adapter, ASP.NET wiring, route, runtime
+registration, response serialization or UI was added.
 The
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes

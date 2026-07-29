@@ -303,6 +303,26 @@ failure and cancellation must release every acquired resource exactly. Keep it
 unconsumed by `Program.cs`; add no route, runtime registration, response
 serialization, listener change or UI.
 
+That internal startup coordinator is complete with 8 generated-key,
+in-memory-configuration and fake-handler cases. It loads the three existing
+configuration surfaces and validates admission plus every narrow runtime port
+before factory use. Disabled, malformed or incomplete input creates no handler
+and resolves nothing. Staged factory failure releases every returned handler,
+and successful pairs transfer exactly once to the existing bootstrap. The four
+focused configuration/admission/bootstrap/builder suites pass 40/40. The
+complete normal Integration suite passes 937 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 2063 passing tests. Release Build
+exits 0 with 0 errors and 27 known `NU1900` audit-endpoint warnings.
+
+Next, add one internal unregistered one-shot startup lifetime that serializes
+concurrent start and disposal around the existing startup coordinator. It may
+own at most one successful final composition, must return one generic closed
+result after failure or disposal, wait for an active start before releasing the
+composition, and prevent duplicate handler creation. Use only in-memory
+configuration, generated keys and fake handlers; keep it unconsumed by
+`Program.cs` and add no route, runtime registration, response serialization,
+listener change or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

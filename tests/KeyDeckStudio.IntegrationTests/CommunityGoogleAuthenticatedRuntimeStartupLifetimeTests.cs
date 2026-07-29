@@ -425,6 +425,162 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task HostLifetimeStartsAndStopsOwnedRuntimeExactlyOnce()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+            Lifetime(
+                Configuration(),
+                HandlerFactory.Returning(token, jwks),
+                ValidResolver()));
+
+        var started = await host.StartAsync(
+            TestContext.Current.CancellationToken);
+        var stopped = await host.StopAsync(
+            TestContext.Current.CancellationToken);
+        var stoppedAgain = await host.StopAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.True(started.IsStarted);
+        Assert.True(stopped.IsStopped);
+        Assert.Same(stopped, stoppedAgain);
+        Assert.True(host.IsShutdownRequested);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+
+        await host.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task HostLifetimeFailedStartClosesOwnedLifetime()
+    {
+        var factory = HandlerFactory.Throwing();
+        var lifetime = Lifetime(
+            new ConfigurationBuilder().Build(),
+            factory,
+            ValidResolver());
+        var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+            lifetime);
+
+        var result = await host.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStarted);
+        Assert.True(host.IsShutdownRequested);
+        Assert.True(lifetime.IsClosed);
+        Assert.Empty(factory.Calls);
+    }
+
+    [Fact]
+    public async Task HostDrainTimeoutRetainsDisposalUntilActiveWorkFinishes()
+    {
+        var token = new BlockingHandler();
+        var jwks = new Handler();
+        var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+            Lifetime(
+                Configuration(),
+                HandlerFactory.Returning(token, jwks),
+                ValidResolver()),
+            TimeSpan.FromMilliseconds(20));
+        Assert.True((await host.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+        using var prepared = await host.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+        var active = host.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken).AsTask();
+        await token.Entered.Task.WaitAsync(
+            TestContext.Current.CancellationToken);
+
+        var timedOut = await host.StopAsync(
+            TestContext.Current.CancellationToken);
+        var rejected = await host.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.False(timedOut.IsStopped);
+        Assert.Null(rejected);
+        Assert.Equal(0, token.DisposeCount);
+
+        token.Release.SetResult();
+        await using var activeResult = await active;
+        await host.DisposeAsync();
+
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+        Assert.True((await host.StopAsync(
+            TestContext.Current.CancellationToken)).IsStopped);
+    }
+
+    [Fact]
+    public async Task HostStopCancellationDoesNotCancelOwnedDisposal()
+    {
+        var token = new BlockingHandler();
+        var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+            Lifetime(
+                Configuration(),
+                HandlerFactory.Returning(token, new Handler()),
+                ValidResolver()));
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        using var prepared = await host.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+        var active = host.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken).AsTask();
+        await token.Entered.Task.WaitAsync(
+            TestContext.Current.CancellationToken);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => host.StopAsync(cancellation.Token).AsTask());
+
+        token.Release.SetResult();
+        await using var activeResult = await active;
+        await host.DisposeAsync();
+        Assert.Equal(1, token.DisposeCount);
+    }
+
+    [Fact]
+    public void HostLifetimeBoundsPolicyAndRedactsDiagnostics()
+    {
+        var lifetime = Lifetime(
+            Configuration(),
+            HandlerFactory.Throwing(),
+            ValidResolver());
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+                lifetime,
+                TimeSpan.Zero));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+                lifetime,
+                CommunityGoogleAuthenticatedRuntimeHostLifetime
+                    .MaximumDrainTime + TimeSpan.FromTicks(1)));
+        Assert.Equal(
+            "CommunityGoogleAuthenticatedRuntimeHostLifetime { " +
+            "ShutdownRequested = False, MaximumDrain = [BOUNDED], " +
+            "Runtime = [REDACTED] }",
+            new CommunityGoogleAuthenticatedRuntimeHostLifetime(
+                lifetime).ToString());
+        Assert.Equal(
+            "CommunityGoogleAuthenticatedRuntimeHostStopResult { " +
+            "IsStopped = False, Runtime = [REDACTED] }",
+            CommunityGoogleAuthenticatedRuntimeHostStopResult.DrainTimedOut
+                .ToString());
+    }
+
+    [Fact]
     public void DiagnosticsExposeNoInputsOrRuntimeDetails()
     {
         var lifetime = Lifetime(

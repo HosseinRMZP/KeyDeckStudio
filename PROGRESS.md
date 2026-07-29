@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The unregistered authenticated Google host lifetime now owns fail-closed
+  startup and one retained shutdown task. Stop closes admission, observes drain
+  for at most 15 seconds and reports a generic timeout without cancelling or
+  abandoning final disposal. Observation cancellation also leaves disposal
+  owned. The focused lifetime suite passes 20/20 and the related runtime suite
+  passes 67/67. The full normal Integration suite passes 964 tests with 3
+  explicit external cases skipped; cumulative normal passing tests are 2090.
+  Release Build exits 0 with 0 errors and 26 known `NU1900` audit-endpoint
+  warnings. No host registration was added.
 - The internal authenticated Google runtime lifetime now has an explicit
   idempotent shutdown-admission transition. Shutdown rejects new startup,
   preparation and callback work before waiting for an already active operation,

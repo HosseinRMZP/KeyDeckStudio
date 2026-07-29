@@ -197,3 +197,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0199](0199-google-runtime-activation-review-remains-blocked.md) | production activation checklist with all exposure decisions still blocked | Accepted; activation remains blocked |
 | [0200](0200-unregistered-fixed-google-handler-factory.md) | exact unregistered handler policy for fixed Google transports | Accepted for Phase 2D disabled identity foundation |
 | [0201](0201-shutdown-admission-before-google-runtime-drain.md) | close runtime admission before uncancelled owned shutdown drain | Accepted for Phase 2D disabled identity foundation |
+| [0202](0202-unregistered-google-host-lifetime-policy.md) | fail-closed startup and bounded stop observation with retained disposal | Accepted for Phase 2D disabled identity foundation |

@@ -2,6 +2,24 @@
 
 ## Latest continuation
 
+The selected internal host-lifecycle policy is complete. One unregistered owner
+now applies fail-closed startup, forwards preparation/callback work only through
+the owned lifetime, closes admission on stop and observes the single retained
+disposal task for at most 15 seconds. Timeout and caller cancellation never
+cancel or abandon disposal. The focused lifetime suite passes 20/20 and the
+related runtime suite passes 67/67. The complete normal Integration suite
+passes 964 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 2090 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings.
+
+The internal runtime startup/shutdown policy is defined, but actual host
+registration and deployment shutdown acceptance remain blocked. No next
+prerequisite is selected. Choose exactly one remaining blocked row from
+`docs/GOOGLE_AUTHENTICATED_RUNTIME_ACTIVATION_REVIEW.md`; do not add
+`IHostedService`, dependency-injection registration, route, listener, response
+serialization, production credential, real-network acceptance or UI without
+separate explicit authority.
+
 The selected runtime shutdown-ordering increment is complete. The internal
 one-shot lifetime now closes admission idempotently before waiting for an
 active startup, preparation or callback operation, rejects all later work with

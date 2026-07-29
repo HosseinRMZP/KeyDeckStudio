@@ -13,6 +13,7 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
     private readonly CommunityGoogleAuthenticatedRuntimeActivationPlan plan;
     private readonly ICommunityGoogleAuthenticatedRuntimeReadinessEvidenceSource
         readinessSource;
+    private readonly CommunityGoogleMinimalAuditWriter auditWriter;
     private readonly CommunityGoogleAuthenticatedRuntimeHostLifetime host;
     private readonly TimeProvider timeProvider;
     private int shutdownRequested;
@@ -22,11 +23,13 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
         CommunityGoogleAuthenticatedRuntimeActivationPlan plan,
         ICommunityGoogleAuthenticatedRuntimeReadinessEvidenceSource
             readinessSource,
+        CommunityGoogleMinimalAuditWriter auditWriter,
         CommunityGoogleAuthenticatedRuntimeHostLifetime host,
         TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(readinessSource);
+        ArgumentNullException.ThrowIfNull(auditWriter);
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(timeProvider);
         if (!plan.IsAdmissible)
@@ -38,6 +41,7 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
 
         this.plan = plan;
         this.readinessSource = readinessSource;
+        this.auditWriter = auditWriter;
         this.host = host;
         this.timeProvider = timeProvider;
     }
@@ -75,13 +79,32 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
                 var evidence = await readinessSource.ReadAsync(
                         cancellationToken)
                     .ConfigureAwait(false);
+                var observedAtUtc =
+                    timeProvider.GetUtcNow().ToUniversalTime();
                 var admission =
                     CommunityGoogleAuthenticatedRuntimeReadinessAdmission
                         .Evaluate(
                             plan,
                             evidence,
-                            timeProvider.GetUtcNow().ToUniversalTime());
+                            observedAtUtc);
                 if (!admission.IsReady || IsShutdownRequested)
+                {
+                    state = (int)GateState.Closed;
+                    await host.DisposeAsync().ConfigureAwait(false);
+                    return
+                        CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                            .Closed;
+                }
+
+                var audit = await auditWriter.WriteAsync(
+                        new CommunityGoogleAuditEvent(
+                            IdentityContractValidator.CurrentVersion,
+                            CommunityGoogleAuditCategory.ReadinessAdmission,
+                            CommunityGoogleAuditOutcome.Accepted,
+                            observedAtUtc),
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                if (!audit.IsDelivered || IsShutdownRequested)
                 {
                     state = (int)GateState.Closed;
                     await host.DisposeAsync().ConfigureAwait(false);
@@ -137,7 +160,8 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
     public override string ToString() =>
         $"{nameof(CommunityGoogleReadinessGatedHostLifetime)} {{ " +
         $"ShutdownRequested = {IsShutdownRequested}, " +
-        $"Readiness = [REDACTED], Runtime = [REDACTED] }}";
+        $"Readiness = [REDACTED], Audit = [REDACTED], " +
+        $"Runtime = [REDACTED] }}";
 
     private enum GateState
     {

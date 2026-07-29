@@ -673,6 +673,50 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task ReadinessAuditIsDeliveredBeforeRuntimeConstruction()
+    {
+        var sink = new AuditSink();
+        var factory = HandlerFactory.Returning(new Handler(), new Handler());
+        var gated = GatedHost(
+            factory,
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+
+        var result = await gated.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsStarted);
+        var auditEvent = Assert.Single(sink.Events);
+        Assert.Equal(
+            CommunityGoogleAuditCategory.ReadinessAdmission,
+            auditEvent.Category);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Accepted,
+            auditEvent.Outcome);
+        Assert.Equal(Now, auditEvent.OccurredAtUtc);
+        Assert.Equal(["token", "jwks"], factory.Calls);
+
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task UnavailableReadinessAuditBlocksHandlerCreation()
+    {
+        var factory = HandlerFactory.Throwing();
+        var gated = GatedHost(
+            factory,
+            EvidenceSource.Returning(ReadinessEvidence()),
+            new AuditSink(fail: true));
+
+        var result = await gated.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStarted);
+        Assert.Empty(factory.Calls);
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
     public void ReadinessGateRequiresPlanAndRedactsDiagnostics()
     {
         var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
@@ -685,15 +729,17 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
             () => new CommunityGoogleReadinessGatedHostLifetime(
                 CommunityGoogleAuthenticatedRuntimeActivationPlan.Disabled,
                 EvidenceSource.Returning(ReadinessEvidence()),
+                AuditWriter(new AuditSink()),
                 host,
                 new FixedTimeProvider(Now)));
         Assert.Equal(
             "CommunityGoogleReadinessGatedHostLifetime { " +
             "ShutdownRequested = False, Readiness = [REDACTED], " +
-            "Runtime = [REDACTED] }",
+            "Audit = [REDACTED], Runtime = [REDACTED] }",
             new CommunityGoogleReadinessGatedHostLifetime(
                 ActivationPlan(),
                 EvidenceSource.Returning(ReadinessEvidence()),
+                AuditWriter(new AuditSink()),
                 host,
                 new FixedTimeProvider(Now)).ToString());
     }
@@ -734,13 +780,22 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
 
     private static CommunityGoogleReadinessGatedHostLifetime GatedHost(
         HandlerFactory factory,
-        EvidenceSource source) =>
+        EvidenceSource source,
+        AuditSink? auditSink = null) =>
         new(
             ActivationPlan(),
             source,
+            AuditWriter(auditSink ?? new AuditSink()),
             new CommunityGoogleAuthenticatedRuntimeHostLifetime(
                 Lifetime(Configuration(), factory, ValidResolver())),
             new FixedTimeProvider(Now));
+
+    private static CommunityGoogleMinimalAuditWriter AuditWriter(
+        AuditSink sink) =>
+        new(
+            sink,
+            new FixedTimeProvider(Now),
+            TimeSpan.FromMilliseconds(100));
 
     private static CommunityGoogleAuthenticatedRuntimeActivationPlan
         ActivationPlan()
@@ -1087,6 +1142,26 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
         {
             Calls++;
             return read(cancellationToken);
+        }
+    }
+
+    private sealed class AuditSink(bool fail = false) :
+        ICommunityGoogleAuditSink
+    {
+        internal List<CommunityGoogleAuditEvent> Events { get; } = [];
+
+        public ValueTask WriteAsync(
+            CommunityGoogleAuditEvent auditEvent,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (fail)
+            {
+                throw new InvalidOperationException("fake audit failure");
+            }
+
+            Events.Add(auditEvent);
+            return ValueTask.CompletedTask;
         }
     }
 }

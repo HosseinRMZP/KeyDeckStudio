@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+The selected fail-closed readiness-audit integration is complete. Exact
+four-reference readiness can reach runtime construction only after one
+value-free `ReadinessAdmission`/`Accepted` event is delivered under the bounded
+writer policy. Unavailable delivery closes the host before either handler
+factory method is called. The focused lifetime suite passes 27/27 and the
+related runtime suite passes 112/112. The complete normal Integration suite
+passes 1009 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 2135 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings.
+
+Minimal audit still needs a selected deployment sink, retention/access policy
+and explicit decisions for remaining startup, preparation, callback and
+shutdown points. No next prerequisite is selected. Do not add a production
+sink, file/database/network write, runtime registration, route, listener,
+response serialization or UI without separate explicit authority.
+
 The selected value-free minimal-audit envelope is complete. Its version-one
 event contains only normalized category/outcome and UTC occurrence time, with
 no identifier or correlation. The unregistered writer enforces five-minute

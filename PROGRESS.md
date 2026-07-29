@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The readiness-gated Google host now requires successful delivery of one
+  value-free accepted-readiness audit event immediately before runtime
+  construction. Unavailable audit closes the host without invoking either
+  handler factory method. The focused lifetime suite passes 27/27 and the
+  related runtime suite passes 112/112. The full normal Integration suite
+  passes 1009 tests with 3 explicit external cases skipped; cumulative normal
+  passing tests are 2135. Release Build exits 0 with 0 errors and 26 known
+  `NU1900` audit-endpoint warnings. No audit sink was registered.
 - The internal Google runtime minimal-audit envelope now contains exactly
   version, normalized category/outcome and UTC occurrence time, with no
   identifier or correlation. Its unregistered writer validates five-minute

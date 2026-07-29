@@ -16,8 +16,7 @@ internal interface ICommunityOwnedGoogleCallbackCompletionFlow :
 /// Owns the unregistered Google callback-to-authenticated-sign-in boundary.
 /// </summary>
 internal sealed class CommunityGoogleAuthenticatedSignInComposition :
-    ICommunityGoogleDecodedAuthenticatedSignInFlow,
-    IAsyncDisposable
+    ICommunityOwnedGoogleDecodedAuthenticatedSignInFlow
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);
     private ICommunityOwnedGoogleCallbackCompletionFlow? callbackFlow;

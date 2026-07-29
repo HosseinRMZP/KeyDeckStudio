@@ -1758,6 +1758,18 @@ cases skipped; the cumulative normal suite is 1946 passing tests. Release Build
 exits 0 with 0 errors and 27 known `NU1900` audit-endpoint warnings. No ASP.NET
 host wiring, route, runtime registration, response serialization or UI was
 added.
+The owned authenticated Google callback request composition is complete. One
+operation gate now covers bounded request adaptation, decoded callback
+verification, external sign-in and disposal. It clears both retained references
+before exact async release, remains closed after disposal failure, transfers
+owned results unchanged and leaves correlation references borrowed. Seven
+fake-only cases cover forwarding, rejection, cancellation, active-operation
+serialization, exact and exceptional disposal and redacted diagnostics. All 26
+focused adapter/composition cases pass. The complete normal Integration suite
+passes 827 tests with 3 explicit external cases skipped; the cumulative normal
+suite is 1953 passing tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings. No ASP.NET host wiring, route, runtime
+registration, response serialization or UI was added.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

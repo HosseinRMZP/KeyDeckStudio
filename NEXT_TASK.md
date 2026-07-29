@@ -145,11 +145,23 @@ suite passes 820 tests with 3 explicit external cases skipped; the cumulative
 normal suite is 1946 passing tests. Release Build exits 0 with 0 errors and 27
 known `NU1900` audit-endpoint warnings.
 
-Next, add one internal owned authenticated callback request composition that
-combines this adapter with the owned Google callback-to-sign-in composition
-under one exact disposal lifetime. Keep it framework-neutral, unregistered and
-fake-only; add no ASP.NET host wiring, route, runtime registration, response
-serialization or UI.
+That internal owned authenticated callback request composition is complete with
+7 fake-only cases. One operation gate combines bounded request adaptation with
+the owned Google callback-to-sign-in lifetime, clears retained references before
+release, waits for active completion and stays closed after disposal failure.
+Owned results transfer unchanged and correlation references remain borrowed.
+All 26 focused adapter/composition cases pass. The complete normal Integration
+suite passes 827 tests with 3 explicit external cases skipped; the cumulative
+normal suite is 1953 passing tests. Release Build exits 0 with 0 errors and 26
+known `NU1900` audit-endpoint warnings.
+
+Next, add one internal protected-reference bootstrap for the final owned
+authenticated Google callback request composition. Reuse the existing callback
+flow and three-reference authenticated sign-in builders, preserve every
+independent bound and exact partial-resource cleanup, and keep the result
+framework-neutral and unregistered. Use generated protected payloads and fake
+authentication only; add no ASP.NET host wiring, route, runtime registration,
+response serialization or UI.
 
 ## Current state
 

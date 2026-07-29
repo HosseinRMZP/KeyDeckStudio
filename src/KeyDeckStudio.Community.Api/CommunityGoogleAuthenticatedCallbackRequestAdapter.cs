@@ -12,6 +12,13 @@ internal interface ICommunityGoogleDecodedAuthenticatedSignInFlow
         CancellationToken cancellationToken);
 }
 
+/// <summary>Owned lifetime for decoded authenticated callback completion.</summary>
+internal interface ICommunityOwnedGoogleDecodedAuthenticatedSignInFlow :
+    ICommunityGoogleDecodedAuthenticatedSignInFlow,
+    IAsyncDisposable
+{
+}
+
 /// <summary>
 /// Strict unregistered adapter from bounded decoded input to owned sign-in output.
 /// </summary>

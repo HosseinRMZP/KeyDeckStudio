@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+Runtime-shutdown audit observation is complete. The first completed shutdown
+observation maps stopped, bounded timeout, cancellation or failure to one
+value-free `RuntimeShutdown` event, and repeated stop/disposal cannot duplicate
+it. Audit unavailability cannot alter the original outcome or abandon retained
+disposal. The focused lifetime suite passes 39/39, a broader related
+runtime/audit suite passes 157/157, and the full normal Integration rerun passes
+1021 tests with 3 explicit external cases skipped. The cumulative normal suite
+is 2147 passing tests. Release Build exits 0 with 0 errors and 14 known
+`NU1900` warnings.
+
+All internal lifecycle audit points are now selected. Minimal audit still needs
+a deployment sink plus retention and access policy. No next prerequisite is
+selected. Do not add a production sink, file/database/network write, runtime
+registration, route, listener, response serialization or UI without separate
+explicit authority.
+
 Callback-completion audit observation is complete. Generic completion status,
 cancellation and escaping failure map to value-free `CallbackCompletion`
 events without inspecting or changing owned token results. The focused suite

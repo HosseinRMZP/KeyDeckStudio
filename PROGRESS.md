@@ -9,6 +9,16 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Runtime shutdown now emits exactly one value-free observation across repeated
+  stop and disposal: completed is `Accepted`, bounded drain timeout is
+  `TimedOut`, observation cancellation is `Cancelled` and an escaping failure
+  is `Failed`. Audit availability cannot alter the original result or abandon
+  retained disposal. The focused lifetime suite passes 39/39 and a broader
+  related runtime/audit suite passes 157/157. After an initial run lacked the
+  required App/Agent/API build outputs, Release Build succeeded with 0 errors
+  and 14 known `NU1900` warnings; the full normal Integration rerun passes 1021
+  tests with 3 explicit external cases skipped. Cumulative normal passing tests
+  are 2147.
 - Callback completion now maps only its generic status to value-free audit:
   `Completed` is `Accepted`, generic failure is `Rejected`, cancellation is
   `Cancelled` and escaping exceptions are `Failed`. The focused lifetime suite

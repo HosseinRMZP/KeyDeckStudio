@@ -1023,6 +1023,120 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task SuccessfulShutdownIsAuditedExactlyOnce()
+    {
+        var sink = new AuditSink();
+        var gated = GatedHost(
+            HandlerFactory.Returning(new Handler(), new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+        Assert.True((await gated.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+
+        var first = await gated.StopAsync(
+            TestContext.Current.CancellationToken);
+        var second = await gated.StopAsync(
+            TestContext.Current.CancellationToken);
+        await gated.DisposeAsync();
+
+        Assert.True(first.IsStopped);
+        Assert.True(second.IsStopped);
+        var shutdown = Assert.Single(
+            sink.Events,
+            auditEvent => auditEvent.Category ==
+                CommunityGoogleAuditCategory.RuntimeShutdown);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Accepted,
+            shutdown.Outcome);
+    }
+
+    [Fact]
+    public async Task TimedOutShutdownIsAuditedWithoutAbandoningDisposal()
+    {
+        var sink = new AuditSink();
+        var token = new BlockingHandler();
+        var gated = GatedHost(
+            HandlerFactory.Returning(token, new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink,
+            drainTime: TimeSpan.FromMilliseconds(20));
+        Assert.True((await gated.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+        using var prepared = await gated.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+        var active = gated.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken).AsTask();
+        await token.Entered.Task.WaitAsync(
+            TestContext.Current.CancellationToken);
+
+        var result = await gated.StopAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStopped);
+        var shutdown = Assert.Single(
+            sink.Events,
+            auditEvent => auditEvent.Category ==
+                CommunityGoogleAuditCategory.RuntimeShutdown);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.TimedOut,
+            shutdown.Outcome);
+
+        token.Release.SetResult();
+        await using var completion = await active;
+        await gated.DisposeAsync();
+        Assert.Single(
+            sink.Events,
+            auditEvent => auditEvent.Category ==
+                CommunityGoogleAuditCategory.RuntimeShutdown);
+    }
+
+    [Fact]
+    public async Task CancelledShutdownObservationIsAuditedWithoutCallerToken()
+    {
+        var sink = new AuditSink();
+        var token = new BlockingHandler();
+        var gated = GatedHost(
+            HandlerFactory.Returning(token, new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+        Assert.True((await gated.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+        using var prepared = await gated.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+        var active = gated.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken).AsTask();
+        await token.Entered.Task.WaitAsync(
+            TestContext.Current.CancellationToken);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => gated.StopAsync(cancellation.Token).AsTask());
+
+        var shutdown = Assert.Single(
+            sink.Events,
+            auditEvent => auditEvent.Category ==
+                CommunityGoogleAuditCategory.RuntimeShutdown);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Cancelled,
+            shutdown.Outcome);
+
+        token.Release.SetResult();
+        await using var completion = await active;
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
     public void ReadinessGateRequiresPlanAndRedactsDiagnostics()
     {
         var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(
@@ -1088,7 +1202,8 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
         HandlerFactory factory,
         EvidenceSource source,
         AuditSink? auditSink = null,
-        Resolver? resolver = null) =>
+        Resolver? resolver = null,
+        TimeSpan? drainTime = null) =>
         new(
             ActivationPlan(),
             source,
@@ -1097,7 +1212,8 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
                 Lifetime(
                     Configuration(),
                     factory,
-                    resolver ?? ValidResolver())),
+                    resolver ?? ValidResolver()),
+                drainTime),
             new FixedTimeProvider(Now));
 
     private static CommunityGoogleMinimalAuditWriter AuditWriter(

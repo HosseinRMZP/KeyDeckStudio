@@ -16,6 +16,7 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
     private readonly CommunityGoogleMinimalAuditWriter auditWriter;
     private readonly CommunityGoogleAuthenticatedRuntimeHostLifetime host;
     private readonly TimeProvider timeProvider;
+    private int shutdownAuditClaimed;
     private int shutdownRequested;
     private int state;
 
@@ -250,17 +251,54 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
         }
     }
 
-    internal ValueTask<CommunityGoogleAuthenticatedRuntimeHostStopResult>
+    internal async ValueTask<CommunityGoogleAuthenticatedRuntimeHostStopResult>
         StopAsync(CancellationToken cancellationToken)
     {
         Interlocked.Exchange(ref shutdownRequested, 1);
-        return host.StopAsync(cancellationToken);
+        try
+        {
+            var result = await host.StopAsync(cancellationToken)
+                .ConfigureAwait(false);
+            await ObserveShutdownOutcomeOnceAsync(
+                    result.IsStopped
+                        ? CommunityGoogleAuditOutcome.Accepted
+                        : CommunityGoogleAuditOutcome.TimedOut)
+                .ConfigureAwait(false);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            await ObserveShutdownOutcomeOnceAsync(
+                    CommunityGoogleAuditOutcome.Cancelled)
+                .ConfigureAwait(false);
+            throw;
+        }
+        catch
+        {
+            await ObserveShutdownOutcomeOnceAsync(
+                    CommunityGoogleAuditOutcome.Failed)
+                .ConfigureAwait(false);
+            throw;
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
         Interlocked.Exchange(ref shutdownRequested, 1);
-        await host.DisposeAsync().ConfigureAwait(false);
+        try
+        {
+            await host.DisposeAsync().ConfigureAwait(false);
+            await ObserveShutdownOutcomeOnceAsync(
+                    CommunityGoogleAuditOutcome.Accepted)
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            await ObserveShutdownOutcomeOnceAsync(
+                    CommunityGoogleAuditOutcome.Failed)
+                .ConfigureAwait(false);
+            throw;
+        }
     }
 
     public override string ToString() =>
@@ -280,6 +318,23 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
                     outcome,
                     timeProvider.GetUtcNow().ToUniversalTime()),
                 CancellationToken.None)
+            .ConfigureAwait(false);
+    }
+
+    private async ValueTask ObserveShutdownOutcomeOnceAsync(
+        CommunityGoogleAuditOutcome outcome)
+    {
+        if (Interlocked.CompareExchange(
+                ref shutdownAuditClaimed,
+                1,
+                0) != 0)
+        {
+            return;
+        }
+
+        await ObserveOutcomeAsync(
+                CommunityGoogleAuditCategory.RuntimeShutdown,
+                outcome)
             .ConfigureAwait(false);
     }
 

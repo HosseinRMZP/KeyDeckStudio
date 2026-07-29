@@ -12,6 +12,64 @@ namespace KeyDeckStudio.IntegrationTests;
 public sealed class LocalMediaPlaylistPersistenceTests
 {
     [Fact]
+    public async Task ListingBeforeDatabaseInitializationReturnsEmpty()
+    {
+        var dataRoot = Path.Combine(
+            AppContext.BaseDirectory,
+            "test-data",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+        try
+        {
+            var repository = new LocalMediaPlaylistRepository(
+                new KeyDeckDbContextFactory(new DataPathResolver()));
+
+            var listed = await repository.ListAsync(TestContext.Current.CancellationToken);
+
+            Assert.Empty(listed);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ListingRestoresValidatedPlaylistsNewestFirst()
+    {
+        await WithDatabaseAsync(async factory =>
+        {
+            var repository = new LocalMediaPlaylistRepository(factory);
+            var olderRequest = CreateRequest(LocalMediaPlaylistKind.Audio) with
+            {
+                Name = "Older",
+                CreatedAtUtc = DateTimeOffset.UtcNow.AddMinutes(-2),
+            };
+            var newerRequest = CreateRequest(LocalMediaPlaylistKind.Mixed) with
+            {
+                Name = "Newer",
+                CreatedAtUtc = DateTimeOffset.UtcNow.AddMinutes(-1),
+            };
+            await repository.CreateAsync(
+                olderRequest,
+                TestContext.Current.CancellationToken);
+            await repository.CreateAsync(
+                newerRequest,
+                TestContext.Current.CancellationToken);
+
+            var listed = await new LocalMediaPlaylistRepository(
+                    new KeyDeckDbContextFactory(new DataPathResolver()))
+                .ListAsync(TestContext.Current.CancellationToken);
+
+            Assert.Equal(["Newer", "Older"], listed.Select(item => item.Name));
+        });
+    }
+
+    [Fact]
     public async Task PlaylistMutationsSurviveRepositoryRestartInOrder()
     {
         await WithDatabaseAsync(async factory =>

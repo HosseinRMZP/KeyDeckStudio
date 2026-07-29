@@ -12,4 +12,7 @@ public interface ILocalVideoCatalog
 
     /// <summary>Gets one validated local video asset by opaque ID.</summary>
     Task<LocalMediaAsset?> GetAsync(string referenceId, CancellationToken cancellationToken);
+
+    /// <summary>Lists bounded validated local video metadata without exposing paths.</summary>
+    Task<IReadOnlyList<LocalMediaAsset>> ListAsync(CancellationToken cancellationToken);
 }

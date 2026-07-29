@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-29
+Last updated: 2026-07-30
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
 local Profile/Layer extensions, completed production-disabled Phase 2A-2C
@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The Media Library now restores up to 1,000 validated audio and video assets
+  from the controlled catalogs after restart, ordered newest-first, and skips
+  corrupt or inaccessible entries. Users can create persisted mixed playlists
+  and add the selected media item through the existing revisioned SQLite
+  aggregate. Playlist listing is bounded to 256 validated records and startup
+  remains safe before the Agent-owned database schema exists. Focused media
+  tests pass 23/23, all 14 App/Agent handshake tests pass, the full normal
+  Integration suite passes 1029 tests with 3 explicit external cases skipped,
+  and Release Build exits 0 with 0 errors and 14 known `NU1900` warnings.
 - The desktop shell now contains real Media Library, Account and Settings
   navigation. Media Library imports WAV/MP3/WMA sounds and MP4/WebM video memes
   through the existing bounded, signature-checking, hash-validating controlled

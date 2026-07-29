@@ -166,4 +166,9 @@
   <sys:String x:Key="LanguageSettingHelp">Switch the application between English and Persian.</sys:String>
   <sys:String x:Key="SafetySetting">Input safety</sys:String>
   <sys:String x:Key="SafetySettingHelp">Per-device input remains non-exclusive. Emergency toggle: Ctrl+Alt+Shift+F12.</sys:String>
+  <sys:String x:Key="PlaylistsTitle">Playlists</sys:String>
+  <sys:String x:Key="PlaylistsHelp">Create a mixed local playlist, select one media item above, then add it in reviewed order.</sys:String>
+  <sys:String x:Key="PlaylistNameHint">Playlist name</sys:String>
+  <sys:String x:Key="CreatePlaylist">CREATE PLAYLIST</sys:String>
+  <sys:String x:Key="AddSelectedToPlaylist">ADD SELECTED MEDIA</sys:String>
 </ResourceDictionary>

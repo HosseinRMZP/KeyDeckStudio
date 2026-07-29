@@ -166,4 +166,9 @@
   <sys:String x:Key="LanguageSettingHelp">زبان برنامه را میان فارسی و انگلیسی تغییر دهید.</sys:String>
   <sys:String x:Key="SafetySetting">ایمنی ورودی</sys:String>
   <sys:String x:Key="SafetySettingHelp">ورودی هر دستگاه همچنان غیرانحصاری است. میان‌بر اضطراری: Ctrl+Alt+Shift+F12.</sys:String>
+  <sys:String x:Key="PlaylistsTitle">پلی‌لیست‌ها</sys:String>
+  <sys:String x:Key="PlaylistsHelp">یک پلی‌لیست محلی ترکیبی بسازید، یک رسانه را از بالا انتخاب کنید و سپس آن را با ترتیب تأییدشده اضافه کنید.</sys:String>
+  <sys:String x:Key="PlaylistNameHint">نام پلی‌لیست</sys:String>
+  <sys:String x:Key="CreatePlaylist">ساخت پلی‌لیست</sys:String>
+  <sys:String x:Key="AddSelectedToPlaylist">افزودن رسانهٔ انتخاب‌شده</sys:String>
 </ResourceDictionary>

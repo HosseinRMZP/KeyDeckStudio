@@ -46,8 +46,10 @@
               </Style>
             </TextBlock.Style>
           </TextBlock>
-          <ItemsControl Margin="0,10,0,0" ItemsSource="{Binding Items}">
-            <ItemsControl.ItemTemplate>
+          <ListBox Margin="0,10,0,0" ItemsSource="{Binding Items}"
+                   SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                   Background="Transparent" BorderThickness="0">
+            <ListBox.ItemTemplate>
               <DataTemplate>
                 <Border Margin="0,0,0,8" Padding="13"
                         CornerRadius="8"
@@ -69,8 +71,52 @@
                   </Grid>
                 </Border>
               </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+
+      <Border Margin="0,16,0,0" Style="{StaticResource CardBorder}">
+        <StackPanel>
+          <TextBlock Text="{DynamicResource PlaylistsTitle}"
+                     FontSize="17" FontWeight="SemiBold" />
+          <TextBlock Margin="0,5,0,14"
+                     Text="{DynamicResource PlaylistsHelp}"
+                     Foreground="{StaticResource MutedTextBrush}"
+                     TextWrapping="Wrap" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Text="{Binding PlaylistName, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{DynamicResource PlaylistNameHint}" />
+            <Button Grid.Column="1" Margin="10,0,0,0"
+                    Content="{DynamicResource CreatePlaylist}"
+                    Command="{Binding CreatePlaylistCommand}" />
+          </Grid>
+          <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ComboBox ItemsSource="{Binding Playlists}"
+                      SelectedItem="{Binding SelectedPlaylist, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Margin="8,0,0,0" Text="{Binding Detail}"
+                               Foreground="#606572" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" Margin="10,0,0,0"
+                    Style="{StaticResource PrimaryButton}"
+                    Content="{DynamicResource AddSelectedToPlaylist}"
+                    Command="{Binding AddToPlaylistCommand}" />
+          </Grid>
         </StackPanel>
       </Border>
     </StackPanel>

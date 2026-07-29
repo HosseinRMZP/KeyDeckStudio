@@ -12,6 +12,9 @@ public interface ILocalMediaCatalog
 
     /// <summary>Gets one validated local asset by opaque ID.</summary>
     Task<LocalMediaAsset?> GetAsync(string referenceId, CancellationToken cancellationToken);
+
+    /// <summary>Lists bounded validated local audio metadata without exposing paths.</summary>
+    Task<IReadOnlyList<LocalMediaAsset>> ListAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>Closed local import outcomes.</summary>

@@ -10,6 +10,34 @@ namespace KeyDeckStudio.IntegrationTests;
 public sealed class LocalVideoCatalogTests
 {
     [Fact]
+    public async Task ListingRestoresValidatedImportsAndSkipsTamperedEntry()
+    {
+        await WithCatalogAsync(async (catalog, dataRoot) =>
+        {
+            var firstPath = Path.Combine(dataRoot, "first.mp4");
+            var secondPath = Path.Combine(dataRoot, "second.mp4");
+            await File.WriteAllBytesAsync(firstPath, ValidMp4Bytes(), TestContext.Current.CancellationToken);
+            await File.WriteAllBytesAsync(secondPath, ValidMp4Bytes(), TestContext.Current.CancellationToken);
+            var first = await catalog.ImportVideoAsync(firstPath, TestContext.Current.CancellationToken);
+            var second = await catalog.ImportVideoAsync(secondPath, TestContext.Current.CancellationToken);
+            var tampered = Path.Combine(
+                dataRoot,
+                "media",
+                "video",
+                first.Asset!.ReferenceId,
+                "video.mp4");
+            await File.WriteAllBytesAsync(tampered, [0x00], TestContext.Current.CancellationToken);
+
+            var listed = await new FileSystemLocalVideoCatalog(
+                    new DataPathResolver())
+                .ListAsync(TestContext.Current.CancellationToken);
+
+            var asset = Assert.Single(listed);
+            Assert.Equal(second.Asset!.ReferenceId, asset.ReferenceId);
+        });
+    }
+
+    [Fact]
     public async Task ValidMp4ImportsToOpaqueControlledStorage()
     {
         await WithCatalogAsync(async (catalog, dataRoot) =>

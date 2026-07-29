@@ -13,6 +13,9 @@ namespace KeyDeckStudio.Infrastructure.Persistence;
 public sealed class LocalMediaPlaylistRepository(IDbContextFactory<KeyDeckDbContext> contextFactory)
     : ILocalMediaPlaylistRepository
 {
+    /// <summary>Largest playlist listing returned to one caller.</summary>
+    public const int MaximumListedPlaylists = 256;
+
     internal const int CurrentSchemaVersion = 1;
     internal const int MaximumPayloadLength = 65_536;
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -21,6 +24,35 @@ public sealed class LocalMediaPlaylistRepository(IDbContextFactory<KeyDeckDbCont
         PropertyNameCaseInsensitive = false,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<LocalMediaPlaylist>> ListAsync(
+        CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken)
+            .ConfigureAwait(false);
+        LocalMediaPlaylistEntity[] entities;
+        try
+        {
+            entities = await context.LocalMediaPlaylists
+                .AsNoTracking()
+                .OrderBy(candidate => candidate.Id)
+                .Take(MaximumListedPlaylists)
+                .ToArrayAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (SqliteException exception)
+            when (exception.SqliteErrorCode == 1 &&
+                  exception.Message.Contains("no such table", StringComparison.OrdinalIgnoreCase))
+        {
+            return [];
+        }
+        return entities
+            .Select(ToPlaylist)
+            .OrderByDescending(candidate => candidate.UpdatedAtUtc)
+            .ThenBy(candidate => candidate.PlaylistId)
+            .ToArray();
+    }
 
     /// <inheritdoc />
     public async Task<LocalMediaPlaylist?> GetAsync(

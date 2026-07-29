@@ -17,6 +17,9 @@ namespace KeyDeckStudio.Infrastructure.Media;
 public sealed class FileSystemLocalVideoCatalog(DataPathResolver pathResolver)
     : ILocalVideoCatalog, IAutomationResourceResolver
 {
+    /// <summary>Largest catalog listing returned to one caller.</summary>
+    public const int MaximumListedAssets = 1_000;
+
     /// <summary>Largest local video import accepted by this catalog version.</summary>
     public const long MaximumVideoBytes = 256L * 1024 * 1024;
 
@@ -154,6 +157,48 @@ public sealed class FileSystemLocalVideoCatalog(DataPathResolver pathResolver)
         {
             throw new InvalidDataException("Local video metadata is invalid.", exception);
         }
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<LocalMediaAsset>> ListAsync(
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var root = GetVideoRoot();
+        if (!Directory.Exists(root))
+        {
+            return [];
+        }
+
+        var references = Directory.EnumerateDirectories(root, "vid_*")
+            .Select(Path.GetFileName)
+            .Where(IsValidVideoReference)
+            .Order(StringComparer.Ordinal)
+            .Take(MaximumListedAssets)
+            .ToArray();
+        var assets = new List<LocalMediaAsset>(references.Length);
+        foreach (var reference in references)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                if (await GetAsync(reference!, cancellationToken)
+                        .ConfigureAwait(false) is { } asset)
+                {
+                    assets.Add(asset);
+                }
+            }
+            catch (Exception exception) when (exception is
+                InvalidDataException or IOException or UnauthorizedAccessException or SecurityException)
+            {
+                // One corrupt or inaccessible entry remains absent from the safe listing.
+            }
+        }
+
+        return assets
+            .OrderByDescending(asset => asset.ImportedAtUtc)
+            .ThenBy(asset => asset.ReferenceId, StringComparer.Ordinal)
+            .ToArray();
     }
 
     /// <inheritdoc />

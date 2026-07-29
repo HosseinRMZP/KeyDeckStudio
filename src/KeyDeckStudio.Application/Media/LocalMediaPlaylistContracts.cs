@@ -5,6 +5,9 @@ namespace KeyDeckStudio.Application.Media;
 /// <summary>Atomic persistence boundary for inert machine-local playlists.</summary>
 public interface ILocalMediaPlaylistRepository
 {
+    /// <summary>Lists a bounded set of validated playlist snapshots.</summary>
+    Task<IReadOnlyList<LocalMediaPlaylist>> ListAsync(CancellationToken cancellationToken);
+
     /// <summary>Gets one playlist snapshot.</summary>
     Task<LocalMediaPlaylist?> GetAsync(Guid playlistId, CancellationToken cancellationToken);
 

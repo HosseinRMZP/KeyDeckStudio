@@ -30,6 +30,6 @@ Focused tests prove accepted audio/video metadata appears newest-first and
 rejected imports create no visible item. Full integration and localization
 parity remain required.
 
-This increment does not yet enumerate prior catalog entries after restart,
-edit persisted playlists, upload profile images, activate online sign-in,
-publish content or add routes. Those require separate completed increments.
+Restart enumeration and the first persisted playlist-editing increment are
+specified by ADR 0214. Profile-image upload, online sign-in, content publishing
+and routes remain outside this decision.

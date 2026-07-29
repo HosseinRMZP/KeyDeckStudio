@@ -64,11 +64,21 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<AgentProcessLauncher>();
         builder.Services.AddSingleton<IKeyboardLayoutRepository, JsonKeyboardLayoutRepository>();
         builder.Services.AddSingleton<DataPathResolver>();
+        builder.Services.AddSingleton<KeyDeckDbContextFactory>();
         builder.Services.AddSingleton<ILocalMediaCatalog, FileSystemLocalMediaCatalog>();
         builder.Services.AddSingleton<ILocalVideoCatalog, FileSystemLocalVideoCatalog>();
-        builder.Services.AddSingleton<MediaLibraryViewModel>();
+        builder.Services.AddSingleton<ILocalMediaPlaylistRepository>(
+            services => new LocalMediaPlaylistRepository(
+                services.GetRequiredService<KeyDeckDbContextFactory>()));
+        builder.Services.AddSingleton<MediaLibraryViewModel>(
+            services => new MediaLibraryViewModel(
+                services.GetRequiredService<ILocalMediaCatalog>(),
+                services.GetRequiredService<ILocalVideoCatalog>(),
+                services.GetRequiredService<ILocalMediaPlaylistRepository>()));
         builder.Services.AddSingleton<MainViewModel>();
-        builder.Services.AddSingleton<MainWindow>();
+        builder.Services.AddSingleton<MainWindow>(
+            services => new MainWindow(
+                services.GetRequiredService<MediaLibraryViewModel>()));
         host = builder.Build();
         await host.StartAsync();
 
@@ -105,6 +115,13 @@ public partial class App : System.Windows.Application
         if (!accessibilitySmokeRequested)
         {
             await mainViewModel.InitializeAsync(allowAgentLaunch: !coldStartSmokeRequested);
+        }
+
+        if (!e.Args.Any(argument =>
+                argument.StartsWith("--smoke-", StringComparison.Ordinal)))
+        {
+            await host.Services.GetRequiredService<MediaLibraryViewModel>()
+                .InitializeAsync(CancellationToken.None);
         }
 
         if (recordReconnectCheckpoint is not null)

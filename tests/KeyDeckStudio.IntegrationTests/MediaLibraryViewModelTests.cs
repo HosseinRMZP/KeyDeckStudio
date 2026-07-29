@@ -13,7 +13,8 @@ public sealed class MediaLibraryViewModelTests
         var video = Asset("vid_22222222222222222222222222222222", LocalMediaKind.Video, "Meme two", ".mp4");
         var viewModel = new MediaLibraryViewModel(
             new AudioCatalog(new LocalMediaImportResult(LocalMediaImportStatus.Imported, audio)),
-            new VideoCatalog(new LocalMediaImportResult(LocalMediaImportStatus.Imported, video)));
+            new VideoCatalog(new LocalMediaImportResult(LocalMediaImportStatus.Imported, video)),
+            new PlaylistRepository());
 
         Assert.True(await viewModel.ImportAudioPathAsync(
             @"C:\private\voice.mp3",
@@ -43,7 +44,8 @@ public sealed class MediaLibraryViewModelTests
     {
         var viewModel = new MediaLibraryViewModel(
             new AudioCatalog(new LocalMediaImportResult(LocalMediaImportStatus.SignatureMismatch)),
-            new VideoCatalog(new LocalMediaImportResult(LocalMediaImportStatus.TooLarge)));
+            new VideoCatalog(new LocalMediaImportResult(LocalMediaImportStatus.TooLarge)),
+            new PlaylistRepository());
 
         Assert.False(await viewModel.ImportAudioPathAsync(
             @"C:\fake.mp3",
@@ -52,6 +54,65 @@ public sealed class MediaLibraryViewModelTests
             @"C:\fake.mp4",
             TestContext.Current.CancellationToken));
         Assert.Empty(viewModel.Items);
+    }
+
+    [Fact]
+    public async Task InitializationMergesPersistedCatalogsNewestFirst()
+    {
+        var older = Asset(
+            "aud_11111111111111111111111111111111",
+            LocalMediaKind.Audio,
+            "Older",
+            ".wav");
+        var newer = Asset(
+            "vid_22222222222222222222222222222222",
+            LocalMediaKind.Video,
+            "Newer",
+            ".mp4") with
+        {
+            ImportedAtUtc = older.ImportedAtUtc.AddMinutes(1),
+        };
+        var viewModel = new MediaLibraryViewModel(
+            new AudioCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath),
+                [older]),
+            new VideoCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath),
+                [newer]),
+            new PlaylistRepository());
+
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Newer", "Older"], viewModel.Items.Select(item => item.DisplayName));
+    }
+
+    [Fact]
+    public async Task CreatesPlaylistAndAddsSelectedCommittedMedia()
+    {
+        var audio = Asset(
+            "aud_11111111111111111111111111111111",
+            LocalMediaKind.Audio,
+            "Voice",
+            ".wav");
+        var repository = new PlaylistRepository();
+        var viewModel = new MediaLibraryViewModel(
+            new AudioCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath),
+                [audio]),
+            new VideoCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath)),
+            repository);
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.SelectedItem = Assert.Single(viewModel.Items);
+        viewModel.PlaylistName = "Stream mix";
+
+        Assert.True(await viewModel.CreatePlaylistAsync());
+        Assert.True(await viewModel.AddToPlaylistAsync());
+
+        var playlist = Assert.Single(viewModel.Playlists);
+        Assert.Equal("Stream mix", playlist.Name);
+        Assert.Equal(1, playlist.ItemCount);
+        Assert.Equal(audio.ReferenceId, Assert.Single(repository.Current!.Items).MediaReferenceId);
     }
 
     private static LocalMediaAsset Asset(
@@ -68,7 +129,9 @@ public sealed class MediaLibraryViewModelTests
             new string('a', 64),
             new DateTimeOffset(2026, 7, 30, 0, 0, 0, TimeSpan.Zero));
 
-    private sealed class AudioCatalog(LocalMediaImportResult result)
+    private sealed class AudioCatalog(
+        LocalMediaImportResult result,
+        IReadOnlyList<LocalMediaAsset>? listed = null)
         : ILocalMediaCatalog
     {
         public Task<LocalMediaImportResult> ImportAudioAsync(
@@ -80,9 +143,15 @@ public sealed class MediaLibraryViewModelTests
             string referenceId,
             CancellationToken cancellationToken) =>
             Task.FromResult<LocalMediaAsset?>(null);
+
+        public Task<IReadOnlyList<LocalMediaAsset>> ListAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult(listed ?? (IReadOnlyList<LocalMediaAsset>)[]);
     }
 
-    private sealed class VideoCatalog(LocalMediaImportResult result)
+    private sealed class VideoCatalog(
+        LocalMediaImportResult result,
+        IReadOnlyList<LocalMediaAsset>? listed = null)
         : ILocalVideoCatalog
     {
         public Task<LocalMediaImportResult> ImportVideoAsync(
@@ -94,5 +163,54 @@ public sealed class MediaLibraryViewModelTests
             string referenceId,
             CancellationToken cancellationToken) =>
             Task.FromResult<LocalMediaAsset?>(null);
+
+        public Task<IReadOnlyList<LocalMediaAsset>> ListAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult(listed ?? (IReadOnlyList<LocalMediaAsset>)[]);
+    }
+
+    private sealed class PlaylistRepository : ILocalMediaPlaylistRepository
+    {
+        internal LocalMediaPlaylist? Current { get; private set; }
+
+        public Task<IReadOnlyList<LocalMediaPlaylist>> ListAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<LocalMediaPlaylist>>(
+                Current is null ? [] : [Current]);
+
+        public Task<LocalMediaPlaylist?> GetAsync(
+            Guid playlistId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(
+                Current?.PlaylistId == playlistId ? Current : null);
+
+        public Task<LocalMediaPlaylistTransitionResult> CreateAsync(
+            LocalMediaPlaylistCreateRequest request,
+            CancellationToken cancellationToken)
+        {
+            var result = LocalMediaPlaylistTransitions.Create(request);
+            Current = result.Playlist;
+            return Task.FromResult(result);
+        }
+
+        public Task<LocalMediaPlaylistTransitionResult> ApplyAsync(
+            Guid playlistId,
+            LocalMediaPlaylistMutation mutation,
+            CancellationToken cancellationToken)
+        {
+            if (Current?.PlaylistId != playlistId)
+            {
+                return Task.FromResult(
+                    new LocalMediaPlaylistTransitionResult(
+                        LocalMediaPlaylistTransitionStatus.PlaylistNotFound));
+            }
+
+            var result = LocalMediaPlaylistTransitions.Apply(
+                Current,
+                mutation,
+                DateTimeOffset.UtcNow);
+            Current = result.Playlist ?? Current;
+            return Task.FromResult(result);
+        }
     }
 }

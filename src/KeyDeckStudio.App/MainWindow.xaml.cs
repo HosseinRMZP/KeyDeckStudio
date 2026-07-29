@@ -5,7 +5,7 @@ public partial class MainWindow : System.Windows.Window
     internal const string KeyboardDesignerSmokeArgument = "--smoke-open-keyboard-designer";
     internal const string AccessibilityLayoutSmokeArgument = "--smoke-verify-accessibility-layout";
 
-    public MainWindow(ViewModels.MediaLibraryViewModel mediaLibrary)
+    internal MainWindow(ViewModels.MediaLibraryViewModel mediaLibrary)
     {
         InitializeComponent();
         MediaLibrary.DataContext = mediaLibrary;

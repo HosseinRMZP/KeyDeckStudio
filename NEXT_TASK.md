@@ -2,18 +2,19 @@
 
 ## Latest continuation
 
-The first user-facing product-shell correction is complete. Media Library now
-performs real controlled local sound and video-meme import; Account shows the
-honest Guest Mode boundary, and Settings exposes working language selection
-plus input-safety information. Focused tests pass 2/2, localization parity
-passes, the full normal Integration suite passes 1023 tests with 3 explicit
-external cases skipped, and Release Build exits 0 with 0 errors and 13 known
-`NU1900` warnings.
+Persisted Media Library restart enumeration and the first real playlist editor
+increment are complete. The App restores validated controlled audio/video
+entries, creates mixed playlists and adds the selected media item through the
+existing revisioned SQLite repository. Focused media tests pass 23/23, all 14
+App/Agent handshake tests pass, the full normal Integration suite passes 1029
+tests with 3 explicit external cases skipped, and Release Build exits 0 with 0
+errors and 14 known `NU1900` warnings.
 
-Next, add strict restart enumeration for validated local catalog entries and
-connect the existing persisted local-playlist repository to a real playlist
-editor. Do not show online sign-in, profile-photo upload or public publishing
-as working until their credential-delivery, upload and deployment boundaries
+Next, complete local playlist editing with item display, rename, remove,
+reorder and delete operations, then allow a validated playlist item to be
+selected by the existing key-assignment workflow without introducing automatic
+playback. Keep online sign-in, profile-photo upload and public publishing
+disabled until their credential-delivery, upload and deployment boundaries
 are complete.
 
 A fresh user-deliverable Phase 1 x64 bundle is complete. The published folder

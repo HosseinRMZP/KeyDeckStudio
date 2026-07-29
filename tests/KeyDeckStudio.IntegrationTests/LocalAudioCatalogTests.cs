@@ -11,6 +11,34 @@ namespace KeyDeckStudio.IntegrationTests;
 public sealed class LocalAudioCatalogTests
 {
     [Fact]
+    public async Task ListingRestoresValidatedImportsAndSkipsTamperedEntry()
+    {
+        await WithCatalogAsync(async (catalog, dataRoot) =>
+        {
+            var firstPath = Path.Combine(dataRoot, "first.wav");
+            var secondPath = Path.Combine(dataRoot, "second.wav");
+            await File.WriteAllBytesAsync(firstPath, ValidWavBytes(), TestContext.Current.CancellationToken);
+            await File.WriteAllBytesAsync(secondPath, ValidWavBytes(), TestContext.Current.CancellationToken);
+            var first = await catalog.ImportAudioAsync(firstPath, TestContext.Current.CancellationToken);
+            var second = await catalog.ImportAudioAsync(secondPath, TestContext.Current.CancellationToken);
+            var tampered = Path.Combine(
+                dataRoot,
+                "media",
+                "audio",
+                first.Asset!.ReferenceId,
+                "audio.wav");
+            await File.WriteAllBytesAsync(tampered, [0x00], TestContext.Current.CancellationToken);
+
+            var listed = await new FileSystemLocalMediaCatalog(
+                    new DataPathResolver())
+                .ListAsync(TestContext.Current.CancellationToken);
+
+            var asset = Assert.Single(listed);
+            Assert.Equal(second.Asset!.ReferenceId, asset.ReferenceId);
+        });
+    }
+
+    [Fact]
     public async Task ValidWavImportsToOpaqueControlledStorageAndResolves()
     {
         await WithCatalogAsync(async (catalog, dataRoot) =>

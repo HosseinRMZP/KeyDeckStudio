@@ -863,6 +863,102 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task PreparationAcceptedAndRejectedOutcomesAreAudited()
+    {
+        var acceptedSink = new AuditSink();
+        var accepted = GatedHost(
+            HandlerFactory.Returning(new Handler(), new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            acceptedSink);
+        Assert.True((await accepted.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+
+        using var prepared = await accepted.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.NotNull(prepared);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Accepted,
+            acceptedSink.Events[^1].Outcome);
+        Assert.Equal(
+            CommunityGoogleAuditCategory.AuthorizationPreparation,
+            acceptedSink.Events[^1].Category);
+        await accepted.DisposeAsync();
+
+        var rejectedSink = new AuditSink();
+        var rejected = GatedHost(
+            HandlerFactory.Throwing(),
+            EvidenceSource.Returning(
+                CommunityGoogleAuthenticatedRuntimeReadinessEvidence
+                    .Unavailable),
+            rejectedSink);
+        Assert.False((await rejected.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+
+        var missing = await rejected.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.Null(missing);
+        var rejectedAudit = Assert.Single(rejectedSink.Events);
+        Assert.Equal(
+            CommunityGoogleAuditCategory.AuthorizationPreparation,
+            rejectedAudit.Category);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Rejected,
+            rejectedAudit.Outcome);
+        await rejected.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task PreparationAuditFailureDoesNotDiscardOwnedResult()
+    {
+        var sink = new AuditSink(failOnCall: 3);
+        var gated = GatedHost(
+            HandlerFactory.Returning(new Handler(), new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+        Assert.True((await gated.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+
+        using var prepared = await gated.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.NotNull(prepared);
+        Assert.Equal(2, sink.Events.Count);
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task CancelledPreparationIsObservedWithoutCallerToken()
+    {
+        var sink = new AuditSink();
+        var gated = GatedHost(
+            HandlerFactory.Returning(new Handler(), new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+        Assert.True((await gated.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => gated.PrepareAsync(
+                PreparationRequest(),
+                cancellation.Token).AsTask());
+
+        Assert.Equal(
+            CommunityGoogleAuditCategory.AuthorizationPreparation,
+            sink.Events[^1].Category);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Cancelled,
+            sink.Events[^1].Outcome);
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
     public void ReadinessGateRequiresPlanAndRedactsDiagnostics()
     {
         var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(

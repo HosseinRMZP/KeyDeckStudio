@@ -2,6 +2,19 @@
 
 ## Latest continuation
 
+Authorization-preparation audit observation is complete. Owned, null,
+cancelled and exceptional outcomes map to value-free
+`AuthorizationPreparation` events without changing result ownership or the
+original outcome when delivery is unavailable. The focused lifetime suite
+passes 34/34, the related runtime suite passes 119/119, and the normal
+Integration suite passes 1016 tests with 3 explicit external cases skipped.
+The cumulative normal suite is 2142 passing tests. Release Build exits 0 with
+0 errors and 26 known `NU1900` warnings.
+
+Minimal audit still needs a deployment sink, retention/access policy and
+decisions for callback completion and shutdown. Do not add production wiring,
+routes, listeners, response serialization or UI without explicit authority.
+
 The selected startup-failure audit observation is complete. After successful
 readiness admission, generic closed startup maps to
 `RuntimeStartup`/`Rejected`, caller cancellation maps to `Cancelled`, and

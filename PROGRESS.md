@@ -9,6 +9,13 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Authorization preparation now emits value-free `Accepted`, `Rejected`,
+  `Cancelled` or `Failed` observations after its owned transition. Unavailable
+  delivery cannot discard the prepared result or replace its original outcome.
+  The focused lifetime suite passes 34/34 and the related runtime suite passes
+  119/119. The full normal Integration suite passes 1016 tests with 3 explicit
+  external cases skipped; cumulative normal passing tests are 2142. Release
+  Build exits 0 with 0 errors and 26 known `NU1900` warnings.
 - The readiness-gated Google host now observes every post-readiness startup
   outcome with a value-free `RuntimeStartup` event: closed is `Rejected`,
   cancellation is `Cancelled` and other exceptions are `Failed`. Observation

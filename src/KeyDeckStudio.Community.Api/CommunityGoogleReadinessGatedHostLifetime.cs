@@ -122,14 +122,16 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
                 }
                 catch (OperationCanceledException)
                 {
-                    await ObserveStartupOutcomeAsync(
+                    await ObserveOutcomeAsync(
+                            CommunityGoogleAuditCategory.RuntimeStartup,
                             CommunityGoogleAuditOutcome.Cancelled)
                         .ConfigureAwait(false);
                     throw;
                 }
                 catch
                 {
-                    await ObserveStartupOutcomeAsync(
+                    await ObserveOutcomeAsync(
+                            CommunityGoogleAuditCategory.RuntimeStartup,
                             CommunityGoogleAuditOutcome.Failed)
                         .ConfigureAwait(false);
                     throw;
@@ -137,7 +139,8 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
 
                 if (!result.IsStarted)
                 {
-                    await ObserveStartupOutcomeAsync(
+                    await ObserveOutcomeAsync(
+                            CommunityGoogleAuditCategory.RuntimeStartup,
                             CommunityGoogleAuditOutcome.Rejected)
                         .ConfigureAwait(false);
                     state = (int)GateState.Closed;
@@ -177,11 +180,40 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
         }
     }
 
-    internal ValueTask<CommunityGoogleAuthorizationPreparationResult?>
+    internal async ValueTask<CommunityGoogleAuthorizationPreparationResult?>
         PrepareAsync(
             CommunityGoogleBoundAuthorizationPreparationRequest request,
-            CancellationToken cancellationToken) =>
-        host.PrepareAsync(request, cancellationToken);
+            CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await host.PrepareAsync(request, cancellationToken)
+                .ConfigureAwait(false);
+            await ObserveOutcomeAsync(
+                    CommunityGoogleAuditCategory.AuthorizationPreparation,
+                    result is null
+                        ? CommunityGoogleAuditOutcome.Rejected
+                        : CommunityGoogleAuditOutcome.Accepted)
+                .ConfigureAwait(false);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            await ObserveOutcomeAsync(
+                    CommunityGoogleAuditCategory.AuthorizationPreparation,
+                    CommunityGoogleAuditOutcome.Cancelled)
+                .ConfigureAwait(false);
+            throw;
+        }
+        catch
+        {
+            await ObserveOutcomeAsync(
+                    CommunityGoogleAuditCategory.AuthorizationPreparation,
+                    CommunityGoogleAuditOutcome.Failed)
+                .ConfigureAwait(false);
+            throw;
+        }
+    }
 
     internal ValueTask<AuthenticatedSignInCompletionResult> CompleteAsync(
         CommunityGoogleCallbackRequest request,
@@ -207,13 +239,14 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
         $"Readiness = [REDACTED], Audit = [REDACTED], " +
         $"Runtime = [REDACTED] }}";
 
-    private async ValueTask ObserveStartupOutcomeAsync(
+    private async ValueTask ObserveOutcomeAsync(
+        CommunityGoogleAuditCategory category,
         CommunityGoogleAuditOutcome outcome)
     {
         _ = await auditWriter.WriteAsync(
                 new CommunityGoogleAuditEvent(
                     IdentityContractValidator.CurrentVersion,
-                    CommunityGoogleAuditCategory.RuntimeStartup,
+                    category,
                     outcome,
                     timeProvider.GetUtcNow().ToUniversalTime()),
                 CancellationToken.None)

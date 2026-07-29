@@ -205,3 +205,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0207](0207-fail-closed-readiness-audit-before-runtime.md) | require delivered readiness audit before any runtime construction | Accepted for Phase 2D disabled identity foundation |
 | [0208](0208-close-runtime-when-startup-audit-unavailable.md) | close constructed runtime when accepted-startup audit is unavailable | Accepted for Phase 2D disabled identity foundation |
 | [0209](0209-observe-google-runtime-startup-failures.md) | observe rejected, failed and cancelled startup after owned cleanup | Accepted for Phase 2D disabled identity foundation |
+| [0210](0210-observe-google-authorization-preparation.md) | observe authorization preparation without changing owned results | Accepted for Phase 2D disabled identity foundation |

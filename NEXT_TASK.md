@@ -212,14 +212,25 @@ Integration suite passes 858 tests with 3 explicit external cases skipped; the
 cumulative normal suite is 1984 passing tests. Release Build exits 0 with 0
 errors and 26 known `NU1900` audit-endpoint warnings.
 
-Next, perform an internal closure audit of the unregistered Google
-preparation-to-authenticated-callback foundation. Add one generated-key,
-fake-HTTP builder regression that prepares an attempt and completes a
-provider-denied decoded callback through the same final composition; prove
-single-use correlation, a generic token-free result, exact browser-reference
-ownership and zero real network or database access. Search for and document the
-continued absence of routes, runtime registration, response serialization and
-UI. Do not add production wiring.
+The internal closure audit of the unregistered Google
+preparation-to-authenticated-callback foundation is complete. One generated-key,
+fake-HTTP builder regression prepares a real attempt, completes provider denial
+and replays the same correlation through the same final composition. Both
+outcomes are generic and token-free, correlation is single-use, the browser
+reference remains owned by the preparation result, both HTTP handlers receive
+zero requests and the repository path is never reached. Isolation searches
+confirm no production consumer, App/Agent project reference, Google UI, route,
+runtime registration or authenticated response serialization. The builder
+suite passes 10/10 cases. The complete normal Integration suite passes 859
+tests with 3 explicit external cases skipped; the cumulative normal suite is
+1985 passing tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings. One unrelated local-video tamper case failed once,
+then passed 5/5 in isolation and the repeated full suite passed.
+
+This is the stable production-disabled boundary. No further implementation task
+is authorized for this foundation. Any route, runtime registration, response
+serialization or user-visible sign-in work requires a new explicit reviewed
+runtime-activation decision.
 
 ## Current state
 

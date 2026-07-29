@@ -57,6 +57,54 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
     }
 
     [Fact]
+    public async Task PreparedProviderDenialIsSingleUseTokenFreeAndOffline()
+    {
+        var tokenHandler = new Handler();
+        var jwksHandler = new Handler();
+        var result = await BuildAsync(
+            tokenHandler,
+            jwksHandler,
+            ValidResolver());
+        Assert.True(result.IsValid);
+        await using var composition = Assert.IsType<
+            CommunityGooglePreparationAuthenticatedCallbackComposition>(
+                result.Composition);
+        var preparation = Assert.IsType<
+            CommunityGoogleAuthorizationPreparationResult>(
+                await composition.PrepareAsync(
+                    PreparationRequest(),
+                    TestContext.Current.CancellationToken));
+        var correlation = preparation.CallbackCorrelationReference;
+        var parameters = new[]
+        {
+            new KeyValuePair<string, string?>(
+                "state",
+                QueryValue(preparation.AuthorizationUri, "state")),
+            new KeyValuePair<string, string?>("error", "access_denied"),
+        };
+
+        await using var first = await composition.CompleteAsync(
+            new CommunityGoogleCallbackRequest(correlation, parameters, Now),
+            TestContext.Current.CancellationToken);
+        await using var replay = await composition.CompleteAsync(
+            new CommunityGoogleCallbackRequest(correlation, parameters, Now),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(AuthenticatedSignInCompletionStatus.Failed, first.Status);
+        Assert.Equal(0, first.AccessTokenLength);
+        Assert.Equal(0, first.RefreshCredentialLength);
+        Assert.Equal(AuthenticatedSignInCompletionStatus.Failed, replay.Status);
+        Assert.Equal(0, replay.AccessTokenLength);
+        Assert.Equal(0, replay.RefreshCredentialLength);
+        Assert.False(correlation.IsDisposed);
+        Assert.Equal(0, tokenHandler.RequestCount);
+        Assert.Equal(0, jwksHandler.RequestCount);
+
+        preparation.Dispose();
+        Assert.True(correlation.IsDisposed);
+    }
+
+    [Fact]
     public async Task ClosedCallbackUsesNoHttpAndOpensNoConnection()
     {
         var tokenHandler = new Handler();
@@ -231,7 +279,7 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
             Options(),
             new TimeSource(),
             new IdSource(),
-            TimeProvider.System,
+            new FixedTimeProvider(Now),
             new EntropySource(),
             cancellationToken ?? TestContext.Current.CancellationToken);
     }
@@ -266,6 +314,24 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
             .TrimEnd('=')
             .Replace('+', '-')
             .Replace('/', '_');
+
+    private static string QueryValue(Uri uri, string name)
+    {
+        foreach (var field in uri.Query.TrimStart('?').Split('&'))
+        {
+            var separator = field.IndexOf('=');
+            if (separator > 0 &&
+                string.Equals(
+                    Uri.UnescapeDataString(field[..separator]),
+                    name,
+                    StringComparison.Ordinal))
+            {
+                return Uri.UnescapeDataString(field[(separator + 1)..]);
+            }
+        }
+
+        throw new InvalidOperationException("Expected query value is missing.");
+    }
 
     private static CommunityIdentityPersistenceIntentConfiguration Intent() =>
         new(
@@ -422,5 +488,10 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
             destination.Fill(next);
             next++;
         }
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 }

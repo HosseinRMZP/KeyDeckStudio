@@ -1942,6 +1942,19 @@ external cases skipped; the cumulative normal suite is 2071 passing tests.
 Release Build exits 0 with 0 errors and 27 known `NU1900` audit-endpoint
 warnings. The lifetime remains unconsumed by `Program.cs`, App and Agent and
 adds no route, registration, response serialization, listener change or UI.
+The one-shot lifetime now also provides the internal unregistered runtime
+operation facade. Preparation and authenticated decoded-callback completion are
+forwarded only while the lifetime is started and remain under the same gate as
+startup and disposal. Before startup or after closure they return the existing
+generic `null`/`Failed` results. Callback correlation remains borrowed, and
+disposal waits for an active fake token exchange before releasing handlers and
+the final composition. Four additional generated-key and fake-HTTP cases bring
+the lifetime suite to 12/12 and the five focused suites to 52/52. The complete
+normal Integration suite passes 949 tests with 3 explicit external cases
+skipped; the cumulative normal suite is 2075 passing tests. Release Build exits
+0 with 0 errors and 27 known `NU1900` audit-endpoint warnings. No production
+consumer, route, registration, response serialization, listener change or UI is
+added.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

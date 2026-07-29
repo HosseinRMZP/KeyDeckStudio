@@ -342,6 +342,25 @@ results before startup and after failure/disposal. Keep correlation ownership
 borrowed and use only generated keys, fake authentication and fake HTTP; add no
 route, runtime registration, response serialization, listener change or UI.
 
+That internal operation facade is complete with 4 additional generated-key and
+fake-HTTP cases, bringing the startup lifetime suite to 12/12. Preparation and
+authenticated callback completion run only after successful startup and under
+the same gate as disposal. Closed states return the existing generic results,
+callback correlation remains borrowed, and disposal waits for an active fake
+token exchange. The five focused suites pass 52/52. The complete normal
+Integration suite passes 949 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 2075 passing tests. Release Build exits 0 with 0
+errors and 27 known `NU1900` audit-endpoint warnings.
+
+Next, bind authorization preparation to the exact admitted public HTTPS origin
+and Google client ID instead of accepting those two values from each operation
+caller. Add one narrow internal request carrying only the desktop loopback
+redirect and PKCE challenge, retain only the two validated non-secret values
+needed after startup, and clear them on failure or disposal. Prove mismatched
+caller values can no longer enter the final composition. Keep all work
+unregistered and fake-only; add no route, runtime registration, response
+serialization, listener change or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

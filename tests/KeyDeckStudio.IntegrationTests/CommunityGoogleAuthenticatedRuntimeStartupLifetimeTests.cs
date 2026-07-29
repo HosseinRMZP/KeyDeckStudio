@@ -200,6 +200,127 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task OperationsBeforeStartReturnGenericClosedResults()
+    {
+        var factory = HandlerFactory.Throwing();
+        var lifetime = Lifetime(
+            Configuration(),
+            factory,
+            ValidResolver());
+        using var correlation = ProtectedConfigurationSecret.Create(
+            Encoding.ASCII.GetBytes(new string('a', 43)));
+
+        var preparation = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        await using var completion = await lifetime.CompleteAsync(
+            CallbackRequest(correlation, "state"),
+            TestContext.Current.CancellationToken);
+
+        Assert.Null(preparation);
+        Assert.Equal(
+            AuthenticatedSignInCompletionStatus.Failed,
+            completion.Status);
+        Assert.False(correlation.IsDisposed);
+        Assert.Empty(factory.Calls);
+    }
+
+    [Fact]
+    public async Task StartedPreparationSucceedsAndClosedPreparationDoesNot()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var lifetime = Lifetime(
+            Configuration(),
+            HandlerFactory.Returning(token, jwks),
+            ValidResolver());
+        Assert.True((await lifetime.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+
+        using var prepared = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.NotNull(prepared);
+        Assert.False(prepared.CallbackCorrelationReference.IsDisposed);
+
+        await lifetime.DisposeAsync();
+        var closed = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.Null(closed);
+    }
+
+    [Fact]
+    public async Task CompletionPreservesBorrowedCorrelationOwnership()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var lifetime = Lifetime(
+            Configuration(),
+            HandlerFactory.Returning(token, jwks),
+            ValidResolver());
+        await lifetime.StartAsync(TestContext.Current.CancellationToken);
+        using var prepared = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+
+        await using var completion = await lifetime.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            AuthenticatedSignInCompletionStatus.Failed,
+            completion.Status);
+        Assert.False(prepared.CallbackCorrelationReference.IsDisposed);
+        Assert.Equal(1, token.RequestCount);
+
+        await lifetime.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task DisposalWaitsForActiveCompletionOperation()
+    {
+        var token = new BlockingHandler();
+        var jwks = new Handler();
+        var lifetime = Lifetime(
+            Configuration(),
+            HandlerFactory.Returning(token, jwks),
+            ValidResolver());
+        await lifetime.StartAsync(TestContext.Current.CancellationToken);
+        using var prepared = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+
+        var completion = lifetime.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken).AsTask();
+        await token.Entered.Task.WaitAsync(
+            TestContext.Current.CancellationToken);
+        var disposal = lifetime.DisposeAsync().AsTask();
+
+        Assert.False(disposal.IsCompleted);
+        token.Release.SetResult();
+        await using var result = await completion;
+        await disposal;
+
+        Assert.Equal(
+            AuthenticatedSignInCompletionStatus.Failed,
+            result.Status);
+        Assert.True(lifetime.IsClosed);
+        Assert.False(prepared.CallbackCorrelationReference.IsDisposed);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+    }
+
+    [Fact]
     public void DiagnosticsExposeNoInputsOrRuntimeDetails()
     {
         var lifetime = Lifetime(
@@ -237,6 +358,45 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
         new ConfigurationBuilder()
             .AddInMemoryCollection(ConfigurationValues())
             .Build();
+
+    private static CommunityGoogleAuthorizationPreparationRequest
+        PreparationRequest() =>
+        new(
+            new Uri("https://identity.example.test/"),
+            "1234567890-runtime-lifetime.apps.googleusercontent.com",
+            new Uri("http://127.0.0.1:49152/callback/runtime-lifetime"),
+            new PkceChallenge(
+                IdentityContractValidator.CurrentVersion,
+                PkceChallengeMethod.S256,
+                Encode(0x44)));
+
+    private static CommunityGoogleCallbackRequest CallbackRequest(
+        ProtectedConfigurationSecret correlation,
+        string state) =>
+        new(
+            correlation,
+            [
+                new("code", "fake-code"),
+                new("state", state),
+            ],
+            Now);
+
+    private static string StateFrom(Uri authorizationUri)
+    {
+        var encoded = authorizationUri.Query
+            .TrimStart('?')
+            .Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Select(part => part.Split('=', 2))
+            .Where(parts => parts.Length == 2)
+            .Single(parts => parts[0] == "state")[1];
+        return Uri.UnescapeDataString(encoded);
+    }
+
+    private static string Encode(byte value) =>
+        Convert.ToBase64String(Enumerable.Repeat(value, 32).ToArray())
+            .TrimEnd('=')
+            .Replace('+', '-')
+            .Replace('/', '_');
 
     private static Dictionary<string, string?> ConfigurationValues() =>
         new(StringComparer.OrdinalIgnoreCase)
@@ -305,9 +465,18 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
 
     private static Resolver ValidResolver() =>
         new(
+            (ProviderReference, RegistrationSecret()),
             (ConnectionReference, ConnectionSecret()),
             (SigningReference, SigningSecret()),
             (RefreshReference, HashSecret()));
+
+    private static ProtectedConfigurationSecret RegistrationSecret() =>
+        ProtectedConfigurationSecret.Create(
+            Encoding.UTF8.GetBytes(
+                "{\"version\":1,\"provider\":\"Google\"," +
+                "\"clientId\":\"1234567890-runtime-lifetime." +
+                "apps.googleusercontent.com\"," +
+                "\"clientSecret\":\"GOCSPX-runtime-lifetime-secret\"}"));
 
     private static ProtectedConfigurationSecret ConnectionSecret() =>
         ProtectedConfigurationSecret.Create(
@@ -382,15 +551,19 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
                 _ => throw new InvalidOperationException("must not run"));
     }
 
-    private sealed class Handler : HttpMessageHandler
+    private class Handler : HttpMessageHandler
     {
+        internal int RequestCount { get; private set; }
         internal int DisposeCount { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(
+            CancellationToken cancellationToken)
+        {
+            RequestCount++;
+            return Task.FromResult(
                 new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        }
 
         protected override void Dispose(bool disposing)
         {
@@ -400,6 +573,23 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
             }
 
             base.Dispose(disposing);
+        }
+    }
+
+    private sealed class BlockingHandler : Handler
+    {
+        internal TaskCompletionSource Entered { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource Release { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Entered.SetResult();
+            await Release.Task.WaitAsync(cancellationToken);
+            return await base.SendAsync(request, cancellationToken);
         }
     }
 

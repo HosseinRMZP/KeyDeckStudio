@@ -127,6 +127,55 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
         }
     }
 
+    internal async ValueTask<CommunityGoogleAuthorizationPreparationResult?>
+        PrepareAsync(
+            CommunityGoogleAuthorizationPreparationRequest request,
+            CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var current = composition;
+            if (state != (int)StartupState.Started || current is null)
+            {
+                return null;
+            }
+
+            return await current.PrepareAsync(
+                request,
+                cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    internal async ValueTask<AuthenticatedSignInCompletionResult> CompleteAsync(
+        CommunityGoogleCallbackRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var current = composition;
+            if (state != (int)StartupState.Started || current is null)
+            {
+                return AuthenticatedSignInCompletionResult.Failed();
+            }
+
+            return await current.CompleteAsync(
+                request,
+                cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
     public async ValueTask DisposeAsync()
     {
         await operationGate.WaitAsync().ConfigureAwait(false);

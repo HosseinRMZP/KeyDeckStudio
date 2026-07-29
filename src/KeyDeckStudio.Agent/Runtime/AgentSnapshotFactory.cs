@@ -112,6 +112,8 @@ internal sealed class AgentSnapshotFactory(
                 StringComparison.OrdinalIgnoreCase) => BindingActionKindDto.Notepad,
             LaunchApplicationAction => BindingActionKindDto.Application,
             PlayAudioAction => BindingActionKindDto.Audio,
+            PlayControlledAudioAction => BindingActionKindDto.ControlledMedia,
+            PlayVideoAction => BindingActionKindDto.ControlledMedia,
             InsertTextAction => BindingActionKindDto.Text,
             OpenWebsiteAction => BindingActionKindDto.Website,
             SequenceAction => BindingActionKindDto.Sequence,
@@ -143,6 +145,19 @@ internal sealed class AgentSnapshotFactory(
                 : null,
             actionKind == BindingActionKindDto.Website
                 ? ((OpenWebsiteAction)binding.Action).Url
+                : null,
+            actionKind == BindingActionKindDto.ControlledMedia
+                ? binding.Action switch
+                {
+                    PlayControlledAudioAction audio => audio.MediaReferenceId,
+                    PlayVideoAction video => video.MediaReferenceId,
+                    _ => null,
+                }
+                : null,
+            actionKind == BindingActionKindDto.ControlledMedia
+                ? binding.Action is PlayControlledAudioAction
+                    ? LocalMediaKindDto.Audio
+                    : LocalMediaKindDto.Video
                 : null);
     }
 

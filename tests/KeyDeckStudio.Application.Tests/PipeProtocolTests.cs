@@ -409,6 +409,59 @@ public sealed class PipeProtocolTests
         Assert.Equal(audioPath, roundTripped.Binding!.AudioFilePath);
     }
 
+    [Theory]
+    [InlineData(LocalMediaKindDto.Audio, "aud_11111111111111111111111111111111")]
+    [InlineData(LocalMediaKindDto.Video, "vid_22222222222222222222222222222222")]
+    public void ControlledMediaBindingRoundTripsExactKindAndReference(
+        LocalMediaKindDto kind,
+        string referenceId)
+    {
+        var request = CreateControlledMediaBindingRequest(kind, referenceId);
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(
+            PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(AgentRequestKind.SaveControlledMediaBinding, roundTripped.Kind);
+        Assert.Equal(BindingActionKindDto.ControlledMedia, roundTripped.Binding!.ActionKind);
+        Assert.Equal(kind, roundTripped.Binding.MediaKind);
+        Assert.Equal(referenceId, roundTripped.Binding.MediaReferenceId);
+    }
+
+    [Theory]
+    [InlineData(LocalMediaKindDto.Audio, "vid_11111111111111111111111111111111")]
+    [InlineData(LocalMediaKindDto.Video, "aud_11111111111111111111111111111111")]
+    [InlineData(LocalMediaKindDto.Audio, "aud_not-valid")]
+    public void ControlledMediaBindingRejectsMismatchedOrMalformedReference(
+        LocalMediaKindDto kind,
+        string referenceId)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            PipeJsonProtocol.SerializeRequest(
+                CreateControlledMediaBindingRequest(kind, referenceId)));
+    }
+
+    private static AgentRequest CreateControlledMediaBindingRequest(
+        LocalMediaKindDto kind,
+        string referenceId) =>
+        new(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SaveControlledMediaBinding,
+            Binding: new BindingDto(
+                Guid.NewGuid(),
+                "kbd_controlled_media",
+                new KeyTriggerDto(
+                    0x51,
+                    0x63,
+                    false,
+                    KeyTransitionDto.Down,
+                    KeyModifiersDto.None),
+                BindingActionKindDto.ControlledMedia,
+                IsEnabled: true,
+                AllowRepeat: false,
+                MediaReferenceId: referenceId,
+                MediaKind: kind));
+
     [Fact]
     public void ExplicitTextBindingRoundTripsWithBoundedUnicodeText()
     {

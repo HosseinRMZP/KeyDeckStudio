@@ -79,4 +79,7 @@ public enum AgentRequestKind
 
     /// <summary>Submits one explicitly reviewed, self-versioned local automation workflow.</summary>
     SubmitLocalAutomationWorkflow = 24,
+
+    /// <summary>Saves one controlled local-media reference binding.</summary>
+    SaveControlledMediaBinding = 25,
 }

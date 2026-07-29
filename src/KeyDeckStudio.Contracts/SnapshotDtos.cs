@@ -54,6 +54,8 @@ public sealed record SequenceActionDto(
 /// <param name="TextValue">Bounded explicit text for a text-insertion action.</param>
 /// <param name="SequenceActions">Bounded reviewed leaf actions for a sequence.</param>
 /// <param name="WebsiteUrl">Normalized reviewed HTTPS address for a website action.</param>
+/// <param name="MediaReferenceId">Opaque controlled local-media reference.</param>
+/// <param name="MediaKind">Exact controlled local-media kind.</param>
 public sealed record BindingDto(
     Guid Id,
     string DeviceId,
@@ -65,7 +67,9 @@ public sealed record BindingDto(
     string? AudioFilePath = null,
     string? TextValue = null,
     IReadOnlyList<SequenceActionDto>? SequenceActions = null,
-    string? WebsiteUrl = null);
+    string? WebsiteUrl = null,
+    string? MediaReferenceId = null,
+    LocalMediaKindDto? MediaKind = null);
 
 /// <summary>
 /// Carries a safe action result for diagnostics.

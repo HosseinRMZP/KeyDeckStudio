@@ -69,6 +69,19 @@ public enum BindingActionKindDto
 
     /// <summary>Opens one reviewed HTTPS address in the default browser.</summary>
     Website = 6,
+
+    /// <summary>Plays one controlled local audio or video catalog asset.</summary>
+    ControlledMedia = 7,
+}
+
+/// <summary>Serializable controlled local-media kinds.</summary>
+public enum LocalMediaKindDto
+{
+    /// <summary>Controlled local audio.</summary>
+    Audio = 0,
+
+    /// <summary>Controlled local video.</summary>
+    Video = 1,
 }
 
 /// <summary>Serializable action execution statuses.</summary>

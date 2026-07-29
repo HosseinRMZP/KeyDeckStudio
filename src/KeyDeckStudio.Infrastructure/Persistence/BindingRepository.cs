@@ -2,6 +2,7 @@ using KeyDeckStudio.Application.Abstractions;
 using KeyDeckStudio.Core.Actions;
 using KeyDeckStudio.Core.Bindings;
 using KeyDeckStudio.Core.Input;
+using KeyDeckStudio.Core.Media;
 using KeyDeckStudio.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
@@ -14,6 +15,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
     private const string TextActionPrefix = "text-v1:";
     private const string SequenceActionPrefix = "sequence-v1:";
     private const string WebsiteActionPrefix = "website-v1:";
+    private const string ControlledMediaActionPrefix = "media-v1:";
     private const int MaximumPersistedActionLength = 8_192;
     /// <inheritdoc />
     public async Task<IReadOnlyList<KeyBinding>> GetForDeviceAsync(
@@ -236,6 +238,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             !string.Equals(entity.ExecutablePath, "notepad.exe", StringComparison.OrdinalIgnoreCase) &&
             !ApprovedExecutablePolicy.TryNormalize(entity.ExecutablePath, out _) &&
             !ApprovedAudioFilePolicy.TryNormalize(entity.ExecutablePath, out _) &&
+            !IsPersistedControlledMediaAction(entity.ExecutablePath) &&
             !IsPersistedWebsiteAction(entity.ExecutablePath) &&
             !IsPersistedTextAction(entity.ExecutablePath) &&
             !IsPersistedSequenceAction(entity.ExecutablePath, (ushort)entity.VirtualKey))
@@ -252,6 +255,8 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
     private static string CreateBindingName(BindingAction action, string actionPath) => action switch
     {
         PlayAudioAction => CreateBoundedName("Play ", Path.GetFileName(actionPath)),
+        PlayControlledAudioAction => "Play controlled audio",
+        PlayVideoAction => "Play controlled video",
         InsertTextAction => "Insert approved text",
         OpenWebsiteAction website => CreateBoundedName("Open ", new Uri(website.Url).Host),
         SequenceAction sequence => $"Sequence ({sequence.Actions.Count} actions)",
@@ -287,6 +292,16 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             return ApprovedAudioFilePolicy.TryNormalize(audioAction.FilePath, out var audioPath)
                 ? audioPath
                 : throw new ArgumentException("The binding audio path is not permitted.", nameof(action));
+        }
+
+        if (action is PlayControlledAudioAction controlledAudio)
+        {
+            return ControlledMediaActionPrefix + "audio:" + controlledAudio.MediaReferenceId;
+        }
+
+        if (action is PlayVideoAction controlledVideo)
+        {
+            return ControlledMediaActionPrefix + "video:" + controlledVideo.MediaReferenceId;
         }
 
         if (action is InsertTextAction textAction)
@@ -354,6 +369,22 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             return DeserializeSequence(value, triggerVirtualKey);
         }
 
+        if (value.StartsWith(ControlledMediaActionPrefix, StringComparison.Ordinal))
+        {
+            var payload = value[ControlledMediaActionPrefix.Length..];
+            if (payload.StartsWith("audio:", StringComparison.Ordinal))
+            {
+                return new PlayControlledAudioAction(payload["audio:".Length..]);
+            }
+
+            if (payload.StartsWith("video:", StringComparison.Ordinal))
+            {
+                return new PlayVideoAction(payload["video:".Length..]);
+            }
+
+            throw new InvalidDataException("The persisted controlled-media action is invalid.");
+        }
+
         return ApprovedAudioFilePolicy.TryNormalize(value, out var audioPath)
             ? new PlayAudioAction(audioPath)
             : new LaunchApplicationAction(value);
@@ -368,6 +399,29 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
 
         return ApprovedWebsitePolicy.TryNormalize(value[WebsiteActionPrefix.Length..], out var normalizedUrl) &&
                string.Equals(value, WebsiteActionPrefix + normalizedUrl, StringComparison.Ordinal);
+    }
+
+    private static bool IsPersistedControlledMediaAction(string value)
+    {
+        if (!value.StartsWith(ControlledMediaActionPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var payload = value[ControlledMediaActionPrefix.Length..];
+        try
+        {
+            _ = payload.StartsWith("audio:", StringComparison.Ordinal)
+                ? (BindingAction)new PlayControlledAudioAction(payload["audio:".Length..])
+                : payload.StartsWith("video:", StringComparison.Ordinal)
+                    ? new PlayVideoAction(payload["video:".Length..])
+                    : throw new ArgumentException("Unknown controlled-media kind.");
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     private static SequenceAction DeserializeSequence(string value, ushort triggerVirtualKey)

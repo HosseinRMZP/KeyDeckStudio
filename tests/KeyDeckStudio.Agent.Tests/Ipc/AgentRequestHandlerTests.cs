@@ -154,6 +154,55 @@ public sealed class AgentRequestHandlerTests
         }
     }
 
+    [Theory]
+    [InlineData(LocalMediaKindDto.Audio, "aud_11111111111111111111111111111111")]
+    [InlineData(LocalMediaKindDto.Video, "vid_22222222222222222222222222222222")]
+    public async Task SaveControlledMediaBindingPersistsOpaqueReference(
+        LocalMediaKindDto mediaKind,
+        string referenceId)
+    {
+        await using var fixture = new HandlerFixture();
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var request = CreateRequest(AgentRequestKind.SaveControlledMediaBinding) with
+        {
+            Binding = new BindingDto(
+                Guid.NewGuid(),
+                DeviceId,
+                new KeyTriggerDto(
+                    0x51,
+                    0x63,
+                    false,
+                    KeyTransitionDto.Down,
+                    KeyModifiersDto.None),
+                BindingActionKindDto.ControlledMedia,
+                IsEnabled: true,
+                AllowRepeat: false,
+                MediaReferenceId: referenceId,
+                MediaKind: mediaKind),
+        };
+
+        var response = await fixture.Handler.HandleAsync(
+            request,
+            TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        var persisted = Assert.Single(fixture.BindingRepository.Bindings).Action;
+        Assert.Equal(
+            referenceId,
+            persisted switch
+            {
+                PlayControlledAudioAction audio => audio.MediaReferenceId,
+                PlayVideoAction video => video.MediaReferenceId,
+                _ => throw new Xunit.Sdk.XunitException(
+                    "Unexpected controlled-media action."),
+            });
+        var snapshot = Assert.Single(response.Snapshot!.Bindings);
+        Assert.Equal(BindingActionKindDto.ControlledMedia, snapshot.ActionKind);
+        Assert.Equal(mediaKind, snapshot.MediaKind);
+        Assert.Equal(referenceId, snapshot.MediaReferenceId);
+        Assert.Null(snapshot.AudioFilePath);
+    }
+
     [Fact]
     public async Task SaveTextBindingPersistsExplicitApprovedText()
     {

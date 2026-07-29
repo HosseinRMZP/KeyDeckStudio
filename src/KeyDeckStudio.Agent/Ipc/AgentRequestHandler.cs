@@ -112,6 +112,7 @@ internal sealed partial class AgentRequestHandler(
                 case AgentRequestKind.SaveTextBinding:
                 case AgentRequestKind.SaveSequenceBinding:
                 case AgentRequestKind.SaveWebsiteBinding:
+                case AgentRequestKind.SaveControlledMediaBinding:
                     return await SaveBindingAsync(request, cancellationToken).ConfigureAwait(false);
 
                 case AgentRequestKind.DeleteBinding:
@@ -393,6 +394,18 @@ internal sealed partial class AgentRequestHandler(
                  ApprovedWebsitePolicy.TryNormalize(proposed.WebsiteUrl, out var websiteUrl))
         {
             action = new OpenWebsiteAction(websiteUrl);
+        }
+        else if (proposed.ActionKind == BindingActionKindDto.ControlledMedia &&
+                 proposed.MediaReferenceId is { } mediaReferenceId &&
+                 proposed.MediaKind is { } mediaKind)
+        {
+            action = mediaKind switch
+            {
+                LocalMediaKindDto.Audio => new PlayControlledAudioAction(mediaReferenceId),
+                LocalMediaKindDto.Video => new PlayVideoAction(mediaReferenceId),
+                _ => throw new InvalidDataException(
+                    "The controlled-media kind is unsupported."),
+            };
         }
         else if (proposed.ActionKind == BindingActionKindDto.Sequence && proposed.SequenceActions is { } sequenceActions)
         {

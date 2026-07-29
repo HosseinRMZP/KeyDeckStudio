@@ -86,6 +86,22 @@ public static class PipeContractValidator
                 }
 
                 break;
+            case AgentRequestKind.SaveControlledMediaBinding:
+                RejectUnexpectedPayload(request, allowBinding: true);
+                if (request.Binding is null)
+                {
+                    throw new InvalidDataException(
+                        "SaveControlledMediaBinding requires a binding payload.");
+                }
+
+                ValidateBinding(request.Binding);
+                if (request.Binding.ActionKind != BindingActionKindDto.ControlledMedia)
+                {
+                    throw new InvalidDataException(
+                        "SaveControlledMediaBinding requires a controlled-media action.");
+                }
+
+                break;
             case AgentRequestKind.SaveTextBinding:
                 RejectUnexpectedPayload(request, allowBinding: true);
                 if (request.Binding is null)
@@ -725,7 +741,7 @@ public static class PipeContractValidator
         if (binding.ActionKind == BindingActionKindDto.Sequence)
         {
             if (binding.ExecutablePath is not null || binding.AudioFilePath is not null || binding.TextValue is not null ||
-                binding.WebsiteUrl is not null ||
+                binding.WebsiteUrl is not null || binding.MediaReferenceId is not null || binding.MediaKind is not null ||
                 binding.SequenceActions is not { Count: >= 2 and <= PipeProtocolConstants.MaximumSequenceActions } sequenceActions)
             {
                 throw new InvalidDataException("A sequence binding requires two to eight leaf actions and no root payload.");
@@ -780,13 +796,26 @@ public static class PipeContractValidator
                 throw new InvalidDataException("A delay is permitted inside a sequence only.");
             }
 
-            ValidateLeafAction(
-                binding.ActionKind,
-                binding.ExecutablePath,
-                binding.AudioFilePath,
-                binding.TextValue,
-                delayMilliseconds: null,
-                websiteUrl: binding.WebsiteUrl);
+            if (binding.ActionKind == BindingActionKindDto.ControlledMedia)
+            {
+                ValidateControlledMedia(binding);
+            }
+            else
+            {
+                if (binding.MediaReferenceId is not null || binding.MediaKind is not null)
+                {
+                    throw new InvalidDataException(
+                        "Only a controlled-media action may contain a media reference.");
+                }
+
+                ValidateLeafAction(
+                    binding.ActionKind,
+                    binding.ExecutablePath,
+                    binding.AudioFilePath,
+                    binding.TextValue,
+                    delayMilliseconds: null,
+                    websiteUrl: binding.WebsiteUrl);
+            }
         }
 
         if (!Enum.IsDefined(binding.Trigger.Transition))
@@ -805,6 +834,31 @@ public static class PipeContractValidator
         }
 
         ValidateModifiers(binding.Trigger.Modifiers, "binding");
+    }
+
+    private static void ValidateControlledMedia(BindingDto binding)
+    {
+        if (binding.ExecutablePath is not null || binding.AudioFilePath is not null ||
+            binding.TextValue is not null || binding.WebsiteUrl is not null ||
+            binding.SequenceActions is not null || binding.MediaKind is null ||
+            !Enum.IsDefined(binding.MediaKind.Value))
+        {
+            throw new InvalidDataException("The controlled-media payload is invalid.");
+        }
+
+        ValidateBoundedRequiredText(
+            binding.MediaReferenceId,
+            PipeProtocolConstants.MaximumAutomationReferenceLength,
+            "controlled media reference");
+        var expectedPrefix = binding.MediaKind == LocalMediaKindDto.Audio ? "aud_" : "vid_";
+        if (binding.MediaReferenceId!.Length != 36 ||
+            !binding.MediaReferenceId.StartsWith(expectedPrefix, StringComparison.Ordinal) ||
+            !binding.MediaReferenceId[4..].All(character =>
+                character is >= '0' and <= '9' or >= 'a' and <= 'f'))
+        {
+            throw new InvalidDataException(
+                "The controlled media reference does not match its kind.");
+        }
     }
 
     private static void ValidateLeafAction(

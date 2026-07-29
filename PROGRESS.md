@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Controlled local-media bindings now have a strict versioned contract across
+  IPC, snapshots and SQLite. Protocol v10 adds one `ControlledMedia` shape
+  containing an exact `aud_`/`vid_` reference plus matching kind; persistence
+  stores only `media-v1:{kind}:{reference}` and still reads legacy path-based
+  audio bindings unchanged. No production playback or App assignment control
+  is activated. Pipe tests pass 41/41, SQLite binding tests pass 21/21,
+  Application passes 165/165, Agent passes 32/32, and the full normal
+  Integration suite passes 1033 tests with 3 explicit external cases skipped.
+  Release Build exits 0 with 0 errors and 13 known `NU1900` warnings.
 - A controlled-reference audio action now complements controlled video without
   reusing the legacy filesystem-path action. It accepts only exact `aud_`
   references, remains behind the disabled local-media feature gate, resolves

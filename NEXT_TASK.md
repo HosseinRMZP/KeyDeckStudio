@@ -2,21 +2,22 @@
 
 ## Latest continuation
 
-The controlled-reference audio action foundation is complete. It accepts only
-exact `aud_` references, remains behind the disabled local-media feature gate,
-resolves and revalidates at execution time and never persists a resolved path.
-Focused launcher tests pass 26/26, the complete Windows suite passes 105/105,
-the full normal Integration suite remains 1031 passing with 3 explicit
-external cases skipped, and Release Build exits 0 with 0 errors and 14 known
-`NU1900` warnings.
+The versioned controlled-media binding contract is complete. Protocol v10 and
+its separate pipe carry one exact `aud_`/`vid_` reference plus matching media
+kind, SQLite stores the strict `media-v1` payload, snapshots preserve the
+opaque reference, and legacy path-based audio remains readable. Pipe tests pass
+41/41, SQLite binding tests pass 21/21, Application passes 165/165, Agent
+passes 32/32, and the full normal Integration suite passes 1033 tests with 3
+explicit external cases skipped. Release Build exits 0 with 0 errors and 13
+known `NU1900` warnings.
 
-Next, add a versioned persisted controlled-media binding shape and matching IPC
-DTO/validation for exact `aud_` or `vid_` reference plus media kind. Preserve
-backward reading of legacy path-based audio bindings, keep controlled playback
-disabled, and do not expose an App assignment control yet. After that contract
-passes persistence and protocol compatibility tests, wire the selected
-playlist item into the reviewed key-assignment UI and separately activate
-playback with manual audio/video acceptance.
+Next, connect the selected Media Library or playlist item to the selected
+physical key through `SaveControlledMediaBinding`, while keeping execution
+disabled and clearly labeling the assignment as pending playback activation.
+Then register the composite audio/video catalog resolver and activate local
+playback only after focused process tests and a user-performed manual
+audio/video/key acceptance. Do not translate controlled references into
+filesystem paths in the App or IPC.
 
 A fresh user-deliverable Phase 1 x64 bundle is complete. The published folder
 contains 58 top-level files with colocated App/Agent executables and .NET 10

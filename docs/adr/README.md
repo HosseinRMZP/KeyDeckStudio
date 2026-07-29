@@ -212,3 +212,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0214](0214-persisted-media-library-playlist-editor.md) | restore validated local media and create/add persisted playlists | Accepted for the local desktop product |
 | [0215](0215-complete-local-playlist-editor.md) | inspect, rename, reorder, remove and exact-revision delete local playlists | Accepted for the local desktop product |
 | [0216](0216-controlled-reference-audio-action.md) | resolve opaque controlled audio references only at gated execution | Accepted for the disabled local-media foundation |
+| [0217](0217-versioned-controlled-media-binding.md) | persist and transport exact controlled media kind/reference bindings | Accepted for the disabled local-media foundation |

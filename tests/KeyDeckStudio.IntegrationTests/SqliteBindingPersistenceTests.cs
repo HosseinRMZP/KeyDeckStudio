@@ -18,6 +18,53 @@ public sealed class SqliteBindingPersistenceTests
     private const string ZeroPhysicalKey = "zero-physical-key";
     private const string RepeatEnabled = "repeat-enabled";
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ControlledMediaBindingSurvivesRestartWithoutResolvedPath(bool audio)
+    {
+        var dataRoot = Path.Combine(
+            AppContext.BaseDirectory,
+            "test-data",
+            Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataRoot);
+        var original = Environment.GetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable);
+        Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, dataRoot);
+        try
+        {
+            var factory = new KeyDeckDbContextFactory(new DataPathResolver());
+            await new DatabaseInitializer(factory).InitializeAsync(CancellationToken.None);
+            const string audioReference = "aud_11111111111111111111111111111111";
+            const string videoReference = "vid_22222222222222222222222222222222";
+            var expected = new KeyBinding(
+                Guid.NewGuid(),
+                audio ? "kbd_controlled_audio" : "kbd_controlled_video",
+                new KeyTrigger(0x4F, 0x61, false, KeyTransition.Down, KeyModifiers.None),
+                audio
+                    ? (BindingAction)new PlayControlledAudioAction(audioReference)
+                    : new PlayVideoAction(videoReference));
+
+            await new BindingRepository(factory).UpsertAsync(expected, CancellationToken.None);
+            var restored = Assert.Single(await new BindingRepository(
+                    new KeyDeckDbContextFactory(new DataPathResolver()))
+                .GetForDeviceAsync(expected.DeviceId, 10, CancellationToken.None));
+
+            var reference = restored.Action switch
+            {
+                PlayControlledAudioAction action => action.MediaReferenceId,
+                PlayVideoAction action => action.MediaReferenceId,
+                _ => throw new Xunit.Sdk.XunitException("Unexpected controlled-media action."),
+            };
+            Assert.Equal(audio ? audioReference : videoReference, reference);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(DataPathResolver.DataRootEnvironmentVariable, original);
+            SqliteConnection.ClearAllPools();
+            Directory.Delete(dataRoot, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task BindingSurvivesFreshRepositoryAndContext()
     {

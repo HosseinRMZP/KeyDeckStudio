@@ -176,3 +176,22 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0178](0178-verified-external-identity-sign-in-coordinator.md) | verified identity through atomic create-or-link into owned sign-in completion | Accepted for Phase 2D disabled identity foundation |
 | [0179](0179-owned-google-callback-to-sign-in-composition.md) | owned verified Google callback through create-or-link and token completion | Accepted for Phase 2D disabled identity foundation |
 | [0180](0180-decoded-query-authenticated-sign-in-entry.md) | borrowed decoded query and correlation through owned authenticated sign-in | Accepted for Phase 2D disabled identity foundation |
+| [0181](0181-bounded-authenticated-google-callback-request-adapter.md) | bounded authenticated callback request adapter with borrowed correlation | Accepted for Phase 2D disabled identity foundation |
+| [0182](0182-owned-authenticated-google-callback-request-composition.md) | owned authenticated callback request operation/disposal gate | Accepted for Phase 2D disabled identity foundation |
+| [0183](0183-protected-authenticated-google-callback-request-bootstrap.md) | protected-reference bootstrap into owned authenticated callback composition | Accepted for Phase 2D disabled identity foundation |
+| [0184](0184-four-reference-authenticated-google-callback-builder.md) | final four-reference authenticated Google callback builder | Accepted for Phase 2D disabled identity foundation |
+| [0185](0185-owned-google-preparation-authenticated-callback-composition.md) | owned preparation and authenticated callback composition | Accepted for Phase 2D disabled identity foundation |
+| [0186](0186-bounded-google-authorization-preparation-request-adapter.md) | strict preparation request bounds before owned flow invocation | Accepted for Phase 2D disabled identity foundation |
+| [0187](0187-bounded-owned-google-preparation-composition.md) | final bounded preparation-to-authenticated-callback ownership | Accepted for Phase 2D disabled identity foundation |
+| [0188](0188-google-authenticated-foundation-closure-audit.md) | closure and isolation audit of the authenticated Google foundation | Accepted for Phase 2D disabled identity foundation |
+| [0189](0189-google-runtime-activation-decision.md) | direct Google runtime activation remains rejected | Accepted for Phase 2D disabled identity foundation |
+| [0190](0190-disabled-google-authenticated-runtime-activation-intent.md) | strict unconsumed Google runtime activation intent | Accepted for Phase 2D disabled identity foundation |
+| [0191](0191-pure-google-runtime-activation-admission.md) | pure exact alignment of disabled runtime configuration | Accepted for Phase 2D disabled identity foundation |
+| [0192](0192-complete-google-runtime-builder-values.md) | complete non-secret final-builder values in activation intent | Accepted for Phase 2D disabled identity foundation |
+| [0193](0193-unregistered-google-runtime-plan-bootstrap.md) | admitted plan into final owned composition without registration | Accepted for Phase 2D disabled identity foundation |
+| [0194](0194-unregistered-google-runtime-startup-coordinator.md) | configuration-first staged handler startup coordinator | Accepted for Phase 2D disabled identity foundation |
+| [0195](0195-one-shot-google-runtime-startup-lifetime.md) | one-shot startup and disposal ownership | Accepted for Phase 2D disabled identity foundation |
+| [0196](0196-google-runtime-lifetime-operation-facade.md) | preparation and callback operations under the startup lifetime gate | Accepted for Phase 2D disabled identity foundation |
+| [0197](0197-bind-google-preparation-to-admitted-values.md) | bind preparation origin and client ID to exact admission | Accepted for Phase 2D disabled identity foundation |
+| [0198](0198-google-runtime-ownership-audit.md) | complete handler, secret, repository, key and result ownership audit | Accepted for Phase 2D disabled identity foundation |
+| [0199](0199-google-runtime-activation-review-remains-blocked.md) | production activation checklist with all exposure decisions still blocked | Accepted; activation remains blocked |

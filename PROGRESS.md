@@ -1981,6 +1981,18 @@ cumulative normal suite is 2079 passing tests. Release Build exits 0 with 0
 errors and 27 known `NU1900` audit-endpoint warnings. The audited chain remains
 unconsumed and adds no route, registration, response serialization, listener
 change or UI.
+The documentation-only Google authenticated runtime activation review is
+complete. `docs/GOOGLE_AUTHENTICATED_RUNTIME_ACTIVATION_REVIEW.md` records the
+current enforced disabled state, ten independently blocked production decision
+areas, their required evidence, the ordered activation sequence and explicit
+non-decisions. ADR 0199 keeps activation blocked and clarifies that readiness,
+admission and successful internal construction grant no route authority. The
+ADR index now includes 0181-0199. `Program.cs`, the three-route manifest,
+loopback listener, unavailable readiness source and disabled public capability
+document are unchanged. ADR-link validation passes, the five focused suites
+remain 56/56, and the complete normal Integration suite remains 953 passing
+tests with 3 explicit external cases skipped. Release Build exits 0 with 0
+errors and 27 known `NU1900` audit-endpoint warnings.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

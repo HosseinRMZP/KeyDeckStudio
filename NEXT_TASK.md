@@ -400,6 +400,22 @@ audit. Keep activation explicitly blocked and make no runtime registration,
 route, listener, response serialization or UI change without a new explicit
 implementation decision.
 
+That documentation-only activation review is complete.
+`docs/GOOGLE_AUTHENTICATED_RUNTIME_ACTIVATION_REVIEW.md` records the enforced
+disabled state, ten independently blocked decision areas, required evidence,
+the ordered activation sequence and explicit non-decisions. ADR 0199 keeps
+activation blocked and states that readiness, admission and successful internal
+construction grant no route authority. The ADR index now includes 0181-0199.
+No production code or behavior changed. ADR-link validation passes, the five
+focused suites remain 56/56, and the complete normal Integration suite remains
+953 passing tests with 3 explicit external cases skipped. Release Build exits 0
+with 0 errors and 27 known `NU1900` audit-endpoint warnings.
+
+No implementation task is selected after this review. The next step requires a
+new explicit choice of exactly one blocked prerequisite from the activation
+review. Route registration, listener changes, credential serialization and UI
+remain out of scope unless separately authorized.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

@@ -1955,6 +1955,19 @@ skipped; the cumulative normal suite is 2075 passing tests. Release Build exits
 0 with 0 errors and 27 known `NU1900` audit-endpoint warnings. No production
 consumer, route, registration, response serialization, listener change or UI is
 added.
+Authorization preparation is now bound to the exact admitted public HTTPS
+origin and Google client ID. The successful internal bootstrap result carries
+those two redacted non-secret values with its owned composition; the startup
+lifetime retains only that immutable binding and clears it on failure or
+disposal. Its new narrow preparation request exposes only the desktop loopback
+redirect and PKCE challenge, so an operation caller cannot substitute origin or
+client ID. One additional mutation case proves post-start configuration changes
+do not alter the generated authorization request. The lifetime suite passes
+13/13 and the five focused suites pass 53/53. The complete normal Integration
+suite passes 950 tests with 3 explicit external cases skipped; the cumulative
+normal suite is 2076 passing tests. Release Build exits 0 with 0 errors and 27
+known `NU1900` audit-endpoint warnings. No production consumer, route,
+registration, response serialization, listener change or UI is added.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

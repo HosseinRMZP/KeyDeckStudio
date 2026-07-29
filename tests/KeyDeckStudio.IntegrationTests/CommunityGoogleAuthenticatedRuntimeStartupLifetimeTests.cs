@@ -253,6 +253,42 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task PreparationUsesStartupBoundOriginAndClientId()
+    {
+        var configuration = Configuration();
+        var lifetime = Lifetime(
+            configuration,
+            HandlerFactory.Returning(new Handler(), new Handler()),
+            ValidResolver());
+        await lifetime.StartAsync(TestContext.Current.CancellationToken);
+        configuration[
+            "KeyDeckStudio:Identity:PublicHttpsOrigin"] =
+            "https://mutated.example.test/";
+        configuration[
+            "KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+            "ExpectedGoogleClientId"] =
+            "1234567890-mutated.apps.googleusercontent.com";
+
+        using var prepared = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.NotNull(prepared);
+        Assert.Equal(
+            "1234567890-runtime-lifetime.apps.googleusercontent.com",
+            QueryValue(prepared.AuthorizationUri, "client_id"));
+        Assert.Equal(
+            "https://identity.example.test/identity/google/callback",
+            QueryValue(prepared.AuthorizationUri, "redirect_uri"));
+        Assert.DoesNotContain(
+            typeof(CommunityGoogleBoundAuthorizationPreparationRequest)
+                .GetProperties(),
+            property => property.Name is "PublicOrigin" or "ClientId");
+
+        await lifetime.DisposeAsync();
+    }
+
+    [Fact]
     public async Task CompletionPreservesBorrowedCorrelationOwnership()
     {
         var token = new Handler();
@@ -359,11 +395,9 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
             .AddInMemoryCollection(ConfigurationValues())
             .Build();
 
-    private static CommunityGoogleAuthorizationPreparationRequest
+    private static CommunityGoogleBoundAuthorizationPreparationRequest
         PreparationRequest() =>
         new(
-            new Uri("https://identity.example.test/"),
-            "1234567890-runtime-lifetime.apps.googleusercontent.com",
             new Uri("http://127.0.0.1:49152/callback/runtime-lifetime"),
             new PkceChallenge(
                 IdentityContractValidator.CurrentVersion,
@@ -382,13 +416,16 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
             Now);
 
     private static string StateFrom(Uri authorizationUri)
+        => QueryValue(authorizationUri, "state");
+
+    private static string QueryValue(Uri uri, string key)
     {
-        var encoded = authorizationUri.Query
+        var encoded = uri.Query
             .TrimStart('?')
             .Split('&', StringSplitOptions.RemoveEmptyEntries)
             .Select(part => part.Split('=', 2))
             .Where(parts => parts.Length == 2)
-            .Single(parts => parts[0] == "state")[1];
+            .Single(parts => parts[0] == key)[1];
         return Uri.UnescapeDataString(encoded);
     }
 

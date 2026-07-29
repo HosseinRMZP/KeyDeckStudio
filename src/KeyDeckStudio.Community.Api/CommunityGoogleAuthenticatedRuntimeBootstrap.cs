@@ -5,22 +5,35 @@ namespace KeyDeckStudio.Community.Api;
 internal sealed class CommunityGoogleAuthenticatedRuntimeBootstrapResult
 {
     private CommunityGoogleAuthenticatedRuntimeBootstrapResult(
-        CommunityGooglePreparationAuthenticatedCallbackComposition? composition)
+        CommunityGooglePreparationAuthenticatedCallbackComposition? composition,
+        Uri? publicHttpsOrigin,
+        string? expectedGoogleClientId)
     {
         Composition = composition;
+        PublicHttpsOrigin = publicHttpsOrigin;
+        ExpectedGoogleClientId = expectedGoogleClientId;
     }
 
-    internal bool IsValid => Composition is not null;
+    internal bool IsValid =>
+        Composition is not null &&
+        PublicHttpsOrigin is not null &&
+        ExpectedGoogleClientId is not null;
 
     internal CommunityGooglePreparationAuthenticatedCallbackComposition?
         Composition { get; }
 
+    internal Uri? PublicHttpsOrigin { get; }
+
+    internal string? ExpectedGoogleClientId { get; }
+
     internal static CommunityGoogleAuthenticatedRuntimeBootstrapResult Valid(
-        CommunityGooglePreparationAuthenticatedCallbackComposition composition) =>
-        new(composition);
+        CommunityGooglePreparationAuthenticatedCallbackComposition composition,
+        Uri publicHttpsOrigin,
+        string expectedGoogleClientId) =>
+        new(composition, publicHttpsOrigin, expectedGoogleClientId);
 
     internal static CommunityGoogleAuthenticatedRuntimeBootstrapResult Invalid()
-        => new(null);
+        => new(null, null, null);
 
     public override string ToString() =>
         $"{nameof(CommunityGoogleAuthenticatedRuntimeBootstrapResult)} {{ " +
@@ -88,7 +101,9 @@ internal static class CommunityGoogleAuthenticatedRuntimeBootstrap
 
         return built.IsValid && built.Composition is not null
             ? CommunityGoogleAuthenticatedRuntimeBootstrapResult.Valid(
-                built.Composition)
+                built.Composition,
+                plan.PublicHttpsOrigin!,
+                plan.ExpectedGoogleClientId!)
             : Invalid();
     }
 

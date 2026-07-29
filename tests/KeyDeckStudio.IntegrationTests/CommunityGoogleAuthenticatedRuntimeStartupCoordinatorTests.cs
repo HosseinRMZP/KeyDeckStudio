@@ -36,6 +36,12 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupCoordinatorTests
 
         Assert.True(result.IsValid);
         Assert.NotNull(result.Composition);
+        Assert.Equal(
+            new Uri("https://identity.example.test/"),
+            result.PublicHttpsOrigin);
+        Assert.Equal(
+            "1234567890-runtime-startup.apps.googleusercontent.com",
+            result.ExpectedGoogleClientId);
         Assert.Equal(["token", "jwks"], factory.Calls);
         Assert.Equal(
             [ConnectionReference, SigningReference, RefreshReference],

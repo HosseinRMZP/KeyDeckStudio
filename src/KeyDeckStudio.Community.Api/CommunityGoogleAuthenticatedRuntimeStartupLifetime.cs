@@ -3,6 +3,16 @@ using Microsoft.Extensions.Configuration;
 
 namespace KeyDeckStudio.Community.Api;
 
+internal sealed record CommunityGoogleBoundAuthorizationPreparationRequest(
+    Uri DesktopRedirectUri,
+    PkceChallenge DesktopPkceChallenge)
+{
+    public override string ToString() =>
+        $"{nameof(CommunityGoogleBoundAuthorizationPreparationRequest)} {{ " +
+        $"DesktopRedirectUri = [REDACTED], " +
+        $"DesktopPkceChallenge = [REDACTED] }}";
+}
+
 internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
 {
     private CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult(
@@ -34,6 +44,7 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
     private StartupInputs? inputs;
     private CommunityGooglePreparationAuthenticatedCallbackComposition?
         composition;
+    private PreparationBinding? preparationBinding;
     private int state;
 
     internal CommunityGoogleAuthenticatedRuntimeStartupLifetime(
@@ -110,6 +121,9 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
                 }
 
                 composition = result.Composition;
+                preparationBinding = new(
+                    result.PublicHttpsOrigin!,
+                    result.ExpectedGoogleClientId!);
                 state = (int)StartupState.Started;
                 return CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
                     .Started;
@@ -129,7 +143,7 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
 
     internal async ValueTask<CommunityGoogleAuthorizationPreparationResult?>
         PrepareAsync(
-            CommunityGoogleAuthorizationPreparationRequest request,
+            CommunityGoogleBoundAuthorizationPreparationRequest request,
             CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -137,13 +151,20 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
         try
         {
             var current = composition;
-            if (state != (int)StartupState.Started || current is null)
+            var binding = preparationBinding;
+            if (state != (int)StartupState.Started ||
+                current is null ||
+                binding is null)
             {
                 return null;
             }
 
             return await current.PrepareAsync(
-                request,
+                new CommunityGoogleAuthorizationPreparationRequest(
+                    binding.PublicHttpsOrigin,
+                    binding.ExpectedGoogleClientId,
+                    request.DesktopRedirectUri,
+                    request.DesktopPkceChallenge),
                 cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -182,6 +203,7 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
         try
         {
             inputs = null;
+            preparationBinding = null;
             state = (int)StartupState.Closed;
             var owned = Interlocked.Exchange(ref composition, null);
             if (owned is not null)
@@ -216,4 +238,8 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
         ICommunityAccessTokenIdSource? TokenIdSource,
         TimeProvider? TimeProvider,
         ICommunityGoogleAuthorizationEntropySource? EntropySource);
+
+    private sealed record PreparationBinding(
+        Uri PublicHttpsOrigin,
+        string ExpectedGoogleClientId);
 }

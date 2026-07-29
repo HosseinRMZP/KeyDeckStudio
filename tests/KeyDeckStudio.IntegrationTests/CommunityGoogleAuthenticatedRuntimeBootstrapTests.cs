@@ -35,6 +35,12 @@ public sealed class CommunityGoogleAuthenticatedRuntimeBootstrapTests
             resolver);
 
         Assert.True(result.IsValid);
+        Assert.Equal(
+            new Uri("https://identity.example.test/"),
+            result.PublicHttpsOrigin);
+        Assert.Equal(
+            "1234567890-runtime-bootstrap.apps.googleusercontent.com",
+            result.ExpectedGoogleClientId);
         var composition = Assert.IsType<
             CommunityGooglePreparationAuthenticatedCallbackComposition>(
                 result.Composition);

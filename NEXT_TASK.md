@@ -361,6 +361,25 @@ caller values can no longer enter the final composition. Keep all work
 unregistered and fake-only; add no route, runtime registration, response
 serialization, listener change or UI.
 
+Authorization preparation is now bound to the exact admitted public HTTPS
+origin and Google client ID. The successful bootstrap result transfers those
+two redacted non-secret values with the final composition, and the lifetime
+retains only that immutable binding until disposal. Operation callers now
+supply only the desktop loopback redirect and PKCE challenge. A post-start
+configuration mutation cannot change the generated client ID or callback
+origin. The lifetime suite passes 13/13 and the five focused suites pass 53/53.
+The complete normal Integration suite passes 950 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 2076 passing tests. Release Build
+exits 0 with 0 errors and 27 known `NU1900` audit-endpoint warnings.
+
+Next, perform one bounded internal architecture and ownership audit from the
+disabled activation-intent loaders through admission, handler creation,
+bootstrap, one-shot startup and operation disposal. Confirm every secret,
+handler, repository, key, correlation and owned result boundary, and add only
+focused regression tests for concrete gaps found. Keep the entire chain
+unconsumed by `Program.cs`; add no route, runtime registration, response
+serialization, listener change or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

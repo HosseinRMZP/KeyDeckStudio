@@ -1,0 +1,146 @@
+using KeyDeckStudio.Identity;
+
+namespace KeyDeckStudio.Community.Api;
+
+/// <summary>
+/// Builds the final owned callback request composition from four distinct
+/// protected references and two owned fixed-endpoint handlers.
+/// </summary>
+internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
+{
+    internal static async ValueTask<
+        CommunityGoogleAuthenticatedCallbackRequestBootstrapResult> CreateAsync(
+            HttpMessageHandler tokenEndpointHandler,
+            HttpMessageHandler jwksHandler,
+            ICommunityExternalIdentityRegistrationMaterialSource materialSource,
+            CommunityIdentityPersistenceIntentConfiguration persistenceIntent,
+            IProtectedConfigurationReferenceResolver resolver,
+            ProtectedConfigurationReference registrationReference,
+            ProtectedConfigurationReference signingKeyReference,
+            ProtectedConfigurationReference refreshHashKeyReference,
+            string expectedClientId,
+            TimeSpan registrationResolutionTimeout,
+            TimeSpan tokenRequestTimeout,
+            TimeSpan jwksRequestTimeout,
+            TimeSpan connectionResolutionTimeout,
+            TimeSpan keyResolutionTimeout,
+            CommunityAccessTokenIssuanceOptions accessTokenOptions,
+            ICommunityAccessTokenTimeSource timeSource,
+            ICommunityAccessTokenIdSource tokenIdSource,
+            TimeProvider timeProvider,
+            CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(tokenEndpointHandler);
+        ArgumentNullException.ThrowIfNull(jwksHandler);
+        ArgumentNullException.ThrowIfNull(materialSource);
+        ArgumentNullException.ThrowIfNull(persistenceIntent);
+        ArgumentNullException.ThrowIfNull(resolver);
+        ArgumentNullException.ThrowIfNull(registrationReference);
+        ArgumentNullException.ThrowIfNull(signingKeyReference);
+        ArgumentNullException.ThrowIfNull(refreshHashKeyReference);
+        ArgumentNullException.ThrowIfNull(accessTokenOptions);
+        ArgumentNullException.ThrowIfNull(timeSource);
+        ArgumentNullException.ThrowIfNull(tokenIdSource);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
+        try
+        {
+            if (!CommunityIdentityPersistenceIntentValidator.IsValid(
+                persistenceIntent))
+            {
+                DisposeHandlers(tokenEndpointHandler, jwksHandler);
+                return Failure(
+                    CommunityAuthenticatedSignInBootstrapFailure
+                        .InvalidPersistenceIntent);
+            }
+
+            ValidateDistinctReferences(
+                persistenceIntent.ConnectionReference!,
+                registrationReference,
+                signingKeyReference,
+                refreshHashKeyReference);
+        }
+        catch
+        {
+            DisposeHandlers(tokenEndpointHandler, jwksHandler);
+            throw;
+        }
+
+        var callbackFlow =
+            CommunityGoogleAuthorizationCallbackFlowComposition.Create(
+                tokenEndpointHandler,
+                jwksHandler,
+                resolver,
+                registrationReference,
+                expectedClientId,
+                registrationResolutionTimeout,
+                tokenRequestTimeout,
+                jwksRequestTimeout,
+                timeProvider,
+                disposeHandlers: true);
+
+        return await CommunityGoogleAuthenticatedCallbackRequestBootstrap
+            .CreateAsync(
+                callbackFlow,
+                materialSource,
+                persistenceIntent,
+                resolver,
+                signingKeyReference,
+                refreshHashKeyReference,
+                connectionResolutionTimeout,
+                keyResolutionTimeout,
+                accessTokenOptions,
+                timeSource,
+                tokenIdSource,
+                cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void ValidateDistinctReferences(
+        ProtectedConfigurationReference connectionReference,
+        ProtectedConfigurationReference registrationReference,
+        ProtectedConfigurationReference signingKeyReference,
+        ProtectedConfigurationReference refreshHashKeyReference)
+    {
+        ValidateReference(registrationReference);
+        ValidateReference(signingKeyReference);
+        ValidateReference(refreshHashKeyReference);
+        if (registrationReference == connectionReference ||
+            registrationReference == signingKeyReference ||
+            registrationReference == refreshHashKeyReference ||
+            connectionReference == signingKeyReference ||
+            connectionReference == refreshHashKeyReference ||
+            signingKeyReference == refreshHashKeyReference)
+        {
+            throw new ArgumentException(
+                "Registration, connection, signing and refresh-hash references " +
+                "must be distinct.",
+                nameof(refreshHashKeyReference));
+        }
+    }
+
+    private static void ValidateReference(
+        ProtectedConfigurationReference reference) =>
+        IdentityStartupGate.Validate(
+            IdentityCapabilityConfiguration.Disabled with
+            {
+                SigningKeyReference = reference,
+            });
+
+    private static void DisposeHandlers(
+        HttpMessageHandler tokenEndpointHandler,
+        HttpMessageHandler jwksHandler)
+    {
+        try
+        {
+            tokenEndpointHandler.Dispose();
+        }
+        finally
+        {
+            jwksHandler.Dispose();
+        }
+    }
+
+    private static CommunityGoogleAuthenticatedCallbackRequestBootstrapResult
+        Failure(CommunityAuthenticatedSignInBootstrapFailure failure) =>
+        new(false, failure, null);
+}

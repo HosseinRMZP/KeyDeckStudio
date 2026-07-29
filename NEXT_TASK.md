@@ -166,14 +166,24 @@ passes 834 tests with 3 explicit external cases skipped; the cumulative normal
 suite is 1960 passing tests. Release Build exits 0 with 0 errors and 26 known
 `NU1900` audit-endpoint warnings.
 
-Next, add one internal four-reference builder that creates the owned Google
-callback flow from its protected registration reference and then delegates to
-this final request bootstrap. Require the registration, connection, signing and
-refresh-hash references to be distinct, preserve their independent timeout
-bounds and release handlers, callback state and every partial sign-in resource
-on failure. Keep it unregistered and use generated keys plus fake HTTP only;
-add no ASP.NET host wiring, route, runtime registration, response serialization
-or UI.
+That internal four-reference builder is complete with 9 generated-key and
+fake-HTTP cases. It validates distinct registration, connection, signing and
+refresh-hash references, constructs the owned callback flow over two owned fake
+handlers and delegates to the final request bootstrap. Independent timeout
+bounds remain at their existing boundaries, and every handler, callback state,
+secret, key and partial sign-in resource is released on failure or cancellation.
+All 43 focused builder/bootstrap/exchange cases pass. The complete normal
+Integration suite passes 843 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 1969 passing tests. Release Build exits 0 with 0
+errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, add one internal owned preparation-and-authenticated-callback composition
+that exposes the existing bounded Google authorization-attempt preparation
+entry beside the final callback request completion entry while sharing one
+callback-flow lifetime. Preserve browser-reference ownership and disposal,
+serialize preparation/completion against disposal, and keep it unregistered.
+Use deterministic entropy, generated keys and fake HTTP only; add no ASP.NET
+host wiring, route, runtime registration, response serialization or UI.
 
 ## Current state
 

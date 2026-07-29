@@ -195,3 +195,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0197](0197-bind-google-preparation-to-admitted-values.md) | bind preparation origin and client ID to exact admission | Accepted for Phase 2D disabled identity foundation |
 | [0198](0198-google-runtime-ownership-audit.md) | complete handler, secret, repository, key and result ownership audit | Accepted for Phase 2D disabled identity foundation |
 | [0199](0199-google-runtime-activation-review-remains-blocked.md) | production activation checklist with all exposure decisions still blocked | Accepted; activation remains blocked |
+| [0200](0200-unregistered-fixed-google-handler-factory.md) | exact unregistered handler policy for fixed Google transports | Accepted for Phase 2D disabled identity foundation |

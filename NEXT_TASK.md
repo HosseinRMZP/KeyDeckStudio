@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+The selected fixed-endpoint HTTP handler prerequisite is complete. The new
+internal unregistered factory creates distinct token and JWKS handlers with an
+exact no-proxy/no-redirect policy, TLS 1.2/1.3, online certificate revocation,
+platform certificate validation and bounded connection, pooling, header and
+drain behavior. Four fake-only focused tests and the 60-test related runtime
+suite pass. The complete normal Integration suite passes 957 tests with 3
+explicit external cases skipped; the cumulative normal suite is 2083 passing
+tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings.
+
+Google runtime activation remains blocked. No next prerequisite is selected;
+choose exactly one remaining blocked row from
+`docs/GOOGLE_AUTHENTICATED_RUNTIME_ACTIVATION_REVIEW.md` before implementation.
+Do not infer route, runtime-registration, response-serialization, listener,
+production-secret, real-network or UI authority from the handler policy.
+
 The owned unregistered authenticated-token service is complete with 10
 generated-key cases. It produces an exact valid ES256 access token and
 HMAC-bound raw refresh credential, persists only the hash, owns repository/key

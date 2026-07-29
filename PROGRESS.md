@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-27
+Last updated: 2026-07-29
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
 local Profile/Layer extensions, completed production-disabled Phase 2A-2C
@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The internal unregistered fixed-endpoint Google handler factory now creates
+  distinct token and JWKS handlers with exact direct-connect, TLS,
+  certificate-revocation, pooling, timeout, header and drain bounds. Four
+  fake-only focused tests and the 60-test related runtime suite pass. The full
+  normal Integration suite passes 957 tests with 3 explicit external cases
+  skipped; cumulative normal passing tests are 2083. Release Build exits 0
+  with 0 errors and 26 known `NU1900` audit-endpoint warnings. Runtime
+  activation remains blocked and no production consumer was added.
 - Repository-local .NET 10 build and test workflow for the WPF App, Agent,
   Core, Application, Infrastructure, Windows integration, and Contracts.
 - Current-user Named Pipe communication between the App and Agent, including

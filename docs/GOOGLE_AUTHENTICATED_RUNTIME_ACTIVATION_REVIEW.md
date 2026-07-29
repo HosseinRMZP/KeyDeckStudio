@@ -29,7 +29,7 @@ expose UI.
 
 | Area | Existing reviewed foundation | Missing production decision and evidence | Status |
 | --- | --- | --- | --- |
-| Fixed-endpoint HTTP handlers | Google token and JWKS transports enforce reviewed HTTPS endpoints, bounds, timeouts and response parsing. The startup seam requires distinct owned handlers. | Select the concrete handler construction policy: proxy behavior, redirect disablement, TLS versions, certificate revocation, connection pooling/lifetime, decompression, cookies, credentials and deterministic shutdown. Prove endpoint immutability and distinct ownership without real credentials. | Blocked |
+| Fixed-endpoint HTTP handlers | The internal unregistered factory creates distinct owned token and JWKS handlers. It disables proxy use, redirects, decompression, cookies, ambient credentials and trace propagation; permits only TLS 1.2/1.3; requires online certificate-revocation checks; applies bounded connection/header/drain policies; and leaves certificate validation on the platform default. The transports retain immutable HTTPS destinations. Fake-only tests prove exact policy, distinct ownership and pre-cancellation. | Validate online revocation reachability and direct outbound connectivity in the selected deployment topology. The factory remains unregistered and is not activation authority. | Defined internally; activation blocked |
 | Protected-reference resolver | References are opaque, pairwise distinct and resolved through bounded ports. Current-user Windows Credential Manager has a read-only adapter and opt-in acceptance evidence. | Select the Community API process identity and secret store for deployment. Define ACLs, provisioning, rotation, rollback and deletion for provider registration, PostgreSQL connection, ES256 signing and refresh HMAC references. Prove no plaintext secret enters configuration, logs or crash artifacts. | Blocked |
 | Repository and migration readiness | PostgreSQL repository, schema verification and short-lived readiness evidence exist; startup resolves the exact connection and both token keys. | Decide whether migrations are offline or startup-managed, which database role owns DDL, how schema drift blocks startup, and how readiness binds all four activation references. Run the real PostgreSQL acceptance procedure in the target deployment topology. | Blocked |
 | Runtime startup and shutdown | The internal one-shot lifetime serializes startup, operations and disposal and closes permanently after failure/cancellation. | Select the host-owned lifecycle boundary, startup failure policy, shutdown ordering and maximum drain time. Prove host stop waits for active preparation/callback operations and disposes the lifetime once without accepting new work. | Blocked |
@@ -61,7 +61,7 @@ manifest and disabled capability document unchanged.
 ## Explicit non-decisions
 
 This review does not select ASP.NET dependency injection registrations,
-`IHostedService`, reverse-proxy software, a cloud secret manager, a database
+`IHostedService`, inbound reverse-proxy software, a cloud secret manager, a database
 migration runner, an audit backend, a rate-limit store, a desktop credential
 transfer protocol or any public route. It does not authorize production
 credentials, real Google traffic or UI work.

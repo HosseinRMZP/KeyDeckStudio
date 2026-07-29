@@ -323,6 +323,25 @@ configuration, generated keys and fake handlers; keep it unconsumed by
 `Program.cs` and add no route, runtime registration, response serialization,
 listener change or UI.
 
+That internal one-shot startup lifetime is complete with 8 generated-key,
+in-memory-configuration and fake-handler cases. One gate serializes concurrent
+start and disposal, owns at most one successful composition, clears retained
+startup inputs after the first outcome and prevents duplicate handler creation.
+Failure or cancellation closes it permanently, while disposal waits for an
+active start and releases the final composition exactly once. The five focused
+lifetime/startup/admission/bootstrap/builder suites pass 48/48. The complete
+normal Integration suite passes 945 tests with 3 explicit external cases
+skipped; the cumulative normal suite is 2071 passing tests. Release Build exits
+0 with 0 errors and 27 known `NU1900` audit-endpoint warnings.
+
+Next, add one internal unregistered operation facade on the owned startup
+lifetime. It may forward preparation and authenticated callback completion only
+after successful startup, must hold the same lifetime gate across each active
+operation so disposal waits, and must return the existing generic closed
+results before startup and after failure/disposal. Keep correlation ownership
+borrowed and use only generated keys, fake authentication and fake HTTP; add no
+route, runtime registration, response serialization, listener change or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

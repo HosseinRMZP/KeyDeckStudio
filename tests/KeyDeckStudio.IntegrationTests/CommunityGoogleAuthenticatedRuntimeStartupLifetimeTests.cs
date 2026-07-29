@@ -1,0 +1,459 @@
+using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
+using KeyDeckStudio.Community.Api;
+using KeyDeckStudio.Identity;
+using Microsoft.Extensions.Configuration;
+
+namespace KeyDeckStudio.IntegrationTests;
+
+public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
+{
+    private static readonly DateTimeOffset Now =
+        new(2026, 7, 29, 21, 0, 0, TimeSpan.Zero);
+    private static readonly ProtectedConfigurationReference ProviderReference =
+        Reference("community/google/runtime-lifetime/registration");
+    private static readonly ProtectedConfigurationReference ConnectionReference =
+        Reference("community/google/runtime-lifetime/postgresql");
+    private static readonly ProtectedConfigurationReference SigningReference =
+        Reference("community/google/runtime-lifetime/signing");
+    private static readonly ProtectedConfigurationReference RefreshReference =
+        Reference("community/google/runtime-lifetime/refresh-hash");
+
+    [Fact]
+    public async Task SuccessfulStartIsOwnedOnceAndDisposedExactly()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var factory = HandlerFactory.Returning(token, jwks);
+        var lifetime = Lifetime(Configuration(), factory, ValidResolver());
+
+        var first = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+        var second = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.True(first.IsStarted);
+        Assert.Same(first, second);
+        Assert.True(lifetime.IsStarted);
+        Assert.Equal(["token", "jwks"], factory.Calls);
+
+        await lifetime.DisposeAsync();
+        await lifetime.DisposeAsync();
+
+        Assert.True(lifetime.IsClosed);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+    }
+
+    [Fact]
+    public async Task ConcurrentStartsCreateOnlyOneHandlerPair()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var entered = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var factory = new HandlerFactory(
+            async cancellationToken =>
+            {
+                entered.SetResult();
+                await release.Task.WaitAsync(cancellationToken);
+                return token;
+            },
+            _ => ValueTask.FromResult<HttpMessageHandler>(jwks));
+        var lifetime = Lifetime(Configuration(), factory, ValidResolver());
+
+        var first = lifetime.StartAsync(
+            TestContext.Current.CancellationToken).AsTask();
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        var second = lifetime.StartAsync(
+            TestContext.Current.CancellationToken).AsTask();
+        release.SetResult();
+
+        var results = await Task.WhenAll(first, second);
+
+        Assert.All(results, result => Assert.True(result.IsStarted));
+        Assert.Equal(["token", "jwks"], factory.Calls);
+
+        await lifetime.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task FailedStartClosesLifetimeWithoutLaterFactoryUse()
+    {
+        var factory = HandlerFactory.Throwing();
+        var lifetime = Lifetime(
+            new ConfigurationBuilder().Build(),
+            factory,
+            ValidResolver());
+
+        var first = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+        var second = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(first.IsStarted);
+        Assert.Same(first, second);
+        Assert.True(lifetime.IsClosed);
+        Assert.Empty(factory.Calls);
+    }
+
+    [Fact]
+    public async Task DownstreamFailureClosesWithoutDuplicateCreation()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var factory = HandlerFactory.Returning(token, jwks);
+        var resolver = new Resolver(
+            (SigningReference, SigningSecret()),
+            (RefreshReference, HashSecret()));
+        var lifetime = Lifetime(Configuration(), factory, resolver);
+
+        var first = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+        var second = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(first.IsStarted);
+        Assert.Same(first, second);
+        Assert.Equal(["token", "jwks"], factory.Calls);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+    }
+
+    [Fact]
+    public async Task DisposalBeforeStartPreventsResourceCreation()
+    {
+        var factory = HandlerFactory.Throwing();
+        var lifetime = Lifetime(Configuration(), factory, ValidResolver());
+
+        await lifetime.DisposeAsync();
+        var result = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStarted);
+        Assert.True(lifetime.IsClosed);
+        Assert.Empty(factory.Calls);
+    }
+
+    [Fact]
+    public async Task DisposalWaitsForActiveStartThenReleasesComposition()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var entered = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var factory = new HandlerFactory(
+            async cancellationToken =>
+            {
+                entered.SetResult();
+                await release.Task.WaitAsync(cancellationToken);
+                return token;
+            },
+            _ => ValueTask.FromResult<HttpMessageHandler>(jwks));
+        var lifetime = Lifetime(Configuration(), factory, ValidResolver());
+
+        var start = lifetime.StartAsync(
+            TestContext.Current.CancellationToken).AsTask();
+        await entered.Task.WaitAsync(TestContext.Current.CancellationToken);
+        var disposal = lifetime.DisposeAsync().AsTask();
+
+        Assert.False(disposal.IsCompleted);
+        release.SetResult();
+        Assert.True((await start).IsStarted);
+        await disposal;
+
+        Assert.True(lifetime.IsClosed);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+    }
+
+    [Fact]
+    public async Task CancellationDuringFactoryClosesAndReleasesPartialHandler()
+    {
+        var token = new Handler();
+        using var cancellation = new CancellationTokenSource();
+        var factory = new HandlerFactory(
+            _ => ValueTask.FromResult<HttpMessageHandler>(token),
+            cancellationToken =>
+            {
+                cancellation.Cancel();
+                cancellationToken.ThrowIfCancellationRequested();
+                throw new InvalidOperationException("unreachable");
+            });
+        var lifetime = Lifetime(Configuration(), factory, ValidResolver());
+
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => lifetime.StartAsync(cancellation.Token).AsTask());
+        var later = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(later.IsStarted);
+        Assert.True(lifetime.IsClosed);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(["token", "jwks"], factory.Calls);
+    }
+
+    [Fact]
+    public void DiagnosticsExposeNoInputsOrRuntimeDetails()
+    {
+        var lifetime = Lifetime(
+            Configuration(),
+            HandlerFactory.Throwing(),
+            ValidResolver());
+
+        Assert.Equal(
+            "CommunityGoogleAuthenticatedRuntimeStartupLifetime { " +
+            "Started = False, Closed = False, Inputs = [REDACTED], " +
+            "Runtime = [REDACTED] }",
+            lifetime.ToString());
+        Assert.Equal(
+            "CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult " +
+            "{ IsStarted = False, Runtime = [REDACTED] }",
+            CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult.Closed
+                .ToString());
+    }
+
+    private static CommunityGoogleAuthenticatedRuntimeStartupLifetime Lifetime(
+        IConfiguration configuration,
+        HandlerFactory factory,
+        Resolver resolver) =>
+        new(
+            configuration,
+            factory,
+            new MaterialSource(),
+            resolver,
+            new TimeSource(),
+            new IdSource(),
+            new FixedTimeProvider(Now),
+            new EntropySource());
+
+    private static IConfiguration Configuration() =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(ConfigurationValues())
+            .Build();
+
+    private static Dictionary<string, string?> ConfigurationValues() =>
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["KeyDeckStudio:Identity:Version"] = "1",
+            ["KeyDeckStudio:Identity:AccountsEnabled"] = "true",
+            ["KeyDeckStudio:Identity:TokenIssuanceEnabled"] = "true",
+            ["KeyDeckStudio:Identity:ExternalProviderEnabled"] = "true",
+            ["KeyDeckStudio:Identity:AuthorizationCallbacksEnabled"] = "true",
+            ["KeyDeckStudio:Identity:SigningKeyReferenceKind"] =
+                "ManagedSecretStore",
+            ["KeyDeckStudio:Identity:SigningKeyReferenceId"] =
+                SigningReference.ReferenceId,
+            ["KeyDeckStudio:Identity:ProviderRegistrationReferenceKind"] =
+                "ManagedSecretStore",
+            ["KeyDeckStudio:Identity:ProviderRegistrationReferenceId"] =
+                ProviderReference.ReferenceId,
+            ["KeyDeckStudio:Identity:PublicHttpsOrigin"] =
+                "https://identity.example.test/",
+            ["KeyDeckStudio:IdentityPersistence:Version"] = "1",
+            ["KeyDeckStudio:IdentityPersistence:Provider"] = "PostgreSql",
+            ["KeyDeckStudio:IdentityPersistence:ConnectionReferenceKind"] =
+                "ManagedSecretStore",
+            ["KeyDeckStudio:IdentityPersistence:ConnectionReferenceId"] =
+                ConnectionReference.ReferenceId,
+            ["KeyDeckStudio:IdentityPersistence:CommandTimeoutSeconds"] = "5",
+            ["KeyDeckStudio:IdentityPersistence:MaximumPoolSize"] = "10",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:Version"] = "2",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "ExpectedGoogleClientId"] =
+                "1234567890-runtime-lifetime.apps.googleusercontent.com",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "AccessTokenIssuer"] = "https://identity.example.test/",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "AccessTokenAudience"] = "https://api.example.test/",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "AccessTokenSigningKeyId"] = "signing_key_01",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "ProviderRegistrationReferenceKind"] = "ManagedSecretStore",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "ProviderRegistrationReferenceId"] =
+                ProviderReference.ReferenceId,
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "ConnectionReferenceKind"] = "ManagedSecretStore",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "ConnectionReferenceId"] = ConnectionReference.ReferenceId,
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "SigningKeyReferenceKind"] = "ManagedSecretStore",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "SigningKeyReferenceId"] = SigningReference.ReferenceId,
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "RefreshHashKeyReferenceKind"] = "ManagedSecretStore",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "RefreshHashKeyReferenceId"] = RefreshReference.ReferenceId,
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "RegistrationResolutionTimeoutMilliseconds"] = "1000",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "TokenRequestTimeoutMilliseconds"] = "1000",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "JwksRequestTimeoutMilliseconds"] = "1000",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "ConnectionResolutionTimeoutMilliseconds"] = "1000",
+            ["KeyDeckStudio:GoogleAuthenticatedRuntimeActivation:" +
+                "KeyResolutionTimeoutMilliseconds"] = "1000",
+        };
+
+    private static Resolver ValidResolver() =>
+        new(
+            (ConnectionReference, ConnectionSecret()),
+            (SigningReference, SigningSecret()),
+            (RefreshReference, HashSecret()));
+
+    private static ProtectedConfigurationSecret ConnectionSecret() =>
+        ProtectedConfigurationSecret.Create(
+            Encoding.UTF8.GetBytes(
+                "Host=db.example.test;Port=5432;Database=keydeck;" +
+                "Username=keydeck_api;Password=not-a-real-secret"));
+
+    private static ProtectedConfigurationSecret SigningSecret()
+    {
+        using var generated = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var bytes = generated.ExportPkcs8PrivateKey();
+        try
+        {
+            return ProtectedConfigurationSecret.Create(bytes);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    private static ProtectedConfigurationSecret HashSecret()
+    {
+        var bytes = RandomNumberGenerator.GetBytes(32);
+        try
+        {
+            return ProtectedConfigurationSecret.Create(bytes);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    private static ProtectedConfigurationReference Reference(string id) =>
+        new(
+            IdentityContractValidator.CurrentVersion,
+            ProtectedConfigurationReferenceKind.ManagedSecretStore,
+            id);
+
+    private sealed class HandlerFactory(
+        Func<CancellationToken, ValueTask<HttpMessageHandler>> createToken,
+        Func<CancellationToken, ValueTask<HttpMessageHandler>> createJwks) :
+        ICommunityGoogleAuthenticatedRuntimeHandlerFactory
+    {
+        internal List<string> Calls { get; } = [];
+
+        public ValueTask<HttpMessageHandler> CreateTokenEndpointHandlerAsync(
+            CancellationToken cancellationToken)
+        {
+            Calls.Add("token");
+            return createToken(cancellationToken);
+        }
+
+        public ValueTask<HttpMessageHandler> CreateJwksHandlerAsync(
+            CancellationToken cancellationToken)
+        {
+            Calls.Add("jwks");
+            return createJwks(cancellationToken);
+        }
+
+        internal static HandlerFactory Returning(
+            HttpMessageHandler token,
+            HttpMessageHandler jwks) =>
+            new(
+                _ => ValueTask.FromResult(token),
+                _ => ValueTask.FromResult(jwks));
+
+        internal static HandlerFactory Throwing() =>
+            new(
+                _ => throw new InvalidOperationException("must not run"),
+                _ => throw new InvalidOperationException("must not run"));
+    }
+
+    private sealed class Handler : HttpMessageHandler
+    {
+        internal int DisposeCount { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                DisposeCount++;
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+
+    private sealed class MaterialSource :
+        ICommunityExternalIdentityRegistrationMaterialSource
+    {
+        public CommunityExternalIdentityRegistrationMaterial Create() =>
+            new(Guid.NewGuid(), Guid.NewGuid());
+    }
+
+    private sealed class Resolver(
+        params (ProtectedConfigurationReference Reference,
+            ProtectedConfigurationSecret Secret)[] values) :
+        IProtectedConfigurationReferenceResolver
+    {
+        private readonly Dictionary<
+            ProtectedConfigurationReference,
+            ProtectedConfigurationSecret> secrets =
+            values.ToDictionary(pair => pair.Reference, pair => pair.Secret);
+
+        public ValueTask<ProtectedConfigurationSecret?> ResolveAsync(
+            ProtectedConfigurationReference reference,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            secrets.TryGetValue(reference, out var secret);
+            return ValueTask.FromResult(secret);
+        }
+    }
+
+    private sealed class TimeSource : ICommunityAccessTokenTimeSource
+    {
+        public DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private sealed class IdSource : ICommunityAccessTokenIdSource
+    {
+        public Guid CreateTokenId() => Guid.NewGuid();
+    }
+
+    private sealed class EntropySource :
+        ICommunityGoogleAuthorizationEntropySource
+    {
+        private byte next = 1;
+
+        public void Fill(Span<byte> destination)
+        {
+            destination.Fill(next);
+            next++;
+        }
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+}

@@ -1930,6 +1930,18 @@ skipped; the cumulative normal suite is 2063 passing tests. Release Build exits
 0 with 0 errors and 27 known `NU1900` audit-endpoint warnings. The coordinator
 remains unconsumed by `Program.cs`, App and Agent and adds no route,
 registration, response serialization, listener change or UI.
+The internal unregistered one-shot Google runtime startup lifetime is complete
+with 8 generated-key, in-memory-configuration and fake-handler cases. One gate
+serializes concurrent startup and disposal, retains at most one successful final
+composition, clears startup inputs after the first outcome and never creates a
+second handler pair. Failure or cancellation permanently closes the lifetime;
+disposal waits for active startup and releases the owned composition exactly
+once. The five focused lifetime/startup/admission/bootstrap/builder suites pass
+48/48. The complete normal Integration suite passes 945 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 2071 passing tests.
+Release Build exits 0 with 0 errors and 27 known `NU1900` audit-endpoint
+warnings. The lifetime remains unconsumed by `Program.cs`, App and Agent and
+adds no route, registration, response serialization, listener change or UI.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

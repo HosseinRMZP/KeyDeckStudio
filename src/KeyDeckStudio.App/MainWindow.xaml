@@ -316,6 +316,78 @@
         </TabItem.Header>
         <views:SmartActionLabView />
       </TabItem>
+      <TabItem Style="{StaticResource SidebarTabItem}">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Width="29" Text="♫" FontSize="18"
+                       Foreground="{Binding RelativeSource={RelativeSource AncestorType=TabItem}, Path=Foreground}" />
+            <TextBlock Text="{DynamicResource MediaLibraryTab}" VerticalAlignment="Center" />
+          </StackPanel>
+        </TabItem.Header>
+        <views:MediaLibraryView x:Name="MediaLibrary" />
+      </TabItem>
+      <TabItem Style="{StaticResource SidebarTabItem}">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Width="29" Text="☻" FontSize="18"
+                       Foreground="{Binding RelativeSource={RelativeSource AncestorType=TabItem}, Path=Foreground}" />
+            <TextBlock Text="{DynamicResource AccountTab}" VerticalAlignment="Center" />
+          </StackPanel>
+        </TabItem.Header>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="24">
+            <TextBlock Text="{DynamicResource AccountTitle}" FontSize="25" FontWeight="Bold" />
+            <Border Margin="0,18,0,0" Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <TextBlock Text="{DynamicResource GuestModeTitle}" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Margin="0,7,0,0" Text="{DynamicResource GuestModeHelp}"
+                           Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+                <Border Margin="0,16,0,0" Padding="12" CornerRadius="8"
+                        Background="{StaticResource SurfaceRaisedBrush}">
+                  <TextBlock Text="{DynamicResource OnlineSignInUnavailable}"
+                             Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Style="{StaticResource SidebarTabItem}">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Width="29" Text="⚙" FontSize="18"
+                       Foreground="{Binding RelativeSource={RelativeSource AncestorType=TabItem}, Path=Foreground}" />
+            <TextBlock Text="{DynamicResource SettingsTab}" VerticalAlignment="Center" />
+          </StackPanel>
+        </TabItem.Header>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="24">
+            <TextBlock Text="{DynamicResource SettingsTitle}" FontSize="25" FontWeight="Bold" />
+            <Border Margin="0,18,0,0" Style="{StaticResource CardBorder}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="{DynamicResource LanguageSetting}" FontSize="17" FontWeight="SemiBold" />
+                  <TextBlock Margin="0,5,0,0" Text="{DynamicResource LanguageSettingHelp}"
+                             Foreground="{StaticResource MutedTextBrush}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{Binding LanguageButtonText}"
+                        Command="{Binding ToggleLanguageCommand}" />
+              </Grid>
+            </Border>
+            <Border Margin="0,16,0,0" Style="{StaticResource CardBorder}">
+              <StackPanel>
+                <TextBlock Text="{DynamicResource SafetySetting}" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock Margin="0,7,0,0" Text="{DynamicResource SafetySettingHelp}"
+                           Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
     </TabControl>
 
     <Border Grid.Row="2" Background="#10131A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">

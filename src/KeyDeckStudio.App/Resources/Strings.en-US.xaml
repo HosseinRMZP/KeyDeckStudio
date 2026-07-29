@@ -146,4 +146,24 @@
   <sys:String x:Key="Activate">ACTIVATE</sys:String>
   <sys:String x:Key="Create">CREATE</sys:String>
   <sys:String x:Key="Rename">RENAME</sys:String>
+  <sys:String x:Key="MediaLibraryTab">Media library</sys:String>
+  <sys:String x:Key="MediaLibraryTitle">Sounds and video memes</sys:String>
+  <sys:String x:Key="MediaLibraryHelp">Keep private voices, sounds, and short video memes in controlled local storage.</sys:String>
+  <sys:String x:Key="MediaImportTitle">Import local media</sys:String>
+  <sys:String x:Key="MediaImportHelp">Files are copied into the private KeyDeck Studio catalog and validated before use.</sys:String>
+  <sys:String x:Key="ImportVoice">IMPORT VOICE / SOUND</sys:String>
+  <sys:String x:Key="ImportVideoMeme">IMPORT VIDEO MEME</sys:String>
+  <sys:String x:Key="PrivateLibraryTitle">PRIVATE LIBRARY</sys:String>
+  <sys:String x:Key="MediaEmpty">No media imported in this session.</sys:String>
+  <sys:String x:Key="AccountTab">Account</sys:String>
+  <sys:String x:Key="AccountTitle">Account and creator profile</sys:String>
+  <sys:String x:Key="GuestModeTitle">Guest mode is active</sys:String>
+  <sys:String x:Key="GuestModeHelp">Local keyboard automation and the private media library work without an account.</sys:String>
+  <sys:String x:Key="OnlineSignInUnavailable">Secure online sign-in and profile-photo upload are not activated yet. No fake login or credential collection is shown.</sys:String>
+  <sys:String x:Key="SettingsTab">Settings</sys:String>
+  <sys:String x:Key="SettingsTitle">Application settings</sys:String>
+  <sys:String x:Key="LanguageSetting">Language</sys:String>
+  <sys:String x:Key="LanguageSettingHelp">Switch the application between English and Persian.</sys:String>
+  <sys:String x:Key="SafetySetting">Input safety</sys:String>
+  <sys:String x:Key="SafetySettingHelp">Per-device input remains non-exclusive. Emergency toggle: Ctrl+Alt+Shift+F12.</sys:String>
 </ResourceDictionary>

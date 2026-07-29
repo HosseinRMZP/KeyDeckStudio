@@ -2,8 +2,11 @@ using System.Diagnostics.CodeAnalysis;
 using KeyDeckStudio.App.Services;
 using KeyDeckStudio.App.ViewModels;
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Application.Media;
 using KeyDeckStudio.Contracts;
 using KeyDeckStudio.Infrastructure.KeyboardLayouts;
+using KeyDeckStudio.Infrastructure.Media;
+using KeyDeckStudio.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -60,6 +63,10 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<AgentClient>();
         builder.Services.AddSingleton<AgentProcessLauncher>();
         builder.Services.AddSingleton<IKeyboardLayoutRepository, JsonKeyboardLayoutRepository>();
+        builder.Services.AddSingleton<DataPathResolver>();
+        builder.Services.AddSingleton<ILocalMediaCatalog, FileSystemLocalMediaCatalog>();
+        builder.Services.AddSingleton<ILocalVideoCatalog, FileSystemLocalVideoCatalog>();
+        builder.Services.AddSingleton<MediaLibraryViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();
         host = builder.Build();

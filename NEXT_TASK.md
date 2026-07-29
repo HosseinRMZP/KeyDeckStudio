@@ -2,6 +2,20 @@
 
 ## Latest continuation
 
+The first user-facing product-shell correction is complete. Media Library now
+performs real controlled local sound and video-meme import; Account shows the
+honest Guest Mode boundary, and Settings exposes working language selection
+plus input-safety information. Focused tests pass 2/2, localization parity
+passes, the full normal Integration suite passes 1023 tests with 3 explicit
+external cases skipped, and Release Build exits 0 with 0 errors and 13 known
+`NU1900` warnings.
+
+Next, add strict restart enumeration for validated local catalog entries and
+connect the existing persisted local-playlist repository to a real playlist
+editor. Do not show online sign-in, profile-photo upload or public publishing
+as working until their credential-delivery, upload and deployment boundaries
+are complete.
+
 A fresh user-deliverable Phase 1 x64 bundle is complete. The published folder
 contains 58 top-level files with colocated App/Agent executables and .NET 10
 runtime manifests; a repository-local ignored ZIP archive and a Persian

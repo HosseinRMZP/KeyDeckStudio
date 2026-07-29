@@ -146,4 +146,24 @@
   <sys:String x:Key="Activate">فعال‌کردن</sys:String>
   <sys:String x:Key="Create">ساخت</sys:String>
   <sys:String x:Key="Rename">تغییرنام</sys:String>
+  <sys:String x:Key="MediaLibraryTab">کتابخانهٔ رسانه</sys:String>
+  <sys:String x:Key="MediaLibraryTitle">صداها و ویدئوهای میم</sys:String>
+  <sys:String x:Key="MediaLibraryHelp">صداهای شخصی و ویدئوهای کوتاه میم را در فضای محلی کنترل‌شده نگهداری کنید.</sys:String>
+  <sys:String x:Key="MediaImportTitle">واردکردن رسانهٔ محلی</sys:String>
+  <sys:String x:Key="MediaImportHelp">فایل پیش از استفاده اعتبارسنجی و داخل کتابخانهٔ خصوصی KeyDeck Studio کپی می‌شود.</sys:String>
+  <sys:String x:Key="ImportVoice">واردکردن صدا</sys:String>
+  <sys:String x:Key="ImportVideoMeme">واردکردن ویدئوی میم</sys:String>
+  <sys:String x:Key="PrivateLibraryTitle">کتابخانهٔ خصوصی</sys:String>
+  <sys:String x:Key="MediaEmpty">در این نشست هنوز رسانه‌ای وارد نشده است.</sys:String>
+  <sys:String x:Key="AccountTab">حساب کاربری</sys:String>
+  <sys:String x:Key="AccountTitle">حساب و پروفایل سازنده</sys:String>
+  <sys:String x:Key="GuestModeTitle">حالت مهمان فعال است</sys:String>
+  <sys:String x:Key="GuestModeHelp">اتوماسیون صفحه‌کلید و کتابخانهٔ رسانهٔ خصوصی بدون حساب کار می‌کنند.</sys:String>
+  <sys:String x:Key="OnlineSignInUnavailable">ورود امن آنلاین و بارگذاری تصویر پروفایل هنوز فعال نشده‌اند. ورود جعلی یا دریافت نمایشی اطلاعات حساب نشان داده نمی‌شود.</sys:String>
+  <sys:String x:Key="SettingsTab">تنظیمات</sys:String>
+  <sys:String x:Key="SettingsTitle">تنظیمات برنامه</sys:String>
+  <sys:String x:Key="LanguageSetting">زبان</sys:String>
+  <sys:String x:Key="LanguageSettingHelp">زبان برنامه را میان فارسی و انگلیسی تغییر دهید.</sys:String>
+  <sys:String x:Key="SafetySetting">ایمنی ورودی</sys:String>
+  <sys:String x:Key="SafetySettingHelp">ورودی هر دستگاه همچنان غیرانحصاری است. میان‌بر اضطراری: Ctrl+Alt+Shift+F12.</sys:String>
 </ResourceDictionary>

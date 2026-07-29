@@ -5,9 +5,10 @@ public partial class MainWindow : System.Windows.Window
     internal const string KeyboardDesignerSmokeArgument = "--smoke-open-keyboard-designer";
     internal const string AccessibilityLayoutSmokeArgument = "--smoke-verify-accessibility-layout";
 
-    public MainWindow()
+    public MainWindow(ViewModels.MediaLibraryViewModel mediaLibrary)
     {
         InitializeComponent();
+        MediaLibrary.DataContext = mediaLibrary;
     }
 
     internal async Task OpenKeyboardDesignerForSmokeTestAsync()

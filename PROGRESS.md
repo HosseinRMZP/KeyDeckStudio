@@ -9,6 +9,16 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The desktop shell now contains real Media Library, Account and Settings
+  navigation. Media Library imports WAV/MP3/WMA sounds and MP4/WebM video memes
+  through the existing bounded, signature-checking, hash-validating controlled
+  catalogs and displays only committed metadata without the selected source
+  path. Account honestly reports Guest Mode while online sign-in and profile
+  upload remain unavailable; Settings exposes the working language switch and
+  input-safety policy. Two focused import-projection tests and localization
+  parity pass. The full normal Integration suite passes 1023 tests with 3
+  explicit external cases skipped. Release Build exits 0 with 0 errors and 13
+  known `NU1900` warnings.
 - A fresh user-deliverable Phase 1 x64 bundle was published on 2026-07-30.
   The reproducible output contains 58 top-level files, including the colocated
   App and Agent executables and both .NET 10 runtime manifests. A compressed

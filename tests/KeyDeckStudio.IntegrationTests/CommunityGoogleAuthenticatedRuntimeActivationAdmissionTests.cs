@@ -5,6 +5,8 @@ namespace KeyDeckStudio.IntegrationTests;
 
 public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
 {
+    private static readonly DateTimeOffset Now =
+        new(2026, 7, 29, 23, 0, 0, TimeSpan.Zero);
     private static readonly ProtectedConfigurationReference ProviderReference =
         Reference("community/google/admission/registration");
     private static readonly ProtectedConfigurationReference ConnectionReference =
@@ -202,6 +204,181 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
         Assert.DoesNotContain("community/google/admission", text);
     }
 
+    [Fact]
+    public void ExactFreshFourReferenceEvidenceIsReady()
+    {
+        var result =
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence(),
+                Now);
+
+        Assert.Same(
+            CommunityGoogleAuthenticatedRuntimeReadinessResult.Ready,
+            result);
+        Assert.True(result.IsReady);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public void RepositoryAndMigrationClaimsMustBothBeReady(
+        bool repositoryReady,
+        bool migrationsCurrent)
+    {
+        var result =
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence() with
+                {
+                    RepositoryReady = repositoryReady,
+                    MigrationsCurrent = migrationsCurrent,
+                },
+                Now);
+
+        AssertBlocked(result);
+    }
+
+    [Theory]
+    [InlineData("provider")]
+    [InlineData("connection")]
+    [InlineData("signing")]
+    [InlineData("refresh")]
+    public void EveryEvidenceReferenceMustMatchExactPlan(string mismatch)
+    {
+        var other = Reference(
+            $"community/google/admission/readiness/{mismatch}");
+        var evidence = mismatch switch
+        {
+            "provider" => Evidence() with
+            {
+                ProviderRegistrationReference = other,
+            },
+            "connection" => Evidence() with
+            {
+                ConnectionReference = other,
+            },
+            "signing" => Evidence() with
+            {
+                SigningKeyReference = other,
+            },
+            _ => Evidence() with
+            {
+                RefreshHashKeyReference = other,
+            },
+        };
+
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                evidence,
+                Now));
+    }
+
+    [Fact]
+    public void MissingOrUnavailableEvidenceFailsClosed()
+    {
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence() with { ConnectionReference = null },
+                Now));
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                CommunityGoogleAuthenticatedRuntimeReadinessEvidence
+                    .Unavailable,
+                Now));
+    }
+
+    [Fact]
+    public void InvalidEvidenceLifetimeFailsClosed()
+    {
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence() with { ObservedAtUtc = Now.AddTicks(1) },
+                Now));
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence() with { ExpiresAtUtc = Now },
+                Now));
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence() with
+                {
+                    ExpiresAtUtc = Now.Add(
+                        CommunityGoogleAuthenticatedRuntimeReadinessAdmission
+                            .MaximumEvidenceLifetime).AddTicks(1),
+                },
+                Now));
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence() with
+                {
+                    Version = IdentityContractValidator.CurrentVersion + 1,
+                },
+                Now));
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                Plan(),
+                Evidence(),
+                Now.ToOffset(TimeSpan.FromHours(3))));
+    }
+
+    [Fact]
+    public void DisabledPlanCannotBecomeReadyFromClaimedEvidence()
+    {
+        AssertBlocked(
+            CommunityGoogleAuthenticatedRuntimeReadinessAdmission.Evaluate(
+                CommunityGoogleAuthenticatedRuntimeActivationPlan.Disabled,
+                Evidence(),
+                Now));
+    }
+
+    [Fact]
+    public void ReadinessDiagnosticsExposeNoReferencesOrTimes()
+    {
+        var evidence = Evidence();
+
+        var evidenceText = evidence.ToString();
+        var resultText =
+            CommunityGoogleAuthenticatedRuntimeReadinessResult.Blocked
+                .ToString();
+
+        Assert.Contains("References = [REDACTED]", evidenceText);
+        Assert.Contains("Lifetime = [BOUNDED]", evidenceText);
+        Assert.DoesNotContain("community/google/admission", evidenceText);
+        Assert.DoesNotContain("2026", evidenceText);
+        Assert.Equal(
+            "CommunityGoogleAuthenticatedRuntimeReadinessResult { " +
+            "IsReady = False, Evidence = [REDACTED] }",
+            resultText);
+    }
+
+    private static CommunityGoogleAuthenticatedRuntimeActivationPlan Plan() =>
+        CommunityGoogleAuthenticatedRuntimeActivationAdmission.Evaluate(
+            Capability(),
+            Persistence(),
+            Activation());
+
+    private static CommunityGoogleAuthenticatedRuntimeReadinessEvidence
+        Evidence() =>
+        new(
+            IdentityContractValidator.CurrentVersion,
+            Now,
+            Now.AddMinutes(1),
+            RepositoryReady: true,
+            MigrationsCurrent: true,
+            ProviderReference,
+            ConnectionReference,
+            SigningReference,
+            RefreshReference);
+
     private static IdentityCapabilityConfiguration Capability() =>
         new(
             IdentityContractValidator.CurrentVersion,
@@ -269,5 +446,14 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
         Assert.Null(plan.AccessTokenOptions);
         Assert.Null(plan.PersistenceIntent);
         Assert.Null(plan.ActivationIntent);
+    }
+
+    private static void AssertBlocked(
+        CommunityGoogleAuthenticatedRuntimeReadinessResult result)
+    {
+        Assert.Same(
+            CommunityGoogleAuthenticatedRuntimeReadinessResult.Blocked,
+            result);
+        Assert.False(result.IsReady);
     }
 }

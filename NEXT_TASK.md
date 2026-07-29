@@ -2,6 +2,24 @@
 
 ## Latest continuation
 
+The selected four-reference readiness-admission increment is complete. One
+pure internal policy now accepts only fresh positive repository and exact
+migration evidence whose provider-registration, PostgreSQL connection, ES256
+signing and refresh-HMAC references exactly match one admitted activation plan.
+It resolves no secret and creates no evidence. The focused admission suite
+passes 28/28 and the related runtime suite passes 79/79. The complete normal
+Integration suite passes 976 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 2102 passing tests. Release Build exits 0 with 0
+errors and 26 known `NU1900` audit-endpoint warnings.
+
+Repository/migration readiness remains partially blocked. Offline migration is
+the selected policy, but no migration runner or DDL role is selected and no
+bounded source yet proves the exact schema plus all four references. Choose
+exactly one remaining decision before implementation. Do not add migration
+execution, a real connection, protected-value resolution, runtime registration,
+route, listener, response serialization or UI without separate explicit
+authority.
+
 The selected internal host-lifecycle policy is complete. One unregistered owner
 now applies fail-closed startup, forwards preparation/callback work only through
 the owned lifetime, closes admission on stop and observes the single retained

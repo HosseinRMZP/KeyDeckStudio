@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The pure internal authenticated Google readiness admission now requires fresh
+  positive repository/current-migration evidence bound exactly to the admitted
+  provider-registration, PostgreSQL connection, ES256 signing and refresh-HMAC
+  references. It cannot create evidence or resolve secrets. The focused
+  admission suite passes 28/28 and the related runtime suite passes 79/79. The
+  full normal Integration suite passes 976 tests with 3 explicit external
+  cases skipped; cumulative normal passing tests are 2102. Release Build exits
+  0 with 0 errors and 26 known `NU1900` audit-endpoint warnings. Production
+  readiness remains unavailable.
 - The unregistered authenticated Google host lifetime now owns fail-closed
   startup and one retained shutdown task. Stop closes admission, observes drain
   for at most 15 seconds and reports a generic timeout without cancelling or

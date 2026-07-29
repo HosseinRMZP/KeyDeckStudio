@@ -200,13 +200,26 @@ complete normal Integration suite passes 856 tests with 3 explicit external
 cases skipped; the cumulative normal suite is 1982 passing tests. Release Build
 exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
 
-Next, integrate this bounded preparation adapter into the final owned
-preparation-and-authenticated-callback composition so every builder-created
-preparation path is bounded by construction and no raw preparation entry
-remains exposed at that boundary. Preserve its single shared flow and disposal
-gate, generic missing behavior, cancellation and browser-reference ownership.
-Keep it unregistered and fake-only; add no ASP.NET host wiring, route, runtime
-registration, response serialization or UI.
+The bounded preparation adapter is now integrated into the final owned
+preparation-and-authenticated-callback composition. Both construction paths
+retain the adapter over the same borrowed flow, so every builder-created
+preparation call is bounded by construction under the existing shared
+operation/disposal gate. Invalid input never reaches the flow, dependency
+failure is generically missing, cancellation propagates and browser-reference
+ownership still transfers unchanged. The composition suite passes 10/10 cases
+and all 24 focused adapter/composition/builder cases pass. The complete normal
+Integration suite passes 858 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 1984 passing tests. Release Build exits 0 with 0
+errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, perform an internal closure audit of the unregistered Google
+preparation-to-authenticated-callback foundation. Add one generated-key,
+fake-HTTP builder regression that prepares an attempt and completes a
+provider-denied decoded callback through the same final composition; prove
+single-use correlation, a generic token-free result, exact browser-reference
+ownership and zero real network or database access. Search for and document the
+continued absence of routes, runtime registration, response serialization and
+UI. Do not add production wiring.
 
 ## Current state
 

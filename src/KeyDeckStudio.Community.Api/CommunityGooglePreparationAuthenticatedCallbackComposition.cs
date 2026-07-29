@@ -11,14 +11,14 @@ internal sealed class CommunityGooglePreparationAuthenticatedCallbackComposition
     IAsyncDisposable
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);
-    private ICommunityGoogleAuthorizationAttemptPreparationFlow? preparation;
+    private CommunityGoogleAuthorizationPreparationRequestAdapter? preparation;
     private CommunityGoogleAuthenticatedCallbackRequestComposition? callback;
 
     internal CommunityGooglePreparationAuthenticatedCallbackComposition(
         ICommunityOwnedGooglePreparationAuthenticatedSignInFlow flow)
     {
         ArgumentNullException.ThrowIfNull(flow);
-        preparation = flow;
+        preparation = new(flow);
         callback = new(flow);
     }
 
@@ -29,7 +29,7 @@ internal sealed class CommunityGooglePreparationAuthenticatedCallbackComposition
         ArgumentNullException.ThrowIfNull(preparation);
         ArgumentNullException.ThrowIfNull(callback);
         ObjectDisposedException.ThrowIf(callback.IsDisposed, callback);
-        this.preparation = preparation;
+        this.preparation = new(preparation);
         this.callback = callback;
     }
 

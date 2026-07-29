@@ -119,6 +119,40 @@ public sealed class CommunityGooglePreparationAuthenticatedCallbackCompositionTe
     }
 
     [Fact]
+    public async Task InvalidPreparationStopsBeforeSharedFlow()
+    {
+        var flow = new Flow(null);
+        await using var composition =
+            new CommunityGooglePreparationAuthenticatedCallbackComposition(flow);
+        var request = PreparationRequest() with
+        {
+            PublicOrigin = new Uri("http://identity.example.test/"),
+        };
+
+        var result = await composition.PrepareAsync(
+            request,
+            TestContext.Current.CancellationToken);
+
+        Assert.Null(result);
+        Assert.Equal(0, flow.PreparationCount);
+    }
+
+    [Fact]
+    public async Task PreparationDependencyFailureReturnsMissing()
+    {
+        var flow = new ThrowingPreparationFlow();
+        await using var composition =
+            new CommunityGooglePreparationAuthenticatedCallbackComposition(flow);
+
+        var result = await composition.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+
+        Assert.Null(result);
+        Assert.Equal(1, flow.PreparationCount);
+    }
+
+    [Fact]
     public async Task DisposalIsExactIdempotentAndClosesBothEntries()
     {
         var flow = new Flow(null);
@@ -178,7 +212,8 @@ public sealed class CommunityGooglePreparationAuthenticatedCallbackCompositionTe
         new(
             new Uri("https://identity.example.test/"),
             "1234567890-preparation.apps.googleusercontent.com",
-            new Uri("keydeckstudio://auth/callback"),
+            new Uri(
+                "http://127.0.0.1:49152/callback/preparation-composition"),
             new PkceChallenge(
                 IdentityContractValidator.CurrentVersion,
                 PkceChallengeMethod.S256,
@@ -277,6 +312,22 @@ public sealed class CommunityGooglePreparationAuthenticatedCallbackCompositionTe
         {
             await base.DisposeAsync();
             throw new InvalidOperationException("Injected disposal failure.");
+        }
+    }
+
+    private sealed class ThrowingPreparationFlow : Flow
+    {
+        internal ThrowingPreparationFlow() : base(null)
+        {
+        }
+
+        public override async ValueTask<
+            CommunityGoogleAuthorizationPreparationResult?> PrepareAsync(
+                CommunityGoogleAuthorizationPreparationRequest request,
+                CancellationToken cancellationToken)
+        {
+            await base.PrepareAsync(request, cancellationToken);
+            throw new InvalidOperationException("Injected preparation failure.");
         }
     }
 

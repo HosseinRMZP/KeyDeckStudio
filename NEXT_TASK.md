@@ -2,6 +2,17 @@
 
 ## Latest continuation
 
+A fresh user-deliverable Phase 1 x64 bundle is complete. The published folder
+contains 58 top-level files with colocated App/Agent executables and .NET 10
+runtime manifests; a repository-local ignored ZIP archive and a Persian
+quick-start are also available. Publishing exits 0. This is the selected
+acceptable local product boundary: it remains unelevated, installs no Driver
+or certificate and keeps every incomplete online capability disabled.
+
+Any next product increment needs a user-visible feature choice or a concrete
+online deployment topology. Do not infer authority to activate Community
+Identity, add routes or serialize credentials from the portable handoff.
+
 Runtime-shutdown audit observation is complete. The first completed shutdown
 observation maps stopped, bounded timeout, cancellation or failure to one
 value-free `RuntimeShutdown` event, and repeated stop/disposal cannot duplicate

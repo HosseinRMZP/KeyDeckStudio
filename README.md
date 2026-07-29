@@ -65,6 +65,9 @@ $env:KEYDECKSTUDIO_DATA_ROOT = (Join-Path (Get-Location) '.artifacts\portable-da
 The App and Agent are colocated in the bundle. The App starts the matching
 per-user Agent automatically; both remain unelevated.
 
+For a short non-developer walkthrough in Persian, see
+[راهنمای راه‌اندازی سریع](docs/QUICK_START_FA.md).
+
 ## Safety and privacy
 
 KeyDeck Studio is not a keylogger. Phase 1 evaluates normalized key metadata needed for triggers and does not build a raw keystroke history or store typed text. Diagnostics must not contain secrets, typed text, or complete device-interface paths. The fixed, non-configurable Phase 1 emergency shortcut is `Ctrl+Alt+Shift+F12`: its first non-repeat F12 key-down changes Enabled/Paused to Disabled, or Disabled to Enabled. Holding F12 does not toggle repeatedly.

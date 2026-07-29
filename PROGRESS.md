@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- A fresh user-deliverable Phase 1 x64 bundle was published on 2026-07-30.
+  The reproducible output contains 58 top-level files, including the colocated
+  App and Agent executables and both .NET 10 runtime manifests. A compressed
+  handoff archive is available under repository-local ignored artifacts, and a
+  Persian quick-start now explains one-click launch, local data location,
+  runtime prerequisite, the non-exclusive input limitation and the
+  intentionally disabled online foundation. Publishing exited 0; no Driver,
+  certificate, elevation, route or online runtime was added.
 - Runtime shutdown now emits exactly one value-free observation across repeated
   stop and disposal: completed is `Accepted`, bounded drain timeout is
   `TimedOut`, observation cancellation is `Cancelled` and an escaping failure

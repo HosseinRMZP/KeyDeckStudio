@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The readiness-gated Google host now requires a delivered value-free
+  `RuntimeStartup`/`Accepted` event after successful owned construction.
+  Unavailable delivery closes the gate, disposes both constructed handlers
+  exactly once and returns only the generic closed result. The focused
+  lifetime suite passes 28/28 and the related runtime suite passes 113/113.
+  The full normal Integration suite passes 1010 tests with 3 explicit external
+  cases skipped; cumulative normal passing tests are 2136. Release Build exits
+  0 with 0 errors and 27 known `NU1900` audit-endpoint warnings. No production
+  audit sink was registered.
 - The readiness-gated Google host now requires successful delivery of one
   value-free accepted-readiness audit event immediately before runtime
   construction. Unavailable audit closes the host without invoking either

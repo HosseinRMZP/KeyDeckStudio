@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+The selected accepted-startup audit compensation is complete. After owned
+runtime construction succeeds, the gate returns a started result only when
+one value-free `RuntimeStartup`/`Accepted` event is delivered. Unavailable
+delivery immediately disposes the constructed host and permanently closes the
+gate. The focused lifetime suite passes 28/28 and the related runtime suite
+passes 113/113. The complete normal Integration suite passes 1010 tests with 3
+explicit external cases skipped; the cumulative normal suite is 2136 passing
+tests. Release Build exits 0 with 0 errors and 27 known `NU1900`
+audit-endpoint warnings.
+
+Minimal audit still needs a selected deployment sink, retention/access policy
+and explicit decisions for startup failure, preparation, callback and shutdown
+points. No next prerequisite is selected. Do not add a production sink,
+file/database/network write, runtime registration, route, listener, response
+serialization or UI without separate explicit authority.
+
 The selected fail-closed readiness-audit integration is complete. Exact
 four-reference readiness can reach runtime construction only after one
 value-free `ReadinessAdmission`/`Accepted` event is delivered under the bounded

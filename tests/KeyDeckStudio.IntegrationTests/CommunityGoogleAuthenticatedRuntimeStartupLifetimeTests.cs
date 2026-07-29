@@ -673,7 +673,7 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
-    public async Task ReadinessAuditIsDeliveredBeforeRuntimeConstruction()
+    public async Task ReadinessAndStartupAuditsAreDeliveredAroundConstruction()
     {
         var sink = new AuditSink();
         var factory = HandlerFactory.Returning(new Handler(), new Handler());
@@ -686,14 +686,28 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsStarted);
-        var auditEvent = Assert.Single(sink.Events);
-        Assert.Equal(
-            CommunityGoogleAuditCategory.ReadinessAdmission,
-            auditEvent.Category);
-        Assert.Equal(
-            CommunityGoogleAuditOutcome.Accepted,
-            auditEvent.Outcome);
-        Assert.Equal(Now, auditEvent.OccurredAtUtc);
+        Assert.Collection(
+            sink.Events,
+            auditEvent =>
+            {
+                Assert.Equal(
+                    CommunityGoogleAuditCategory.ReadinessAdmission,
+                    auditEvent.Category);
+                Assert.Equal(
+                    CommunityGoogleAuditOutcome.Accepted,
+                    auditEvent.Outcome);
+                Assert.Equal(Now, auditEvent.OccurredAtUtc);
+            },
+            auditEvent =>
+            {
+                Assert.Equal(
+                    CommunityGoogleAuditCategory.RuntimeStartup,
+                    auditEvent.Category);
+                Assert.Equal(
+                    CommunityGoogleAuditOutcome.Accepted,
+                    auditEvent.Outcome);
+                Assert.Equal(Now, auditEvent.OccurredAtUtc);
+            });
         Assert.Equal(["token", "jwks"], factory.Calls);
 
         await gated.DisposeAsync();
@@ -714,6 +728,38 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
         Assert.False(result.IsStarted);
         Assert.Empty(factory.Calls);
         await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task UnavailableStartupAuditClosesConstructedRuntime()
+    {
+        var token = new Handler();
+        var jwks = new Handler();
+        var factory = HandlerFactory.Returning(token, jwks);
+        var sink = new AuditSink(failOnCall: 2);
+        var gated = GatedHost(
+            factory,
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+
+        var result = await gated.StartAsync(
+            TestContext.Current.CancellationToken);
+        var later = await gated.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStarted);
+        Assert.False(later.IsStarted);
+        Assert.Equal(["token", "jwks"], factory.Calls);
+        var readinessAudit = Assert.Single(sink.Events);
+        Assert.Equal(
+            CommunityGoogleAuditCategory.ReadinessAdmission,
+            readinessAudit.Category);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+
+        await gated.DisposeAsync();
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
     }
 
     [Fact]
@@ -1145,9 +1191,13 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
         }
     }
 
-    private sealed class AuditSink(bool fail = false) :
+    private sealed class AuditSink(
+        bool fail = false,
+        int? failOnCall = null) :
         ICommunityGoogleAuditSink
     {
+        private int calls;
+
         internal List<CommunityGoogleAuditEvent> Events { get; } = [];
 
         public ValueTask WriteAsync(
@@ -1155,7 +1205,8 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (fail)
+            calls++;
+            if (fail || calls == failOnCall)
             {
                 throw new InvalidOperationException("fake audit failure");
             }

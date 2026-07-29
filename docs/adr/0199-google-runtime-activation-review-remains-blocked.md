@@ -28,7 +28,9 @@ activation checklist. A future proposal must separately decide and verify:
 - authenticated credential delivery to the desktop client;
 - direct or reverse-proxied HTTPS trust;
 - abuse-control storage and policy;
-- minimal redacted audit;
+- production minimal-audit sink, retention/access policy and remaining
+  failure/preparation/callback/shutdown points (accepted readiness and startup
+  are covered internally);
 - target-topology acceptance.
 
 Repository/migration readiness evidence remains necessary but is not route

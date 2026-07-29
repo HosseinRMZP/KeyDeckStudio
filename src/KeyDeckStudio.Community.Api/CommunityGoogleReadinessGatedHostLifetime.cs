@@ -115,9 +115,30 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
 
                 var result = await host.StartAsync(cancellationToken)
                     .ConfigureAwait(false);
-                state = result.IsStarted
-                    ? (int)GateState.Started
-                    : (int)GateState.Closed;
+                if (!result.IsStarted)
+                {
+                    state = (int)GateState.Closed;
+                    return result;
+                }
+
+                var startupAudit = await auditWriter.WriteAsync(
+                        new CommunityGoogleAuditEvent(
+                            IdentityContractValidator.CurrentVersion,
+                            CommunityGoogleAuditCategory.RuntimeStartup,
+                            CommunityGoogleAuditOutcome.Accepted,
+                            timeProvider.GetUtcNow().ToUniversalTime()),
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                if (!startupAudit.IsDelivered || IsShutdownRequested)
+                {
+                    state = (int)GateState.Closed;
+                    await host.DisposeAsync().ConfigureAwait(false);
+                    return
+                        CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                            .Closed;
+                }
+
+                state = (int)GateState.Started;
                 return result;
             }
             catch

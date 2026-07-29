@@ -2,6 +2,23 @@
 
 ## Latest continuation
 
+The selected runtime shutdown-ordering increment is complete. The internal
+one-shot lifetime now closes admission idempotently before waiting for an
+active startup, preparation or callback operation, rejects all later work with
+the existing generic results and retains uncancelled exact disposal ownership.
+The focused lifetime suite passes 15/15 and the related runtime suite passes
+62/62. The complete normal Integration suite passes 959 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 2085 passing tests.
+Release Build exits 0 with 0 errors and 26 known `NU1900` audit-endpoint
+warnings.
+
+Runtime startup/shutdown remains only partially defined. No concrete host
+lifecycle adapter, startup failure policy or maximum drain time is selected.
+Choose exactly one remaining decision before further implementation; add no
+`IHostedService`, dependency-injection registration, route, listener, response
+serialization, production credential, real-network acceptance or UI without
+separate explicit authority.
+
 The selected fixed-endpoint HTTP handler prerequisite is complete. The new
 internal unregistered factory creates distinct token and JWKS handlers with an
 exact no-proxy/no-redirect policy, TLS 1.2/1.3, online certificate revocation,

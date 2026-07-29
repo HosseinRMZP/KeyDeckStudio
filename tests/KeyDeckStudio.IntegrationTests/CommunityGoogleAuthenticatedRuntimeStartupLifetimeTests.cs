@@ -357,6 +357,74 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task ShutdownRequestBeforeStartRejectsResourceCreation()
+    {
+        var factory = HandlerFactory.Throwing();
+        var lifetime = Lifetime(Configuration(), factory, ValidResolver());
+
+        lifetime.RequestShutdown();
+        var result = await lifetime.StartAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsStarted);
+        Assert.True(lifetime.IsShutdownRequested);
+        Assert.Empty(factory.Calls);
+
+        await lifetime.DisposeAsync();
+        Assert.True(lifetime.IsClosed);
+    }
+
+    [Fact]
+    public async Task ShutdownRequestRejectsNewWorkWhileActiveWorkDrains()
+    {
+        var token = new BlockingHandler();
+        var jwks = new Handler();
+        var lifetime = Lifetime(
+            Configuration(),
+            HandlerFactory.Returning(token, jwks),
+            ValidResolver());
+        await lifetime.StartAsync(TestContext.Current.CancellationToken);
+        using var prepared = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+
+        var active = lifetime.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken).AsTask();
+        await token.Entered.Task.WaitAsync(
+            TestContext.Current.CancellationToken);
+
+        lifetime.RequestShutdown();
+        var disposal = lifetime.DisposeAsync().AsTask();
+        var rejectedPreparation = await lifetime.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        await using var rejectedCompletion = await lifetime.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken);
+
+        Assert.Null(rejectedPreparation);
+        Assert.Equal(
+            AuthenticatedSignInCompletionStatus.Failed,
+            rejectedCompletion.Status);
+        Assert.False(disposal.IsCompleted);
+
+        token.Release.SetResult();
+        await using var activeResult = await active;
+        await disposal;
+
+        Assert.True(lifetime.IsClosed);
+        Assert.Equal(1, token.RequestCount);
+        Assert.Equal(1, token.DisposeCount);
+        Assert.Equal(1, jwks.DisposeCount);
+    }
+
+    [Fact]
     public void DiagnosticsExposeNoInputsOrRuntimeDetails()
     {
         var lifetime = Lifetime(
@@ -366,8 +434,8 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
 
         Assert.Equal(
             "CommunityGoogleAuthenticatedRuntimeStartupLifetime { " +
-            "Started = False, Closed = False, Inputs = [REDACTED], " +
-            "Runtime = [REDACTED] }",
+            "Started = False, Closed = False, ShutdownRequested = False, " +
+            "Inputs = [REDACTED], Runtime = [REDACTED] }",
             lifetime.ToString());
         Assert.Equal(
             "CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult " +

@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The internal authenticated Google runtime lifetime now has an explicit
+  idempotent shutdown-admission transition. Shutdown rejects new startup,
+  preparation and callback work before waiting for an already active operation,
+  then disposal drains and releases the owned composition exactly once. The
+  focused lifetime suite passes 15/15 and the related runtime suite passes
+  62/62. The full normal Integration suite passes 959 tests with 3 explicit
+  external cases skipped; cumulative normal passing tests are 2085. Release
+  Build exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
+  Host registration and its maximum drain time remain unselected.
 - The internal unregistered fixed-endpoint Google handler factory now creates
   distinct token and JWKS handlers with exact direct-connect, TLS,
   certificate-revocation, pooling, timeout, header and drain bounds. Four

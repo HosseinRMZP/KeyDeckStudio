@@ -45,6 +45,7 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
     private CommunityGooglePreparationAuthenticatedCallbackComposition?
         composition;
     private PreparationBinding? preparationBinding;
+    private int shutdownRequested;
     private int state;
 
     internal CommunityGoogleAuthenticatedRuntimeStartupLifetime(
@@ -76,13 +77,31 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
     internal bool IsClosed =>
         Volatile.Read(ref state) == (int)StartupState.Closed;
 
+    internal bool IsShutdownRequested =>
+        Volatile.Read(ref shutdownRequested) != 0;
+
+    internal void RequestShutdown() =>
+        Interlocked.Exchange(ref shutdownRequested, 1);
+
     internal async ValueTask<
         CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult> StartAsync(
             CancellationToken cancellationToken)
     {
+        if (IsShutdownRequested)
+        {
+            return CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                .Closed;
+        }
+
         await operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (IsShutdownRequested)
+            {
+                return CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
+                    .Closed;
+            }
+
             if (state == (int)StartupState.Started)
             {
                 return CommunityGoogleAuthenticatedRuntimeStartupLifetimeResult
@@ -147,9 +166,19 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
             CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (IsShutdownRequested)
+        {
+            return null;
+        }
+
         await operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (IsShutdownRequested)
+            {
+                return null;
+            }
+
             var current = composition;
             var binding = preparationBinding;
             if (state != (int)StartupState.Started ||
@@ -178,9 +207,19 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (IsShutdownRequested)
+        {
+            return AuthenticatedSignInCompletionResult.Failed();
+        }
+
         await operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (IsShutdownRequested)
+            {
+                return AuthenticatedSignInCompletionResult.Failed();
+            }
+
             var current = composition;
             if (state != (int)StartupState.Started || current is null)
             {
@@ -199,6 +238,7 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
 
     public async ValueTask DisposeAsync()
     {
+        RequestShutdown();
         await operationGate.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -220,6 +260,7 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetime :
     public override string ToString() =>
         $"{nameof(CommunityGoogleAuthenticatedRuntimeStartupLifetime)} {{ " +
         $"Started = {IsStarted}, Closed = {IsClosed}, " +
+        $"ShutdownRequested = {IsShutdownRequested}, " +
         $"Inputs = [REDACTED], Runtime = [REDACTED] }}";
 
     private enum StartupState

@@ -1866,6 +1866,19 @@ is only a strict disabled activation-intent configuration contract that remains
 unconsumed by `Program.cs`. All 66 focused configuration, readiness,
 endpoint-manifest and disabled-host process cases pass. Release Build exits 0
 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
+The strict disabled Google authenticated-runtime activation intent is complete.
+Its independent version-one section carries four complete pairwise-distinct
+protected references and all five required timeout bounds, while absent input
+remains valid and disabled. Unknown, missing, partial, sensitive, malformed,
+duplicate or out-of-range settings fail to one disabled result. Diagnostics
+redact every reference and timeout; no reference is resolved and no secret is
+stored. The public record also revalidates its configured projection. All 38
+focused cases pass. The complete normal Integration suite passes 897 tests with
+3 explicit external cases skipped; the cumulative normal suite is 2023 passing
+tests. Release Build exits 0 with 0 errors and 26 known
+`NU1900` audit-endpoint warnings. Search confirms `Program.cs`, App and Agent do
+not consume the new contract, and no route, registration, response
+serialization, listener change or UI was added.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

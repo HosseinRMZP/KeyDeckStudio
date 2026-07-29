@@ -238,14 +238,28 @@ listener or UI changed. All 66 focused configuration, readiness,
 endpoint-manifest and disabled-host process cases pass. Release Build exits 0
 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
 
-Next, add one strict non-secret Google authenticated-runtime activation-intent
-configuration contract and loader. It must carry distinct provider-registration,
-PostgreSQL-connection, ES256-signing and refresh-hash protected references plus
-the existing bounded registration, token, JWKS, connection and key timeouts.
-Reject unknown, missing, partial, duplicate or out-of-range values and return a
-disabled generic result. Store no secret payload and do not consume the result
-from `Program.cs`; add no route, runtime registration, response serialization,
-listener change or UI.
+The strict non-secret Google authenticated-runtime activation intent is
+complete. Its independent version-one section carries four complete
+pairwise-distinct protected references and all five required timeout bounds;
+absent input is valid and disabled. Unknown, missing, partial, sensitive,
+malformed, duplicate or out-of-range settings fail to one disabled result.
+Diagnostics redact every reference and timeout, no reference is resolved and no
+secret is stored. The public record also revalidates its configured projection.
+All 38 focused cases pass. The complete normal Integration suite passes 897
+tests with 3 explicit external cases skipped; the cumulative normal suite is
+2023 passing tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
+audit-endpoint warnings. `Program.cs`, App and Agent do not consume the
+contract.
+
+Next, add one pure unregistered activation-admission policy that aligns the new
+intent with the existing identity capability and PostgreSQL persistence-intent
+configurations. Require all four capability flags, exact matching provider,
+signing and connection references, a configured PostgreSQL intent, distinct
+refresh-hash reference and the existing public non-loopback HTTPS origin.
+Return only a generic disabled or internally admissible plan; resolve no
+reference and construct no handler, repository or runtime service. Do not
+consume it from `Program.cs` or add a route, registration, response
+serialization, listener change or UI.
 
 ## Current state
 

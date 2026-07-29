@@ -24,9 +24,27 @@
                      Text="{DynamicResource SmartLabDescription}" />
         </StackPanel>
 
-        <Border Grid.Row="1" Margin="0,22,0,0" Padding="12,8" CornerRadius="2"
+        <Border Grid.Row="1" Margin="0,22,0,0" Padding="14,10" CornerRadius="2"
                 Background="#0A0C11" BorderBrush="{StaticResource CyanBrush}" BorderThickness="1">
-          <TextBlock Text="{Binding SmartSelectedKeyText}" Foreground="{StaticResource CyanBrush}" FontWeight="SemiBold" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{DynamicResource QuickSetupKeyStep}" FontWeight="Bold" />
+              <TextBlock Margin="0,4,0,0" Text="{Binding SmartSelectedKeyText}"
+                         Foreground="{StaticResource CyanBrush}" FontWeight="SemiBold"
+                         AutomationProperties.LiveSetting="Polite" />
+              <TextBlock Margin="0,4,0,0" Text="{DynamicResource QuickSetupKeyHelp}"
+                         Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button x:Name="QuickSetupCaptureButton" Grid.Column="1" Margin="14,0,0,0"
+                    VerticalAlignment="Center" Style="{StaticResource PrimaryButton}"
+                    Content="{DynamicResource QuickSetupChooseKey}"
+                    Command="{Binding StartCaptureCommand}"
+                    AutomationProperties.Name="{DynamicResource QuickSetupChooseKey}" />
+          </Grid>
         </Border>
 
         <Grid Grid.Row="2" Margin="0,18,0,0">

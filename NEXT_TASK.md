@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+Quick Setup now provides the complete currently supported offline authoring
+loop on one page: start bounded key capture, press the target physical key,
+write a Persian or English request, review the deterministic proposal and save
+it through the existing allowlisted Phase 1 binding path. The focused WPF
+binding/localization test passes 1/1, the full x64 Integration suite passes
+1035 tests with 3 explicit external cases skipped, and Release Build exits 0
+with 0 errors and 14 known `NU1900` warnings.
+
+Next, extend the deterministic Quick Setup parser with one reviewed website
+request shape containing an explicit credential-free HTTPS URL. Reuse
+`ApprovedWebsitePolicy` and the existing website binding command; never infer,
+search for or persist a URL that the user did not provide. Add Persian and
+English parser cases, projection tests and an end-to-end fake Agent save test.
+Do not add generated code, shell commands, visual computer control, network
+requests, a Driver or enable either Phase 2 Composer gate.
+
 Controlled media can now be assigned from either the private library or a
 playlist to the physical key selected in Keyboard Designer. The real v10
 request persists only the kind/reference, the designer snapshot shows the

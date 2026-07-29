@@ -21,6 +21,9 @@ public sealed class AutomationComposerApprovalViewBindingTests
             {
                 using var production = CreateViewModel(previewEnabled: false, workflowEnabled: false);
                 var productionView = CreateMeasuredView(production);
+                Assert.Same(
+                    production.StartCaptureCommand,
+                    Require<Button>(productionView, "QuickSetupCaptureButton").Command);
                 Assert.Equal(
                     Visibility.Collapsed,
                     Require<FrameworkElement>(
@@ -56,6 +59,7 @@ public sealed class AutomationComposerApprovalViewBindingTests
                     $"Persian-only: {string.Join(", ", persianKeys.Except(englishKeys))}.");
                 foreach (var key in englishKeys.Where(key =>
                              key.StartsWith("ComposerApproval", StringComparison.Ordinal) ||
+                             key.StartsWith("QuickSetup", StringComparison.Ordinal) ||
                              string.Equals(key, "ComposerConfirmAndSave", StringComparison.Ordinal)))
                 {
                     Assert.False(string.IsNullOrWhiteSpace(english[key]?.ToString()));

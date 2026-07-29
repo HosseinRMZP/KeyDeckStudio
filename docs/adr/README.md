@@ -214,3 +214,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0216](0216-controlled-reference-audio-action.md) | resolve opaque controlled audio references only at gated execution | Accepted for the disabled local-media foundation |
 | [0217](0217-versioned-controlled-media-binding.md) | persist and transport exact controlled media kind/reference bindings | Accepted for the disabled local-media foundation |
 | [0218](0218-controlled-media-key-assignment-ui.md) | assign selected controlled media to the reviewed physical key | Accepted for the local desktop product |
+| [0219](0219-quick-setup-local-authoring-surface.md) | one-page offline request, key capture, review and save flow over existing safe actions | Accepted for Phase 1 |

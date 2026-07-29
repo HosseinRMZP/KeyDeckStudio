@@ -27,7 +27,7 @@
   <sys:String x:Key="NoBindings">No binding saved yet.</sys:String>
   <sys:String x:Key="DashboardTab">Dashboard</sys:String>
   <sys:String x:Key="DesignerTab">Keyboard Designer</sys:String>
-  <sys:String x:Key="SmartLabTab">AI Action Lab</sys:String>
+  <sys:String x:Key="SmartLabTab">Quick Setup</sys:String>
   <sys:String x:Key="LayoutLabel">Layout</sys:String>
   <sys:String x:Key="ProfileLabel">Profile</sys:String>
   <sys:String x:Key="LocalProfile">Local profile</sys:String>
@@ -92,9 +92,12 @@
   <sys:String x:Key="QueueDiagnostic">Queue</sys:String>
   <sys:String x:Key="LastActionDiagnostic">Last action</sys:String>
   <sys:String x:Key="RecentErrorDiagnostic">Recent error</sys:String>
-  <sys:String x:Key="SmartLabHeading">SMART ACTION LAB // LOCAL SAFE PLANNER</sys:String>
-  <sys:String x:Key="SmartLabTitle">Describe the outcome. Review it before saving.</sys:String>
-  <sys:String x:Key="SmartLabDescription">The offline planner recognizes supported Persian or English requests. Prompts stay local; generated code and arbitrary shell commands are never created or executed.</sys:String>
+  <sys:String x:Key="SmartLabHeading">QUICK SETUP // OFFLINE ASSISTANT</sys:String>
+  <sys:String x:Key="SmartLabTitle">Tell KeyDeck what you want this key to do.</sys:String>
+  <sys:String x:Key="SmartLabDescription">Choose a physical key, describe the result in Persian or English, review the safe proposal, and save it. Your request stays on this computer.</sys:String>
+  <sys:String x:Key="QuickSetupKeyStep">1 · CHOOSE THE KEY</sys:String>
+  <sys:String x:Key="QuickSetupKeyHelp">Select a physical keyboard on the Dashboard, choose Listen for key, then press the key you want to configure.</sys:String>
+  <sys:String x:Key="QuickSetupChooseKey">LISTEN FOR KEY</sys:String>
   <sys:String x:Key="SmartPromptLabel">WHAT SHOULD HAPPEN?</sys:String>
   <sys:String x:Key="SmartPromptTooltip">Examples: open Notepad · play an audio file · بنویس: سلام دنیا</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">Natural language action request</sys:String>

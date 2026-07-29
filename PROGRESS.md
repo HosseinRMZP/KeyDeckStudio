@@ -9,6 +9,16 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The existing safe local authoring loop is now presented as Quick Setup. A
+  user can start the real bounded key capture beside the live selected-key
+  status, press the target physical key, describe a supported Persian or
+  English result, review the deterministic proposal and save it without
+  leaving the page. This reuses the existing allowlisted Phase 1 handlers and
+  adds no generated code, arbitrary computer control, Phase 2 gate, Driver,
+  protocol or persistence change. The focused WPF binding/localization test
+  passes 1/1, the full x64 Integration suite passes 1035 tests with 3 explicit
+  external cases skipped, and Release Build exits 0 with 0 errors and 14 known
+  `NU1900` warnings.
 - Media Library and playlist items can now be assigned to the physical key
   already selected in Keyboard Designer. Both controls submit the strict v10
   `SaveControlledMediaBinding` request, persist only the opaque reference and

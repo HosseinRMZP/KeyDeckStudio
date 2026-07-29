@@ -27,7 +27,7 @@
   <sys:String x:Key="NoBindings">هنوز اتصالی ذخیره نشده است.</sys:String>
   <sys:String x:Key="DashboardTab">داشبورد</sys:String>
   <sys:String x:Key="DesignerTab">طراح کیبورد</sys:String>
-  <sys:String x:Key="SmartLabTab">آزمایشگاه عملیات هوشمند</sys:String>
+  <sys:String x:Key="SmartLabTab">راه‌اندازی سریع</sys:String>
   <sys:String x:Key="LayoutLabel">چیدمان</sys:String>
   <sys:String x:Key="ProfileLabel">پروفایل</sys:String>
   <sys:String x:Key="LocalProfile">پروفایل محلی</sys:String>
@@ -92,9 +92,12 @@
   <sys:String x:Key="QueueDiagnostic">صف اجرا</sys:String>
   <sys:String x:Key="LastActionDiagnostic">آخرین عملیات</sys:String>
   <sys:String x:Key="RecentErrorDiagnostic">آخرین خطا</sys:String>
-  <sys:String x:Key="SmartLabHeading">آزمایشگاه عملیات هوشمند // طراح امن محلی</sys:String>
-  <sys:String x:Key="SmartLabTitle">نتیجهٔ موردنظر را توضیح دهید و پیش از ذخیره بررسی کنید.</sys:String>
-  <sys:String x:Key="SmartLabDescription">طراح آفلاین درخواست‌های پشتیبانی‌شدهٔ فارسی یا انگلیسی را تشخیص می‌دهد. متن درخواست محلی می‌ماند و هیچ کد یا فرمان دلخواهی تولید یا اجرا نمی‌شود.</sys:String>
+  <sys:String x:Key="SmartLabHeading">راه‌اندازی سریع // دستیار آفلاین</sys:String>
+  <sys:String x:Key="SmartLabTitle">بگویید این کلید چه کاری برایتان انجام دهد.</sys:String>
+  <sys:String x:Key="SmartLabDescription">یک کلید فیزیکی را انتخاب کنید، نتیجه را به فارسی یا انگلیسی بنویسید، پیشنهاد امن را بررسی و ذخیره کنید. درخواست شما روی همین رایانه می‌ماند.</sys:String>
+  <sys:String x:Key="QuickSetupKeyStep">۱ · کلید را انتخاب کنید</sys:String>
+  <sys:String x:Key="QuickSetupKeyHelp">در داشبورد یک صفحه‌کلید فیزیکی را انتخاب کنید، «گوش‌دادن برای کلید» را بزنید و سپس کلید موردنظر را فشار دهید.</sys:String>
+  <sys:String x:Key="QuickSetupChooseKey">گوش‌دادن برای کلید</sys:String>
   <sys:String x:Key="SmartPromptLabel">چه کاری باید انجام شود؟</sys:String>
   <sys:String x:Key="SmartPromptTooltip">نمونه: نوت‌پد را باز کن · یک صدا پخش کن · بنویس: سلام دنیا</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">درخواست متنی عملیات</sys:String>

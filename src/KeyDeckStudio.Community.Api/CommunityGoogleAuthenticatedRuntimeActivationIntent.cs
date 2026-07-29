@@ -9,6 +9,10 @@ namespace KeyDeckStudio.Community.Api;
 /// </summary>
 public sealed record CommunityGoogleAuthenticatedRuntimeActivationIntent(
     int Version,
+    string? ExpectedGoogleClientId,
+    Uri? AccessTokenIssuer,
+    Uri? AccessTokenAudience,
+    string? AccessTokenSigningKeyId,
     ProtectedConfigurationReference? ProviderRegistrationReference,
     ProtectedConfigurationReference? ConnectionReference,
     ProtectedConfigurationReference? SigningKeyReference,
@@ -29,6 +33,10 @@ public sealed record CommunityGoogleAuthenticatedRuntimeActivationIntent(
             null,
             null,
             null,
+            null,
+            null,
+            null,
+            null,
             TimeSpan.Zero,
             TimeSpan.Zero,
             TimeSpan.Zero,
@@ -40,6 +48,7 @@ public sealed record CommunityGoogleAuthenticatedRuntimeActivationIntent(
         Version ==
             CommunityGoogleAuthenticatedRuntimeActivationIntentLoader
                 .CurrentVersion &&
+        TryCreateBuilderValues(out _) &&
         ProviderRegistrationReference is { } provider &&
         ConnectionReference is { } connection &&
         SigningKeyReference is { } signing &&
@@ -60,7 +69,37 @@ public sealed record CommunityGoogleAuthenticatedRuntimeActivationIntent(
     public override string ToString() =>
         $"{nameof(CommunityGoogleAuthenticatedRuntimeActivationIntent)} {{ " +
         $"Configured = {IsConfigured}, References = [REDACTED], " +
-        $"Timeouts = [BOUNDED] }}";
+        $"BuilderValues = [REDACTED], Timeouts = [BOUNDED] }}";
+
+    internal bool TryCreateBuilderValues(
+        out CommunityAccessTokenIssuanceOptions? accessTokenOptions)
+    {
+        accessTokenOptions = null;
+        if (ExpectedGoogleClientId is null ||
+            AccessTokenIssuer is null ||
+            AccessTokenAudience is null ||
+            AccessTokenSigningKeyId is null ||
+            !CommunityGoogleProviderRegistrationPayloadValidator.IsValidClientId(
+                ExpectedGoogleClientId))
+        {
+            return false;
+        }
+
+        try
+        {
+            accessTokenOptions = new CommunityAccessTokenIssuanceOptions(
+                AccessTokenIssuer,
+                AccessTokenAudience,
+                AccessTokenSigningKeyId);
+            CommunityAccessTokenIssuanceOptionsPolicy.Validate(accessTokenOptions);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            accessTokenOptions = null;
+            return false;
+        }
+    }
 
     private static bool IsResolutionTimeout(TimeSpan value) =>
         value >= TimeSpan.FromMilliseconds(1) &&
@@ -86,12 +125,16 @@ public static class CommunityGoogleAuthenticatedRuntimeActivationIntentLoader
         "KeyDeckStudio:GoogleAuthenticatedRuntimeActivation";
 
     /// <summary>The current activation-intent schema version.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     private static readonly HashSet<string> AllowedKeys =
         new(StringComparer.OrdinalIgnoreCase)
         {
             "Version",
+            "ExpectedGoogleClientId",
+            "AccessTokenIssuer",
+            "AccessTokenAudience",
+            "AccessTokenSigningKeyId",
             "ProviderRegistrationReferenceKind",
             "ProviderRegistrationReferenceId",
             "ConnectionReferenceKind",
@@ -127,6 +170,15 @@ public static class CommunityGoogleAuthenticatedRuntimeActivationIntentLoader
                 section["Version"],
                 CurrentVersion.ToString(CultureInfo.InvariantCulture),
                 StringComparison.Ordinal) ||
+            !TryReadBuilderValues(
+                section["ExpectedGoogleClientId"],
+                section["AccessTokenIssuer"],
+                section["AccessTokenAudience"],
+                section["AccessTokenSigningKeyId"],
+                out var expectedGoogleClientId,
+                out var accessTokenIssuer,
+                out var accessTokenAudience,
+                out var accessTokenSigningKeyId) ||
             !TryReadReference(
                 section["ProviderRegistrationReferenceKind"],
                 section["ProviderRegistrationReferenceId"],
@@ -180,6 +232,10 @@ public static class CommunityGoogleAuthenticatedRuntimeActivationIntentLoader
         return Valid(
             new CommunityGoogleAuthenticatedRuntimeActivationIntent(
                 CurrentVersion,
+                expectedGoogleClientId,
+                accessTokenIssuer,
+                accessTokenAudience,
+                accessTokenSigningKeyId,
                 providerRegistrationReference,
                 connectionReference,
                 signingKeyReference,
@@ -209,7 +265,7 @@ public static class CommunityGoogleAuthenticatedRuntimeActivationIntentLoader
         }
 
         var candidate = new ProtectedConfigurationReference(
-            CurrentVersion,
+            IdentityContractValidator.CurrentVersion,
             kind,
             referenceId);
         try
@@ -220,6 +276,55 @@ public static class CommunityGoogleAuthenticatedRuntimeActivationIntentLoader
                     SigningKeyReference = candidate,
                 });
             reference = candidate;
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryReadBuilderValues(
+        string? expectedGoogleClientId,
+        string? issuerValue,
+        string? audienceValue,
+        string? keyId,
+        out string clientId,
+        out Uri issuer,
+        out Uri audience,
+        out string signingKeyId)
+    {
+        clientId = null!;
+        issuer = null!;
+        audience = null!;
+        signingKeyId = null!;
+        if (expectedGoogleClientId is null ||
+            issuerValue is null ||
+            audienceValue is null ||
+            keyId is null ||
+            !Uri.TryCreate(issuerValue, UriKind.Absolute, out var parsedIssuer) ||
+            !Uri.TryCreate(audienceValue, UriKind.Absolute, out var parsedAudience))
+        {
+            return false;
+        }
+
+        var options = new CommunityAccessTokenIssuanceOptions(
+            parsedIssuer,
+            parsedAudience,
+            keyId);
+        try
+        {
+            if (!CommunityGoogleProviderRegistrationPayloadValidator
+                .IsValidClientId(expectedGoogleClientId))
+            {
+                return false;
+            }
+
+            CommunityAccessTokenIssuanceOptionsPolicy.Validate(options);
+            clientId = expectedGoogleClientId;
+            issuer = parsedIssuer;
+            audience = parsedAudience;
+            signingKeyId = keyId;
             return true;
         }
         catch (ArgumentException)

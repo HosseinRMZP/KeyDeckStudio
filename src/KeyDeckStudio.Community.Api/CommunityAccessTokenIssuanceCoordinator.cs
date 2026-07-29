@@ -28,6 +28,27 @@ public sealed record CommunityAccessTokenIssuanceOptions(
     Uri Audience,
     string KeyId);
 
+internal static class CommunityAccessTokenIssuanceOptionsPolicy
+{
+    internal static void Validate(CommunityAccessTokenIssuanceOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var validationEnvelope = new AccessTokenEnvelope(
+            IdentityContractValidator.CurrentVersion,
+            options.Issuer,
+            options.Audience,
+            Guid.Parse("00000000-0000-0000-0000-000000000001"),
+            Guid.Parse("00000000-0000-0000-0000-000000000002"),
+            0,
+            Guid.Parse("00000000-0000-0000-0000-000000000003"),
+            DateTimeOffset.UnixEpoch,
+            DateTimeOffset.UnixEpoch,
+            DateTimeOffset.UnixEpoch.AddMinutes(1),
+            options.KeyId);
+        AccessTokenEnvelopePolicy.Validate(validationEnvelope);
+    }
+}
+
 /// <summary>Provides one UTC time without binding the coordinator to a system clock.</summary>
 public interface ICommunityAccessTokenTimeSource
 {
@@ -77,7 +98,7 @@ public sealed class CommunityAccessTokenIssuanceCoordinator
         ArgumentNullException.ThrowIfNull(timeSource);
         ArgumentNullException.ThrowIfNull(idSource);
         ArgumentNullException.ThrowIfNull(signingKey);
-        ValidateOptions(options);
+        CommunityAccessTokenIssuanceOptionsPolicy.Validate(options);
 
         this.options = options;
         this.timeSource = timeSource;
@@ -166,23 +187,6 @@ public sealed class CommunityAccessTokenIssuanceCoordinator
                 ExpiresAt = envelope.ExpiresAt,
             }
             : Result(CommunityAccessTokenIssuanceStatus.SigningUnavailable);
-    }
-
-    private static void ValidateOptions(CommunityAccessTokenIssuanceOptions options)
-    {
-        var validationEnvelope = new AccessTokenEnvelope(
-            IdentityContractValidator.CurrentVersion,
-            options.Issuer,
-            options.Audience,
-            Guid.Parse("00000000-0000-0000-0000-000000000001"),
-            Guid.Parse("00000000-0000-0000-0000-000000000002"),
-            0,
-            Guid.Parse("00000000-0000-0000-0000-000000000003"),
-            DateTimeOffset.UnixEpoch,
-            DateTimeOffset.UnixEpoch,
-            DateTimeOffset.UnixEpoch.AddMinutes(1),
-            options.KeyId);
-        AccessTokenEnvelopePolicy.Validate(validationEnvelope);
     }
 
     private static DateTimeOffset TruncateToWholeSecond(DateTimeOffset value) =>

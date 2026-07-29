@@ -1891,6 +1891,19 @@ cases skipped; the cumulative normal suite is 2039 passing tests. Release Build
 exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings. The policy
 has no production consumer, resolves nothing and adds no route, registration,
 serialization, listener change or UI.
+The disabled activation intent now contains every non-secret final-builder
+value. Schema version two requires the exact Google client ID plus access-token
+issuer, audience and signing-key ID; incomplete unconsumed version one is
+explicitly rejected. Google registration and canonical access-token validators
+are reused, and protected references retain the independent identity contract
+version. The admissible plan carries exact validated builder values while
+diagnostics redact them. Ten additional cases bring combined intent/admission
+coverage to 64/64, and all 75 focused intent/admission/access-token cases pass.
+The complete normal Integration suite passes 923 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 2049 passing tests. Release Build
+exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings. The schema
+remains unconsumed and adds no runtime construction, route, registration,
+serialization, listener change or UI.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

@@ -30,6 +30,16 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationIntentTests
         Assert.True(result.IsValid);
         Assert.True(result.Intent.IsConfigured);
         Assert.Equal(
+            "1234567890-runtime.apps.googleusercontent.com",
+            result.Intent.ExpectedGoogleClientId);
+        Assert.Equal(
+            new Uri("https://identity.example.test/"),
+            result.Intent.AccessTokenIssuer);
+        Assert.Equal(
+            new Uri("https://api.example.test/"),
+            result.Intent.AccessTokenAudience);
+        Assert.Equal("signing_key_01", result.Intent.AccessTokenSigningKeyId);
+        Assert.Equal(
             "community/google/runtime/registration",
             result.Intent.ProviderRegistrationReference!.ReferenceId);
         Assert.Equal(
@@ -70,6 +80,10 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationIntentTests
         Assert.False((valid with
         {
             RefreshHashKeyReference = valid.SigningKeyReference,
+        }).IsConfigured);
+        Assert.False((valid with
+        {
+            AccessTokenIssuer = new Uri("http://identity.example.test/"),
         }).IsConfigured);
     }
 
@@ -129,7 +143,13 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationIntentTests
     }
 
     [Theory]
-    [InlineData("Version", "2")]
+    [InlineData("Version", "1")]
+    [InlineData("Version", "3")]
+    [InlineData("ExpectedGoogleClientId", "invalid")]
+    [InlineData("AccessTokenIssuer", "http://identity.example.test/")]
+    [InlineData("AccessTokenIssuer", "https://identity.example.test/?query=1")]
+    [InlineData("AccessTokenAudience", "relative")]
+    [InlineData("AccessTokenSigningKeyId", "short")]
     [InlineData("RegistrationResolutionTimeoutMilliseconds", "0")]
     [InlineData("RegistrationResolutionTimeoutMilliseconds", "5001")]
     [InlineData("TokenRequestTimeoutMilliseconds", "99")]
@@ -191,7 +211,13 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationIntentTests
 
     private static KeyValuePair<string, string>[] ValidValues() =>
     [
-        Pair("Version", "1"),
+        Pair("Version", "2"),
+        Pair(
+            "ExpectedGoogleClientId",
+            "1234567890-runtime.apps.googleusercontent.com"),
+        Pair("AccessTokenIssuer", "https://identity.example.test/"),
+        Pair("AccessTokenAudience", "https://api.example.test/"),
+        Pair("AccessTokenSigningKeyId", "signing_key_01"),
         Pair("ProviderRegistrationReferenceKind", "ManagedSecretStore"),
         Pair("ProviderRegistrationReferenceId", "community/google/runtime/registration"),
         Pair("ConnectionReferenceKind", "ManagedSecretStore"),

@@ -262,14 +262,26 @@ passes 913 tests with 3 explicit external cases skipped; the cumulative normal
 suite is 2039 passing tests. Release Build exits 0 with 0 errors and 26 known
 `NU1900` audit-endpoint warnings. The policy has no production consumer.
 
-Next, extend the disabled activation-intent contract with the remaining
-non-secret final-builder inputs: exact expected Google client ID and access-token
-issuer, audience and signing-key ID. Reuse the existing validators, require
-complete versioned input, revalidate public-record mutation, redact every value
-and carry the aligned values into the internal admissible plan. Keep the schema
-unconsumed by `Program.cs`; resolve no reference and add no handler, repository,
-runtime service, route, registration, response serialization, listener change
-or UI.
+The disabled activation intent now carries every non-secret final-builder value.
+Schema version two requires the exact Google client ID plus access-token issuer,
+audience and signing-key ID; incomplete unconsumed version one is explicitly
+rejected. Existing Google registration and canonical access-token validators
+are reused, protected references retain their independent identity-contract
+version, and the admissible plan carries exact validated builder values.
+Diagnostics redact them. Ten additional cases bring combined intent/admission
+coverage to 64/64, and all 75 focused intent/admission/access-token cases pass.
+The complete normal Integration suite passes 923 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 2049 passing tests. Release Build
+exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, add one internal unregistered plan-to-builder bootstrap that accepts only
+an admissible plan plus explicit owned token/JWKS handlers and the existing
+narrow resolver, material, time, ID and entropy ports. Delegate exact values to
+the final four-reference builder and transfer one owned final composition only
+on complete success. A disabled or malformed plan must dispose both handlers
+before any resolution; every later failure or cancellation must preserve the
+existing exact cleanup. Keep it fake-only and unconsumed by `Program.cs`; add no
+route, registration, response serialization, listener change or UI.
 
 ## Current state
 

@@ -11,22 +11,30 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeActivationPlan
     private CommunityGoogleAuthenticatedRuntimeActivationPlan(
         bool isAdmissible,
         Uri? publicHttpsOrigin,
+        string? expectedGoogleClientId,
+        CommunityAccessTokenIssuanceOptions? accessTokenOptions,
         CommunityIdentityPersistenceIntentConfiguration? persistenceIntent,
         CommunityGoogleAuthenticatedRuntimeActivationIntent? activationIntent)
     {
         IsAdmissible = isAdmissible;
         PublicHttpsOrigin = publicHttpsOrigin;
+        ExpectedGoogleClientId = expectedGoogleClientId;
+        AccessTokenOptions = accessTokenOptions;
         PersistenceIntent = persistenceIntent;
         ActivationIntent = activationIntent;
     }
 
     internal static CommunityGoogleAuthenticatedRuntimeActivationPlan Disabled
         { get; } =
-        new(false, null, null, null);
+        new(false, null, null, null, null, null);
 
     internal bool IsAdmissible { get; }
 
     internal Uri? PublicHttpsOrigin { get; }
+
+    internal string? ExpectedGoogleClientId { get; }
+
+    internal CommunityAccessTokenIssuanceOptions? AccessTokenOptions { get; }
 
     internal CommunityIdentityPersistenceIntentConfiguration?
         PersistenceIntent { get; }
@@ -36,13 +44,22 @@ internal sealed class CommunityGoogleAuthenticatedRuntimeActivationPlan
 
     internal static CommunityGoogleAuthenticatedRuntimeActivationPlan Admit(
         Uri publicHttpsOrigin,
+        string expectedGoogleClientId,
+        CommunityAccessTokenIssuanceOptions accessTokenOptions,
         CommunityIdentityPersistenceIntentConfiguration persistenceIntent,
         CommunityGoogleAuthenticatedRuntimeActivationIntent activationIntent) =>
-        new(true, publicHttpsOrigin, persistenceIntent, activationIntent);
+        new(
+            true,
+            publicHttpsOrigin,
+            expectedGoogleClientId,
+            accessTokenOptions,
+            persistenceIntent,
+            activationIntent);
 
     public override string ToString() =>
         $"{nameof(CommunityGoogleAuthenticatedRuntimeActivationPlan)} {{ " +
         $"Admissible = {IsAdmissible}, PublicHttpsOrigin = [REDACTED], " +
+        $"BuilderValues = [REDACTED], " +
         $"Persistence = {(PersistenceIntent is null ? "[MISSING]" : "[PRESENT]")}, " +
         $"ActivationIntent = {(ActivationIntent is null ? "[MISSING]" : "[PRESENT]")} }}";
 }
@@ -85,8 +102,16 @@ internal static class CommunityGoogleAuthenticatedRuntimeActivationAdmission
             }
 
             ValidateReference(activation.RefreshHashKeyReference!);
+            if (!activation.TryCreateBuilderValues(out var accessTokenOptions) ||
+                accessTokenOptions is null)
+            {
+                return CommunityGoogleAuthenticatedRuntimeActivationPlan.Disabled;
+            }
+
             return CommunityGoogleAuthenticatedRuntimeActivationPlan.Admit(
                 capability.PublicHttpsOrigin,
+                activation.ExpectedGoogleClientId!,
+                accessTokenOptions,
                 persistence,
                 activation);
         }

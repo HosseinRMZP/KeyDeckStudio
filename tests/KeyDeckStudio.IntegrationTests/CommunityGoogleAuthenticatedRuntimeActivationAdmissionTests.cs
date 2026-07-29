@@ -29,6 +29,18 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
 
         Assert.True(plan.IsAdmissible);
         Assert.Same(capability.PublicHttpsOrigin, plan.PublicHttpsOrigin);
+        Assert.Equal(
+            activation.ExpectedGoogleClientId,
+            plan.ExpectedGoogleClientId);
+        Assert.Equal(
+            activation.AccessTokenIssuer,
+            plan.AccessTokenOptions!.Issuer);
+        Assert.Equal(
+            activation.AccessTokenAudience,
+            plan.AccessTokenOptions.Audience);
+        Assert.Equal(
+            activation.AccessTokenSigningKeyId,
+            plan.AccessTokenOptions.KeyId);
         Assert.Same(persistence, plan.PersistenceIntent);
         Assert.Same(activation, plan.ActivationIntent);
     }
@@ -111,6 +123,18 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
         AssertDisabled(
             Capability(),
             Persistence(),
+            Activation() with { ExpectedGoogleClientId = "invalid" });
+        AssertDisabled(
+            Capability(),
+            Persistence(),
+            Activation() with
+            {
+                AccessTokenAudience =
+                    new Uri("http://api.example.test/"),
+            });
+        AssertDisabled(
+            Capability(),
+            Persistence(),
             Activation() with
             {
                 RefreshHashKeyReference =
@@ -171,6 +195,7 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
         var text = plan.ToString();
 
         Assert.Contains("PublicHttpsOrigin = [REDACTED]", text);
+        Assert.Contains("BuilderValues = [REDACTED]", text);
         Assert.Contains("Persistence = [PRESENT]", text);
         Assert.Contains("ActivationIntent = [PRESENT]", text);
         Assert.DoesNotContain("identity.example.test", text);
@@ -204,6 +229,10 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
         new(
             CommunityGoogleAuthenticatedRuntimeActivationIntentLoader
                 .CurrentVersion,
+            "1234567890-runtime.apps.googleusercontent.com",
+            new Uri("https://identity.example.test/"),
+            new Uri("https://api.example.test/"),
+            "signing_key_01",
             ProviderReference,
             ConnectionReference,
             SigningReference,
@@ -236,6 +265,8 @@ public sealed class CommunityGoogleAuthenticatedRuntimeActivationAdmissionTests
             plan);
         Assert.False(plan.IsAdmissible);
         Assert.Null(plan.PublicHttpsOrigin);
+        Assert.Null(plan.ExpectedGoogleClientId);
+        Assert.Null(plan.AccessTokenOptions);
         Assert.Null(plan.PersistenceIntent);
         Assert.Null(plan.ActivationIntent);
     }

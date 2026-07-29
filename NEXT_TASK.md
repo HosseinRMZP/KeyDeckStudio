@@ -283,6 +283,26 @@ before any resolution; every later failure or cancellation must preserve the
 existing exact cleanup. Keep it fake-only and unconsumed by `Program.cs`; add no
 route, registration, response serialization, listener change or UI.
 
+That internal plan-to-builder bootstrap is complete with 6 generated-key and
+fake-HTTP cases. Disabled or incomplete input releases both explicitly owned
+handlers before resolution; admissible input delegates every exact plan value
+and transfers only one complete final composition. Later failure and
+cancellation preserve the final builder's established cleanup. The three
+focused plan/admission/builder suites pass 32/32. The complete normal
+Integration suite passes 929 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 2055 passing tests. Release Build exits 0 with 0
+errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, add one internal unregistered startup coordinator that loads the existing
+non-secret capability, persistence and Google activation configurations,
+performs pure admission, and creates owned token/JWKS handlers only after the
+plan is admissible. Use an explicit fake handler factory and delegate successful
+plans to the existing runtime bootstrap. Disabled or malformed configuration
+must create no handler and resolve nothing; partial factory creation, bootstrap
+failure and cancellation must release every acquired resource exactly. Keep it
+unconsumed by `Program.cs`; add no route, runtime registration, response
+serialization, listener change or UI.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

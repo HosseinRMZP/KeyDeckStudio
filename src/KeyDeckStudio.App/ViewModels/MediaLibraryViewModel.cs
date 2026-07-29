@@ -19,11 +19,15 @@ internal sealed class MediaLibraryViewModel : ObservableObject
     private readonly AsyncRelayCommand movePlaylistItemUpCommand;
     private readonly AsyncRelayCommand movePlaylistItemDownCommand;
     private readonly AsyncRelayCommand deletePlaylistCommand;
+    private readonly AsyncRelayCommand assignLibraryItemCommand;
+    private readonly AsyncRelayCommand assignPlaylistItemCommand;
+    private Func<string, LocalMediaKind, Task<bool>>? assignControlledMedia;
     private MediaLibraryItemViewModel? selectedItem;
     private MediaPlaylistViewModel? selectedPlaylist;
     private MediaPlaylistItemViewModel? selectedPlaylistItem;
     private string playlistName = string.Empty;
     private string editedPlaylistName = string.Empty;
+    private string assignmentStatus = string.Empty;
 
     internal MediaLibraryViewModel(
         ILocalMediaCatalog audioCatalog,
@@ -56,6 +60,12 @@ internal sealed class MediaLibraryViewModel : ObservableObject
         deletePlaylistCommand = new AsyncRelayCommand(
             _ => DeletePlaylistAsync(),
             _ => SelectedPlaylist is not null);
+        assignLibraryItemCommand = new AsyncRelayCommand(
+            _ => AssignLibraryItemAsync(),
+            _ => SelectedItem is not null && assignControlledMedia is not null);
+        assignPlaylistItemCommand = new AsyncRelayCommand(
+            _ => AssignPlaylistItemAsync(),
+            _ => SelectedPlaylistItem is not null && assignControlledMedia is not null);
         CreatePlaylistCommand = createPlaylistCommand;
         AddToPlaylistCommand = addToPlaylistCommand;
         RenamePlaylistCommand = renamePlaylistCommand;
@@ -63,6 +73,8 @@ internal sealed class MediaLibraryViewModel : ObservableObject
         MovePlaylistItemUpCommand = movePlaylistItemUpCommand;
         MovePlaylistItemDownCommand = movePlaylistItemDownCommand;
         DeletePlaylistCommand = deletePlaylistCommand;
+        AssignLibraryItemCommand = assignLibraryItemCommand;
+        AssignPlaylistItemCommand = assignPlaylistItemCommand;
     }
 
     public ObservableCollection<MediaLibraryItemViewModel> Items { get; } = [];
@@ -87,6 +99,10 @@ internal sealed class MediaLibraryViewModel : ObservableObject
 
     public ICommand DeletePlaylistCommand { get; }
 
+    public ICommand AssignLibraryItemCommand { get; }
+
+    public ICommand AssignPlaylistItemCommand { get; }
+
     public MediaLibraryItemViewModel? SelectedItem
     {
         get => selectedItem;
@@ -95,6 +111,7 @@ internal sealed class MediaLibraryViewModel : ObservableObject
             if (SetProperty(ref selectedItem, value))
             {
                 addToPlaylistCommand.RaiseCanExecuteChanged();
+                assignLibraryItemCommand.RaiseCanExecuteChanged();
             }
         }
     }
@@ -110,6 +127,7 @@ internal sealed class MediaLibraryViewModel : ObservableObject
                 EditedPlaylistName = value?.Name ?? string.Empty;
                 addToPlaylistCommand.RaiseCanExecuteChanged();
                 RaisePlaylistCommandStates();
+                assignPlaylistItemCommand.RaiseCanExecuteChanged();
             }
         }
     }
@@ -148,6 +166,21 @@ internal sealed class MediaLibraryViewModel : ObservableObject
                 renamePlaylistCommand.RaiseCanExecuteChanged();
             }
         }
+    }
+
+    public string AssignmentStatus
+    {
+        get => assignmentStatus;
+        private set => SetProperty(ref assignmentStatus, value);
+    }
+
+    internal void ConfigureControlledMediaAssignment(
+        Func<string, LocalMediaKind, Task<bool>> assignment)
+    {
+        assignControlledMedia = assignment ??
+            throw new ArgumentNullException(nameof(assignment));
+        assignLibraryItemCommand.RaiseCanExecuteChanged();
+        assignPlaylistItemCommand.RaiseCanExecuteChanged();
     }
 
     internal async Task InitializeAsync(CancellationToken cancellationToken)
@@ -450,6 +483,33 @@ internal sealed class MediaLibraryViewModel : ObservableObject
         movePlaylistItemDownCommand.RaiseCanExecuteChanged();
         deletePlaylistCommand.RaiseCanExecuteChanged();
     }
+
+    internal Task<bool> AssignLibraryItemAsync() =>
+        SelectedItem is { } item
+            ? AssignAsync(item.ReferenceId, item.Kind, item.DisplayName)
+            : Task.FromResult(false);
+
+    internal Task<bool> AssignPlaylistItemAsync() =>
+        SelectedPlaylistItem is { } item
+            ? AssignAsync(item.ReferenceId, item.Kind, item.DisplayName)
+            : Task.FromResult(false);
+
+    private async Task<bool> AssignAsync(
+        string referenceId,
+        LocalMediaKind kind,
+        string displayName)
+    {
+        if (assignControlledMedia is null)
+        {
+            return false;
+        }
+
+        var assigned = await assignControlledMedia(referenceId, kind);
+        AssignmentStatus = assigned
+            ? $"✓ {displayName}"
+            : "⚠";
+        return assigned;
+    }
 }
 
 internal sealed class MediaLibraryItemViewModel(LocalMediaAsset asset)
@@ -539,6 +599,10 @@ internal sealed class MediaPlaylistItemViewModel(
     LocalMediaKind kind)
 {
     internal Guid ItemId { get; } = itemId;
+
+    internal string ReferenceId { get; } = referenceId;
+
+    internal LocalMediaKind Kind { get; } = kind;
 
     public string DisplayName { get; } = displayName;
 

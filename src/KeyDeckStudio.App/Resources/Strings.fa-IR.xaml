@@ -178,4 +178,7 @@
   <sys:String x:Key="MovePlaylistItemUp">انتقال به بالا</sys:String>
   <sys:String x:Key="MovePlaylistItemDown">انتقال به پایین</sys:String>
   <sys:String x:Key="DeletePlaylist">حذف پلی‌لیست</sys:String>
+  <sys:String x:Key="AssignLibraryMediaToKey">تخصیص رسانهٔ انتخاب‌شده به کلید</sys:String>
+  <sys:String x:Key="AssignPlaylistMediaToKey">تخصیص آیتم پلی‌لیست به کلید</sys:String>
+  <sys:String x:Key="ControlledMediaAssignmentHelp">ابتدا در طراح صفحه‌کلید، صفحه‌کلید متصل و یک کلید فیزیکی را انتخاب کنید. تخصیص اکنون ذخیره می‌شود؛ پخش تا تکمیل پذیرش رسانه غیرفعال می‌ماند.</sys:String>
 </ResourceDictionary>

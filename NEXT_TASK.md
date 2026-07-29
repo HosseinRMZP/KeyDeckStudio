@@ -2,22 +2,22 @@
 
 ## Latest continuation
 
-The versioned controlled-media binding contract is complete. Protocol v10 and
-its separate pipe carry one exact `aud_`/`vid_` reference plus matching media
-kind, SQLite stores the strict `media-v1` payload, snapshots preserve the
-opaque reference, and legacy path-based audio remains readable. Pipe tests pass
-41/41, SQLite binding tests pass 21/21, Application passes 165/165, Agent
-passes 32/32, and the full normal Integration suite passes 1033 tests with 3
-explicit external cases skipped. Release Build exits 0 with 0 errors and 13
-known `NU1900` warnings.
+Controlled media can now be assigned from either the private library or a
+playlist to the physical key selected in Keyboard Designer. The real v10
+request persists only the kind/reference, the designer snapshot shows the
+saved controlled-media binding, and the UI explicitly labels playback as
+pending. Focused Media Library tests pass 6/6, Designer command-state tests
+pass 13/13, the full normal Integration suite passes 1035 tests with 3 explicit
+external cases skipped, and Release Build exits 0 with 0 errors and 14 known
+`NU1900` warnings.
 
-Next, connect the selected Media Library or playlist item to the selected
-physical key through `SaveControlledMediaBinding`, while keeping execution
-disabled and clearly labeling the assignment as pending playback activation.
-Then register the composite audio/video catalog resolver and activate local
-playback only after focused process tests and a user-performed manual
-audio/video/key acceptance. Do not translate controlled references into
-filesystem paths in the App or IPC.
+Next, add one composite Agent-side audio/video catalog resolver and register a
+configured `ProcessActionLauncher` while the local-media feature remains off by
+default. Add an explicit local setting that can enable playback only after a
+warning and restart, then run focused process/lifecycle tests. Completion
+requires the user to manually verify one imported audio and one imported video
+on a real selected keyboard; do not claim playback acceptance before that
+hardware/media check.
 
 A fresh user-deliverable Phase 1 x64 bundle is complete. The published folder
 contains 58 top-level files with colocated App/Agent executables and .NET 10

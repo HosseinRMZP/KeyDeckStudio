@@ -178,4 +178,7 @@
   <sys:String x:Key="MovePlaylistItemUp">MOVE UP</sys:String>
   <sys:String x:Key="MovePlaylistItemDown">MOVE DOWN</sys:String>
   <sys:String x:Key="DeletePlaylist">DELETE PLAYLIST</sys:String>
+  <sys:String x:Key="AssignLibraryMediaToKey">ASSIGN SELECTED MEDIA TO KEY</sys:String>
+  <sys:String x:Key="AssignPlaylistMediaToKey">ASSIGN PLAYLIST ITEM TO KEY</sys:String>
+  <sys:String x:Key="ControlledMediaAssignmentHelp">First select a connected keyboard and physical key in Keyboard Designer. Assignment is saved now; playback remains disabled until media acceptance is complete.</sys:String>
 </ResourceDictionary>

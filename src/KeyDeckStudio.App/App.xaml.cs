@@ -83,6 +83,9 @@ public partial class App : System.Windows.Application
         await host.StartAsync();
 
         mainViewModel = host.Services.GetRequiredService<MainViewModel>();
+        host.Services.GetRequiredService<MediaLibraryViewModel>()
+            .ConfigureControlledMediaAssignment(
+                mainViewModel.AssignControlledMediaToSelectedKeyAsync);
         var recordReconnectCheckpoint = ConfigureReconnectSmokeObserver(e.Args, mainViewModel);
         var coldStartSmokeRequested = e.Args.Contains(ColdStartSmokeArgument, StringComparer.Ordinal);
         ConfigureColdStartSmokeObserver(coldStartSmokeRequested, mainViewModel);

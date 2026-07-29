@@ -300,6 +300,43 @@ public sealed class DesignerCommandStateTests
     }
 
     [Fact]
+    public async Task ControlledMediaAssignmentUsesSelectedPhysicalKeyAndOpaqueReference()
+    {
+        const string deviceId = "controlled-media-device";
+        const string referenceId = "aud_11111111111111111111111111111111";
+        BindingDto? saved = null;
+        var client = new ScriptedAgentClient((request, _) =>
+        {
+            if (request.Kind == AgentRequestKind.SaveControlledMediaBinding)
+            {
+                saved = request.Binding;
+            }
+
+            return Task.FromResult(AgentResponse.CreateSuccess(
+                request.RequestId,
+                DesignerSnapshot(deviceId, saved is null ? [] : [saved])));
+        });
+        using var viewModel = CreateViewModel(client);
+        await viewModel.InitializeAsync(allowAgentLaunch: false);
+        var key = Assert.Single(viewModel.KeyboardKeys, candidate =>
+            candidate.Definition.ScanCode == 0x4F && !candidate.Definition.IsExtended);
+        viewModel.SelectKeyboardKeyCommand.Execute(key);
+
+        Assert.True(await viewModel.AssignControlledMediaToSelectedKeyAsync(
+            referenceId,
+            KeyDeckStudio.Core.Media.LocalMediaKind.Audio));
+
+        Assert.NotNull(saved);
+        Assert.Equal(deviceId, saved.DeviceId);
+        Assert.Equal((ushort)0x4F, saved.Trigger.ScanCode);
+        Assert.Equal(BindingActionKindDto.ControlledMedia, saved.ActionKind);
+        Assert.Equal(LocalMediaKindDto.Audio, saved.MediaKind);
+        Assert.Equal(referenceId, saved.MediaReferenceId);
+        Assert.Null(saved.AudioFilePath);
+        Assert.Contains("playback pending", viewModel.SelectedKeyActionText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void BindingEditorCommandsFailClosedAndTrackInputLimits()
     {
         using var agentClient = new AgentClient();

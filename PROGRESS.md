@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Media Library and playlist items can now be assigned to the physical key
+  already selected in Keyboard Designer. Both controls submit the strict v10
+  `SaveControlledMediaBinding` request, persist only the opaque reference and
+  show the saved binding as controlled media with playback explicitly pending.
+  No resolved path enters the App or IPC and no disabled playback is presented
+  as working. Focused Media Library tests pass 6/6, Designer command-state
+  tests pass 13/13, the full normal Integration suite passes 1035 tests with 3
+  explicit external cases skipped, and Release Build exits 0 with 0 errors and
+  14 known `NU1900` warnings.
 - Controlled local-media bindings now have a strict versioned contract across
   IPC, snapshots and SQLite. Protocol v10 adds one `ControlledMedia` shape
   containing an exact `aud_`/`vid_` reference plus matching kind; persistence

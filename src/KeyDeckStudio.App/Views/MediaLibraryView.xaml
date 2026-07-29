@@ -73,6 +73,10 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
+          <Button Margin="0,8,0,0"
+                  Style="{StaticResource PrimaryButton}"
+                  Content="{DynamicResource AssignLibraryMediaToKey}"
+                  Command="{Binding AssignLibraryItemCommand}" />
         </StackPanel>
       </Border>
 
@@ -174,7 +178,16 @@
                     Command="{Binding MovePlaylistItemDownCommand}" />
             <Button Content="{DynamicResource RemovePlaylistItem}"
                     Command="{Binding RemovePlaylistItemCommand}" />
+            <Button Style="{StaticResource PrimaryButton}"
+                    Content="{DynamicResource AssignPlaylistMediaToKey}"
+                    Command="{Binding AssignPlaylistItemCommand}" />
           </StackPanel>
+          <TextBlock Margin="0,12,0,0"
+                     Text="{DynamicResource ControlledMediaAssignmentHelp}"
+                     Foreground="{StaticResource MutedTextBrush}"
+                     TextWrapping="Wrap" />
+          <TextBlock Margin="0,6,0,0" Text="{Binding AssignmentStatus}"
+                     FontWeight="SemiBold" />
         </StackPanel>
       </Border>
     </StackPanel>

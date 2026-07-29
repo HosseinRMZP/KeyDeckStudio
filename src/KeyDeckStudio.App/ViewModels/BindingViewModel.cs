@@ -24,6 +24,8 @@ internal sealed class BindingViewModel(BindingDto binding)
         BindingActionKindDto.Text => "Key binding → Insert approved text",
         BindingActionKindDto.Website => $"Key binding → Open {GetWebsiteHost(binding.WebsiteUrl)}",
         BindingActionKindDto.Sequence => $"Key binding → Sequence ({binding.SequenceActions?.Count ?? 0} actions)",
+        BindingActionKindDto.ControlledMedia =>
+            $"Key binding → Controlled media ({binding.MediaReferenceId})",
         _ => "Key binding → Unsupported",
     };
 

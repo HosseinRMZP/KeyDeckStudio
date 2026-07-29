@@ -2016,7 +2016,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         string? textValue,
         KeyTransitionDto? transitionOverride = null,
         IReadOnlyList<SequenceActionDto>? sequenceActions = null,
-        string? websiteUrl = null)
+        string? websiteUrl = null,
+        string? mediaReferenceId = null,
+        LocalMediaKindDto? mediaKind = null)
     {
         if (snapshot?.SelectedDeviceId is not { } deviceId || SelectedKeyboardKey is not { } key)
         {
@@ -2040,7 +2042,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             AudioFilePath: audioFilePath,
             TextValue: textValue,
             SequenceActions: sequenceActions,
-            WebsiteUrl: websiteUrl);
+            WebsiteUrl: websiteUrl,
+            MediaReferenceId: mediaReferenceId,
+            MediaKind: mediaKind);
         var requestKind = actionKind switch
         {
             BindingActionKindDto.Notepad => AgentRequestKind.SaveNotepadBinding,
@@ -2049,10 +2053,24 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             BindingActionKindDto.Text => AgentRequestKind.SaveTextBinding,
             BindingActionKindDto.Sequence => AgentRequestKind.SaveSequenceBinding,
             BindingActionKindDto.Website => AgentRequestKind.SaveWebsiteBinding,
+            BindingActionKindDto.ControlledMedia => AgentRequestKind.SaveControlledMediaBinding,
             _ => throw new InvalidOperationException("Unsupported binding action."),
         };
         return await ExecuteBindingMutationAsync(CreateRequest(requestKind) with { Binding = binding });
     }
+
+    internal Task<bool> AssignControlledMediaToSelectedKeyAsync(
+        string mediaReferenceId,
+        KeyDeckStudio.Core.Media.LocalMediaKind mediaKind) =>
+        SaveVisualBindingAsync(
+            BindingActionKindDto.ControlledMedia,
+            executablePath: null,
+            audioFilePath: null,
+            textValue: null,
+            mediaReferenceId: mediaReferenceId,
+            mediaKind: mediaKind == KeyDeckStudio.Core.Media.LocalMediaKind.Audio
+                ? LocalMediaKindDto.Audio
+                : LocalMediaKindDto.Video);
 
     private async Task DeleteVisualBindingAsync()
     {
@@ -2103,6 +2121,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             BindingActionKindDto.Sequence => L(
                 $"Sequence · {binding.SequenceActions?.Count ?? 0} actions",
                 $"توالی · {binding.SequenceActions?.Count ?? 0} عملیات"),
+            BindingActionKindDto.ControlledMedia => L(
+                $"Controlled media · {binding.MediaReferenceId} · playback pending",
+                $"رسانهٔ کنترل‌شده · {Technical(binding.MediaReferenceId ?? string.Empty)} · پخش در انتظار فعال‌سازی"),
             _ => L("unsupported action", "عملیات پشتیبانی‌نشده"),
         };
 
@@ -2129,6 +2150,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             BindingActionKindDto.Text => L("Text", "متن"),
             BindingActionKindDto.Website => L("Website", "وب‌سایت"),
             BindingActionKindDto.Sequence => L("Sequence", "توالی"),
+            BindingActionKindDto.ControlledMedia => L("Media", "رسانه"),
             _ => L("Unsupported", "پشتیبانی‌نشده"),
         };
     }

@@ -164,6 +164,48 @@ public sealed class MediaLibraryViewModelTests
         Assert.Null(repository.Current);
     }
 
+    [Fact]
+    public async Task AssignsSelectedLibraryAndPlaylistItemsByOpaqueReference()
+    {
+        var audio = Asset(
+            "aud_11111111111111111111111111111111",
+            LocalMediaKind.Audio,
+            "Voice",
+            ".wav");
+        var repository = new PlaylistRepository();
+        var viewModel = new MediaLibraryViewModel(
+            new AudioCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath),
+                [audio]),
+            new VideoCatalog(
+                new LocalMediaImportResult(LocalMediaImportStatus.InvalidPath)),
+            repository);
+        var assigned = new List<(string ReferenceId, LocalMediaKind Kind)>();
+        viewModel.ConfigureControlledMediaAssignment((referenceId, kind) =>
+        {
+            assigned.Add((referenceId, kind));
+            return Task.FromResult(true);
+        });
+        await viewModel.InitializeAsync(TestContext.Current.CancellationToken);
+        viewModel.SelectedItem = Assert.Single(viewModel.Items);
+
+        Assert.True(await viewModel.AssignLibraryItemAsync());
+        viewModel.PlaylistName = "Keys";
+        Assert.True(await viewModel.CreatePlaylistAsync());
+        Assert.True(await viewModel.AddToPlaylistAsync());
+        viewModel.SelectedPlaylistItem = Assert.Single(
+            viewModel.SelectedPlaylist!.Items);
+        Assert.True(await viewModel.AssignPlaylistItemAsync());
+
+        Assert.Equal(
+            [
+                (audio.ReferenceId, LocalMediaKind.Audio),
+                (audio.ReferenceId, LocalMediaKind.Audio),
+            ],
+            assigned);
+        Assert.Equal("✓ Voice", viewModel.AssignmentStatus);
+    }
+
     private static LocalMediaAsset Asset(
         string id,
         LocalMediaKind kind,

@@ -57,6 +57,14 @@ internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(entropySource);
 
+        if (ReferenceEquals(tokenEndpointHandler, jwksHandler))
+        {
+            tokenEndpointHandler.Dispose();
+            return Failure(
+                CommunityAuthenticatedSignInBootstrapFailure
+                    .CompositionUnavailable);
+        }
+
         try
         {
             if (!CommunityIdentityPersistenceIntentValidator.IsValid(
@@ -166,6 +174,12 @@ internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
         HttpMessageHandler tokenEndpointHandler,
         HttpMessageHandler jwksHandler)
     {
+        if (ReferenceEquals(tokenEndpointHandler, jwksHandler))
+        {
+            tokenEndpointHandler.Dispose();
+            return;
+        }
+
         try
         {
             tokenEndpointHandler.Dispose();

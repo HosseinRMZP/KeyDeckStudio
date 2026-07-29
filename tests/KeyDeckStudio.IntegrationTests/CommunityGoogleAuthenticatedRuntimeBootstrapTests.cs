@@ -87,6 +87,24 @@ public sealed class CommunityGoogleAuthenticatedRuntimeBootstrapTests
     }
 
     [Fact]
+    public async Task DisabledPlanWithAliasedHandlersDisposesExactlyOnce()
+    {
+        var handler = new Handler();
+        var resolver = new Resolver();
+
+        var result = await CreateAsync(
+            CommunityGoogleAuthenticatedRuntimeActivationPlan.Disabled,
+            handler,
+            handler,
+            new MaterialSource(),
+            resolver);
+
+        Assert.False(result.IsValid);
+        Assert.Empty(resolver.References);
+        Assert.Equal(1, handler.DisposeCount);
+    }
+
+    [Fact]
     public async Task MissingPortDisposesHandlersBeforeResolution()
     {
         var tokenHandler = new Handler();

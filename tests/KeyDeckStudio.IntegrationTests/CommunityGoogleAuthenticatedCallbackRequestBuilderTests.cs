@@ -165,6 +165,22 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
         Assert.Empty(resolver.References);
     }
 
+    [Fact]
+    public async Task AliasedHandlersFailClosedAndDisposeExactlyOnce()
+    {
+        var handler = new Handler();
+        var resolver = ValidResolver();
+
+        var result = await BuildAsync(handler, handler, resolver);
+
+        Assert.False(result.IsValid);
+        Assert.Equal(
+            CommunityAuthenticatedSignInBootstrapFailure.CompositionUnavailable,
+            result.Failure);
+        Assert.Equal(1, handler.DisposeCount);
+        Assert.Empty(resolver.References);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

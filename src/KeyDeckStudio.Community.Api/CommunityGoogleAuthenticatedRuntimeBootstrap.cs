@@ -135,6 +135,12 @@ internal static class CommunityGoogleAuthenticatedRuntimeBootstrap
         HttpMessageHandler tokenEndpointHandler,
         HttpMessageHandler jwksHandler)
     {
+        if (ReferenceEquals(tokenEndpointHandler, jwksHandler))
+        {
+            tokenEndpointHandler.Dispose();
+            return;
+        }
+
         try
         {
             tokenEndpointHandler.Dispose();

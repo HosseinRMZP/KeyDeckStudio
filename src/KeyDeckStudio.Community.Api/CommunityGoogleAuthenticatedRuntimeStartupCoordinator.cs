@@ -80,6 +80,7 @@ internal static class CommunityGoogleAuthenticatedRuntimeStartupCoordinator
         HttpMessageHandler? jwksHandler;
         try
         {
+            cancellationToken.ThrowIfCancellationRequested();
             jwksHandler = await handlerFactory
                 .CreateJwksHandlerAsync(cancellationToken)
                 .ConfigureAwait(false);

@@ -380,6 +380,26 @@ focused regression tests for concrete gaps found. Keep the entire chain
 unconsumed by `Program.cs`; add no route, runtime registration, response
 serialization, listener change or UI.
 
+That bounded ownership audit is complete. Existing protected-secret,
+repository/data-source, signing-key, refresh-hash-key, callback-correlation and
+owned-result boundaries remain exact. Two concrete gaps were fixed: aliased
+token/JWKS handlers now fail before resolution and dispose once, and
+cancellation after token-handler creation now skips JWKS creation and releases
+the partial handler. Three regression cases bring the five focused suites to
+56/56. The complete normal Integration suite passes 953 tests with 3 explicit
+external cases skipped; the cumulative normal suite is 2079 passing tests.
+Release Build exits 0 with 0 errors and 27 known `NU1900` audit-endpoint
+warnings.
+
+Next, create one documentation-only activation review for the still-disabled
+Google authenticated runtime. Enumerate the unresolved production decisions
+for a concrete fixed-endpoint handler factory, protected-reference resolver,
+repository/migration readiness, host shutdown ownership, callback route and
+cookie/response boundary, reverse-proxy HTTPS trust, abuse controls and minimal
+audit. Keep activation explicitly blocked and make no runtime registration,
+route, listener, response serialization or UI change without a new explicit
+implementation decision.
+
 ## Current state
 
 Phase 0 and Phase 1 are accepted. The first five staged Phase 2A slices cover

@@ -147,6 +147,29 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupCoordinatorTests
     }
 
     [Fact]
+    public async Task CancellationAfterTokenCreationSkipsJwksAndDisposesToken()
+    {
+        var tokenHandler = new Handler();
+        using var cancellation = new CancellationTokenSource();
+        var factory = new HandlerFactory(
+            _ =>
+            {
+                cancellation.Cancel();
+                return ValueTask.FromResult<HttpMessageHandler>(tokenHandler);
+            },
+            _ => throw new InvalidOperationException("must not run"));
+
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => CreateAsync(
+                Configuration(),
+                factory,
+                cancellationToken: cancellation.Token).AsTask());
+
+        Assert.Equal(["token"], factory.Calls);
+        Assert.Equal(1, tokenHandler.DisposeCount);
+    }
+
+    [Fact]
     public async Task DownstreamBootstrapFailureDisposesBothHandlers()
     {
         var tokenHandler = new Handler();
@@ -174,7 +197,8 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupCoordinatorTests
             ICommunityExternalIdentityRegistrationMaterialSource? materialSource =
                 null,
             Resolver? resolver = null,
-            bool omitMaterialSource = false) =>
+            bool omitMaterialSource = false,
+            CancellationToken? cancellationToken = null) =>
         CommunityGoogleAuthenticatedRuntimeStartupCoordinator.CreateAsync(
             configuration,
             factory,
@@ -184,7 +208,7 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupCoordinatorTests
             new IdSource(),
             new FixedTimeProvider(Now),
             new EntropySource(),
-            TestContext.Current.CancellationToken);
+            cancellationToken ?? TestContext.Current.CancellationToken);
 
     private static IConfiguration Configuration(
         Dictionary<string, string?>? values = null) =>

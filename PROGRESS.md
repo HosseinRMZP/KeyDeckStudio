@@ -1968,6 +1968,19 @@ suite passes 950 tests with 3 explicit external cases skipped; the cumulative
 normal suite is 2076 passing tests. Release Build exits 0 with 0 errors and 27
 known `NU1900` audit-endpoint warnings. No production consumer, route,
 registration, response serialization, listener change or UI is added.
+The bounded ownership audit from activation loading through runtime operations
+is complete. It confirmed existing exact cleanup for protected secrets,
+repository/data-source handles, signing and refresh-hash keys, callback
+correlation and transferred owned results. Two concrete handler gaps were
+closed: aliased token/JWKS handler instances now fail before resolution and are
+disposed exactly once, and cancellation immediately after token-handler
+creation now prevents JWKS creation while releasing the partial handler. Three
+regression cases bring the five focused suites to 56/56. The complete normal
+Integration suite passes 953 tests with 3 explicit external cases skipped; the
+cumulative normal suite is 2079 passing tests. Release Build exits 0 with 0
+errors and 27 known `NU1900` audit-endpoint warnings. The audited chain remains
+unconsumed and adds no route, registration, response serialization, listener
+change or UI.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

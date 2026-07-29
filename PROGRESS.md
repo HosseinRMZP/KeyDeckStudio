@@ -1747,7 +1747,17 @@ with 3 explicit external cases skipped; the cumulative normal suite is 1942
 passing tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
 audit-endpoint warnings. No request adapter, ASP.NET wiring, route, runtime
 registration, response serialization or UI was added.
-The
+The internal authenticated Google callback request adapter is complete. It
+shares the exact established outer-bound policy with the browser-metadata
+adapter before invoking decoded-query sign-in, transfers the owned
+authentication result unchanged and leaves the correlation reference borrowed.
+Invalid input and dependency failures remain generic and token-free while
+caller cancellation propagates. All 24 focused adapter/composition cases pass.
+The complete normal Integration suite passes 820 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 1946 passing tests. Release Build
+exits 0 with 0 errors and 27 known `NU1900` audit-endpoint warnings. No ASP.NET
+host wiring, route, runtime registration, response serialization or UI was
+added.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

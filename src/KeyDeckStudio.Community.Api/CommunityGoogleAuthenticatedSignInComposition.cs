@@ -16,6 +16,7 @@ internal interface ICommunityOwnedGoogleCallbackCompletionFlow :
 /// Owns the unregistered Google callback-to-authenticated-sign-in boundary.
 /// </summary>
 internal sealed class CommunityGoogleAuthenticatedSignInComposition :
+    ICommunityGoogleDecodedAuthenticatedSignInFlow,
     IAsyncDisposable
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);
@@ -143,6 +144,18 @@ internal sealed class CommunityGoogleAuthenticatedSignInComposition :
             operationGate.Release();
         }
     }
+
+    ValueTask<AuthenticatedSignInCompletionResult>
+        ICommunityGoogleDecodedAuthenticatedSignInFlow.CompleteDecodedQueryAsync(
+            ProtectedConfigurationSecret callbackCorrelationReference,
+            IReadOnlyList<KeyValuePair<string, string?>> parameters,
+            DateTimeOffset observedAt,
+            CancellationToken cancellationToken) =>
+        CompleteDecodedQueryAsync(
+            callbackCorrelationReference,
+            parameters,
+            observedAt,
+            cancellationToken);
 
     public async ValueTask DisposeAsync()
     {

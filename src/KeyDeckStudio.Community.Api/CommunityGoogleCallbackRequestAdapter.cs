@@ -22,62 +22,11 @@ internal sealed record CommunityGoogleCallbackRequest(
         $"ObservedAt = [REDACTED] }}";
 }
 
-/// <summary>
-/// Strict unregistered adapter from bounded decoded input to generic browser metadata.
-/// </summary>
-internal sealed class CommunityGoogleCallbackRequestAdapter
+internal static class CommunityGoogleCallbackRequestPolicy
 {
     private const int CorrelationLength = 43;
-    private readonly ICommunityGoogleDecodedCallbackFlow flow;
 
-    internal CommunityGoogleCallbackRequestAdapter(
-        ICommunityGoogleDecodedCallbackFlow flow)
-    {
-        ArgumentNullException.ThrowIfNull(flow);
-        this.flow = flow;
-    }
-
-    internal async ValueTask<CommunityGoogleCallbackBrowserResponseDescriptor>
-        CompleteAsync(
-            CommunityGoogleCallbackRequest request,
-            CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!IsBounded(request))
-        {
-            return Failed();
-        }
-
-        CommunityGoogleCallbackCompletionResult completion;
-        try
-        {
-            completion = await flow.CompleteDecodedQueryAsync(
-                request.CallbackCorrelationReference,
-                request.DecodedQuery,
-                request.ObservedAt,
-                cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch
-        {
-            return Failed();
-        }
-
-        try
-        {
-            return CommunityGoogleCallbackBrowserResponsePolicy.Create(completion);
-        }
-        catch (ArgumentException)
-        {
-            return Failed();
-        }
-    }
-
-    private static bool IsBounded(CommunityGoogleCallbackRequest request)
+    internal static bool IsBounded(CommunityGoogleCallbackRequest request)
     {
         if (request.CallbackCorrelationReference is null ||
             request.CallbackCorrelationReference.IsDisposed ||
@@ -109,6 +58,61 @@ internal sealed class CommunityGoogleCallbackRequestAdapter
         }
 
         return true;
+    }
+}
+
+/// <summary>
+/// Strict unregistered adapter from bounded decoded input to generic browser metadata.
+/// </summary>
+internal sealed class CommunityGoogleCallbackRequestAdapter
+{
+    private readonly ICommunityGoogleDecodedCallbackFlow flow;
+
+    internal CommunityGoogleCallbackRequestAdapter(
+        ICommunityGoogleDecodedCallbackFlow flow)
+    {
+        ArgumentNullException.ThrowIfNull(flow);
+        this.flow = flow;
+    }
+
+    internal async ValueTask<CommunityGoogleCallbackBrowserResponseDescriptor>
+        CompleteAsync(
+            CommunityGoogleCallbackRequest request,
+            CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!CommunityGoogleCallbackRequestPolicy.IsBounded(request))
+        {
+            return Failed();
+        }
+
+        CommunityGoogleCallbackCompletionResult completion;
+        try
+        {
+            completion = await flow.CompleteDecodedQueryAsync(
+                request.CallbackCorrelationReference,
+                request.DecodedQuery,
+                request.ObservedAt,
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            return Failed();
+        }
+
+        try
+        {
+            return CommunityGoogleCallbackBrowserResponsePolicy.Create(completion);
+        }
+        catch (ArgumentException)
+        {
+            return Failed();
+        }
     }
 
     private static CommunityGoogleCallbackBrowserResponseDescriptor Failed() =>

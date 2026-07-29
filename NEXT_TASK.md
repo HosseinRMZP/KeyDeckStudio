@@ -135,11 +135,21 @@ with 3 explicit external cases skipped; the cumulative normal suite is 1942
 passing tests. Release Build exits 0 with 0 errors and 26 known `NU1900`
 audit-endpoint warnings.
 
-Next, add one internal framework-neutral authenticated callback request adapter
-that applies the existing exact outer bounds to `CommunityGoogleCallbackRequest`
-before invoking the decoded-query sign-in entry. Preserve borrowed correlation
-ownership, generic failure and cancellation behavior; add no ASP.NET host
-wiring, route, runtime registration, response serialization or UI.
+That internal framework-neutral authenticated callback request adapter is
+complete with 4 fake-only cases. It shares the existing exact outer-bound
+policy with the browser-metadata adapter, forwards bounded decoded input to the
+authenticated sign-in entry, transfers the owned result unchanged and preserves
+borrowed correlation ownership, generic failure and cancellation behavior. All
+24 focused adapter/composition cases pass. The complete normal Integration
+suite passes 820 tests with 3 explicit external cases skipped; the cumulative
+normal suite is 1946 passing tests. Release Build exits 0 with 0 errors and 27
+known `NU1900` audit-endpoint warnings.
+
+Next, add one internal owned authenticated callback request composition that
+combines this adapter with the owned Google callback-to-sign-in composition
+under one exact disposal lifetime. Keep it framework-neutral, unregistered and
+fake-only; add no ASP.NET host wiring, route, runtime registration, response
+serialization or UI.
 
 ## Current state
 

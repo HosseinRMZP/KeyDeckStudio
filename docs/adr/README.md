@@ -199,3 +199,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0201](0201-shutdown-admission-before-google-runtime-drain.md) | close runtime admission before uncancelled owned shutdown drain | Accepted for Phase 2D disabled identity foundation |
 | [0202](0202-unregistered-google-host-lifetime-policy.md) | fail-closed startup and bounded stop observation with retained disposal | Accepted for Phase 2D disabled identity foundation |
 | [0203](0203-four-reference-google-runtime-readiness-admission.md) | fresh schema evidence bound exactly to all four activation references | Accepted for Phase 2D disabled identity foundation |
+| [0204](0204-bounded-four-reference-readiness-source.md) | bounded four-secret proof into short-lived schema evidence | Accepted for Phase 2D disabled identity foundation |

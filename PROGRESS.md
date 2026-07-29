@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The internal unregistered Google readiness source now resolves all four exact
+  activation references concurrently under one bound, validates typed
+  provider/signing/refresh payloads, delegates the owned connection only to a
+  narrow fake schema-probe port, clears all temporary values and emits only
+  short-lived non-secret evidence. Its focused suite passes 13/13 and the
+  related runtime suite passes 92/92. The full normal Integration suite passes
+  989 tests with 3 explicit external cases skipped; cumulative normal passing
+  tests are 2115. Release Build exits 0 with 0 errors and 26 known `NU1900`
+  audit-endpoint warnings. No concrete probe or real connection was added.
 - The pure internal authenticated Google readiness admission now requires fresh
   positive repository/current-migration evidence bound exactly to the admitted
   provider-registration, PostgreSQL connection, ES256 signing and refresh-HMAC

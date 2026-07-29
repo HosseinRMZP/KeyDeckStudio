@@ -2,6 +2,23 @@
 
 ## Latest continuation
 
+The selected bounded four-reference readiness source is complete. It resolves
+the exact provider-registration, PostgreSQL connection, ES256 signing and
+refresh-HMAC references concurrently under one total bound, validates typed
+payloads, passes the owned connection only to a narrow fake schema-probe port,
+clears every temporary value and emits only short-lived non-secret evidence.
+Its focused suite passes 13/13 and the related runtime suite passes 92/92. The
+complete normal Integration suite passes 989 tests with 3 explicit external
+cases skipped; the cumulative normal suite is 2115 passing tests. Release Build
+exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
+
+Repository/migration readiness now lacks only deployment decisions and its
+concrete adapter: select the offline migration runner, DDL role and read-only
+PostgreSQL connection/schema-probe implementation, then run target-topology
+acceptance. No next prerequisite is selected. Do not add a real connection,
+migration execution, production resolver, runtime registration, route,
+listener, response serialization or UI without separate explicit authority.
+
 The selected four-reference readiness-admission increment is complete. One
 pure internal policy now accepts only fresh positive repository and exact
 migration evidence whose provider-registration, PostgreSQL connection, ES256

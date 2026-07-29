@@ -80,6 +80,8 @@ public sealed class ProcessActionLauncher : IActionLauncher
             LaunchApplicationAction applicationAction =>
                 LaunchApplicationAsync(applicationAction, cancellationToken),
             PlayAudioAction audioAction => PlayAudioAsync(audioAction, cancellationToken),
+            PlayControlledAudioAction controlledAudioAction =>
+                PlayControlledAudioAsync(controlledAudioAction, cancellationToken),
             PlayVideoAction videoAction => PlayVideoAsync(videoAction, cancellationToken),
             WaitForMediaCompletionAction waitAction =>
                 WaitForMediaCompletionAsync(waitAction, cancellationToken),
@@ -270,6 +272,67 @@ public sealed class ProcessActionLauncher : IActionLauncher
             return ActionExecutionResult.Failure(
                 "video_playback_failed",
                 "Windows could not play the video file.");
+        }
+    }
+
+    private async Task<ActionExecutionResult> PlayControlledAudioAsync(
+        PlayControlledAudioAction action,
+        CancellationToken cancellationToken)
+    {
+        if (!_localMediaPlaybackEnabled)
+        {
+            return ActionExecutionResult.Failure(
+                "local_media_playback_disabled",
+                "Controlled local audio playback is not enabled.");
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ActionExecutionResult.Canceled();
+        }
+
+        AutomationResourceResolution resolution;
+        try
+        {
+            resolution = await _automationResourceResolver.ResolveAsync(
+                action.MediaReferenceId,
+                AutomationResourceKind.Audio,
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return ActionExecutionResult.Canceled("Audio playback canceled.");
+        }
+
+        if (resolution.Status != AutomationResourceResolutionStatus.Resolved ||
+            resolution.Kind != AutomationResourceKind.Audio ||
+            !ApprovedAudioFilePolicy.TryNormalize(resolution.LocalPath, out var audioPath))
+        {
+            return ActionExecutionResult.Failure(
+                "audio_file_not_approved",
+                "The controlled audio asset is not permitted.");
+        }
+
+        if (!File.Exists(audioPath))
+        {
+            return ActionExecutionResult.Failure(
+                "audio_file_not_found",
+                "The controlled audio asset no longer exists.");
+        }
+
+        try
+        {
+            return await _audioPlayer.PlayAsync(audioPath, cancellationToken)
+                ? ActionExecutionResult.Success("Controlled audio playback started.")
+                : ActionExecutionResult.Failure(
+                    "audio_playback_failed",
+                    "Windows could not play the controlled audio asset.");
+        }
+        catch (InvalidOperationException)
+        {
+            return ActionExecutionResult.Failure(
+                "audio_playback_failed",
+                "Windows could not play the controlled audio asset.");
         }
     }
 

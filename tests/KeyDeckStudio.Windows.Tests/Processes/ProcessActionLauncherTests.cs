@@ -218,6 +218,71 @@ public sealed class ProcessActionLauncherTests
     }
 
     [Fact]
+    public async Task ControlledAudioFailsClosedBeforeResolutionWhileFeatureIsDisabled()
+    {
+        var audioPlayer = new RecordingAudioPlayer();
+        var resolver = new RecordingResourceResolver(@"C:\controlled\voice.wav");
+        var launcher = new ProcessActionLauncher(
+            new RecordingProcessStarter(),
+            audioPlayer,
+            new RecordingTextInjector(),
+            new RecordingVideoPlayer(),
+            resolver,
+            localMediaPlaybackEnabled: false);
+
+        var result = await launcher.LaunchAsync(
+            new PlayControlledAudioAction("aud_11111111111111111111111111111111"),
+            CancellationToken.None);
+
+        Assert.Equal(ActionExecutionStatus.Failed, result.Status);
+        Assert.Equal("local_media_playback_disabled", result.ErrorCode);
+        Assert.Equal(0, resolver.CallCount);
+        Assert.Null(audioPlayer.LastFilePath);
+    }
+
+    [Fact]
+    public async Task ControlledAudioResolvesExactAudioReferenceBeforePlayback()
+    {
+        var audioPath = Path.Combine(
+            AppContext.BaseDirectory,
+            $"controlled-{Guid.NewGuid():N}.wav");
+        await File.WriteAllBytesAsync(audioPath, [0], TestContext.Current.CancellationToken);
+        try
+        {
+            var audioPlayer = new RecordingAudioPlayer();
+            var resolver = new RecordingResourceResolver(audioPath);
+            var launcher = new ProcessActionLauncher(
+                new RecordingProcessStarter(),
+                audioPlayer,
+                new RecordingTextInjector(),
+                new RecordingVideoPlayer(),
+                resolver,
+                localMediaPlaybackEnabled: true);
+
+            var result = await launcher.LaunchAsync(
+                new PlayControlledAudioAction("aud_22222222222222222222222222222222"),
+                CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(1, resolver.CallCount);
+            Assert.Equal(audioPath, audioPlayer.LastFilePath);
+        }
+        finally
+        {
+            File.Delete(audioPath);
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("vid_11111111111111111111111111111111")]
+    [InlineData("aud_not-opaque")]
+    public void ControlledAudioRejectsInvalidOrMismatchedReference(string referenceId)
+    {
+        Assert.Throws<ArgumentException>(() => new PlayControlledAudioAction(referenceId));
+    }
+
+    [Fact]
     public async Task VideoCancellationStopsSequenceBeforeNextStep()
     {
         var videoPath = Path.Combine(AppContext.BaseDirectory, $"sequence-{Guid.NewGuid():N}.webm");

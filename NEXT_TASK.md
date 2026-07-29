@@ -2,19 +2,21 @@
 
 ## Latest continuation
 
-The persisted local playlist editor is complete: it displays ordered items,
-renames playlists, removes and reorders items, and deletes only at the exact
-current revision. Focused editor/persistence tests pass 12/12, the full normal
-Integration suite passes 1031 tests with 3 explicit external cases skipped,
-and Release Build exits 0 with 0 errors and 14 known `NU1900` warnings.
+The controlled-reference audio action foundation is complete. It accepts only
+exact `aud_` references, remains behind the disabled local-media feature gate,
+resolves and revalidates at execution time and never persists a resolved path.
+Focused launcher tests pass 26/26, the complete Windows suite passes 105/105,
+the full normal Integration suite remains 1031 passing with 3 explicit
+external cases skipped, and Release Build exits 0 with 0 errors and 14 known
+`NU1900` warnings.
 
-Next, define a controlled-reference local-media binding action so both audio
-and video key assignment resolve only opaque validated catalog references.
-Then connect the selected playlist item to the existing reviewed key-assignment
-workflow. Do not reuse the current path-based audio action, auto-play media, or
-activate incomplete playlist playback. Keep online sign-in, profile-photo
-upload and public publishing disabled until their credential-delivery, upload
-and deployment boundaries are complete.
+Next, add a versioned persisted controlled-media binding shape and matching IPC
+DTO/validation for exact `aud_` or `vid_` reference plus media kind. Preserve
+backward reading of legacy path-based audio bindings, keep controlled playback
+disabled, and do not expose an App assignment control yet. After that contract
+passes persistence and protocol compatibility tests, wire the selected
+playlist item into the reviewed key-assignment UI and separately activate
+playback with manual audio/video acceptance.
 
 A fresh user-deliverable Phase 1 x64 bundle is complete. The published folder
 contains 58 top-level files with colocated App/Agent executables and .NET 10

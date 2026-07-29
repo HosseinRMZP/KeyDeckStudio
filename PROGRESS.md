@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- A controlled-reference audio action now complements controlled video without
+  reusing the legacy filesystem-path action. It accepts only exact `aud_`
+  references, remains behind the disabled local-media feature gate, resolves
+  and revalidates the asset at execution time, and never stores a resolved
+  path. Focused launcher tests pass 26/26, the complete Windows suite passes
+  105/105, the full normal Integration suite remains 1031 passing with 3
+  explicit external cases skipped, and Release Build exits 0 with 0 errors and
+  14 known `NU1900` warnings.
 - The persisted playlist editor now displays ordered items with resolved local
   media names and supports exact-revision rename, remove, move up/down and
   deletion. Deletion uses one atomic revision predicate, so a stale App view

@@ -215,10 +215,40 @@ internal sealed class CommunityGoogleReadinessGatedHostLifetime :
         }
     }
 
-    internal ValueTask<AuthenticatedSignInCompletionResult> CompleteAsync(
+    internal async ValueTask<AuthenticatedSignInCompletionResult> CompleteAsync(
         CommunityGoogleCallbackRequest request,
-        CancellationToken cancellationToken) =>
-        host.CompleteAsync(request, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await host.CompleteAsync(request, cancellationToken)
+                .ConfigureAwait(false);
+            await ObserveOutcomeAsync(
+                    CommunityGoogleAuditCategory.CallbackCompletion,
+                    result.Status ==
+                        AuthenticatedSignInCompletionStatus.Completed
+                        ? CommunityGoogleAuditOutcome.Accepted
+                        : CommunityGoogleAuditOutcome.Rejected)
+                .ConfigureAwait(false);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            await ObserveOutcomeAsync(
+                    CommunityGoogleAuditCategory.CallbackCompletion,
+                    CommunityGoogleAuditOutcome.Cancelled)
+                .ConfigureAwait(false);
+            throw;
+        }
+        catch
+        {
+            await ObserveOutcomeAsync(
+                    CommunityGoogleAuditCategory.CallbackCompletion,
+                    CommunityGoogleAuditOutcome.Failed)
+                .ConfigureAwait(false);
+            throw;
+        }
+    }
 
     internal ValueTask<CommunityGoogleAuthenticatedRuntimeHostStopResult>
         StopAsync(CancellationToken cancellationToken)

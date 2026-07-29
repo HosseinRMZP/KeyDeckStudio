@@ -2,6 +2,18 @@
 
 ## Latest continuation
 
+Callback-completion audit observation is complete. Generic completion status,
+cancellation and escaping failure map to value-free `CallbackCompletion`
+events without inspecting or changing owned token results. The focused suite
+passes 36/36, the related runtime suite passes 121/121, and the full normal
+Integration rerun passes 1018 tests with 3 explicit external cases skipped.
+The cumulative normal suite is 2144 passing tests. Release Build exits 0 with
+0 errors and 26 known `NU1900` warnings.
+
+Minimal audit still needs a deployment sink, retention/access policy and the
+shutdown decision. Do not add production wiring, routes, listeners, response
+serialization or UI without explicit authority.
+
 Authorization-preparation audit observation is complete. Owned, null,
 cancelled and exceptional outcomes map to value-free
 `AuthorizationPreparation` events without changing result ownership or the

@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Callback completion now maps only its generic status to value-free audit:
+  `Completed` is `Accepted`, generic failure is `Rejected`, cancellation is
+  `Cancelled` and escaping exceptions are `Failed`. The focused lifetime suite
+  passes 36/36 and the related runtime suite passes 121/121. After one
+  unrelated transient video-catalog failure passed both isolated and full
+  reruns, the full normal Integration suite passes 1018 tests with 3 explicit
+  external cases skipped; cumulative normal passing tests are 2144. Release
+  Build exits 0 with 0 errors and 26 known `NU1900` warnings.
 - Authorization preparation now emits value-free `Accepted`, `Rejected`,
   `Cancelled` or `Failed` observations after its owned transition. Unavailable
   delivery cannot discard the prepared result or replace its original outcome.

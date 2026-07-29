@@ -29,8 +29,8 @@ activation checklist. A future proposal must separately decide and verify:
 - direct or reverse-proxied HTTPS trust;
 - abuse-control storage and policy;
 - production minimal-audit sink, retention/access policy and remaining
-  callback/shutdown points (readiness, startup and authorization preparation
-  outcomes are covered internally);
+  shutdown point (readiness, startup, authorization preparation and callback
+  completion outcomes are covered internally);
 - target-topology acceptance.
 
 Repository/migration readiness evidence remains necessary but is not route

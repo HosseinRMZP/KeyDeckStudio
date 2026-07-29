@@ -959,6 +959,70 @@ public sealed class CommunityGoogleAuthenticatedRuntimeStartupLifetimeTests
     }
 
     [Fact]
+    public async Task RejectedCallbackIsAuditedWithoutChangingOwnedResult()
+    {
+        var sink = new AuditSink();
+        var gated = GatedHost(
+            HandlerFactory.Returning(new Handler(), new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+        Assert.True((await gated.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+        using var prepared = await gated.PrepareAsync(
+            PreparationRequest(),
+            TestContext.Current.CancellationToken);
+        Assert.NotNull(prepared);
+
+        await using var completion = await gated.CompleteAsync(
+            CallbackRequest(
+                prepared.CallbackCorrelationReference,
+                StateFrom(prepared.AuthorizationUri)),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            AuthenticatedSignInCompletionStatus.Failed,
+            completion.Status);
+        Assert.Equal(
+            CommunityGoogleAuditCategory.CallbackCompletion,
+            sink.Events[^1].Category);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Rejected,
+            sink.Events[^1].Outcome);
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task CancelledCallbackIsObservedWithoutCallerToken()
+    {
+        var sink = new AuditSink();
+        var gated = GatedHost(
+            HandlerFactory.Returning(new Handler(), new Handler()),
+            EvidenceSource.Returning(ReadinessEvidence()),
+            sink);
+        Assert.True((await gated.StartAsync(
+            TestContext.Current.CancellationToken)).IsStarted);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        using var correlation = ProtectedConfigurationSecret.Create(
+            Encoding.ASCII.GetBytes(new string('a', 43)));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => gated.CompleteAsync(
+                CallbackRequest(
+                    correlation,
+                    "state"),
+                cancellation.Token).AsTask());
+
+        Assert.Equal(
+            CommunityGoogleAuditCategory.CallbackCompletion,
+            sink.Events[^1].Category);
+        Assert.Equal(
+            CommunityGoogleAuditOutcome.Cancelled,
+            sink.Events[^1].Outcome);
+        await gated.DisposeAsync();
+    }
+
+    [Fact]
     public void ReadinessGateRequiresPlanAndRedactsDiagnostics()
     {
         var host = new CommunityGoogleAuthenticatedRuntimeHostLifetime(

@@ -6,6 +6,7 @@ namespace KeyDeckStudio.Community.Api;
 /// Owned unregistered in-memory Google callback flow for the disabled foundation.
 /// </summary>
 internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
+    ICommunityGoogleAuthorizationAttemptPreparationFlow,
     ICommunityOwnedGoogleCallbackCompletionFlow,
     ICommunityGoogleDecodedCallbackFlow,
     IDisposable
@@ -121,6 +122,15 @@ internal sealed class CommunityGoogleAuthorizationCallbackFlowComposition :
             Volatile.Read(ref disposed) != 0,
             this);
         return attemptPreparer.Prepare(request);
+    }
+
+    ValueTask<CommunityGoogleAuthorizationPreparationResult?>
+        ICommunityGoogleAuthorizationAttemptPreparationFlow.PrepareAsync(
+            CommunityGoogleAuthorizationPreparationRequest request,
+            CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult(PrepareAttempt(request));
     }
 
     internal bool TryAddAttempt(

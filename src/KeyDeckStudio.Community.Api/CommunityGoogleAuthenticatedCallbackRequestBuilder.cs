@@ -2,6 +2,18 @@ using KeyDeckStudio.Identity;
 
 namespace KeyDeckStudio.Community.Api;
 
+internal sealed record
+    CommunityGooglePreparationAuthenticatedCallbackBuildResult(
+        bool IsValid,
+        CommunityAuthenticatedSignInBootstrapFailure Failure,
+        CommunityGooglePreparationAuthenticatedCallbackComposition? Composition)
+{
+    public override string ToString() =>
+        $"{nameof(CommunityGooglePreparationAuthenticatedCallbackBuildResult)} {{ " +
+        $"IsValid = {IsValid}, Failure = {Failure}, " +
+        $"Composition = {(Composition is null ? "[MISSING]" : "[PRESENT]")} }}";
+}
+
 /// <summary>
 /// Builds the final owned callback request composition from four distinct
 /// protected references and two owned fixed-endpoint handlers.
@@ -9,7 +21,7 @@ namespace KeyDeckStudio.Community.Api;
 internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
 {
     internal static async ValueTask<
-        CommunityGoogleAuthenticatedCallbackRequestBootstrapResult> CreateAsync(
+        CommunityGooglePreparationAuthenticatedCallbackBuildResult> CreateAsync(
             HttpMessageHandler tokenEndpointHandler,
             HttpMessageHandler jwksHandler,
             ICommunityExternalIdentityRegistrationMaterialSource materialSource,
@@ -28,6 +40,7 @@ internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
             ICommunityAccessTokenTimeSource timeSource,
             ICommunityAccessTokenIdSource tokenIdSource,
             TimeProvider timeProvider,
+            ICommunityGoogleAuthorizationEntropySource entropySource,
             CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(tokenEndpointHandler);
@@ -42,6 +55,7 @@ internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
         ArgumentNullException.ThrowIfNull(timeSource);
         ArgumentNullException.ThrowIfNull(tokenIdSource);
         ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentNullException.ThrowIfNull(entropySource);
 
         try
         {
@@ -77,9 +91,10 @@ internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
                 tokenRequestTimeout,
                 jwksRequestTimeout,
                 timeProvider,
-                disposeHandlers: true);
+                disposeHandlers: true,
+                entropySource: entropySource);
 
-        return await CommunityGoogleAuthenticatedCallbackRequestBootstrap
+        var built = await CommunityGoogleAuthenticatedCallbackRequestBootstrap
             .CreateAsync(
                 callbackFlow,
                 materialSource,
@@ -93,6 +108,27 @@ internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
                 timeSource,
                 tokenIdSource,
                 cancellationToken).ConfigureAwait(false);
+        if (!built.IsValid || built.Composition is null)
+        {
+            return Failure(built.Failure);
+        }
+
+        try
+        {
+            return new(
+                true,
+                CommunityAuthenticatedSignInBootstrapFailure.None,
+                new CommunityGooglePreparationAuthenticatedCallbackComposition(
+                    callbackFlow,
+                    built.Composition));
+        }
+        catch
+        {
+            await built.Composition.DisposeAsync().ConfigureAwait(false);
+            return Failure(
+                CommunityAuthenticatedSignInBootstrapFailure
+                    .CompositionUnavailable);
+        }
     }
 
     private static void ValidateDistinctReferences(
@@ -140,7 +176,7 @@ internal static class CommunityGoogleAuthenticatedCallbackRequestBuilder
         }
     }
 
-    private static CommunityGoogleAuthenticatedCallbackRequestBootstrapResult
+    private static CommunityGooglePreparationAuthenticatedCallbackBuildResult
         Failure(CommunityAuthenticatedSignInBootstrapFailure failure) =>
         new(false, failure, null);
 }

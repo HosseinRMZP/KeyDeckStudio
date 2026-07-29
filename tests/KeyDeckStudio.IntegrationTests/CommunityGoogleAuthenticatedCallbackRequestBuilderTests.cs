@@ -32,13 +32,21 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
         Assert.True(result.IsValid);
         Assert.Equal(CommunityAuthenticatedSignInBootstrapFailure.None, result.Failure);
         var composition = Assert.IsType<
-            CommunityGoogleAuthenticatedCallbackRequestComposition>(
+            CommunityGooglePreparationAuthenticatedCallbackComposition>(
                 result.Composition);
         Assert.Equal(
             [ConnectionReference, SigningReference, RefreshReference],
             resolver.References);
         Assert.False(tokenHandler.IsDisposed);
         Assert.False(jwksHandler.IsDisposed);
+
+        using var preparation = Assert.IsType<
+            CommunityGoogleAuthorizationPreparationResult>(
+                await composition.PrepareAsync(
+                    PreparationRequest(),
+                    TestContext.Current.CancellationToken));
+        Assert.Equal(0, tokenHandler.RequestCount);
+        Assert.Equal(0, jwksHandler.RequestCount);
 
         await composition.DisposeAsync();
 
@@ -97,6 +105,7 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
                 new TimeSource(),
                 new IdSource(),
                 TimeProvider.System,
+                new EntropySource(),
                 CancellationToken.None);
 
         Assert.False(result.IsValid);
@@ -196,7 +205,7 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
     }
 
     private static ValueTask<
-        CommunityGoogleAuthenticatedCallbackRequestBootstrapResult> BuildAsync(
+        CommunityGooglePreparationAuthenticatedCallbackBuildResult> BuildAsync(
             Handler tokenHandler,
             Handler jwksHandler,
             IProtectedConfigurationReferenceResolver resolver,
@@ -223,8 +232,20 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
             new TimeSource(),
             new IdSource(),
             TimeProvider.System,
+            new EntropySource(),
             cancellationToken ?? TestContext.Current.CancellationToken);
     }
+
+    private static CommunityGoogleAuthorizationPreparationRequest
+        PreparationRequest() =>
+        new(
+            new Uri("https://identity.keydeck.example/"),
+            "1234567890-final-builder.apps.googleusercontent.com",
+            new Uri("http://127.0.0.1:49152/callback/final-builder"),
+            new PkceChallenge(
+                IdentityContractValidator.CurrentVersion,
+                PkceChallengeMethod.S256,
+                Encode(0x22)));
 
     private static CommunityGoogleCallbackRequest Request(
         ProtectedConfigurationSecret correlation) =>
@@ -389,5 +410,17 @@ public sealed class CommunityGoogleAuthenticatedCallbackRequestBuilderTests
     private sealed class IdSource : ICommunityAccessTokenIdSource
     {
         public Guid CreateTokenId() => Guid.NewGuid();
+    }
+
+    private sealed class EntropySource :
+        ICommunityGoogleAuthorizationEntropySource
+    {
+        private byte next = 1;
+
+        public void Fill(Span<byte> destination)
+        {
+            destination.Fill(next);
+            next++;
+        }
     }
 }

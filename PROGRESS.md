@@ -1796,6 +1796,22 @@ cases skipped; the cumulative normal suite is 1969 passing tests. Release Build
 exits 0 with 0 errors and 26 known `NU1900` audit-endpoint warnings. No real
 network request, ASP.NET host wiring, route, runtime registration, response
 serialization or UI was added.
+The owned Google preparation-and-authenticated-callback composition is complete.
+One shared callback-flow lifetime now supports deterministic authorization
+attempt preparation and bounded authenticated callback completion under a
+single outer operation/disposal gate. The preparation port is borrowed from the
+nested owned flow and cleared before disposal; browser and correlation
+references transfer to the caller unchanged. Eight fake-flow cases cover both
+entries, mutual exclusion, cancellation, disposal waiting, exact and
+exceptional disposal and redacted diagnostics. The four-reference generated-key
+case also performs real deterministic preparation over fake HTTP with zero
+network requests. All 32 focused composition/builder cases pass. The complete
+normal Integration suite passes 851 tests with 3 explicit external cases
+skipped; the cumulative normal suite is 1977 passing tests. Release Build exits
+0 with 0 errors and 26 known `NU1900` audit-endpoint warnings. One unrelated
+schema-readiness case timed out once during the first full run, then passed 9/9
+in isolation and the repeated full suite passed. No ASP.NET host wiring, route,
+runtime registration, response serialization or UI was added.
 Phase 2C single-monitor launch/discovery/placement path is accepted. Do not claim
 multi-monitor hardware acceptance unless a second display later becomes
 available and the parallel procedure passes.

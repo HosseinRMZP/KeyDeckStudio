@@ -16,7 +16,7 @@ internal interface ICommunityOwnedGoogleCallbackCompletionFlow :
 /// Owns the unregistered Google callback-to-authenticated-sign-in boundary.
 /// </summary>
 internal sealed class CommunityGoogleAuthenticatedSignInComposition :
-    ICommunityOwnedGoogleDecodedAuthenticatedSignInFlow
+    ICommunityOwnedGooglePreparationAuthenticatedSignInFlow
 {
     private readonly SemaphoreSlim operationGate = new(1, 1);
     private ICommunityOwnedGoogleCallbackCompletionFlow? callbackFlow;
@@ -136,6 +136,31 @@ internal sealed class CommunityGoogleAuthenticatedSignInComposition :
                 signIn,
                 callbackResult,
                 observedAt,
+                cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            operationGate.Release();
+        }
+    }
+
+    async ValueTask<CommunityGoogleAuthorizationPreparationResult?>
+        ICommunityGoogleAuthorizationAttemptPreparationFlow.PrepareAsync(
+            CommunityGoogleAuthorizationPreparationRequest request,
+            CancellationToken cancellationToken)
+    {
+        await operationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var preparation = callbackFlow as
+                ICommunityGoogleAuthorizationAttemptPreparationFlow;
+            if (preparation is null)
+            {
+                return null;
+            }
+
+            return await preparation.PrepareAsync(
+                request,
                 cancellationToken).ConfigureAwait(false);
         }
         finally

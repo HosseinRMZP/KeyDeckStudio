@@ -19,6 +19,20 @@ internal interface ICommunityOwnedGoogleDecodedAuthenticatedSignInFlow :
 {
 }
 
+internal interface ICommunityGoogleAuthorizationAttemptPreparationFlow
+{
+    ValueTask<CommunityGoogleAuthorizationPreparationResult?> PrepareAsync(
+        CommunityGoogleAuthorizationPreparationRequest request,
+        CancellationToken cancellationToken);
+}
+
+internal interface
+    ICommunityOwnedGooglePreparationAuthenticatedSignInFlow :
+    ICommunityOwnedGoogleDecodedAuthenticatedSignInFlow,
+    ICommunityGoogleAuthorizationAttemptPreparationFlow
+{
+}
+
 /// <summary>
 /// Strict unregistered adapter from bounded decoded input to owned sign-in output.
 /// </summary>

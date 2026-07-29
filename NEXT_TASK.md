@@ -177,13 +177,25 @@ Integration suite passes 843 tests with 3 explicit external cases skipped; the
 cumulative normal suite is 1969 passing tests. Release Build exits 0 with 0
 errors and 26 known `NU1900` audit-endpoint warnings.
 
-Next, add one internal owned preparation-and-authenticated-callback composition
-that exposes the existing bounded Google authorization-attempt preparation
-entry beside the final callback request completion entry while sharing one
-callback-flow lifetime. Preserve browser-reference ownership and disposal,
-serialize preparation/completion against disposal, and keep it unregistered.
-Use deterministic entropy, generated keys and fake HTTP only; add no ASP.NET
-host wiring, route, runtime registration, response serialization or UI.
+That internal owned preparation-and-authenticated-callback composition is
+complete with 8 fake-flow cases. One shared callback-flow lifetime serves
+authorization-attempt preparation and bounded authenticated callback completion
+under the same outer gate. Browser and correlation references transfer to the
+caller, preparation/completion serialize against each other and disposal, and
+exceptional disposal still closes both entries. The four-reference generated-key
+case also performs deterministic real preparation over fake HTTP without a
+network request. All 32 focused composition/builder cases pass. The complete
+normal Integration suite passes 851 tests with 3 explicit external cases
+skipped; the cumulative normal suite is 1977 passing tests. Release Build exits
+0 with 0 errors and 26 known `NU1900` audit-endpoint warnings.
+
+Next, add one internal framework-neutral bounded authorization-preparation
+request adapter before this final composition. Reuse the existing public-origin,
+Google client-ID, loopback redirect and PKCE policies, preserve caller ownership
+of the returned browser reference, and map invalid input or dependency failure
+to one generic missing result while cancellation propagates. Keep it
+unregistered and fake-only; add no ASP.NET host wiring, route, runtime
+registration, response serialization or UI.
 
 ## Current state
 

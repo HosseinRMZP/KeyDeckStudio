@@ -96,8 +96,10 @@
   <sys:String x:Key="SmartLabTitle">Tell KeyDeck what you want this key to do.</sys:String>
   <sys:String x:Key="SmartLabDescription">Choose a physical key, describe the result in Persian or English, review the safe proposal, and save it. Your request stays on this computer.</sys:String>
   <sys:String x:Key="QuickSetupKeyStep">1 · CHOOSE THE KEY</sys:String>
-  <sys:String x:Key="QuickSetupKeyHelp">Select a physical keyboard on the Dashboard, choose Listen for key, then press the key you want to configure.</sys:String>
+  <sys:String x:Key="QuickSetupKeyHelp">Choose a physical keyboard here, wait for Agent confirmation, then listen and press the key you want to configure.</sys:String>
   <sys:String x:Key="QuickSetupChooseKey">LISTEN FOR KEY</sys:String>
+  <sys:String x:Key="QuickSetupDeviceSelectorName">Physical keyboard for Quick Setup</sys:String>
+  <sys:String x:Key="QuickSetupRefreshDevices">Refresh physical keyboards</sys:String>
   <sys:String x:Key="SmartPromptLabel">WHAT SHOULD HAPPEN?</sys:String>
   <sys:String x:Key="SmartPromptTooltip">Examples: open Notepad · open https://example.com · بنویس: سلام دنیا</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">Natural language action request</sys:String>

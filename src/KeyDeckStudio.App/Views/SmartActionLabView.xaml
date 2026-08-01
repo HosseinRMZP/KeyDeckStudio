@@ -33,6 +33,29 @@
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{DynamicResource QuickSetupKeyStep}" FontWeight="Bold" />
+              <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="QuickSetupDeviceSelector"
+                          MinWidth="280" MinHeight="38"
+                          ItemsSource="{Binding Devices}"
+                          SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                          AutomationProperties.Name="{DynamicResource QuickSetupDeviceSelectorName}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding DisplayText}" Foreground="#10131A" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button x:Name="QuickSetupRefreshDevicesButton" Grid.Column="1" Margin="8,0,0,0"
+                        Content="{DynamicResource Refresh}" Command="{Binding RefreshCommand}"
+                        AutomationProperties.Name="{DynamicResource QuickSetupRefreshDevices}" />
+              </Grid>
+              <TextBlock Margin="0,6,0,0" Text="{Binding DeviceSelectionStatusText}"
+                         Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap"
+                         AutomationProperties.LiveSetting="Polite" />
               <TextBlock Margin="0,4,0,0" Text="{Binding SmartSelectedKeyText}"
                          Foreground="{StaticResource CyanBrush}" FontWeight="SemiBold"
                          AutomationProperties.LiveSetting="Polite" />

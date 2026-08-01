@@ -22,6 +22,12 @@ public sealed class AutomationComposerApprovalViewBindingTests
                 using var production = CreateViewModel(previewEnabled: false, workflowEnabled: false);
                 var productionView = CreateMeasuredView(production);
                 Assert.Same(
+                    production.Devices,
+                    Require<ComboBox>(productionView, "QuickSetupDeviceSelector").ItemsSource);
+                Assert.Same(
+                    production.RefreshCommand,
+                    Require<Button>(productionView, "QuickSetupRefreshDevicesButton").Command);
+                Assert.Same(
                     production.StartCaptureCommand,
                     Require<Button>(productionView, "QuickSetupCaptureButton").Command);
                 Assert.Equal(

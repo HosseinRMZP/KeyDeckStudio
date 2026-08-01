@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+Quick Setup now reuses the existing Agent-confirmed physical-device selector,
+refresh state and bounded key capture on the same page as request review and
+save. Pending, failed or disconnected selections still fail closed. The
+focused WPF binding test passes 1/1, related command-state tests pass 14/14,
+the full x64 Integration suite passes 1036 tests with 3 explicit external cases
+skipped, and Release Build exits 0 with 0 errors and 13 known `NU1900`
+warnings.
+
+Next, make Quick Setup the default startup tab and add one concise readiness
+summary that distinguishes Agent unavailable, no device, selection pending,
+ready to capture, capture active and target key selected. Derive it from the
+existing state only; do not start hidden work, auto-select a device, auto-save
+an action or weaken confirmation. Add localization, projection and startup-view
+tests. Do not add a Driver, exclusive input, generated code, visual computer
+control or enable either Phase 2 Composer gate.
+
 Quick Setup now converts one explicit Persian or English HTTPS website request
 into a typed reviewed Website proposal and persists that exact normalized
 address through the existing Phase 1 binding path. Unsafe, credential-bearing,

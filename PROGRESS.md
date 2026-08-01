@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Quick Setup now contains the shared physical-keyboard selector, bounded
+  refresh command, Agent-confirmation status and key-capture command. A new
+  user can select the device, wait for confirmed ownership, capture the target
+  key, review a request and save it without leaving the page. Pending, failed
+  or disconnected selection still blocks capture through the existing command
+  policy; no discovery or selection state was duplicated. The focused WPF
+  binding test passes 1/1, related command-state tests pass 14/14, the full x64
+  Integration suite passes 1036 tests with 3 explicit external cases skipped,
+  and Release Build exits 0 with 0 errors and 13 known `NU1900` warnings.
 - Quick Setup now recognizes one explicit Persian or English website request,
   previews only its normalized credential-free HTTPS address and saves it to
   the selected physical key through the existing `SaveWebsiteBinding` path.

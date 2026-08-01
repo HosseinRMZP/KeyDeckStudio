@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a reproducible problem in KeyDeck Studio.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve KeyDeck Studio. Never attach passwords, tokens, private media, or raw typing history.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag or commit, if known.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Quick Setup
+        - Keyboard detection or binding
+        - Complete key override
+        - Media Library or playlists
+        - Profiles or layers
+        - Startup or packaging
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Describe the smallest safe sequence that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2 x64
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed secrets, personal device paths, and private media from this report.
+          required: true

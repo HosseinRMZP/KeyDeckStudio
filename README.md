@@ -1,104 +1,125 @@
 # KeyDeck Studio
 
-KeyDeck Studio turns keys from a Windows keyboard, numpad, or a separate USB keyboard into device-scoped actions. Its documented long-term direction also includes creator media libraries and a moderated Community platform. The repository contains the accepted **Phase 0 documentation/scaffolding and Phase 1 vertical slice**, plus narrowly reviewed local action extensions. Community, online AI, media/overlay, OBS, pack import, global key blocking, and per-device exclusive input are not implemented.
+Turn an ordinary Windows keyboard, numpad, or spare USB keyboard into a compact local automation deck.
 
-## Phase 1 vertical slice
+[Download the latest Windows build](../../releases/latest) · [Persian README](README.fa.md) · [Report a bug](../../issues/new?template=bug_report.yml) · [Request a feature](../../issues/new?template=feature_request.yml)
 
-The Phase 1 target is deliberately narrow and real:
+> KeyDeck Studio is an offline-first Windows desktop application. The downloadable build does not require an online account, a cloud service, administrator privileges, or a keyboard Driver.
 
-- enumerate keyboard devices with Windows Raw Input;
-- select one device and capture a physical Numpad 1 key;
-- persist a binding that launches Notepad;
-- execute the binding only for the selected device;
-- ignore key repeat so one hold does not launch repeatedly;
-- expose Enabled/Disabled state, an emergency toggle, and basic diagnostics;
-- preserve the binding after an App/Agent restart.
+## What it does
 
-The default input mode is `NonExclusivePerDevice`: KeyDeck Studio can identify the originating keyboard and restrict its own binding, but **does not consume the key**. The same keystroke can still reach the foreground application. No Driver is generated or installed, no certificate is installed, and normal use does not require Administrator privileges.
+KeyDeck Studio lets you select a physical keyboard, capture a key, describe a supported local action, review the result, and save the assignment. The background Agent listens for the selected device and runs the approved action.
 
-The Designer can also assign a user-reviewed absolute `HTTPS` address. The Agent validates and persists the normalized address, then asks Windows to open it with the default browser. KeyDeck Studio does not fetch the page, follow redirects, resolve DNS, or accept credentials/non-HTTPS schemes itself. See [ADR 0047](docs/adr/0047-reviewed-https-website-action.md).
+Current highlights:
 
-Local profiles and layers can hold different bindings for the same physical
-key. Legacy bindings migrate into one default layer, switching is
-revision-checked by the Agent, and queued work from the previous configuration
-is invalidated. These profiles stay on this machine and are unrelated to
-creator accounts or Community profiles. See [ADRs 0048-0049](docs/adr/README.md).
+- device-aware key assignments through Windows Raw Input;
+- a streamlined **Quick Setup** workflow;
+- local automation profiles and layers;
+- reviewed `HTTPS` website actions;
+- controlled Notepad text actions;
+- a local media library for user-supplied audio and video;
+- local playlists and media-key assignment;
+- an optional, session-only complete key override;
+- an emergency toggle: `Ctrl+Alt+Shift+F12`;
+- local persistence with no typed-text history;
+- English and Persian interface resources.
 
-## Requirements
+## Quick start
 
-- Windows 11 x64
-- .NET SDK version selected by `global.json`
-- two keyboard-class devices for the complete hardware acceptance test
+1. Download `KeyDeckStudio-Phase1-x64.zip` from [Releases](../../releases/latest).
+2. Extract the ZIP to a normal folder.
+3. Install the [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) if Windows asks for it.
+4. Run `KeyDeckStudio.App.exe`.
+5. In **Quick Setup**, choose a keyboard, capture a key, choose or describe a supported action, review it, and save.
 
-Inspect the environment and build from PowerShell. The repository scripts keep SDK state,
-NuGet packages, temporary files, and verification data below `.artifacts`:
+The App starts its matching per-user Agent automatically. No installer or system-wide service is used.
+
+## Complete key override
+
+By default, KeyDeck Studio identifies the originating keyboard but does not block the physical key from the foreground application. You can explicitly enable **complete key override** for the current Agent session when you want an assigned key to perform only its KeyDeck Studio action.
+
+Important limitations:
+
+- the override is global by scan code, not isolated to one physical keyboard;
+- it automatically turns off after the Agent exits or restarts;
+- it never requires or installs a kernel/HID filter Driver;
+- if the Windows hook cannot operate, the system fails open and normal typing continues.
+
+This behavior was manually verified on real hardware with a physical numpad: the assigned key opened Notepad once and did not type into the focused field.
+
+## Local media
+
+The Media Library works with files selected by the user. No copyrighted sample music, memes, videos, or third-party media are bundled. Imported paths and metadata are treated as untrusted input, and preview preparation remains inert until the user requests playback.
+
+## Privacy and safety
+
+KeyDeck Studio is not a keylogger. It processes the normalized key metadata needed for configured triggers and does not store raw typing history or typed text. Normal operation is per-user and unelevated.
+
+The project deliberately keeps high-risk or unfinished capabilities unavailable:
+
+- no kernel/HID Driver;
+- no PowerShell or shell-command construction from user text;
+- no public Community, account, or cloud runtime in this release;
+- no claim of per-device exclusive suppression;
+- no silent execution of imported packs or media.
+
+Read the [security model](docs/SECURITY.md), [privacy notes](docs/PRIVACY.md), and [Phase 1 hardware test](docs/MANUAL_TEST_PHASE1.md) for details.
+
+## Build from source
+
+Requirements:
+
+- Windows 11 x64;
+- the .NET SDK version selected by `global.json`.
+
+From PowerShell:
 
 ```powershell
 dotnet --info
-# Only when the pinned SDK is not installed:
-.\tools\scripts\Bootstrap-DotNet.ps1
 .\tools\scripts\Build.ps1
 .\tools\scripts\Test.ps1
-```
-
-For verification without touching normal user data, build and start the WPF App with:
-
-```powershell
 .\tools\scripts\Run-Phase1.ps1
 ```
 
-The App connects to an existing per-user Agent or starts the built Agent automatically.
-See [the Phase 1 manual test](docs/MANUAL_TEST_PHASE1.md) for the authoritative acceptance flow.
-
-## Portable Phase 1 bundle
-
-Create a framework-dependent Windows x64 bundle without an installer or system
-changes. The output remains ignored under `.artifacts/publish/phase1-x64` and
-requires the .NET 10 Desktop Runtime (the SDK also satisfies this requirement):
+Create the portable package with:
 
 ```powershell
 .\tools\scripts\Publish-Phase1.ps1
-$env:KEYDECKSTUDIO_DATA_ROOT = (Join-Path (Get-Location) '.artifacts\portable-data')
-& .\.artifacts\publish\phase1-x64\KeyDeckStudio.App.exe
 ```
 
-The App and Agent are colocated in the bundle. The App starts the matching
-per-user Agent automatically; both remain unelevated.
+Build, test, package, and runtime data remain under the ignored `.artifacts` directory.
 
-For a short non-developer walkthrough in Persian, see
-[راهنمای راه‌اندازی سریع](docs/QUICK_START_FA.md).
+## Project status
 
-## Safety and privacy
+The accepted local/offline product scope is complete and packaged. Online Community, creator accounts, cloud sync, online AI, OBS integration, and per-device exclusive input are not included in the downloadable release. Some future-facing contracts and architecture documents exist in the repository, but those capabilities remain disabled or unregistered.
 
-KeyDeck Studio is not a keylogger. Phase 1 evaluates normalized key metadata needed for triggers and does not build a raw keystroke history or store typed text. Diagnostics must not contain secrets, typed text, or complete device-interface paths. The fixed, non-configurable Phase 1 emergency shortcut is `Ctrl+Alt+Shift+F12`: its first non-repeat F12 key-down changes Enabled/Paused to Disabled, or Disabled to Enabled. Holding F12 does not toggle repeatedly.
+GitHub does not provide star ratings for applications. If KeyDeck Studio is useful to you, you can **star the repository**, open an Issue, or share a feature request.
 
 ## Documentation
 
+- [Quick start in Persian](docs/QUICK_START_FA.md)
 - [Product specification](docs/PRODUCT_SPEC.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Security threat model](docs/SECURITY.md)
-- [Privacy](docs/PRIVACY.md)
-- [Testing](docs/TESTING.md)
-- [Phase 0 environment record](docs/ENVIRONMENT.md)
 - [Roadmap](docs/ROADMAP.md)
-- [Action DSL](docs/ACTION_DSL.md)
-- [Future pack format](docs/PACK_FORMAT.md)
-- [Phase 1 manual test](docs/MANUAL_TEST_PHASE1.md)
-- [Architecture decisions](docs/adr/)
-- [Community platform](docs/COMMUNITY_PLATFORM.md)
-- [Authentication](docs/AUTHENTICATION.md)
-- [Media pipeline](docs/MEDIA_PIPELINE.md)
-- [Camera effects](docs/CAMERA_EFFECTS.md)
-- [Moderation and copyright](docs/MODERATION_AND_COPYRIGHT.md)
-- [Cloud sync](docs/CLOUD_SYNC.md)
+- [Testing](docs/TESTING.md)
+- [Architecture decisions](docs/adr/README.md)
 
-## Known Phase 1 limitations
+## License status
 
-- Raw Input distinguishes devices but cannot suppress one device's keystroke.
-- Identical keyboards without serial numbers can be ambiguous after a USB-port change.
-- Device nicknames and assigned visual layouts are stored locally. A dedicated multi-key
-  press-to-pair flow and explicit ambiguity warning for serial-less identical devices remain deferred.
-- The Phase 1 binding is an exact first key-down trigger; general Press/Hold/debounce/cooldown semantics are not implemented yet.
-- Remote Desktop, virtual machines, KVM software, and some vendor utilities may merge or virtualize keyboards.
-- Only the documented Phase 1 action/trigger subset is supported; later-phase UI must remain visibly disabled rather than appear functional.
-- The emergency chord is observed, not consumed, in `NonExclusivePerDevice` mode.
+No open-source license has been selected yet. Public access to this repository does not by itself grant permission to copy, modify, or redistribute the source code. A license can be added later by the project owner.
+
+---
+
+## فارسی
+
+`KeyDeck Studio` یک برنامه‌ی آفلاین برای `Windows` است که کیبورد معمولی، نام‌پد یا کیبورد `USB` اضافه را به یک پنل فرمان محلی تبدیل می‌کند.
+
+[دانلود آخرین نسخه](../../releases/latest) · [راهنمای کامل فارسی](README.fa.md) · [گزارش ایراد](../../issues/new?template=bug_report.yml) · [پیشنهاد قابلیت](../../issues/new?template=feature_request.yml)
+
+با بخش `Quick Setup` می‌توانی کیبورد و کلید موردنظر را انتخاب کنی، یک کار پشتیبانی‌شده را توضیح بدهی، نتیجه را بررسی و ذخیره کنی. برنامه می‌تواند کارهای محلی تأییدشده مثل بازکردن نشانی امن `HTTPS`، اجرای کار کنترل‌شده در `Notepad` و پخش فایل‌های صوتی یا تصویری خودت را به کلیدها متصل کند.
+
+نسخه‌ی قابل‌دانلود به حساب آنلاین، سرویس ابری، دسترسی `Administrator` یا `Driver` نیاز ندارد. قابلیت بازنویسی کامل کلید اختیاری است، فقط تا پایان همان نشست فعال می‌ماند و کلید هم‌کد را روی همه‌ی کیبوردها متوقف می‌کند؛ بنابراین هنوز بازنویسی انحصاری برای یک دستگاه مشخص نیست.
+
+برای شروع، فایل `KeyDeckStudio-Phase1-x64.zip` را از بخش [انتشارها](../../releases/latest) دانلود و استخراج کن، در صورت نیاز `.NET 10 Desktop Runtime x64` را نصب کن و سپس `KeyDeckStudio.App.exe` را اجرا کن.
+
+جزئیات نصب و استفاده در [راهنمای کامل فارسی](README.fa.md) نوشته شده است.

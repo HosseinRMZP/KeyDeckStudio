@@ -10,6 +10,42 @@ namespace KeyDeckStudio.IntegrationTests;
 public sealed class DesignerCommandStateTests
 {
     [Fact]
+    public async Task AvailableGlobalKeyOverrideCanBeEnabledFromQuickSetup()
+    {
+        AgentRequest? toggleRequest = null;
+        var client = new ScriptedAgentClient((request, _) =>
+        {
+            if (request.Kind == AgentRequestKind.SetGlobalKeyOverride)
+            {
+                toggleRequest = request;
+                return Task.FromResult(AgentResponse.CreateSuccess(
+                    request.RequestId,
+                    Snapshot(
+                        GlobalOperatingModeDto.Enabled,
+                        globalKeyOverrideAvailable: true,
+                        globalKeyOverrideEnabled: true)));
+            }
+
+            return Task.FromResult(AgentResponse.CreateSuccess(
+                request.RequestId,
+                Snapshot(
+                    GlobalOperatingModeDto.Enabled,
+                    globalKeyOverrideAvailable: true,
+                    globalKeyOverrideEnabled: false)));
+        });
+        using var viewModel = CreateViewModel(client);
+        viewModel.SetAgentAvailability(isAvailable: true);
+
+        Assert.True(await viewModel.TryRefreshAsync());
+        Assert.True(viewModel.ToggleGlobalKeyOverrideCommand.CanExecute(null));
+        viewModel.ToggleGlobalKeyOverrideCommand.Execute(null);
+        await WaitUntilAsync(() => viewModel.IsGlobalKeyOverrideEnabled, TestContext.Current.CancellationToken);
+
+        Assert.True(toggleRequest!.GlobalKeyOverrideEnabled);
+        Assert.Equal("TURN OFF KEY OVERRIDE", viewModel.GlobalKeyOverrideButtonText);
+    }
+
+    [Fact]
     public async Task DisposingViewModelCancelsPendingPollWithoutFalseDisconnect()
     {
         var pollStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -575,7 +611,10 @@ public sealed class DesignerCommandStateTests
         new AgentProcessLauncher(),
         new JsonKeyboardLayoutRepository());
 
-    private static AgentSnapshotDto Snapshot(GlobalOperatingModeDto mode) => new(
+    private static AgentSnapshotDto Snapshot(
+        GlobalOperatingModeDto mode,
+        bool globalKeyOverrideAvailable = false,
+        bool globalKeyOverrideEnabled = false) => new(
         mode,
         SelectedDeviceId: null,
         IsCaptureActive: false,
@@ -596,7 +635,9 @@ public sealed class DesignerCommandStateTests
             LastNonRepeatKeyDownSequence: 0,
             LastNonRepeatKeyDown: null,
             LastActionResult: null,
-            RecentError: null));
+            RecentError: null),
+        GlobalKeyOverrideAvailable: globalKeyOverrideAvailable,
+        GlobalKeyOverrideEnabled: globalKeyOverrideEnabled);
 
     private static AgentSnapshotDto DesignerSnapshot(
         string deviceId,

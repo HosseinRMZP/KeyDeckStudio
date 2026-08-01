@@ -40,6 +40,14 @@ public static class PipeContractValidator
                 }
 
                 break;
+            case AgentRequestKind.SetGlobalKeyOverride:
+                RejectUnexpectedPayload(request, allowGlobalKeyOverrideEnabled: true);
+                if (request.GlobalKeyOverrideEnabled is null)
+                {
+                    throw new InvalidDataException("SetGlobalKeyOverride requires an enabled-state payload.");
+                }
+
+                break;
             case AgentRequestKind.SelectDevice:
                 RejectUnexpectedPayload(request, allowDeviceId: true);
                 ValidateRequiredDeviceId(request.DeviceId);
@@ -277,7 +285,8 @@ public static class PipeContractValidator
         bool allowLayerId = false,
         bool allowExpectedRevision = false,
         bool allowName = false,
-        bool allowLocalAutomationWorkflow = false)
+        bool allowLocalAutomationWorkflow = false,
+        bool allowGlobalKeyOverrideEnabled = false)
     {
         if ((!allowMode && request.Mode is not null) ||
             (!allowDeviceId && request.DeviceId is not null) ||
@@ -289,7 +298,8 @@ public static class PipeContractValidator
             (!allowLayerId && request.LayerId is not null) ||
             (!allowExpectedRevision && request.ExpectedRevision is not null) ||
             (!allowName && request.Name is not null) ||
-            (!allowLocalAutomationWorkflow && request.LocalAutomationWorkflow is not null))
+            (!allowLocalAutomationWorkflow && request.LocalAutomationWorkflow is not null) ||
+            (!allowGlobalKeyOverrideEnabled && request.GlobalKeyOverrideEnabled is not null))
         {
             throw new InvalidDataException("The request contains a payload that is not valid for its operation.");
         }
@@ -557,6 +567,11 @@ public static class PipeContractValidator
         if (snapshot.Bindings.Count > PipeProtocolConstants.MaximumBindingsPerSnapshot)
         {
             throw new InvalidDataException("The snapshot contains too many bindings.");
+        }
+
+        if (snapshot.GlobalKeyOverrideEnabled && !snapshot.GlobalKeyOverrideAvailable)
+        {
+            throw new InvalidDataException("Global key override cannot be enabled when its hook is unavailable.");
         }
 
         if (snapshot.SelectedDeviceId is not null)

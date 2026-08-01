@@ -110,6 +110,8 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton(services => new RawInputKeyboardSource(
             services.GetRequiredService<AgentInputQueue>().Channel.Writer));
         builder.Services.AddSingleton<AgentDiagnosticsState>();
+        builder.Services.AddSingleton<IGlobalKeyOverrideHook, GlobalKeyOverrideHook>();
+        builder.Services.AddSingleton<GlobalKeyOverrideCoordinator>();
         builder.Services.AddSingleton(new AgentFeatureOptions(
             FutureFeatureDefaults.Values[FutureProductFeature.LocalAutomationWorkflow]));
         builder.Services.AddSingleton<IRuntimeStateStore, InMemoryRuntimeStateStore>();
@@ -126,6 +128,8 @@ public partial class App : System.Windows.Application
             AgentLocalAutomationWorkflowCommandService>();
 
         builder.Services.AddHostedService<SelectedDeviceRestoreHostedService>();
+        builder.Services.AddHostedService(services =>
+            services.GetRequiredService<GlobalKeyOverrideCoordinator>());
         builder.Services.AddHostedService<ActionExecutionHostedService>();
         builder.Services.AddHostedService<InputProcessingHostedService>();
         builder.Services.AddHostedService<RawInputHostedService>();

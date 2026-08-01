@@ -85,4 +85,7 @@ public enum AgentRequestKind
 
     /// <summary>Saves reviewed text targeted to one newly opened Notepad process.</summary>
     SaveNotepadTextBinding = 26,
+
+    /// <summary>Enables or disables session-only global suppression for active binding keys.</summary>
+    SetGlobalKeyOverride = 27,
 }

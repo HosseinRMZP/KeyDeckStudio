@@ -42,6 +42,37 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    public void GlobalKeyOverrideRequestRoundTripsExactState()
+    {
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SetGlobalKeyOverride,
+            GlobalKeyOverrideEnabled: true);
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.True(roundTripped.GlobalKeyOverrideEnabled);
+    }
+
+    [Fact]
+    public void GlobalKeyOverrideRequestRequiresOnlyEnabledState()
+    {
+        var missingState = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SetGlobalKeyOverride);
+        var unexpectedPayload = missingState with
+        {
+            GlobalKeyOverrideEnabled = true,
+            DeviceId = "keyboard",
+        };
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(missingState));
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(unexpectedPayload));
+    }
+
+    [Fact]
     public async Task ResponseFramingAndJsonRoundTrips()
     {
         var response = AgentResponse.CreateFailure(Guid.NewGuid(), "device.not-found", "The selected device is unavailable.");

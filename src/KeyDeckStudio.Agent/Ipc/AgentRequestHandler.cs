@@ -23,6 +23,7 @@ internal sealed partial class AgentRequestHandler(
     AgentSnapshotFactory snapshotFactory,
     AgentActionQueue actionQueue,
     AgentDiagnosticsState diagnostics,
+    GlobalKeyOverrideCoordinator globalKeyOverride,
     AgentFeatureOptions featureOptions,
     IAgentLocalAutomationWorkflowCommandService localAutomationWorkflow,
     ILogger<AgentRequestHandler> logger)
@@ -38,6 +39,17 @@ internal sealed partial class AgentRequestHandler(
 
                 case AgentRequestKind.SetMode:
                     runtimeState.SetMode(AgentSnapshotFactory.ToDomain(request.Mode!.Value));
+                    break;
+
+                case AgentRequestKind.SetGlobalKeyOverride:
+                    if (!globalKeyOverride.SetEnabled(request.GlobalKeyOverrideEnabled!.Value))
+                    {
+                        return AgentResponse.CreateFailure(
+                            request.RequestId,
+                            "GLOBAL_KEY_OVERRIDE_UNAVAILABLE",
+                            "Windows did not make global key override available.");
+                    }
+
                     break;
 
                 case AgentRequestKind.SelectDevice:

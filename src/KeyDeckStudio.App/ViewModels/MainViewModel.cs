@@ -59,6 +59,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private readonly AsyncRelayCommand renameLayerCommand;
     private readonly AsyncRelayCommand deleteLayerCommand;
     private readonly AsyncRelayCommand switchLayerCommand;
+    private readonly AsyncRelayCommand toggleGlobalKeyOverrideCommand;
     private AgentSnapshotDto? snapshot;
     private DeviceViewModel? selectedDevice;
     private string agentConnectionText = "Agent connecting…";
@@ -128,6 +129,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private string automationProfileName = string.Empty;
     private string automationLayerName = string.Empty;
     private bool isAutomationMutationPending;
+    private bool isGlobalKeyOverrideMutationPending;
 
     internal event Action<bool>? AgentAvailabilityChanged;
 
@@ -180,6 +182,12 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         DisableCommand = new AsyncRelayCommand(
             _ => SetModeAsync(GlobalOperatingModeDto.Disabled),
             _ => IsAgentAvailable && !isModeChangePending);
+        toggleGlobalKeyOverrideCommand = new AsyncRelayCommand(
+            _ => SetGlobalKeyOverrideAsync(),
+            _ => IsAgentAvailable && !isGlobalKeyOverrideMutationPending &&
+                 snapshot?.GlobalKeyOverrideAvailable == true &&
+                 snapshot.Mode == GlobalOperatingModeDto.Enabled);
+        ToggleGlobalKeyOverrideCommand = toggleGlobalKeyOverrideCommand;
         refreshCommand = new AsyncRelayCommand(
             _ => RefreshAsync(),
             _ => IsAgentAvailable && !isDeviceScanPending && !isIdentifyingDevice);
@@ -469,6 +477,26 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     public System.Windows.Input.ICommand PauseCommand { get; }
 
     public System.Windows.Input.ICommand DisableCommand { get; }
+
+    public System.Windows.Input.ICommand ToggleGlobalKeyOverrideCommand { get; }
+
+    public bool IsGlobalKeyOverrideEnabled => snapshot?.GlobalKeyOverrideEnabled == true;
+
+    public string GlobalKeyOverrideButtonText => IsGlobalKeyOverrideEnabled
+        ? L("TURN OFF KEY OVERRIDE", "خاموش‌کردن تغییر کامل کلید")
+        : L("TURN ON KEY OVERRIDE", "روشن‌کردن تغییر کامل کلید");
+
+    public string GlobalKeyOverrideStatusText => snapshot?.GlobalKeyOverrideAvailable != true
+        ? L(
+            "Unavailable · keys keep their normal Windows behavior",
+            "در دسترس نیست · رفتار عادی کلیدها در ویندوز باقی می‌ماند")
+        : IsGlobalKeyOverrideEnabled
+            ? L(
+                "ON · assigned keys are blocked globally on every keyboard",
+                "روشن · کلیدهای دارای عملیات روی همهٔ کیبوردها مسدود می‌شوند")
+            : L(
+                "OFF · optional and session-only; affects the same key on every keyboard",
+                "خاموش · اختیاری و فقط برای این اجرا؛ همان کلید را روی همهٔ کیبوردها تغییر می‌دهد");
 
     public System.Windows.Input.ICommand RefreshCommand { get; }
 
@@ -1224,6 +1252,29 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         await ExecuteRequestAsync(CreateRequest(kind));
     }
 
+    private async Task SetGlobalKeyOverrideAsync()
+    {
+        if (isGlobalKeyOverrideMutationPending || snapshot?.GlobalKeyOverrideAvailable != true)
+        {
+            return;
+        }
+
+        isGlobalKeyOverrideMutationPending = true;
+        toggleGlobalKeyOverrideCommand.RaiseCanExecuteChanged();
+        try
+        {
+            await ExecuteRequestAsync(CreateRequest(AgentRequestKind.SetGlobalKeyOverride) with
+            {
+                GlobalKeyOverrideEnabled = !IsGlobalKeyOverrideEnabled,
+            });
+        }
+        finally
+        {
+            isGlobalKeyOverrideMutationPending = false;
+            toggleGlobalKeyOverrideCommand.RaiseCanExecuteChanged();
+        }
+    }
+
     private async Task SaveBindingAsync()
     {
         if (snapshot?.CapturedKey is not { } captured)
@@ -1463,6 +1514,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
     private void ApplySnapshot(AgentSnapshotDto next, bool confirmsAgentAvailability = true)
     {
         snapshot = next;
+        OnPropertyChanged(nameof(IsGlobalKeyOverrideEnabled));
+        OnPropertyChanged(nameof(GlobalKeyOverrideButtonText));
+        OnPropertyChanged(nameof(GlobalKeyOverrideStatusText));
+        toggleGlobalKeyOverrideCommand.RaiseCanExecuteChanged();
         ApplyAutomationSnapshot(next.Automation);
         InputStatusText = next.Diagnostics.InputRegistered
             ? L("Registered", "ثبت‌شده")
@@ -1609,6 +1664,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         ((AsyncRelayCommand)EnableCommand).RaiseCanExecuteChanged();
         ((AsyncRelayCommand)PauseCommand).RaiseCanExecuteChanged();
         ((AsyncRelayCommand)DisableCommand).RaiseCanExecuteChanged();
+        toggleGlobalKeyOverrideCommand.RaiseCanExecuteChanged();
         startCaptureCommand.RaiseCanExecuteChanged();
         cancelCaptureCommand.RaiseCanExecuteChanged();
         RaiseBindingMutationCommandStates();

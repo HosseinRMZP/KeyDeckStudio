@@ -22,6 +22,23 @@ public sealed class AgentRequestHandlerTests
     private static readonly DateTimeOffset Timestamp = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    public async Task GlobalKeyOverrideCanBeEnabledForTheCurrentAgentSession()
+    {
+        await using var fixture = new HandlerFixture();
+        var request = new AgentRequest(
+            PipeProtocolConstants.CurrentVersion,
+            Guid.NewGuid(),
+            AgentRequestKind.SetGlobalKeyOverride,
+            GlobalKeyOverrideEnabled: true);
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        Assert.True(response.Snapshot!.GlobalKeyOverrideAvailable);
+        Assert.True(response.Snapshot.GlobalKeyOverrideEnabled);
+    }
+
+    [Fact]
     public async Task SaveBindingPersistsSelectedVisualKeyWithoutCapture()
     {
         await using var fixture = new HandlerFixture();
@@ -616,6 +633,9 @@ public sealed class AgentRequestHandlerTests
         {
             actionQueue = new AgentActionQueue(RuntimeState);
             InputSource = new RawInputKeyboardSource(inputQueue.Channel.Writer);
+            GlobalKeyOverride = new GlobalKeyOverrideCoordinator(
+                new FakeGlobalKeyOverrideHook(),
+                RuntimeState);
             var snapshotFactory = new AgentSnapshotFactory(
                 RuntimeState,
                 BindingRepository,
@@ -624,7 +644,8 @@ public sealed class AgentRequestHandlerTests
                 InputSource,
                 inputQueue,
                 actionQueue,
-                diagnostics);
+                diagnostics,
+                GlobalKeyOverride);
             WorkflowService = new FakeLocalAutomationWorkflowCommandService(workflowStatus);
             Handler = new AgentRequestHandler(
                 RuntimeState,
@@ -637,6 +658,7 @@ public sealed class AgentRequestHandlerTests
                 snapshotFactory,
                 actionQueue,
                 diagnostics,
+                GlobalKeyOverride,
                 new AgentFeatureOptions(localWorkflowEnabled),
                 WorkflowService,
                 NullLogger<AgentRequestHandler>.Instance);
@@ -654,6 +676,8 @@ public sealed class AgentRequestHandlerTests
 
         internal RawInputKeyboardSource InputSource { get; }
 
+        internal GlobalKeyOverrideCoordinator GlobalKeyOverride { get; }
+
         internal AgentRequestHandler Handler { get; }
 
         internal FakeLocalAutomationWorkflowCommandService WorkflowService { get; }
@@ -662,6 +686,25 @@ public sealed class AgentRequestHandlerTests
         {
             actionQueue.Dispose();
             await InputSource.DisposeAsync();
+        }
+    }
+
+    private sealed class FakeGlobalKeyOverrideHook : IGlobalKeyOverrideHook
+    {
+        public bool IsAvailable => true;
+
+        public void Start()
+        {
+        }
+
+        public void Configure(bool enabled, IEnumerable<GlobalKeyOverrideKey> keys)
+        {
+            _ = enabled;
+            _ = keys;
+        }
+
+        public void Dispose()
+        {
         }
     }
 

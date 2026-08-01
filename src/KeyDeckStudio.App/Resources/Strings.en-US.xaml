@@ -101,6 +101,7 @@
   <sys:String x:Key="QuickSetupDeviceSelectorName">Physical keyboard for Quick Setup</sys:String>
   <sys:String x:Key="QuickSetupRefreshDevices">Refresh physical keyboards</sys:String>
   <sys:String x:Key="QuickSetupReadinessLabel">STATUS</sys:String>
+  <sys:String x:Key="GlobalKeyOverrideTitle">COMPLETE KEY OVERRIDE</sys:String>
   <sys:String x:Key="SmartPromptLabel">WHAT SHOULD HAPPEN?</sys:String>
   <sys:String x:Key="SmartPromptTooltip">Examples: open Notepad · open https://example.com · open Notepad and then type &quot;Hello&quot;</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">Natural language action request</sys:String>

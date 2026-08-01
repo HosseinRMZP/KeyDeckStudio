@@ -17,7 +17,8 @@ internal sealed class AgentSnapshotFactory(
     RawInputKeyboardSource inputSource,
     AgentInputQueue inputQueue,
     AgentActionQueue actionQueue,
-    AgentDiagnosticsState diagnostics)
+    AgentDiagnosticsState diagnostics,
+    GlobalKeyOverrideCoordinator globalKeyOverride)
 {
     public async Task<AgentSnapshotDto> CreateAsync(CancellationToken cancellationToken)
     {
@@ -37,6 +38,7 @@ internal sealed class AgentSnapshotFactory(
                 cancellationToken)
             .ConfigureAwait(false);
         var automation = await automationProfileRepository.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        globalKeyOverride.Synchronize(bindings);
 
         return new AgentSnapshotDto(
             ToDto(runtime.Mode),
@@ -78,7 +80,9 @@ internal sealed class AgentSnapshotFactory(
                         layer.Id,
                         layer.Name,
                         layer.IsEnabled,
-                        layer.Bindings.Count)).ToArray())).ToArray()));
+                        layer.Bindings.Count)).ToArray())).ToArray()),
+            globalKeyOverride.IsAvailable,
+            globalKeyOverride.IsEnabled);
     }
 
     public static GlobalOperatingMode ToDomain(GlobalOperatingModeDto mode) => mode switch

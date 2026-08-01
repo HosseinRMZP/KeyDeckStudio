@@ -220,3 +220,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0222](0222-quick-setup-default-readiness-surface.md) | open on Quick Setup and derive one honest readiness summary from existing state | Accepted for Phase 1 |
 | [0223](0223-reviewed-notepad-text-sequence.md) | exact reviewed Notepad, bounded-delay and final-text exception to the sequence policy | Accepted for Phase 1 |
 | [0224](0224-target-bound-notepad-text-action.md) | exact new-process Notepad text through a bounded, process-matched UI Automation boundary | Accepted for Phase 1 |
+| [0225](0225-session-global-key-override.md) | opt-in session-only global suppression for assigned scan codes on every keyboard | Accepted for Phase 1 |

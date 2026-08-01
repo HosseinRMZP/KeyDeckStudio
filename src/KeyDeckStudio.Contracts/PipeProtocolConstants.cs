@@ -6,10 +6,10 @@ namespace KeyDeckStudio.Contracts;
 public static class PipeProtocolConstants
 {
     /// <summary>Current IPC schema version.</summary>
-    public const int CurrentVersion = 11;
+    public const int CurrentVersion = 12;
 
     /// <summary>Stable base name for the current Agent pipe.</summary>
-    public const string PipeName = "KeyDeckStudio.Agent.v11";
+    public const string PipeName = "KeyDeckStudio.Agent.v12";
 
     /// <summary>Largest number of local profiles in one snapshot.</summary>
     public const int MaximumAutomationProfiles = 16;

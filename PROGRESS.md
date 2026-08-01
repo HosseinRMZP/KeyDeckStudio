@@ -9,6 +9,19 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Quick Setup now offers an explicit session-only complete key override. When
+  enabled, active assigned scan codes are suppressed globally through a bounded
+  low-level Windows hook while the existing Raw Input/action path remains
+  unchanged. The option is off after every Agent restart, fails open, never
+  blocks F12, turns off on pause/disable or the emergency chord, ignores
+  injected input and honestly affects the same key on every
+  keyboard. Protocol v12 is isolated on `Agent.v12`; no Driver, elevation,
+  generated input or persistent Windows remap was added. Automated verification
+  covers hook policy, Agent synchronization, IPC and UI state: focused Windows
+  passes 116/116, Application 180/180, Agent 37/37 and UI command state 17/17.
+  The complete solution passes 2215 tests with 3 explicit external cases
+  skipped. One real-keyboard action-plus-suppression check remains required
+  before runtime acceptance.
 - Newly authored Quick Setup Notepad-text requests now persist one separately
   typed `WriteNotepadTextAction` instead of depending on a foreground sequence.
   Local IPC v11 carries the exact bounded text on an isolated `Agent.v11` pipe,

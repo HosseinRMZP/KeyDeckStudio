@@ -125,6 +125,8 @@ public sealed record DiagnosticDto(
 /// <param name="Bindings">Bounded persisted-binding collection.</param>
 /// <param name="Diagnostics">Current safe diagnostics.</param>
 /// <param name="Automation">Current bounded automation-profile catalog.</param>
+/// <param name="GlobalKeyOverrideAvailable">Whether the current Agent registered the global hook.</param>
+/// <param name="GlobalKeyOverrideEnabled">Whether active binding keys are globally suppressed this session.</param>
 public sealed record AgentSnapshotDto(
     GlobalOperatingModeDto Mode,
     string? SelectedDeviceId,
@@ -134,7 +136,9 @@ public sealed record AgentSnapshotDto(
     IReadOnlyList<DeviceDto> Devices,
     IReadOnlyList<BindingDto> Bindings,
     DiagnosticDto Diagnostics,
-    AutomationCatalogDto? Automation = null);
+    AutomationCatalogDto? Automation = null,
+    bool GlobalKeyOverrideAvailable = false,
+    bool GlobalKeyOverrideEnabled = false);
 
 /// <summary>Bounded local automation-profile catalog.</summary>
 public sealed record AutomationCatalogDto(

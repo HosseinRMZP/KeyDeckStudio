@@ -9,6 +9,14 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The accepted local product is republished as a compact x64 portable bundle.
+  `Publish-Phase1.ps1` now atomically replaces the publish directory, includes
+  the current Persian quick-start as `README-FA.md`, and recreates the ZIP on
+  every run. The final archive contains 105 entries, is 27,795,725 bytes and
+  has SHA-256
+  `61FB69F0D2A33E81D8FFD8112D19334DF5C40808F6F492E5DA65221B24FE9CE6`.
+  A repository-local isolated smoke launch proved that the packaged App starts
+  its colocated packaged Agent; both exact test processes were then stopped.
 - Quick Setup now offers an explicit session-only complete key override. When
   enabled, active assigned scan codes are suppressed globally through a bounded
   low-level Windows hook. Because suppressed transitions are not redelivered by

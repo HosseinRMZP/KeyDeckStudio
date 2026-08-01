@@ -30,6 +30,12 @@ override was turned off immediately after verification. The suppressed
 transition enters a dedicated bounded callback queue because Windows does not
 redeliver it through Raw Input; do not add timing correlation or a Driver.
 
-After acceptance, stop expanding scope. Package the existing local Phase 1
-application as the compact deliverable. Media Library and playlists remain
-available for user-imported files; do not download or bundle unlicensed media.
+The compact deliverable is complete. The current Persian guide is included in
+the portable directory, the ZIP is recreated by the publish script, and an
+isolated launch verified that the packaged App starts its colocated Agent.
+Media Library and playlists remain available for user-imported files; no
+unlicensed media is bundled.
+
+There is no required implementation task left in the accepted local scope.
+Future work should start only from a concrete user-visible defect or a separate
+explicit product increment.

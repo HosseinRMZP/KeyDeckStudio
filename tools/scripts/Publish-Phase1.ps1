@@ -7,10 +7,11 @@ $artifactsRoot = [System.IO.Path]::GetFullPath((Join-Path $repoRoot '.artifacts'
 $publishRoot = [System.IO.Path]::GetFullPath((Join-Path $artifactsRoot 'publish'))
 $targetDirectory = [System.IO.Path]::GetFullPath((Join-Path $publishRoot 'phase1-x64'))
 $stagingDirectory = [System.IO.Path]::GetFullPath((Join-Path $publishRoot '.phase1-x64-staging'))
+$archivePath = [System.IO.Path]::GetFullPath((Join-Path $publishRoot 'KeyDeckStudio-Phase1-x64.zip'))
 $requiredPrefix = $artifactsRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) +
     [System.IO.Path]::DirectorySeparatorChar
 
-foreach ($path in @($publishRoot, $targetDirectory, $stagingDirectory)) {
+foreach ($path in @($publishRoot, $targetDirectory, $stagingDirectory, $archivePath)) {
     if (-not $path.StartsWith($requiredPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
         throw "Publish path must remain below the repository artifacts directory: $path"
     }
@@ -59,4 +60,13 @@ if (Test-Path -LiteralPath $targetDirectory) {
 }
 
 Move-Item -LiteralPath $stagingDirectory -Destination $targetDirectory
+Copy-Item -LiteralPath (Join-Path $repoRoot 'docs\QUICK_START_FA.md') `
+    -Destination (Join-Path $targetDirectory 'README-FA.md')
+
+if (Test-Path -LiteralPath $archivePath) {
+    Remove-Item -LiteralPath $archivePath -Force
+}
+
+Compress-Archive -LiteralPath $targetDirectory -DestinationPath $archivePath -CompressionLevel Optimal
 Write-Host "Phase 1 portable bundle: $targetDirectory"
+Write-Host "Phase 1 portable archive: $archivePath"

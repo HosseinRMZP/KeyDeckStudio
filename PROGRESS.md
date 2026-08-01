@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Quick Setup now recognizes one explicit Persian or English website request,
+  previews only its normalized credential-free HTTPS address and saves it to
+  the selected physical key through the existing `SaveWebsiteBinding` path.
+  HTTP, credentials, malformed addresses and multiple URL tokens fail closed;
+  the parser performs no search or network request and never invents a
+  destination. Focused parser tests pass 18/18, related Designer tests pass
+  14/14, the full x64 Integration suite passes 1036 tests with 3 explicit
+  external cases skipped, and Release Build exits 0 with 0 errors and 14 known
+  `NU1900` warnings.
 - The existing safe local authoring loop is now presented as Quick Setup. A
   user can start the real bounded key capture beside the live selected-key
   status, press the target physical key, describe a supported Persian or

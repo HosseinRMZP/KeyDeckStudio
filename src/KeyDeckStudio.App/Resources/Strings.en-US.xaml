@@ -99,7 +99,7 @@
   <sys:String x:Key="QuickSetupKeyHelp">Select a physical keyboard on the Dashboard, choose Listen for key, then press the key you want to configure.</sys:String>
   <sys:String x:Key="QuickSetupChooseKey">LISTEN FOR KEY</sys:String>
   <sys:String x:Key="SmartPromptLabel">WHAT SHOULD HAPPEN?</sys:String>
-  <sys:String x:Key="SmartPromptTooltip">Examples: open Notepad · play an audio file · بنویس: سلام دنیا</sys:String>
+  <sys:String x:Key="SmartPromptTooltip">Examples: open Notepad · open https://example.com · بنویس: سلام دنیا</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">Natural language action request</sys:String>
   <sys:String x:Key="DesignSafeAction">DESIGN SAFE ACTION</sys:String>
   <sys:String x:Key="ProposalLabel">PROPOSAL</sys:String>
@@ -115,6 +115,8 @@
   <sys:String x:Key="PlayAudioCapabilityHelp">Available now · bounded local audio</sys:String>
   <sys:String x:Key="InsertTextCapability">INSERT TEXT</sys:String>
   <sys:String x:Key="InsertTextCapabilityHelp">Available now · explicit text only</sys:String>
+  <sys:String x:Key="OpenWebsiteCapability">OPEN WEBSITE</sys:String>
+  <sys:String x:Key="OpenWebsiteCapabilityHelp">Available now · one explicit credential-free HTTPS address</sys:String>
   <sys:String x:Key="SecurityModeLabel">SECURITY MODE</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">OFFLINE · NO GENERATED CODE EXECUTION</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">The assistant returns a typed action proposal. The Agent executes only allowlisted action handlers after the user confirms the target key.</sys:String>

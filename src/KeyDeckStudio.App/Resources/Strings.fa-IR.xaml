@@ -99,7 +99,7 @@
   <sys:String x:Key="QuickSetupKeyHelp">در داشبورد یک صفحه‌کلید فیزیکی را انتخاب کنید، «گوش‌دادن برای کلید» را بزنید و سپس کلید موردنظر را فشار دهید.</sys:String>
   <sys:String x:Key="QuickSetupChooseKey">گوش‌دادن برای کلید</sys:String>
   <sys:String x:Key="SmartPromptLabel">چه کاری باید انجام شود؟</sys:String>
-  <sys:String x:Key="SmartPromptTooltip">نمونه: نوت‌پد را باز کن · یک صدا پخش کن · بنویس: سلام دنیا</sys:String>
+  <sys:String x:Key="SmartPromptTooltip">نمونه: نوت‌پد را باز کن · https://example.com را باز کن · بنویس: سلام دنیا</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">درخواست متنی عملیات</sys:String>
   <sys:String x:Key="DesignSafeAction">طراحی عملیات امن</sys:String>
   <sys:String x:Key="ProposalLabel">پیشنهاد</sys:String>
@@ -115,6 +115,8 @@
   <sys:String x:Key="PlayAudioCapabilityHelp">فعال · فایل صوتی محلی و محدود</sys:String>
   <sys:String x:Key="InsertTextCapability">درج متن</sys:String>
   <sys:String x:Key="InsertTextCapabilityHelp">فعال · فقط متن صریح و تأییدشده</sys:String>
+  <sys:String x:Key="OpenWebsiteCapability">باز کردن وب‌سایت</sys:String>
+  <sys:String x:Key="OpenWebsiteCapabilityHelp">فعال · یک نشانی صریح HTTPS و بدون اطلاعات ورود</sys:String>
   <sys:String x:Key="SecurityModeLabel">حالت امنیتی</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">آفلاین · بدون اجرای کد تولیدشده</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">دستیار فقط یک پیشنهاد ساختاریافته برمی‌گرداند. Agent پس از تأیید کلید مقصد، فقط اجراکننده‌های مجاز را فراخوانی می‌کند.</sys:String>

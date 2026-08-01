@@ -42,6 +42,23 @@ public sealed class DeterministicSmartActionParser
         }
 
         var normalized = NormalizeForMatching(prompt);
+        if (TryExtractUrlToken(prompt, out var urlToken, out var hasUrlToken))
+        {
+            if (!ApprovedWebsitePolicy.TryNormalize(urlToken, out var normalizedUrl))
+            {
+                return new SmartActionParseResult(SmartActionParseStatus.InvalidWebsiteUrl);
+            }
+
+            return Success(new SmartActionProposal(
+                SmartActionProposalKind.Website,
+                WebsiteUrl: normalizedUrl));
+        }
+
+        if (hasUrlToken)
+        {
+            return new SmartActionParseResult(SmartActionParseStatus.InvalidWebsiteUrl);
+        }
+
         if (ContainsAny(normalized, TextTerms))
         {
             if (!TryExtractExplicitText(prompt, out var textValue))
@@ -127,4 +144,21 @@ public sealed class DeterministicSmartActionParser
 
     private static bool ContainsAny(string value, IEnumerable<string> terms) =>
         terms.Any(term => value.Contains(term, StringComparison.Ordinal));
+
+    private static bool TryExtractUrlToken(string prompt, out string urlToken, out bool hasUrlToken)
+    {
+        var matches = new List<string>(capacity: 2);
+        foreach (var token in prompt.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = token.Trim('"', '\'', '«', '»', '“', '”', '(', ')', '[', ']', '{', '}', '،', ',', '؛', ';', '!', '؟', '.');
+            if (candidate.Contains("://", StringComparison.Ordinal))
+            {
+                matches.Add(candidate);
+            }
+        }
+
+        hasUrlToken = matches.Count > 0;
+        urlToken = matches.Count == 1 ? matches[0] : string.Empty;
+        return matches.Count == 1;
+    }
 }

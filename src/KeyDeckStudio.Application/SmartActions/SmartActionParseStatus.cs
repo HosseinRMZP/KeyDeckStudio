@@ -17,4 +17,7 @@ public enum SmartActionParseStatus
 
     /// <summary>The prompt exceeds the local planner boundary.</summary>
     PromptTooLong = 4,
+
+    /// <summary>An explicit web address was present but violated the reviewed HTTPS boundary.</summary>
+    InvalidWebsiteUrl = 5,
 }

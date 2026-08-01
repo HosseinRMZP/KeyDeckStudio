@@ -2201,6 +2201,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 SmartActionProposalKind.Text =>
                     (L("Insert explicit text", "درج متن صریح"),
                      L($"Reviewed text preview: {proposal.TextValue}", $"پیش‌نمایش متن بررسی‌شده: {proposal.TextValue}")),
+                SmartActionProposalKind.Website =>
+                    (L("Open a reviewed website", "باز کردن وب‌سایت بررسی‌شده"),
+                     L($"Explicit HTTPS address: {proposal.WebsiteUrl}", $"نشانی صریح HTTPS: {proposal.WebsiteUrl}")),
                 _ => throw new InvalidOperationException("The local planner returned an unsupported proposal."),
             };
             SmartProposalStatus = L("READY TO ADD", "آمادهٔ افزودن");
@@ -2212,6 +2215,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 SmartActionParseStatus.TextValueRequired => L("Explicit text required", "متن دقیق لازم است"),
                 SmartActionParseStatus.InvalidTextValue => L("Text is outside the safe boundary", "متن خارج از محدودهٔ امن است"),
                 SmartActionParseStatus.PromptTooLong => L("Request is too long", "درخواست بیش‌ازحد طولانی است"),
+                SmartActionParseStatus.InvalidWebsiteUrl => L("A safe HTTPS address is required", "نشانی امن HTTPS لازم است"),
                 _ => L("More detail required", "جزئیات بیشتری لازم است"),
             };
             SmartProposalDetail = result.Status switch
@@ -2228,10 +2232,14 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     L(
                         $"Keep the request under {DeterministicSmartActionParser.MaximumPromptLength} characters.",
                         $"درخواست باید کمتر از {DeterministicSmartActionParser.MaximumPromptLength} نویسه باشد."),
+                SmartActionParseStatus.InvalidWebsiteUrl =>
+                    L(
+                        "Provide one complete credential-free HTTPS address. HTTP and addresses containing a username or password are rejected.",
+                        "یک نشانی کامل HTTPS و بدون نام کاربری یا گذرواژه وارد کنید؛ HTTP و نشانی‌های دارای اطلاعات ورود رد می‌شوند."),
                 _ =>
                     L(
-                        "Describe one supported result: open Notepad, choose an application, play audio, or insert explicit text.",
-                        "یک نتیجهٔ پشتیبانی‌شده را توضیح دهید: بازکردن Notepad، انتخاب برنامه، پخش صدا یا درج متن صریح."),
+                        "Describe one supported result: open Notepad, choose an application, play audio, insert explicit text, or open an explicit HTTPS website.",
+                        "یک نتیجهٔ پشتیبانی‌شده را توضیح دهید: بازکردن Notepad، انتخاب برنامه، پخش صدا، درج متن صریح یا بازکردن یک وب‌سایت HTTPS صریح."),
             };
             SmartProposalStatus = L("SAFE HOLD", "توقف امن");
         }
@@ -2280,6 +2288,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             SmartActionProposalKind.Application => await ChooseAndSaveApplicationAsync(),
             SmartActionProposalKind.Audio => await ChooseAndSaveAudioAsync(),
             SmartActionProposalKind.Text => await ApplySmartTextProposalAsync(proposal),
+            SmartActionProposalKind.Website => await ApplySmartWebsiteProposalAsync(proposal),
             _ => false,
         };
         if (saved)
@@ -2298,6 +2307,17 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         applySmartProposalCommand.RaiseCanExecuteChanged();
+    }
+
+    private async Task<bool> ApplySmartWebsiteProposalAsync(SmartActionProposal proposal)
+    {
+        if (!ApprovedWebsitePolicy.TryNormalize(proposal.WebsiteUrl, out var normalizedUrl))
+        {
+            return false;
+        }
+
+        WebsiteUrl = normalizedUrl;
+        return await SaveWebsiteBindingAsync();
     }
 
     private void UpdateComposerSelection()

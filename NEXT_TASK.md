@@ -2,6 +2,22 @@
 
 ## Latest continuation
 
+Quick Setup now converts one explicit Persian or English HTTPS website request
+into a typed reviewed Website proposal and persists that exact normalized
+address through the existing Phase 1 binding path. Unsafe, credential-bearing,
+malformed and multi-URL requests fail closed. Focused parser tests pass 18/18,
+related Designer tests pass 14/14, the full x64 Integration suite passes 1036
+tests with 3 explicit external cases skipped, and Release Build exits 0 with 0
+errors and 14 known `NU1900` warnings.
+
+Next, put the existing physical-keyboard selector directly in Quick Setup so a
+new user can choose the device, start bounded capture, press the target key and
+author the action without visiting Dashboard or Keyboard Designer. Reuse the
+existing `Devices`, `SelectedDevice`, refresh and confirmation state; do not
+duplicate device discovery or bypass Agent-confirmed selection. Add WPF binding,
+localization and command-state tests. Do not add a Driver, exclusive input,
+generated code, visual computer control or enable either Phase 2 Composer gate.
+
 Quick Setup now provides the complete currently supported offline authoring
 loop on one page: start bounded key capture, press the target physical key,
 write a Persian or English request, review the deterministic proposal and save

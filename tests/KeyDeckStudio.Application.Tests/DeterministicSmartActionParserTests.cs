@@ -32,6 +32,32 @@ public sealed class DeterministicSmartActionParserTests
     }
 
     [Theory]
+    [InlineData("سایت https://example.com/path?q=1 را باز کن", "https://example.com/path?q=1")]
+    [InlineData("open website https://example.com/docs", "https://example.com/docs")]
+    public void WebsiteRequestPreservesOnlyExplicitNormalizedHttpsUrl(string prompt, string expected)
+    {
+        var result = DeterministicSmartActionParser.Parse(prompt);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(SmartActionProposalKind.Website, result.Proposal!.Kind);
+        Assert.Equal(expected, result.Proposal.WebsiteUrl);
+        Assert.Null(result.Proposal.TextValue);
+    }
+
+    [Theory]
+    [InlineData("سایت http://example.com را باز کن")]
+    [InlineData("open https://user:password@example.com")]
+    [InlineData("open https://example.com and https://example.org")]
+    public void UnsafeExplicitWebsiteAddressFailsClosed(string prompt)
+    {
+        var result = DeterministicSmartActionParser.Parse(prompt);
+
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Proposal);
+        Assert.Equal(SmartActionParseStatus.InvalidWebsiteUrl, result.Status);
+    }
+
+    [Theory]
     [InlineData("وقتی کلید را زدم بنویس: سلام دنیا", "سلام دنیا")]
     [InlineData("تایپ کن «سلام، حالت چطوره؟»", "سلام، حالت چطوره؟")]
     [InlineData("type \"Hello world\"", "Hello world")]

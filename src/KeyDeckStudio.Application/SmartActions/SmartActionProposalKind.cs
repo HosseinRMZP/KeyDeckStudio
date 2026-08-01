@@ -14,4 +14,7 @@ public enum SmartActionProposalKind
 
     /// <summary>Insert one explicit, bounded text value.</summary>
     Text = 3,
+
+    /// <summary>Open one explicit, reviewed HTTPS website address.</summary>
+    Website = 4,
 }

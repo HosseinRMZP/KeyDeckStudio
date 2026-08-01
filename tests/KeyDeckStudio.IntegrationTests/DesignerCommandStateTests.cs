@@ -337,6 +337,47 @@ public sealed class DesignerCommandStateTests
     }
 
     [Fact]
+    public async Task QuickSetupWebsiteProposalSavesExactReviewedUrlToSelectedPhysicalKey()
+    {
+        const string deviceId = "quick-setup-website-device";
+        const string url = "https://example.com/path?q=1";
+        AgentRequest? savedRequest = null;
+        var client = new ScriptedAgentClient((request, _) =>
+        {
+            if (request.Kind == AgentRequestKind.SaveWebsiteBinding)
+            {
+                savedRequest = request;
+            }
+
+            return Task.FromResult(AgentResponse.CreateSuccess(
+                request.RequestId,
+                DesignerSnapshot(deviceId, request.Binding is null ? [] : [request.Binding])));
+        });
+        using var viewModel = CreateViewModel(client);
+        await viewModel.InitializeAsync(allowAgentLaunch: false);
+        var key = Assert.Single(viewModel.KeyboardKeys, candidate =>
+            candidate.Definition.ScanCode == 0x4F && !candidate.Definition.IsExtended);
+        viewModel.SelectKeyboardKeyCommand.Execute(key);
+        viewModel.SmartActionPrompt = $"سایت {url} را باز کن";
+
+        viewModel.GenerateSmartActionCommand.Execute(null);
+        Assert.Contains(url, viewModel.SmartProposalDetail, StringComparison.Ordinal);
+        Assert.True(viewModel.ApplySmartProposalCommand.CanExecute(null));
+        viewModel.ApplySmartProposalCommand.Execute(null);
+        await WaitUntilAsync(
+            () => savedRequest is not null && !viewModel.IsBindingMutationPending,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(AgentRequestKind.SaveWebsiteBinding, savedRequest!.Kind);
+        Assert.Equal(deviceId, savedRequest.Binding!.DeviceId);
+        Assert.Equal((ushort)0x4F, savedRequest.Binding.Trigger.ScanCode);
+        Assert.Equal(BindingActionKindDto.Website, savedRequest.Binding.ActionKind);
+        Assert.Equal(url, savedRequest.Binding.WebsiteUrl);
+        Assert.Null(savedRequest.Binding.ExecutablePath);
+        Assert.Null(savedRequest.Binding.TextValue);
+    }
+
+    [Fact]
     public void BindingEditorCommandsFailClosedAndTrackInputLimits()
     {
         using var agentClient = new AgentClient();

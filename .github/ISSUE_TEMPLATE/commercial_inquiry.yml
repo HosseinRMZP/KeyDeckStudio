@@ -1,0 +1,43 @@
+name: Commercial inquiry
+description: Start a non-confidential conversation about licensing, partnership, investment, or acquisition.
+title: "[Commercial]: "
+labels:
+  - commercial
+body:
+  - type: markdown
+    attributes:
+      value: This Issue is public. Do not include confidential information, credentials, financial details, or unpublished intellectual property. A private channel can be agreed after initial contact.
+  - type: dropdown
+    id: inquiry_type
+    attributes:
+      label: Inquiry type
+      options:
+        - Commercial licensing
+        - Product or engineering partnership
+        - Investment
+        - Project acquisition
+        - Intellectual-property rights
+        - Other commercial discussion
+    validations:
+      required: true
+  - type: input
+    id: organization
+    attributes:
+      label: Organization or public identity
+      description: Provide only information that may be displayed publicly.
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Non-confidential summary
+      description: Briefly explain the proposed conversation without sharing confidential terms.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public_notice
+    attributes:
+      label: Public-information confirmation
+      options:
+        - label: I understand this GitHub Issue is public and contains no confidential information.
+          required: true

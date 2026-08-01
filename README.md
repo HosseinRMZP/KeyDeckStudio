@@ -2,7 +2,7 @@
 
 Turn an ordinary Windows keyboard, numpad, or spare USB keyboard into a compact local automation deck.
 
-[Download the latest Windows build](../../releases/latest) · [Persian README](README.fa.md) · [Report a bug](../../issues/new?template=bug_report.yml) · [Request a feature](../../issues/new?template=feature_request.yml)
+[Download the latest Windows build](../../releases/latest) · [Persian README](README.fa.md) · [Commercial inquiries](COMMERCIAL.md) · [Report a bug](../../issues/new?template=bug_report.yml) · [Request a feature](../../issues/new?template=feature_request.yml)
 
 > KeyDeck Studio is an offline-first Windows desktop application. The downloadable build does not require an online account, a cloud service, administrator privileges, or a keyboard Driver.
 
@@ -104,9 +104,15 @@ GitHub does not provide star ratings for applications. If KeyDeck Studio is usef
 - [Testing](docs/TESTING.md)
 - [Architecture decisions](docs/adr/README.md)
 
-## License status
+## Ownership and commercial inquiries
 
-No open-source license has been selected yet. Public access to this repository does not by itself grant permission to copy, modify, or redistribute the source code. A license can be added later by the project owner.
+Copyright © 2026 HosseinRMZP. All rights reserved.
+
+This repository is public for product visibility and evaluation, but it is **not open source**. No permission is granted to copy, modify, redistribute, sublicense, or sell the source code or compiled builds unless the owner provides a separate written license.
+
+Separately licensed third-party components remain subject to their respective licenses and notices.
+
+The owner is open to serious conversations about partnerships, investment, commercial licensing, project acquisition, or acquisition of relevant intellectual-property rights. See [Commercial inquiries](COMMERCIAL.md) for the safe contact process. This notice does not commit the owner to any transaction.
 
 ---
 
@@ -114,7 +120,7 @@ No open-source license has been selected yet. Public access to this repository d
 
 `KeyDeck Studio` یک برنامه‌ی آفلاین برای `Windows` است که کیبورد معمولی، نام‌پد یا کیبورد `USB` اضافه را به یک پنل فرمان محلی تبدیل می‌کند.
 
-[دانلود آخرین نسخه](../../releases/latest) · [راهنمای کامل فارسی](README.fa.md) · [گزارش ایراد](../../issues/new?template=bug_report.yml) · [پیشنهاد قابلیت](../../issues/new?template=feature_request.yml)
+[دانلود آخرین نسخه](../../releases/latest) · [راهنمای کامل فارسی](README.fa.md) · [همکاری تجاری](COMMERCIAL.md#فارسی) · [گزارش ایراد](../../issues/new?template=bug_report.yml) · [پیشنهاد قابلیت](../../issues/new?template=feature_request.yml)
 
 با بخش `Quick Setup` می‌توانی کیبورد و کلید موردنظر را انتخاب کنی، یک کار پشتیبانی‌شده را توضیح بدهی، نتیجه را بررسی و ذخیره کنی. برنامه می‌تواند کارهای محلی تأییدشده مثل بازکردن نشانی امن `HTTPS`، اجرای کار کنترل‌شده در `Notepad` و پخش فایل‌های صوتی یا تصویری خودت را به کلیدها متصل کند.
 
@@ -123,3 +129,7 @@ No open-source license has been selected yet. Public access to this repository d
 برای شروع، فایل `KeyDeckStudio-Phase1-x64.zip` را از بخش [انتشارها](../../releases/latest) دانلود و استخراج کن، در صورت نیاز `.NET 10 Desktop Runtime x64` را نصب کن و سپس `KeyDeckStudio.App.exe` را اجرا کن.
 
 جزئیات نصب و استفاده در [راهنمای کامل فارسی](README.fa.md) نوشته شده است.
+
+حق مؤلف © ۲۰۲۶ متعلق به `HosseinRMZP` است و همه‌ی حقوق محفوظ‌اند. عمومی‌بودن این مخزن برای دیده‌شدن و ارزیابی محصول است و به معنی `open-source` بودن آن نیست. برای همکاری، سرمایه‌گذاری، مجوز تجاری یا مذاکره درباره‌ی خرید پروژه، بخش [همکاری تجاری](COMMERCIAL.md#فارسی) را ببین.
+
+اجزای شخص ثالثی که مجوز جداگانه دارند همچنان تابع مجوزها و اعلامیه‌های خودشان هستند.

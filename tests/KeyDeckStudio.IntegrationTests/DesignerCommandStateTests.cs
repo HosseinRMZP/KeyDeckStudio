@@ -318,9 +318,11 @@ public sealed class DesignerCommandStateTests
         });
         using var viewModel = CreateViewModel(client);
         await viewModel.InitializeAsync(allowAgentLaunch: false);
+        Assert.Contains("ready to listen", viewModel.QuickSetupReadinessText, StringComparison.Ordinal);
         var key = Assert.Single(viewModel.KeyboardKeys, candidate =>
             candidate.Definition.ScanCode == 0x4F && !candidate.Definition.IsExtended);
         viewModel.SelectKeyboardKeyCommand.Execute(key);
+        Assert.Contains("Target selected", viewModel.QuickSetupReadinessText, StringComparison.Ordinal);
 
         Assert.True(await viewModel.AssignControlledMediaToSelectedKeyAsync(
             referenceId,
@@ -378,6 +380,37 @@ public sealed class DesignerCommandStateTests
     }
 
     [Fact]
+    public async Task QuickSetupReadinessTracksBoundedCaptureWithoutStartingHiddenWork()
+    {
+        const string deviceId = "quick-setup-readiness-device";
+        var captureStarted = false;
+        var client = new ScriptedAgentClient((request, _) =>
+        {
+            if (request.Kind == AgentRequestKind.BeginCapture)
+            {
+                captureStarted = true;
+            }
+
+            return Task.FromResult(AgentResponse.CreateSuccess(
+                request.RequestId,
+                DesignerSnapshot(deviceId, [], isCaptureActive: captureStarted)));
+        });
+        using var viewModel = CreateViewModel(client);
+
+        await viewModel.InitializeAsync(allowAgentLaunch: false);
+
+        Assert.Contains("ready to listen", viewModel.QuickSetupReadinessText, StringComparison.Ordinal);
+        Assert.Equal(1, client.RequestCount);
+        viewModel.StartCaptureCommand.Execute(null);
+        await WaitUntilAsync(
+            () => viewModel.IsCaptureActive && !viewModel.IsCaptureCommandPending,
+            TestContext.Current.CancellationToken);
+
+        Assert.Contains("Listening", viewModel.QuickSetupReadinessText, StringComparison.Ordinal);
+        Assert.Equal(2, client.RequestCount);
+    }
+
+    [Fact]
     public void BindingEditorCommandsFailClosedAndTrackInputLimits()
     {
         using var agentClient = new AgentClient();
@@ -396,8 +429,10 @@ public sealed class DesignerCommandStateTests
         Assert.False(viewModel.DeleteVisualBindingCommand.CanExecute(null));
         Assert.False(viewModel.SaveSequenceCommand.CanExecute(null));
         Assert.False(viewModel.ClearSequenceCommand.CanExecute(null));
+        Assert.Contains("Agent unavailable", viewModel.QuickSetupReadinessText, StringComparison.Ordinal);
 
         viewModel.SetAgentAvailability(isAvailable: true);
+        Assert.Contains("No physical keyboard", viewModel.QuickSetupReadinessText, StringComparison.Ordinal);
         viewModel.SelectedDevice = new DeviceViewModel(new DeviceDto(
             "pending-device",
             "Pending keyboard",
@@ -410,6 +445,7 @@ public sealed class DesignerCommandStateTests
             LastSeen: DateTimeOffset.UtcNow,
             IsConnected: true));
         Assert.True(viewModel.IsDeviceSelectionPending);
+        Assert.Contains("Confirming", viewModel.QuickSetupReadinessText, StringComparison.Ordinal);
         Assert.Contains("Waiting for Agent confirmation", viewModel.DeviceSelectionStatusText, StringComparison.Ordinal);
         Assert.False(viewModel.StartCaptureCommand.CanExecute(null));
         Assert.False(viewModel.SaveVisualBindingCommand.CanExecute(null));
@@ -525,11 +561,12 @@ public sealed class DesignerCommandStateTests
 
     private static AgentSnapshotDto DesignerSnapshot(
         string deviceId,
-        IReadOnlyList<BindingDto> bindings) => new(
+        IReadOnlyList<BindingDto> bindings,
+        bool isCaptureActive = false) => new(
         GlobalOperatingModeDto.Enabled,
         SelectedDeviceId: deviceId,
-        IsCaptureActive: false,
-        CaptureExpiresAt: null,
+        IsCaptureActive: isCaptureActive,
+        CaptureExpiresAt: isCaptureActive ? DateTimeOffset.UtcNow.AddSeconds(10) : null,
         CapturedKey: null,
         Devices:
         [

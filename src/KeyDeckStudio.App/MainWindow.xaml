@@ -69,7 +69,8 @@
 
     <Border Grid.Row="1" Width="220" HorizontalAlignment="Left" Background="{StaticResource NavBrush}"
             BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0" />
-    <TabControl Grid.Row="1" TabStripPlacement="Left" Background="Transparent" BorderThickness="0">
+    <TabControl x:Name="WorkspaceTabs" Grid.Row="1" TabStripPlacement="Left"
+                Background="Transparent" BorderThickness="0">
       <TabItem Style="{StaticResource SidebarTabItem}">
         <TabItem.Header>
           <StackPanel Orientation="Horizontal">
@@ -307,7 +308,8 @@
         </TabItem.Header>
         <views:KeyboardDesignerView />
       </TabItem>
-      <TabItem Style="{StaticResource SidebarTabItem}">
+      <TabItem x:Name="QuickSetupTab" IsSelected="True" Style="{StaticResource SidebarTabItem}"
+               AutomationProperties.AutomationId="QuickSetupTab">
         <TabItem.Header>
           <StackPanel Orientation="Horizontal">
             <TextBlock Width="29" Text="✦" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=TabItem}, Path=Foreground}" />

@@ -2,6 +2,23 @@
 
 ## Latest continuation
 
+The App now opens directly on Quick Setup and shows one honest localized
+readiness summary for Agent, device confirmation, bounded capture and selected
+target state. No work starts automatically. The process smoke verifies the
+real default tab, focused WPF binding passes 1/1, readiness/command-state tests
+pass 15/15, the full x64 Integration suite passes 1037 tests with 3 explicit
+external cases skipped, and Release Build exits 0 with 0 errors and 13 known
+`NU1900` warnings.
+
+Next, add one deterministic reviewed multi-step Quick Setup shape for an
+explicit request to open Notepad and then insert exact supplied text. Compile
+it only to the existing bounded Phase 1 `Sequence` actions with an explicit
+reviewed delay, show every step before save and reuse the existing sequence
+binding request. Reject missing or invalid text and ambiguous ordering. Add
+Persian/English parser, projection, compiler and fake-Agent persistence tests.
+Do not generate code, accept shell commands, add visual computer control or
+enable either Phase 2 Composer gate.
+
 Quick Setup now reuses the existing Agent-confirmed physical-device selector,
 refresh state and bounded key capture on the same page as request review and
 save. Pending, failed or disconnected selections still fail closed. The

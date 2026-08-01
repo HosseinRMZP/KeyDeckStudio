@@ -21,6 +21,11 @@ public partial class MainWindow : System.Windows.Window
 
     internal async Task VerifyAccessibilityLayoutForSmokeTestAsync()
     {
+        if (!QuickSetupTab.IsSelected || !ReferenceEquals(WorkspaceTabs.SelectedItem, QuickSetupTab))
+        {
+            throw new InvalidOperationException("Quick Setup is not the default startup tab.");
+        }
+
         KeyboardDesignerTab.IsSelected = true;
         Width = MinWidth;
         Height = MinHeight;

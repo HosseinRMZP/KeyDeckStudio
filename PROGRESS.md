@@ -9,6 +9,15 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- The App now opens directly on Quick Setup and presents one localized
+  readiness summary derived from existing state: Agent unavailable, no device,
+  selection pending, choose device, ready to listen, capture active or target
+  selected. It performs no hidden selection, capture or save. The existing
+  process smoke verifies Quick Setup before explicitly navigating to Keyboard
+  Designer. Focused WPF binding passes 1/1, readiness/command-state tests pass
+  15/15, the full x64 Integration suite passes 1037 tests with 3 explicit
+  external cases skipped, and Release Build exits 0 with 0 errors and 13 known
+  `NU1900` warnings.
 - Quick Setup now contains the shared physical-keyboard selector, bounded
   refresh command, Agent-confirmation status and key-capture command. A new
   user can select the device, wait for confirmed ownership, capture the target

@@ -100,6 +100,7 @@
   <sys:String x:Key="QuickSetupChooseKey">گوش‌دادن برای کلید</sys:String>
   <sys:String x:Key="QuickSetupDeviceSelectorName">صفحه‌کلید فیزیکی برای راه‌اندازی سریع</sys:String>
   <sys:String x:Key="QuickSetupRefreshDevices">بازخوانی صفحه‌کلیدهای فیزیکی</sys:String>
+  <sys:String x:Key="QuickSetupReadinessLabel">وضعیت</sys:String>
   <sys:String x:Key="SmartPromptLabel">چه کاری باید انجام شود؟</sys:String>
   <sys:String x:Key="SmartPromptTooltip">نمونه: نوت‌پد را باز کن · https://example.com را باز کن · بنویس: سلام دنیا</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">درخواست متنی عملیات</sys:String>

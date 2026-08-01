@@ -693,6 +693,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(SelectedKeyBindingText));
                 OnPropertyChanged(nameof(SelectedKeyActionText));
                 OnPropertyChanged(nameof(SmartSelectedKeyText));
+                OnPropertyChanged(nameof(QuickSetupReadinessText));
                 UpdateComposerSelection();
                 saveVisualBindingCommand.RaiseCanExecuteChanged();
                 saveApplicationBindingCommand.RaiseCanExecuteChanged();
@@ -878,6 +879,20 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         : L(
             $"TARGET · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}",
             $"کلید مقصد · {SelectedKeyboardKey.Label} · {SelectedKeyboardKey.PhysicalIdentity}");
+
+    public string QuickSetupReadinessText => !IsAgentAvailable
+        ? L("Agent unavailable · reconnecting", "عامل در دسترس نیست · تلاش برای اتصال دوباره")
+        : IsDeviceSelectionPending
+            ? L("Confirming the selected keyboard…", "در حال تأیید صفحه‌کلید انتخاب‌شده…")
+            : Devices.Count == 0
+                ? L("No physical keyboard found · refresh devices", "صفحه‌کلید فیزیکی پیدا نشد · دستگاه‌ها را بازخوانی کنید")
+                : !HasConfirmedSelectedDevice
+                    ? L("Choose a physical keyboard", "یک صفحه‌کلید فیزیکی انتخاب کنید")
+                    : snapshot?.IsCaptureActive == true
+                        ? L("Listening · press the target key", "در حال شنود · کلید مقصد را فشار دهید")
+                        : SelectedKeyboardKey is not null
+                            ? L($"Target selected · {SelectedKeyboardKey.Label}", $"کلید مقصد انتخاب شد · {SelectedKeyboardKey.Label}")
+                            : L("Keyboard confirmed · ready to listen", "صفحه‌کلید تأیید شد · آماده‌ی شنود");
 
     public async Task InitializeAsync(bool allowAgentLaunch = true)
     {
@@ -1429,6 +1444,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DesignerStatusText));
         OnPropertyChanged(nameof(DeviceSelectionStatusText));
         OnPropertyChanged(nameof(SmartSelectedKeyText));
+        OnPropertyChanged(nameof(QuickSetupReadinessText));
         return Task.CompletedTask;
     }
 
@@ -1589,6 +1605,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
     private void RaiseDeviceDependentCommandStates()
     {
+        OnPropertyChanged(nameof(QuickSetupReadinessText));
         ((AsyncRelayCommand)EnableCommand).RaiseCanExecuteChanged();
         ((AsyncRelayCommand)PauseCommand).RaiseCanExecuteChanged();
         ((AsyncRelayCommand)DisableCommand).RaiseCanExecuteChanged();

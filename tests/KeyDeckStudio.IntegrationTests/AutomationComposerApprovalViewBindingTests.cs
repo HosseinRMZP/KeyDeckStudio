@@ -31,6 +31,9 @@ public sealed class AutomationComposerApprovalViewBindingTests
                     production.StartCaptureCommand,
                     Require<Button>(productionView, "QuickSetupCaptureButton").Command);
                 Assert.Equal(
+                    production.QuickSetupReadinessText,
+                    Require<TextBlock>(productionView, "QuickSetupReadinessText").Text);
+                Assert.Equal(
                     Visibility.Collapsed,
                     Require<FrameworkElement>(
                         productionView,

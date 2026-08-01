@@ -26,10 +26,15 @@ timing or correlation.
 
 The hook callback performs only bounded in-memory matching. It always passes
 F12 and injected/lower-integrity-injected events, performs no I/O or action
-execution, and fails open when registration is unavailable. Existing Raw Input
-normalization and the bounded action queue remain responsible for executing
-the assigned action. Pausing, disabling, or using the emergency chord turns the
-override off immediately; it does not resume implicitly. Protocol v12 uses a new isolated pipe name and carries
+execution, and fails open when registration is unavailable. Because Windows
+does not also deliver a suppressed transition through Raw Input, the callback
+copies only its bounded key identity/transition into a 64-item channel. A
+background Agent service maps that event to the already synchronized binding
+and uses the existing bounded action queue. Overflow drops the newest action
+event without blocking the hook; the foreground key remains suppressed.
+Pausing, disabling, or using the emergency chord turns the override off
+immediately; it does not resume implicitly. Protocol v12 uses a new isolated
+pipe name and carries
 only the requested Boolean session state and the reported availability/state.
 
 ## Consequences
@@ -40,7 +45,7 @@ only the requested Boolean session state and the reported availability/state.
   UI must always say that the same key is affected on every keyboard.
 - F12 remains available so the existing emergency chord can still be observed.
 - Automated tests cover matching, fail-open exceptions, synchronization, IPC
-  and UI command state. Real hardware must still prove that suppression does
-  not prevent the selected keyboard's Raw Input event and assigned action.
+  and UI command state. Real hardware must still prove the direct suppressed
+  transition-to-action path and foreground suppression together.
 - Per-device exclusive suppression remains outside Phase 1 and would require a
   separately authorized and reviewed Driver boundary.

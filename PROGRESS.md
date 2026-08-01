@@ -11,15 +11,20 @@ present, and the App and Agent do not require elevation.
 
 - Quick Setup now offers an explicit session-only complete key override. When
   enabled, active assigned scan codes are suppressed globally through a bounded
-  low-level Windows hook while the existing Raw Input/action path remains
-  unchanged. The option is off after every Agent restart, fails open, never
+  low-level Windows hook. Because suppressed transitions are not redelivered by
+  Raw Input, the bounded callback queues only their key identity/transition for
+  a background Agent service, which reuses the existing bounded action queue.
+  The option is off after every Agent restart, fails open, never
   blocks F12, turns off on pause/disable or the emergency chord, ignores
   injected input and honestly affects the same key on every
   keyboard. Protocol v12 is isolated on `Agent.v12`; no Driver, elevation,
   generated input or persistent Windows remap was added. Automated verification
-  covers hook policy, Agent synchronization, IPC and UI state: focused Windows
-  passes 116/116, Application 180/180, Agent 37/37 and UI command state 17/17.
-  The complete solution passes 2215 tests with 3 explicit external cases
+  covers hook policy, bounded overflow, Agent synchronization, IPC and UI state:
+  focused Windows passes 117/117, Application 180/180, Agent 37/37 and UI
+  command state 17/17. The first real-keyboard check proved that Windows does
+  not redeliver suppressed input through Raw Input, so the option was turned
+  off and the direct bounded hook-to-action path was added. The complete
+  solution passes 2216 tests with 3 explicit external cases
   skipped. One real-keyboard action-plus-suppression check remains required
   before runtime acceptance.
 - Newly authored Quick Setup Notepad-text requests now persist one separately

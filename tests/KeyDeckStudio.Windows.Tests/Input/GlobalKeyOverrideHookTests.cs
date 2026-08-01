@@ -28,4 +28,19 @@ public sealed class GlobalKeyOverrideHookTests
     {
         Assert.False(GlobalKeyOverrideHook.ShouldBlock(enabled, Keys, virtualKey, scanCode, flags));
     }
+
+    [Fact]
+    public void SuppressedEventQueueDropsNewestWithoutBlockingWhenFull()
+    {
+        using var hook = new GlobalKeyOverrideHook();
+        var keyEvent = new GlobalKeyOverrideEvent(0x4f, 0x61, false, false, false);
+
+        for (var index = 0; index < 64; index++)
+        {
+            Assert.True(hook.TryQueue(keyEvent));
+        }
+
+        Assert.False(hook.TryQueue(keyEvent));
+        Assert.Equal(1, hook.DroppedEventCount);
+    }
 }

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Threading.Channels;
 
 namespace KeyDeckStudio.Windows.Input;
 
@@ -16,10 +17,13 @@ public sealed class GlobalKeyOverrideHook : IGlobalKeyOverrideHook
     private const uint LlkhfExtended = 0x01;
     private const uint LlkhfInjected = 0x10;
     private const uint LlkhfLowerIlInjected = 0x02;
+    private const uint LlkhfUp = 0x80;
     private const uint VirtualKeyF12 = 0x7B;
 
     private readonly HookProcedure hookProcedure;
     private readonly ManualResetEventSlim started = new(false);
+    private readonly Channel<GlobalKeyOverrideEvent> events;
+    private readonly HashSet<GlobalKeyOverrideKey> pressedKeys = [];
     private HashSet<GlobalKeyOverrideKey> blockedKeys = [];
     private Thread? hookThread;
     private nint hookHandle;
@@ -27,15 +31,30 @@ public sealed class GlobalKeyOverrideHook : IGlobalKeyOverrideHook
     private int enabledState;
     private int available;
     private int disposed;
+    private long droppedEventCount;
 
     /// <summary>Initializes the hook in its disabled fail-open state.</summary>
     public GlobalKeyOverrideHook()
     {
         hookProcedure = HookCallback;
+        events = Channel.CreateBounded<GlobalKeyOverrideEvent>(
+            new BoundedChannelOptions(64)
+            {
+                AllowSynchronousContinuations = false,
+                FullMode = BoundedChannelFullMode.Wait,
+                SingleReader = true,
+                SingleWriter = true,
+            });
     }
 
     /// <inheritdoc />
     public bool IsAvailable => Volatile.Read(ref available) != 0;
+
+    /// <inheritdoc />
+    public ChannelReader<GlobalKeyOverrideEvent> Events => events.Reader;
+
+    /// <inheritdoc />
+    public long DroppedEventCount => Interlocked.Read(ref droppedEventCount);
 
     /// <inheritdoc />
     public void Start()
@@ -103,6 +122,18 @@ public sealed class GlobalKeyOverrideHook : IGlobalKeyOverrideHook
         return keys.Contains(key);
     }
 
+    /// <summary>Queues one already-decoded suppressed transition without blocking.</summary>
+    internal bool TryQueue(GlobalKeyOverrideEvent keyEvent)
+    {
+        if (events.Writer.TryWrite(keyEvent))
+        {
+            return true;
+        }
+
+        Interlocked.Increment(ref droppedEventCount);
+        return false;
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -113,6 +144,7 @@ public sealed class GlobalKeyOverrideHook : IGlobalKeyOverrideHook
 
         Volatile.Write(ref enabledState, 0);
         Volatile.Write(ref blockedKeys, []);
+        events.Writer.TryComplete();
         var threadId = Volatile.Read(ref hookThreadId);
         if (threadId != 0)
         {
@@ -151,6 +183,27 @@ public sealed class GlobalKeyOverrideHook : IGlobalKeyOverrideHook
             var keyboard = Marshal.PtrToStructure<LowLevelKeyboardInput>(data);
             if (ShouldBlock(keyboard.VirtualKey, keyboard.ScanCode, keyboard.Flags))
             {
+                var key = new GlobalKeyOverrideKey(
+                    (ushort)keyboard.ScanCode,
+                    (keyboard.Flags & LlkhfExtended) != 0);
+                var isKeyUp = (keyboard.Flags & LlkhfUp) != 0;
+                var isRepeat = false;
+                if (isKeyUp)
+                {
+                    pressedKeys.Remove(key);
+                }
+                else
+                {
+                    isRepeat = !pressedKeys.Add(key);
+                }
+
+                TryQueue(new GlobalKeyOverrideEvent(
+                    key.ScanCode,
+                    (ushort)keyboard.VirtualKey,
+                    key.IsExtended,
+                    isKeyUp,
+                    isRepeat));
+
                 return 1;
             }
         }

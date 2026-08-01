@@ -130,6 +130,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddHostedService<SelectedDeviceRestoreHostedService>();
         builder.Services.AddHostedService(services =>
             services.GetRequiredService<GlobalKeyOverrideCoordinator>());
+        builder.Services.AddHostedService<GlobalKeyOverrideProcessingHostedService>();
         builder.Services.AddHostedService<ActionExecutionHostedService>();
         builder.Services.AddHostedService<InputProcessingHostedService>();
         builder.Services.AddHostedService<RawInputHostedService>();

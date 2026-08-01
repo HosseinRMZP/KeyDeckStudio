@@ -24,9 +24,10 @@ Use a harmless built-in Notepad launch binding on the selected keyboard:
    global-by-key rather than per-device.
 5. Turn the option off and confirm normal typing immediately returns.
 
-Do not claim runtime acceptance until this succeeds on real hardware. If Raw
-Input does not reach the Agent after suppression, keep the option off and
-record the observed Windows behavior; do not add timing correlation or a Driver.
+Do not claim runtime acceptance until this succeeds on real hardware. The
+suppressed transition now enters a dedicated bounded callback queue because
+Windows does not redeliver it through Raw Input; do not add timing correlation
+or a Driver.
 
 After acceptance, stop expanding scope. Package the existing local Phase 1
 application as the compact deliverable. Media Library and playlists remain

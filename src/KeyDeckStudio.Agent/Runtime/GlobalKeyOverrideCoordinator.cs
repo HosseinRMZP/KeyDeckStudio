@@ -1,5 +1,6 @@
 using KeyDeckStudio.Core.Bindings;
 using KeyDeckStudio.Application.Abstractions;
+using KeyDeckStudio.Core.Input;
 using KeyDeckStudio.Core.Runtime;
 using KeyDeckStudio.Windows.Input;
 using Microsoft.Extensions.Hosting;
@@ -15,7 +16,7 @@ internal sealed class GlobalKeyOverrideCoordinator(
     IRuntimeStateStore runtimeState) : IHostedService
 {
     private bool enabled;
-    private IReadOnlyList<KeyBinding> bindings = [];
+    private KeyBinding[] bindings = [];
 
     internal bool IsAvailable => hook.IsAvailable;
 
@@ -55,15 +56,33 @@ internal sealed class GlobalKeyOverrideCoordinator(
     internal void Synchronize(IReadOnlyList<KeyBinding> currentBindings)
     {
         ArgumentNullException.ThrowIfNull(currentBindings);
-        bindings = currentBindings;
+        Volatile.Write(ref bindings, currentBindings.ToArray());
         Apply();
+    }
+
+    internal bool TrySchedule(GlobalKeyOverrideEvent keyEvent, AgentActionQueue actionQueue)
+    {
+        if (!IsEnabled)
+        {
+            return false;
+        }
+
+        var transition = keyEvent.IsKeyUp ? KeyTransition.Up : KeyTransition.Down;
+        var binding = Volatile.Read(ref bindings).FirstOrDefault(candidate =>
+            candidate.IsEnabled &&
+            candidate.Trigger.ScanCode == keyEvent.ScanCode &&
+            candidate.Trigger.VirtualKey == keyEvent.VirtualKey &&
+            candidate.Trigger.IsExtended == keyEvent.IsExtended &&
+            candidate.Trigger.Transition == transition &&
+            (!keyEvent.IsRepeat || candidate.AllowRepeat));
+        return binding is not null && actionQueue.TrySchedule(binding.Id, binding.Action);
     }
 
     private void Apply()
     {
         hook.Configure(
             enabled,
-            bindings
+            Volatile.Read(ref bindings)
                 .Where(binding => binding.IsEnabled)
                 .Select(binding => new GlobalKeyOverrideKey(
                     binding.Trigger.ScanCode,

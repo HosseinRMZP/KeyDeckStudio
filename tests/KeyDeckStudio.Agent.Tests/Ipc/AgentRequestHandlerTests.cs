@@ -13,6 +13,7 @@ using KeyDeckStudio.Core.Runtime;
 using KeyDeckStudio.Infrastructure.KeyboardLayouts;
 using KeyDeckStudio.Windows.Input;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Threading.Channels;
 
 namespace KeyDeckStudio.Agent.Tests.Ipc;
 
@@ -691,7 +692,13 @@ public sealed class AgentRequestHandlerTests
 
     private sealed class FakeGlobalKeyOverrideHook : IGlobalKeyOverrideHook
     {
+        private readonly Channel<GlobalKeyOverrideEvent> events = Channel.CreateUnbounded<GlobalKeyOverrideEvent>();
+
         public bool IsAvailable => true;
+
+        public ChannelReader<GlobalKeyOverrideEvent> Events => events.Reader;
+
+        public long DroppedEventCount => 0;
 
         public void Start()
         {

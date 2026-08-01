@@ -18,6 +18,7 @@ public sealed class ProcessActionLauncher : IActionLauncher
     private readonly ITextInjector _textInjector;
     private readonly IVideoPlayer _videoPlayer;
     private readonly IAutomationResourceResolver _automationResourceResolver;
+    private readonly INotepadTextAutomation _notepadTextAutomation;
     private readonly bool _localMediaPlaybackEnabled;
 
     /// <summary>Initializes a launcher backed by <see cref="Process.Start(ProcessStartInfo)"/>.</summary>
@@ -28,7 +29,8 @@ public sealed class ProcessActionLauncher : IActionLauncher
             new SendInputTextInjector(),
             new WpfVideoPlayer(),
             RejectingAutomationResourceResolver.Instance,
-            FutureFeatureDefaults.Values[FutureProductFeature.LocalMediaPlayback])
+            FutureFeatureDefaults.Values[FutureProductFeature.LocalMediaPlayback],
+            WindowsNotepadTextAutomation.Instance)
     {
     }
 
@@ -53,7 +55,8 @@ public sealed class ProcessActionLauncher : IActionLauncher
         ITextInjector textInjector,
         IVideoPlayer videoPlayer,
         IAutomationResourceResolver automationResourceResolver,
-        bool localMediaPlaybackEnabled)
+        bool localMediaPlaybackEnabled,
+        INotepadTextAutomation? notepadTextAutomation = null)
     {
         ArgumentNullException.ThrowIfNull(processStarter);
         ArgumentNullException.ThrowIfNull(audioPlayer);
@@ -66,6 +69,7 @@ public sealed class ProcessActionLauncher : IActionLauncher
         _videoPlayer = videoPlayer;
         _automationResourceResolver = automationResourceResolver;
         _localMediaPlaybackEnabled = localMediaPlaybackEnabled;
+        _notepadTextAutomation = notepadTextAutomation ?? RejectingNotepadTextAutomation.Instance;
     }
 
     /// <inheritdoc />
@@ -86,6 +90,8 @@ public sealed class ProcessActionLauncher : IActionLauncher
             WaitForMediaCompletionAction waitAction =>
                 WaitForMediaCompletionAsync(waitAction, cancellationToken),
             InsertTextAction textAction => Task.FromResult(InsertText(textAction, cancellationToken)),
+            WriteNotepadTextAction notepadTextAction =>
+                WriteNotepadTextAsync(notepadTextAction, cancellationToken),
             OpenWebsiteAction websiteAction => OpenWebsiteAsync(websiteAction, cancellationToken),
             DelayAction delayAction => DelayAsync(delayAction, cancellationToken),
             SequenceAction sequenceAction => ExecuteSequenceAsync(sequenceAction, cancellationToken),
@@ -449,6 +455,28 @@ public sealed class ProcessActionLauncher : IActionLauncher
             : ActionExecutionResult.Failure("text_insertion_failed", "Windows could not insert the approved text.");
     }
 
+    private async Task<ActionExecutionResult> WriteNotepadTextAsync(
+        WriteNotepadTextAction action,
+        CancellationToken cancellationToken)
+    {
+        var outcome = await _notepadTextAutomation.WriteAsync(
+            action.Text,
+            TimeSpan.FromSeconds(5),
+            cancellationToken).ConfigureAwait(false);
+        return outcome switch
+        {
+            NotepadTextAutomationOutcome.Succeeded =>
+                ActionExecutionResult.Success("Approved text written to the new Notepad window."),
+            NotepadTextAutomationOutcome.Canceled =>
+                ActionExecutionResult.Canceled("Notepad text automation canceled."),
+            NotepadTextAutomationOutcome.TimedOut =>
+                ActionExecutionResult.TimedOut("The new Notepad editor was not ready in time."),
+            _ => ActionExecutionResult.Failure(
+                "notepad_text_automation_failed",
+                "Windows could not write to the new Notepad window."),
+        };
+    }
+
     private static async Task<ActionExecutionResult> DelayAsync(
         DelayAction action,
         CancellationToken cancellationToken)
@@ -494,6 +522,19 @@ public sealed class ProcessActionLauncher : IActionLauncher
         }
 
         return ActionExecutionResult.Success($"Action sequence completed {sequence.Actions.Count} steps.");
+    }
+
+    private sealed class RejectingNotepadTextAutomation : INotepadTextAutomation
+    {
+        internal static RejectingNotepadTextAutomation Instance { get; } = new();
+
+        public Task<NotepadTextAutomationOutcome> WriteAsync(
+            string text,
+            TimeSpan timeout,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(cancellationToken.IsCancellationRequested
+                ? NotepadTextAutomationOutcome.Canceled
+                : NotepadTextAutomationOutcome.Failed);
     }
 
 }

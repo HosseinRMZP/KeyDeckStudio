@@ -18,6 +18,6 @@ public enum SmartActionProposalKind
     /// <summary>Open one explicit, reviewed HTTPS website address.</summary>
     Website = 4,
 
-    /// <summary>Run the one reviewed Notepad, delay and explicit-text sequence.</summary>
-    NotepadTextSequence = 5,
+    /// <summary>Write explicit text to the exact newly opened Notepad process.</summary>
+    NotepadText = 5,
 }

@@ -25,6 +25,13 @@ public sealed class SequenceAction : BindingAction
             throw new ArgumentException("Sequences accept non-null leaf actions only.", nameof(actions));
         }
 
+        if (actionArray.Any(action => action is WriteNotepadTextAction))
+        {
+            throw new ArgumentException(
+                "A target-bound Notepad text action must remain a root action.",
+                nameof(actions));
+        }
+
         var totalDelayMilliseconds = actionArray
             .OfType<DelayAction>()
             .Sum(action => action.Milliseconds);

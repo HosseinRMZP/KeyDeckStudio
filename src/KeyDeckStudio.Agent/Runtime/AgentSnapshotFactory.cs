@@ -115,6 +115,7 @@ internal sealed class AgentSnapshotFactory(
             PlayControlledAudioAction => BindingActionKindDto.ControlledMedia,
             PlayVideoAction => BindingActionKindDto.ControlledMedia,
             InsertTextAction => BindingActionKindDto.Text,
+            WriteNotepadTextAction => BindingActionKindDto.NotepadText,
             OpenWebsiteAction => BindingActionKindDto.Website,
             SequenceAction => BindingActionKindDto.Sequence,
             _ => throw new InvalidDataException("Unsupported binding action."),
@@ -137,9 +138,12 @@ internal sealed class AgentSnapshotFactory(
             actionKind == BindingActionKindDto.Audio
                 ? ((PlayAudioAction)binding.Action).FilePath
                 : null,
-            actionKind == BindingActionKindDto.Text
-                ? ((InsertTextAction)binding.Action).Text
-                : null,
+            actionKind switch
+            {
+                BindingActionKindDto.Text => ((InsertTextAction)binding.Action).Text,
+                BindingActionKindDto.NotepadText => ((WriteNotepadTextAction)binding.Action).Text,
+                _ => null,
+            },
             actionKind == BindingActionKindDto.Sequence
                 ? ((SequenceAction)binding.Action).Actions.Select(ToSequenceActionDto).ToArray()
                 : null,

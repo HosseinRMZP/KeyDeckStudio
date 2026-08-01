@@ -1,6 +1,6 @@
 # KeyDeck Studio progress
 
-Last updated: 2026-07-30
+Last updated: 2026-08-01
 
 This is a stable Phase 0 / Phase 1 baseline with reviewed website-action and
 local Profile/Layer extensions, completed production-disabled Phase 2A-2C
@@ -9,6 +9,21 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Newly authored Quick Setup Notepad-text requests now persist one separately
+  typed `WriteNotepadTextAction` instead of depending on a foreground sequence.
+  Local IPC v11 carries the exact bounded text on an isolated `Agent.v11` pipe,
+  SQLite uses an additive `notepad-text-v1:` payload and older bindings remain
+  readable. The Windows boundary starts only built-in argument-free Notepad,
+  requires the window and writable UI Automation control to belong to that
+  exact new process, applies a five-second outer bound and terminates only its
+  owned process on cancellation or failure. It cannot target an existing or
+  arbitrary application and cannot be nested in a sequence. Focused suites pass
+  14/14 Core, 67/67 parser/protocol, 27/27 Agent, 30/30 Windows and 38/38 related
+  Integration tests. Complete related suites pass Core 141/141, Application
+  178/178, Windows 109/109 and Agent 34/34; the full x64 Integration suite
+  passes 1039 tests with 3 explicit external cases skipped. Release Build exits
+  0 with 0 errors and 13 known `NU1900` warnings. Real target/focus independence
+  still requires one manual selected-keyboard acceptance check.
 - Quick Setup now recognizes the exact Persian/English request to open Notepad
   and then type explicit reviewed text. It previews and persists exactly three
   existing Phase 1 steps: argument-free Notepad, a fixed 750 ms delay and one
@@ -18,8 +33,8 @@ present, and the App and Agent do not require elevation.
   pass 65/65, Agent handler tests pass 26/26, related App tests pass 16/16, the
   full x64 Integration suite passes 1038 tests with 3 explicit external cases
   skipped, and Release Build exits 0 with 0 errors and 14 known `NU1900`
-  warnings. Real Notepad focus/timing acceptance still requires one manual
-  selected-keyboard test and is not claimed yet.
+  warnings. The real selected-keyboard Notepad focus/timing check passed on
+  2026-08-01; ADR 0224 supersedes this shape only for newly authored requests.
 - The App now opens directly on Quick Setup and presents one localized
   readiness summary derived from existing state: Agent unavailable, no device,
   selection pending, choose device, ready to listen, capture active or target

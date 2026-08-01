@@ -4,6 +4,16 @@ namespace KeyDeckStudio.Core.Tests;
 
 public sealed class SequenceActionTests
 {
+    [Fact]
+    public void TargetBoundNotepadTextCannotBeNested()
+    {
+        Assert.Throws<ArgumentException>(() => new SequenceAction(
+        [
+            new WriteNotepadTextAction("reviewed"),
+            LaunchApplicationAction.CreateNotepad(),
+        ]));
+    }
+
     [Theory]
     [InlineData(49)]
     [InlineData(10_001)]

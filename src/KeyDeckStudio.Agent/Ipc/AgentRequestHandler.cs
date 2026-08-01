@@ -113,6 +113,7 @@ internal sealed partial class AgentRequestHandler(
                 case AgentRequestKind.SaveSequenceBinding:
                 case AgentRequestKind.SaveWebsiteBinding:
                 case AgentRequestKind.SaveControlledMediaBinding:
+                case AgentRequestKind.SaveNotepadTextBinding:
                     return await SaveBindingAsync(request, cancellationToken).ConfigureAwait(false);
 
                 case AgentRequestKind.DeleteBinding:
@@ -389,6 +390,11 @@ internal sealed partial class AgentRequestHandler(
             action = new InsertTextAction(
                 textValue,
                 InsertTextAction.IsCharacterProducingVirtualKey(proposed.Trigger.VirtualKey));
+        }
+        else if (proposed.ActionKind == BindingActionKindDto.NotepadText &&
+                 proposed.TextValue is { } notepadTextValue)
+        {
+            action = new WriteNotepadTextAction(notepadTextValue);
         }
         else if (proposed.ActionKind == BindingActionKindDto.Website &&
                  ApprovedWebsitePolicy.TryNormalize(proposed.WebsiteUrl, out var websiteUrl))

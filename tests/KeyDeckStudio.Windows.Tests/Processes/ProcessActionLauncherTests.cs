@@ -423,6 +423,58 @@ public sealed class ProcessActionLauncherTests
         Assert.Null(audioPlayer.LastFilePath);
     }
 
+    [Theory]
+    [InlineData(0, ActionExecutionStatus.Succeeded)]
+    [InlineData(2, ActionExecutionStatus.TimedOut)]
+    [InlineData(3, ActionExecutionStatus.Failed)]
+    public async Task TargetBoundNotepadTextDelegatesToDedicatedAutomation(
+        int outcomeValue,
+        ActionExecutionStatus expectedStatus)
+    {
+        var automation = new RecordingNotepadTextAutomation
+        {
+            Outcome = (NotepadTextAutomationOutcome)outcomeValue,
+        };
+        var launcher = new ProcessActionLauncher(
+            new RecordingProcessStarter(),
+            new RecordingAudioPlayer(),
+            new RecordingTextInjector(),
+            new RecordingVideoPlayer(),
+            new RecordingResourceResolver(@"C:\controlled\video.mp4"),
+            localMediaPlaybackEnabled: false,
+            notepadTextAutomation: automation);
+
+        var result = await launcher.LaunchAsync(
+            new WriteNotepadTextAction("reviewed target text"),
+            CancellationToken.None);
+
+        Assert.Equal(expectedStatus, result.Status);
+        Assert.Equal("reviewed target text", automation.LastText);
+        Assert.Equal(TimeSpan.FromSeconds(5), automation.LastTimeout);
+    }
+
+    [Fact]
+    public async Task TargetBoundNotepadTextPreservesCancellation()
+    {
+        var automation = new RecordingNotepadTextAutomation();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var launcher = new ProcessActionLauncher(
+            new RecordingProcessStarter(),
+            new RecordingAudioPlayer(),
+            new RecordingTextInjector(),
+            new RecordingVideoPlayer(),
+            new RecordingResourceResolver(@"C:\controlled\video.mp4"),
+            localMediaPlaybackEnabled: false,
+            notepadTextAutomation: automation);
+
+        var result = await launcher.LaunchAsync(
+            new WriteNotepadTextAction("reviewed target text"),
+            cancellation.Token);
+
+        Assert.Equal(ActionExecutionStatus.Canceled, result.Status);
+    }
+
     [Fact]
     public async Task LaunchAsyncApprovedWebsiteUsesDefaultBrowserAssociation()
     {
@@ -586,6 +638,28 @@ public sealed class ProcessActionLauncherTests
             LastText = text;
             ErasePreviousCharacter = erasePreviousCharacter;
             return true;
+        }
+    }
+
+    private sealed class RecordingNotepadTextAutomation : INotepadTextAutomation
+    {
+        internal NotepadTextAutomationOutcome Outcome { get; init; } =
+            NotepadTextAutomationOutcome.Succeeded;
+
+        internal string? LastText { get; private set; }
+
+        internal TimeSpan LastTimeout { get; private set; }
+
+        public Task<NotepadTextAutomationOutcome> WriteAsync(
+            string text,
+            TimeSpan timeout,
+            CancellationToken cancellationToken)
+        {
+            LastText = text;
+            LastTimeout = timeout;
+            return Task.FromResult(cancellationToken.IsCancellationRequested
+                ? NotepadTextAutomationOutcome.Canceled
+                : Outcome);
         }
     }
 

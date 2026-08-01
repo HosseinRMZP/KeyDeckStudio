@@ -116,6 +116,20 @@ public static class PipeContractValidator
                 }
 
                 break;
+            case AgentRequestKind.SaveNotepadTextBinding:
+                RejectUnexpectedPayload(request, allowBinding: true);
+                if (request.Binding is null)
+                {
+                    throw new InvalidDataException("SaveNotepadTextBinding requires a binding payload.");
+                }
+
+                ValidateBinding(request.Binding);
+                if (request.Binding.ActionKind != BindingActionKindDto.NotepadText)
+                {
+                    throw new InvalidDataException("SaveNotepadTextBinding requires a target-bound Notepad text action.");
+                }
+
+                break;
             case AgentRequestKind.SaveSequenceBinding:
                 RejectUnexpectedPayload(request, allowBinding: true);
                 if (request.Binding is null)
@@ -753,9 +767,10 @@ public static class PipeContractValidator
             {
                 var action = sequenceActions[index];
                 ArgumentNullException.ThrowIfNull(action);
-                if (action.ActionKind == BindingActionKindDto.Sequence || !Enum.IsDefined(action.ActionKind))
+                if (action.ActionKind is BindingActionKindDto.Sequence or BindingActionKindDto.NotepadText ||
+                    !Enum.IsDefined(action.ActionKind))
                 {
-                    throw new InvalidDataException("Nested or unknown sequence actions are not permitted.");
+                    throw new InvalidDataException("Nested, target-bound or unknown sequence actions are not permitted.");
                 }
 
                 ValidateLeafAction(
@@ -899,13 +914,13 @@ public static class PipeContractValidator
                 throw new InvalidDataException("An audio action cannot contain an executable path.");
             }
         }
-        else if (actionKind == BindingActionKindDto.Text)
+        else if (actionKind is BindingActionKindDto.Text or BindingActionKindDto.NotepadText)
         {
             ValidateBoundedRequiredText(textValue, 500, "approved text value");
             if (textValue!.Any(char.IsControl) || executablePath is not null || audioFilePath is not null ||
                 delayMilliseconds is not null || websiteUrl is not null)
             {
-                throw new InvalidDataException("The text action payload is invalid.");
+                throw new InvalidDataException("The reviewed text action payload is invalid.");
             }
         }
         else if (actionKind == BindingActionKindDto.Delay)

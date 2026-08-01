@@ -11,9 +11,6 @@ public sealed class DeterministicSmartActionParser
     /// <summary>Maximum transient prompt length accepted by the local planner.</summary>
     public const int MaximumPromptLength = 2_000;
 
-    /// <summary>Reviewed focus-settling delay in the fixed Notepad-text sequence.</summary>
-    public const int NotepadTextDelayMilliseconds = 750;
-
     private static readonly string[] TextTerms =
         ["بنویس", "تایپ", "متن", "write", "type", "insert text"];
 
@@ -78,11 +75,10 @@ public sealed class DeterministicSmartActionParser
 
             try
             {
-                var action = new InsertTextAction(sequenceText);
+                var action = new WriteNotepadTextAction(sequenceText);
                 return Success(new SmartActionProposal(
-                    SmartActionProposalKind.NotepadTextSequence,
-                    TextValue: action.Text,
-                    DelayMilliseconds: NotepadTextDelayMilliseconds));
+                    SmartActionProposalKind.NotepadText,
+                    TextValue: action.Text));
             }
             catch (ArgumentException)
             {

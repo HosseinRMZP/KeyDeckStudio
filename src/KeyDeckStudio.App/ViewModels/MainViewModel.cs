@@ -2071,6 +2071,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             BindingActionKindDto.Sequence => AgentRequestKind.SaveSequenceBinding,
             BindingActionKindDto.Website => AgentRequestKind.SaveWebsiteBinding,
             BindingActionKindDto.ControlledMedia => AgentRequestKind.SaveControlledMediaBinding,
+            BindingActionKindDto.NotepadText => AgentRequestKind.SaveNotepadTextBinding,
             _ => throw new InvalidOperationException("Unsupported binding action."),
         };
         return await ExecuteBindingMutationAsync(CreateRequest(requestKind) with { Binding = binding });
@@ -2131,6 +2132,9 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     ? L($"Play {audioName}", $"پخش {Technical(audioName)}")
                     : L("selected audio", "صدای انتخاب‌شده"),
             BindingActionKindDto.Text => L("Insert approved text", "درج متن تأییدشده"),
+            BindingActionKindDto.NotepadText => L(
+                "Write approved text in new Notepad",
+                "نوشتن متن تأییدشده در Notepad تازه"),
             BindingActionKindDto.Website =>
                 Uri.TryCreate(binding.WebsiteUrl, UriKind.Absolute, out var websiteUri)
                     ? L($"Open {websiteUri.Host}", $"باز کردن {Technical(websiteUri.Host)}")
@@ -2165,6 +2169,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     : L("Application", "برنامه"),
             BindingActionKindDto.Audio => L("Audio", "صدا"),
             BindingActionKindDto.Text => L("Text", "متن"),
+            BindingActionKindDto.NotepadText => L("Notepad text", "متن Notepad"),
             BindingActionKindDto.Website => L("Website", "وب‌سایت"),
             BindingActionKindDto.Sequence => L("Sequence", "توالی"),
             BindingActionKindDto.ControlledMedia => L("Media", "رسانه"),
@@ -2221,11 +2226,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 SmartActionProposalKind.Website =>
                     (L("Open a reviewed website", "باز کردن وب‌سایت بررسی‌شده"),
                      L($"Explicit HTTPS address: {proposal.WebsiteUrl}", $"نشانی صریح HTTPS: {proposal.WebsiteUrl}")),
-                SmartActionProposalKind.NotepadTextSequence =>
-                    (L("Open Notepad, then insert reviewed text", "باز کردن Notepad و سپس درج متن بررسی‌شده"),
+                SmartActionProposalKind.NotepadText =>
+                    (L("Open Notepad and write reviewed text", "باز کردن Notepad و نوشتن متن بررسی‌شده"),
                      L(
-                         $"1 · Open Notepad\n2 · Wait {proposal.DelayMilliseconds} ms\n3 · Type: {proposal.TextValue}\nKeep Notepad focused while the sequence runs.",
-                         $"۱ · باز کردن Notepad\n۲ · انتظار {proposal.DelayMilliseconds} میلی‌ثانیه\n۳ · نوشتن: {proposal.TextValue}\nهنگام اجرای توالی، تمرکز را از Notepad تغییر ندهید.")),
+                         $"Target: the exact new Notepad window · Text: {proposal.TextValue}\nForeground focus is not required.",
+                         $"هدف: دقیقاً پنجرهٔ تازهٔ Notepad · متن: {proposal.TextValue}\nتمرکز پنجرهٔ جلویی لازم نیست.")),
                 _ => throw new InvalidOperationException("The local planner returned an unsupported proposal."),
             };
             SmartProposalStatus = L("READY TO ADD", "آمادهٔ افزودن");
@@ -2316,7 +2321,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             SmartActionProposalKind.Audio => await ChooseAndSaveAudioAsync(),
             SmartActionProposalKind.Text => await ApplySmartTextProposalAsync(proposal),
             SmartActionProposalKind.Website => await ApplySmartWebsiteProposalAsync(proposal),
-            SmartActionProposalKind.NotepadTextSequence => await ApplySmartNotepadTextSequenceAsync(proposal),
+            SmartActionProposalKind.NotepadText => await ApplySmartNotepadTextAsync(proposal),
             _ => false,
         };
         if (saved)
@@ -2348,32 +2353,19 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
         return await SaveWebsiteBindingAsync();
     }
 
-    private Task<bool> ApplySmartNotepadTextSequenceAsync(SmartActionProposal proposal)
+    private Task<bool> ApplySmartNotepadTextAsync(SmartActionProposal proposal)
     {
-        if (proposal.TextValue is not { } textValue ||
-            proposal.DelayMilliseconds is not { } delayMilliseconds)
+        if (proposal.TextValue is not { } textValue)
         {
             return Task.FromResult(false);
         }
 
-        BindingAction[] reviewedActions =
-        [
-            LaunchApplicationAction.CreateNotepad(),
-            new DelayAction(delayMilliseconds),
-            new InsertTextAction(textValue),
-        ];
-        _ = new SequenceAction(reviewedActions);
+        _ = new WriteNotepadTextAction(textValue);
         return SaveVisualBindingAsync(
-            BindingActionKindDto.Sequence,
+            BindingActionKindDto.NotepadText,
             executablePath: null,
             audioFilePath: null,
-            textValue: null,
-            sequenceActions:
-            [
-                new SequenceActionDto(BindingActionKindDto.Notepad),
-                new SequenceActionDto(BindingActionKindDto.Delay, DelayMilliseconds: delayMilliseconds),
-                new SequenceActionDto(BindingActionKindDto.Text, TextValue: textValue),
-            ]);
+            textValue: textValue);
     }
 
     private void UpdateComposerSelection()

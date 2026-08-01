@@ -72,6 +72,9 @@ public enum BindingActionKindDto
 
     /// <summary>Plays one controlled local audio or video catalog asset.</summary>
     ControlledMedia = 7,
+
+    /// <summary>Writes reviewed text to the exact newly opened Notepad process.</summary>
+    NotepadText = 8,
 }
 
 /// <summary>Serializable controlled local-media kinds.</summary>

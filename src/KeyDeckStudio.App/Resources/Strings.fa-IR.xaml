@@ -120,8 +120,8 @@
   <sys:String x:Key="InsertTextCapabilityHelp">فعال · فقط متن صریح و تأییدشده</sys:String>
   <sys:String x:Key="OpenWebsiteCapability">باز کردن وب‌سایت</sys:String>
   <sys:String x:Key="OpenWebsiteCapabilityHelp">فعال · یک نشانی صریح HTTPS و بدون اطلاعات ورود</sys:String>
-  <sys:String x:Key="NotepadTextSequenceCapability">نوت‌پد و متن</sys:String>
-  <sys:String x:Key="NotepadTextSequenceCapabilityHelp">فعال · نوت‌پد بررسی‌شده، تأخیر ۷۵۰ میلی‌ثانیه و متن دقیق</sys:String>
+  <sys:String x:Key="NotepadTextCapability">متن هدف‌بستهٔ نوت‌پد</sys:String>
+  <sys:String x:Key="NotepadTextCapabilityHelp">فعال · نوشتن فقط در پنجرهٔ تازه و دقیق نوت‌پد</sys:String>
   <sys:String x:Key="SecurityModeLabel">حالت امنیتی</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">آفلاین · بدون اجرای کد تولیدشده</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">دستیار فقط یک پیشنهاد ساختاریافته برمی‌گرداند. Agent پس از تأیید کلید مقصد، فقط اجراکننده‌های مجاز را فراخوانی می‌کند.</sys:String>

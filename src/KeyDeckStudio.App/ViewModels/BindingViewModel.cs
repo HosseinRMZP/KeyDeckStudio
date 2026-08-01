@@ -22,6 +22,7 @@ internal sealed class BindingViewModel(BindingDto binding)
         BindingActionKindDto.Application => $"Key binding → {Path.GetFileNameWithoutExtension(binding.ExecutablePath)}",
         BindingActionKindDto.Audio => $"Key binding → Play {Path.GetFileName(binding.AudioFilePath)}",
         BindingActionKindDto.Text => "Key binding → Insert approved text",
+        BindingActionKindDto.NotepadText => "Key binding → Write approved text in Notepad",
         BindingActionKindDto.Website => $"Key binding → Open {GetWebsiteHost(binding.WebsiteUrl)}",
         BindingActionKindDto.Sequence => $"Key binding → Sequence ({binding.SequenceActions?.Count ?? 0} actions)",
         BindingActionKindDto.ControlledMedia =>

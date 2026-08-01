@@ -473,6 +473,33 @@ public sealed class PipeProtocolTests
         Assert.Equal(text, roundTripped.Binding!.TextValue);
     }
 
+    [Fact]
+    public void TargetBoundNotepadTextBindingRoundTripsExactText()
+    {
+        const string text = "target-bound text";
+        var request = CreateNotepadTextBindingRequest(text);
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(
+            PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(AgentRequestKind.SaveNotepadTextBinding, roundTripped.Kind);
+        Assert.Equal(BindingActionKindDto.NotepadText, roundTripped.Binding!.ActionKind);
+        Assert.Equal(text, roundTripped.Binding.TextValue);
+        Assert.Null(roundTripped.Binding.SequenceActions);
+    }
+
+    [Fact]
+    public void TargetBoundNotepadTextCannotBeNestedInSequence()
+    {
+        var request = CreateSequenceBindingRequest(
+        [
+            new SequenceActionDto(BindingActionKindDto.NotepadText, TextValue: "unsafe nesting"),
+            new SequenceActionDto(BindingActionKindDto.Notepad),
+        ]);
+
+        Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("line one\nline two")]
@@ -620,6 +647,24 @@ public sealed class PipeProtocolTests
                 KeyTransitionDto.Down,
                 KeyModifiersDto.None),
             BindingActionKindDto.Text,
+            IsEnabled: true,
+            AllowRepeat: false,
+            TextValue: text));
+
+    private static AgentRequest CreateNotepadTextBindingRequest(string text) => new(
+        PipeProtocolConstants.CurrentVersion,
+        Guid.NewGuid(),
+        AgentRequestKind.SaveNotepadTextBinding,
+        Binding: new BindingDto(
+            Guid.NewGuid(),
+            "kbd_notepad_text_test",
+            new KeyTriggerDto(
+                ScanCode: 0x4C,
+                VirtualKey: 0x65,
+                IsExtended: false,
+                KeyTransitionDto.Down,
+                KeyModifiersDto.None),
+            BindingActionKindDto.NotepadText,
             IsEnabled: true,
             AllowRepeat: false,
             TextValue: text));

@@ -82,4 +82,7 @@ public enum AgentRequestKind
 
     /// <summary>Saves one controlled local-media reference binding.</summary>
     SaveControlledMediaBinding = 25,
+
+    /// <summary>Saves reviewed text targeted to one newly opened Notepad process.</summary>
+    SaveNotepadTextBinding = 26,
 }

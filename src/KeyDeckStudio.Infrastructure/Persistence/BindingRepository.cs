@@ -13,6 +13,7 @@ namespace KeyDeckStudio.Infrastructure.Persistence;
 public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contextFactory) : IBindingRepository
 {
     private const string TextActionPrefix = "text-v1:";
+    private const string NotepadTextActionPrefix = "notepad-text-v1:";
     private const string SequenceActionPrefix = "sequence-v1:";
     private const string WebsiteActionPrefix = "website-v1:";
     private const string ControlledMediaActionPrefix = "media-v1:";
@@ -241,6 +242,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             !IsPersistedControlledMediaAction(entity.ExecutablePath) &&
             !IsPersistedWebsiteAction(entity.ExecutablePath) &&
             !IsPersistedTextAction(entity.ExecutablePath) &&
+            !IsPersistedNotepadTextAction(entity.ExecutablePath) &&
             !IsPersistedSequenceAction(entity.ExecutablePath, (ushort)entity.VirtualKey))
         {
             throw new InvalidDataException("The persisted binding action is not permitted.");
@@ -258,6 +260,7 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         PlayControlledAudioAction => "Play controlled audio",
         PlayVideoAction => "Play controlled video",
         InsertTextAction => "Insert approved text",
+        WriteNotepadTextAction => "Write approved text in Notepad",
         OpenWebsiteAction website => CreateBoundedName("Open ", new Uri(website.Url).Host),
         SequenceAction sequence => $"Sequence ({sequence.Actions.Count} actions)",
         LaunchApplicationAction when string.Equals(actionPath, "notepad.exe", StringComparison.OrdinalIgnoreCase) =>
@@ -309,6 +312,11 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             return TextActionPrefix + textAction.Text;
         }
 
+        if (action is WriteNotepadTextAction notepadTextAction)
+        {
+            return NotepadTextActionPrefix + notepadTextAction.Text;
+        }
+
         if (action is OpenWebsiteAction websiteAction)
         {
             return WebsiteActionPrefix + websiteAction.Url;
@@ -345,6 +353,24 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
         }
     }
 
+    private static bool IsPersistedNotepadTextAction(string value)
+    {
+        if (!value.StartsWith(NotepadTextActionPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        try
+        {
+            _ = new WriteNotepadTextAction(value[NotepadTextActionPrefix.Length..]);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
     private static BindingAction DeserializeAction(string value, ushort triggerVirtualKey)
     {
         if (string.Equals(value, "notepad.exe", StringComparison.OrdinalIgnoreCase))
@@ -357,6 +383,11 @@ public sealed class BindingRepository(IDbContextFactory<KeyDeckDbContext> contex
             return new InsertTextAction(
                 value[TextActionPrefix.Length..],
                 InsertTextAction.IsCharacterProducingVirtualKey(triggerVirtualKey));
+        }
+
+        if (value.StartsWith(NotepadTextActionPrefix, StringComparison.Ordinal))
+        {
+            return new WriteNotepadTextAction(value[NotepadTextActionPrefix.Length..]);
         }
 
         if (value.StartsWith(WebsiteActionPrefix, StringComparison.Ordinal))

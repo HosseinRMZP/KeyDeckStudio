@@ -381,14 +381,14 @@ public sealed class DesignerCommandStateTests
     }
 
     [Fact]
-    public async Task QuickSetupNotepadTextProposalSavesExactReviewedSequence()
+    public async Task QuickSetupNotepadTextProposalSavesExactTargetBoundAction()
     {
-        const string deviceId = "quick-setup-sequence-device";
+        const string deviceId = "quick-setup-targeted-notepad-device";
         const string text = "سلام دنیا";
         AgentRequest? savedRequest = null;
         var client = new ScriptedAgentClient((request, _) =>
         {
-            if (request.Kind == AgentRequestKind.SaveSequenceBinding)
+            if (request.Kind == AgentRequestKind.SaveNotepadTextBinding)
             {
                 savedRequest = request;
             }
@@ -405,29 +405,17 @@ public sealed class DesignerCommandStateTests
         viewModel.SmartActionPrompt = $"نوت پد را باز کن و بعد بنویس: {text}";
 
         viewModel.GenerateSmartActionCommand.Execute(null);
-        Assert.Contains("1 · Open Notepad", viewModel.SmartProposalDetail, StringComparison.Ordinal);
+        Assert.Contains("exact new Notepad window", viewModel.SmartProposalDetail, StringComparison.Ordinal);
         Assert.Contains(text, viewModel.SmartProposalDetail, StringComparison.Ordinal);
         viewModel.ApplySmartProposalCommand.Execute(null);
         await WaitUntilAsync(
             () => savedRequest is not null && !viewModel.IsBindingMutationPending,
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(AgentRequestKind.SaveSequenceBinding, savedRequest!.Kind);
-        Assert.Equal(BindingActionKindDto.Sequence, savedRequest.Binding!.ActionKind);
-        var actions = Assert.IsAssignableFrom<IReadOnlyList<SequenceActionDto>>(savedRequest.Binding.SequenceActions);
-        Assert.Collection(
-            actions,
-            action => Assert.Equal(BindingActionKindDto.Notepad, action.ActionKind),
-            action =>
-            {
-                Assert.Equal(BindingActionKindDto.Delay, action.ActionKind);
-                Assert.Equal(DeterministicSmartActionParser.NotepadTextDelayMilliseconds, action.DelayMilliseconds);
-            },
-            action =>
-            {
-                Assert.Equal(BindingActionKindDto.Text, action.ActionKind);
-                Assert.Equal(text, action.TextValue);
-            });
+        Assert.Equal(AgentRequestKind.SaveNotepadTextBinding, savedRequest!.Kind);
+        Assert.Equal(BindingActionKindDto.NotepadText, savedRequest.Binding!.ActionKind);
+        Assert.Equal(text, savedRequest.Binding.TextValue);
+        Assert.Null(savedRequest.Binding.SequenceActions);
     }
 
     [Fact]

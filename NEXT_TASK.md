@@ -2,6 +2,28 @@
 
 ## Latest continuation
 
+Quick Setup now compiles the explicit ordered Notepad-then-text request to the
+separately typed Phase 1 `WriteNotepadTextAction`. Protocol v11, Agent
+revalidation, additive SQLite persistence and snapshots retain only the exact
+reviewed text. The Windows implementation starts built-in argument-free
+Notepad, targets a writable UI Automation control only when both it and the
+window report the exact new process ID, and closes its owned process on timeout,
+cancellation or failure. The target-bound action is forbidden inside sequences
+and cannot select an existing or arbitrary application. Complete related suites
+pass Core 141/141, Application 178/178, Windows 109/109 and Agent 34/34; the
+full x64 Integration suite passes 1039 tests with 3 explicit external cases
+skipped, and Release Build exits 0 with 0 errors and 13 known `NU1900`
+warnings.
+
+Next, manually verify target independence once on a real selected keyboard:
+assign an explicit harmless marker, close Notepad, press the physical key once,
+immediately focus another harmless window, and confirm the exact marker appears
+once only in the newly opened Notepad. Confirm the other window receives none
+of the marker. Do not claim runtime acceptance until this check passes. After
+acceptance, review a separately typed allowlist for common local media keys
+(volume up/down/mute and play/pause) without arbitrary shortcuts or generated
+input sequences.
+
 Quick Setup now compiles one exact Persian/English Notepad-then-text request to
 the reviewed Phase 1 `Notepad -> 750 ms delay -> explicit text` sequence. Core,
 IPC and Agent independently enforce that exact exception while all other late
@@ -11,14 +33,11 @@ the full x64 Integration suite passes 1038 tests with 3 explicit external cases
 skipped, and Release Build exits 0 with 0 errors and 14 known `NU1900`
 warnings.
 
-Next, manually verify the sequence once on a real selected keyboard: assign an
-explicit harmless marker, close Notepad, press the physical key once, do not
-change focus, and confirm one Notepad window receives the exact marker after
-the reviewed delay. Do not claim runtime acceptance until this check passes.
-After acceptance, design a separately typed target-bound Notepad text action
-using a reviewed Windows UI Automation boundary so future workflows do not
-depend on foreground focus; do not generalize late text injection to arbitrary
-applications.
+The sequence was manually verified on a real selected keyboard. An explicit
+harmless marker was assigned, Notepad was closed, the physical key was pressed
+once without changing focus, and one Notepad window received the exact marker
+after the reviewed delay. This passed on 2026-08-01. ADR 0224 now supersedes
+that shape for newly authored requests without generalizing late text injection.
 
 The App now opens directly on Quick Setup and shows one honest localized
 readiness summary for Agent, device confirmation, bounded capture and selected

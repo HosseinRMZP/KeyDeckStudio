@@ -51,7 +51,7 @@ public sealed record SequenceActionDto(
 /// <param name="AllowRepeat">Whether repeat events may execute the action.</param>
 /// <param name="ExecutablePath">Absolute approved executable path for an application action.</param>
 /// <param name="AudioFilePath">Absolute approved local audio file path for an audio action.</param>
-/// <param name="TextValue">Bounded explicit text for a text-insertion action.</param>
+/// <param name="TextValue">Bounded explicit text for a foreground or target-bound text action.</param>
 /// <param name="SequenceActions">Bounded reviewed leaf actions for a sequence.</param>
 /// <param name="WebsiteUrl">Normalized reviewed HTTPS address for a website action.</param>
 /// <param name="MediaReferenceId">Opaque controlled local-media reference.</param>

@@ -235,6 +235,37 @@ public sealed class AgentRequestHandlerTests
     }
 
     [Fact]
+    public async Task SaveNotepadTextBindingPersistsTargetBoundActionOnKeyDown()
+    {
+        const string text = "متن هدف‌بسته";
+        await using var fixture = new HandlerFixture();
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var request = CreateRequest(AgentRequestKind.SaveNotepadTextBinding) with
+        {
+            Binding = new BindingDto(
+                Guid.NewGuid(),
+                DeviceId,
+                new KeyTriggerDto(0x4B, 0x64, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                BindingActionKindDto.NotepadText,
+                IsEnabled: true,
+                AllowRepeat: false,
+                TextValue: text),
+        };
+
+        var response = await fixture.Handler.HandleAsync(
+            request,
+            TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        var persisted = Assert.Single(fixture.BindingRepository.Bindings);
+        Assert.Equal(KeyTransition.Down, persisted.Trigger.Transition);
+        Assert.Equal(text, Assert.IsType<WriteNotepadTextAction>(persisted.Action).Text);
+        var snapshotBinding = Assert.Single(response.Snapshot!.Bindings);
+        Assert.Equal(BindingActionKindDto.NotepadText, snapshotBinding.ActionKind);
+        Assert.Equal(text, snapshotBinding.TextValue);
+    }
+
+    [Fact]
     public async Task SaveWebsiteBindingPersistsReviewedHttpsUrl()
     {
         const string url = "https://example.com/path";

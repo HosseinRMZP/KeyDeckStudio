@@ -60,14 +60,13 @@ public sealed class DeterministicSmartActionParserTests
     [Theory]
     [InlineData("نوت پد را باز کن و بعد بنویس: سلام دنیا", "سلام دنیا")]
     [InlineData("open Notepad and then type \"Hello world\"", "Hello world")]
-    public void OrderedNotepadTextRequestProducesReviewedFixedSequence(string prompt, string expectedText)
+    public void OrderedNotepadTextRequestProducesTargetBoundAction(string prompt, string expectedText)
     {
         var result = DeterministicSmartActionParser.Parse(prompt);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(SmartActionProposalKind.NotepadTextSequence, result.Proposal!.Kind);
+        Assert.Equal(SmartActionProposalKind.NotepadText, result.Proposal!.Kind);
         Assert.Equal(expectedText, result.Proposal.TextValue);
-        Assert.Equal(DeterministicSmartActionParser.NotepadTextDelayMilliseconds, result.Proposal.DelayMilliseconds);
     }
 
     [Theory]

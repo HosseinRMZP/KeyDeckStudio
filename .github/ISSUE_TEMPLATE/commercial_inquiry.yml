@@ -3,6 +3,8 @@ description: Start a non-confidential conversation about licensing, partnership,
 title: "[Commercial]: "
 labels:
   - commercial
+assignees:
+  - HosseinRMZP
 body:
   - type: markdown
     attributes:
@@ -39,5 +41,5 @@ body:
     attributes:
       label: Public-information confirmation
       options:
-        - label: I understand this GitHub Issue is public and contains no confidential information.
+        - label: I am contacting @HosseinRMZP and understand this GitHub Issue is public and contains no confidential information.
           required: true

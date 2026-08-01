@@ -24,9 +24,10 @@ present, and the App and Agent do not require elevation.
   command state 17/17. The first real-keyboard check proved that Windows does
   not redeliver suppressed input through Raw Input, so the option was turned
   off and the direct bounded hook-to-action path was added. The complete
-  solution passes 2216 tests with 3 explicit external cases
-  skipped. One real-keyboard action-plus-suppression check remains required
-  before runtime acceptance.
+  solution passes 2216 tests with 3 explicit external cases skipped. The final
+  real-keyboard acceptance passed on 2026-08-01: physical Numpad 1 opened
+  Notepad through the direct bounded path while the focused Quick Setup field
+  remained empty. The override was then turned off to restore normal behavior.
 - Newly authored Quick Setup Notepad-text requests now persist one separately
   typed `WriteNotepadTextAction` instead of depending on a foreground sequence.
   Local IPC v11 carries the exact bounded text on an isolated `Agent.v11` pipe,

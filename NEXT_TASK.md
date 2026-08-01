@@ -11,9 +11,10 @@ It suppresses matching assigned scan codes globally on every keyboard, is off
 after restart, leaves F12 and injected input untouched, and fails open if the
 Windows hook is unavailable.
 
-## Required manual acceptance
+## Accepted manual verification
 
-Use a harmless built-in Notepad launch binding on the selected keyboard:
+The following real-hardware check passed on 2026-08-01 with a harmless built-in
+Notepad launch binding on physical Numpad 1:
 
 1. Focus any text field and confirm the assigned key normally types there while
    complete key override is off.
@@ -24,10 +25,10 @@ Use a harmless built-in Notepad launch binding on the selected keyboard:
    global-by-key rather than per-device.
 5. Turn the option off and confirm normal typing immediately returns.
 
-Do not claim runtime acceptance until this succeeds on real hardware. The
-suppressed transition now enters a dedicated bounded callback queue because
-Windows does not redeliver it through Raw Input; do not add timing correlation
-or a Driver.
+Notepad opened once and the focused Quick Setup field remained empty. The
+override was turned off immediately after verification. The suppressed
+transition enters a dedicated bounded callback queue because Windows does not
+redeliver it through Raw Input; do not add timing correlation or a Driver.
 
 After acceptance, stop expanding scope. Package the existing local Phase 1
 application as the compact deliverable. Media Library and playlists remain

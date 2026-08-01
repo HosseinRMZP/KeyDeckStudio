@@ -45,7 +45,9 @@ only the requested Boolean session state and the reported availability/state.
   UI must always say that the same key is affected on every keyboard.
 - F12 remains available so the existing emergency chord can still be observed.
 - Automated tests cover matching, fail-open exceptions, synchronization, IPC
-  and UI command state. Real hardware must still prove the direct suppressed
-  transition-to-action path and foreground suppression together.
+  and UI command state. Real hardware verified the direct suppressed
+  transition-to-action path and foreground suppression together on 2026-08-01:
+  physical Numpad 1 opened Notepad while the focused Quick Setup field remained
+  empty.
 - Per-device exclusive suppression remains outside Phase 1 and would require a
   separately authorized and reviewed Driver boundary.

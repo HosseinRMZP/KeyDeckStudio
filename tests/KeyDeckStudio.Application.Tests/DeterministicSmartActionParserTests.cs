@@ -58,6 +58,31 @@ public sealed class DeterministicSmartActionParserTests
     }
 
     [Theory]
+    [InlineData("نوت پد را باز کن و بعد بنویس: سلام دنیا", "سلام دنیا")]
+    [InlineData("open Notepad and then type \"Hello world\"", "Hello world")]
+    public void OrderedNotepadTextRequestProducesReviewedFixedSequence(string prompt, string expectedText)
+    {
+        var result = DeterministicSmartActionParser.Parse(prompt);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(SmartActionProposalKind.NotepadTextSequence, result.Proposal!.Kind);
+        Assert.Equal(expectedText, result.Proposal.TextValue);
+        Assert.Equal(DeterministicSmartActionParser.NotepadTextDelayMilliseconds, result.Proposal.DelayMilliseconds);
+    }
+
+    [Theory]
+    [InlineData("بنویس: سلام و بعد نوت پد را باز کن")]
+    [InlineData("type \"hello\" then open Notepad")]
+    [InlineData("نوت پد بنویس: سلام")]
+    public void AmbiguousOrReversedNotepadTextRequestFailsClosed(string prompt)
+    {
+        var result = DeterministicSmartActionParser.Parse(prompt);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(SmartActionParseStatus.AmbiguousSequenceOrder, result.Status);
+    }
+
+    [Theory]
     [InlineData("وقتی کلید را زدم بنویس: سلام دنیا", "سلام دنیا")]
     [InlineData("تایپ کن «سلام، حالت چطوره؟»", "سلام، حالت چطوره؟")]
     [InlineData("type \"Hello world\"", "Hello world")]

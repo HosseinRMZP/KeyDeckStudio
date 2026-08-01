@@ -102,7 +102,7 @@
   <sys:String x:Key="QuickSetupRefreshDevices">Refresh physical keyboards</sys:String>
   <sys:String x:Key="QuickSetupReadinessLabel">STATUS</sys:String>
   <sys:String x:Key="SmartPromptLabel">WHAT SHOULD HAPPEN?</sys:String>
-  <sys:String x:Key="SmartPromptTooltip">Examples: open Notepad · open https://example.com · بنویس: سلام دنیا</sys:String>
+  <sys:String x:Key="SmartPromptTooltip">Examples: open Notepad · open https://example.com · open Notepad and then type &quot;Hello&quot;</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">Natural language action request</sys:String>
   <sys:String x:Key="DesignSafeAction">DESIGN SAFE ACTION</sys:String>
   <sys:String x:Key="ProposalLabel">PROPOSAL</sys:String>
@@ -120,6 +120,8 @@
   <sys:String x:Key="InsertTextCapabilityHelp">Available now · explicit text only</sys:String>
   <sys:String x:Key="OpenWebsiteCapability">OPEN WEBSITE</sys:String>
   <sys:String x:Key="OpenWebsiteCapabilityHelp">Available now · one explicit credential-free HTTPS address</sys:String>
+  <sys:String x:Key="NotepadTextSequenceCapability">NOTEPAD + TEXT</sys:String>
+  <sys:String x:Key="NotepadTextSequenceCapabilityHelp">Available now · reviewed Notepad, 750 ms delay, and exact text</sys:String>
   <sys:String x:Key="SecurityModeLabel">SECURITY MODE</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">OFFLINE · NO GENERATED CODE EXECUTION</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">The assistant returns a typed action proposal. The Agent executes only allowlisted action handlers after the user confirms the target key.</sys:String>

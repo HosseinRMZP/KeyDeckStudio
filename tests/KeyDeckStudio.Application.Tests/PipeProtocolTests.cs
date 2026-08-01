@@ -556,6 +556,24 @@ public sealed class PipeProtocolTests
         Assert.Throws<InvalidDataException>(() => PipeJsonProtocol.SerializeRequest(request));
     }
 
+    [Fact]
+    public void ReviewedNotepadDelayTextSequenceRoundTripsInExactOrder()
+    {
+        var request = CreateSequenceBindingRequest(
+        [
+            new SequenceActionDto(BindingActionKindDto.Notepad),
+            new SequenceActionDto(BindingActionKindDto.Delay, DelayMilliseconds: 750),
+            new SequenceActionDto(BindingActionKindDto.Text, TextValue: "reviewed text"),
+        ]);
+
+        var roundTripped = PipeJsonProtocol.DeserializeRequest(PipeJsonProtocol.SerializeRequest(request));
+
+        Assert.Equal(
+            request.Binding!.SequenceActions,
+            roundTripped.Binding!.SequenceActions,
+            SequenceActionDtoComparer.Instance);
+    }
+
     [Theory]
     [InlineData(49)]
     [InlineData(10_001)]

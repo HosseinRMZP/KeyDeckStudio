@@ -768,9 +768,15 @@ public static class PipeContractValidator
                 if (action.ActionKind == BindingActionKindDto.Text)
                 {
                     textActionCount++;
-                    if (index != 0 || textActionCount > 1)
+                    var isReviewedNotepadTextSequence =
+                        sequenceActions.Count == 3 &&
+                        index == 2 &&
+                        sequenceActions[0].ActionKind == BindingActionKindDto.Notepad &&
+                        sequenceActions[1].ActionKind == BindingActionKindDto.Delay;
+                    if ((index != 0 && !isReviewedNotepadTextSequence) || textActionCount > 1)
                     {
-                        throw new InvalidDataException("A sequence may contain one text action as its first step only.");
+                        throw new InvalidDataException(
+                            "A sequence text action requires the first position or the reviewed Notepad-delay-text shape.");
                     }
                 }
 

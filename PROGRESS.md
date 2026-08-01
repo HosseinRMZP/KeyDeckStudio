@@ -9,6 +9,17 @@ present, and the App and Agent do not require elevation.
 
 ## Completed
 
+- Quick Setup now recognizes the exact Persian/English request to open Notepad
+  and then type explicit reviewed text. It previews and persists exactly three
+  existing Phase 1 steps: argument-free Notepad, a fixed 750 ms delay and one
+  final text action. Core and IPC permit late text only for that exact shape;
+  every other late-text target/order remains rejected, and the preview warns
+  users not to change focus. Focused Core tests pass 9/9, parser/protocol tests
+  pass 65/65, Agent handler tests pass 26/26, related App tests pass 16/16, the
+  full x64 Integration suite passes 1038 tests with 3 explicit external cases
+  skipped, and Release Build exits 0 with 0 errors and 14 known `NU1900`
+  warnings. Real Notepad focus/timing acceptance still requires one manual
+  selected-keyboard test and is not claimed yet.
 - The App now opens directly on Quick Setup and presents one localized
   readiness summary derived from existing state: Agent unavailable, no device,
   selection pending, choose device, ready to listen, capture active or target

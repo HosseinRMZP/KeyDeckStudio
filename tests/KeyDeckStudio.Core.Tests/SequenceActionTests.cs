@@ -48,6 +48,31 @@ public sealed class SequenceActionTests
     }
 
     [Fact]
+    public void ReviewedNotepadDelayTextShapeAllowsOneFinalTextStep()
+    {
+        var sequence = new SequenceAction(
+        [
+            LaunchApplicationAction.CreateNotepad(),
+            new DelayAction(750),
+            new InsertTextAction("reviewed"),
+        ]);
+
+        Assert.False(sequence.StartsWithText);
+        Assert.IsType<InsertTextAction>(sequence.Actions[2]);
+        Assert.Throws<ArgumentException>(() => new SequenceAction(
+        [
+            new LaunchApplicationAction("calc.exe"),
+            new DelayAction(750),
+            new InsertTextAction("unsafe target"),
+        ]));
+        Assert.Throws<ArgumentException>(() => new SequenceAction(
+        [
+            LaunchApplicationAction.CreateNotepad(),
+            new InsertTextAction("missing delay"),
+        ]));
+    }
+
+    [Fact]
     public void NestedSequenceIsRejected()
     {
         var nested = new SequenceAction(

@@ -11,6 +11,9 @@ public sealed class DeterministicSmartActionParser
     /// <summary>Maximum transient prompt length accepted by the local planner.</summary>
     public const int MaximumPromptLength = 2_000;
 
+    /// <summary>Reviewed focus-settling delay in the fixed Notepad-text sequence.</summary>
+    public const int NotepadTextDelayMilliseconds = 750;
+
     private static readonly string[] TextTerms =
         ["بنویس", "تایپ", "متن", "write", "type", "insert text"];
 
@@ -57,6 +60,34 @@ public sealed class DeterministicSmartActionParser
         if (hasUrlToken)
         {
             return new SmartActionParseResult(SmartActionParseStatus.InvalidWebsiteUrl);
+        }
+
+        var notepadIndex = FindFirst(normalized, NotepadTerms);
+        var textIndex = FindFirst(normalized, TextMarkers);
+        if (notepadIndex >= 0 && textIndex >= 0)
+        {
+            if (notepadIndex >= textIndex || !HasSequenceConnector(normalized, notepadIndex, textIndex))
+            {
+                return new SmartActionParseResult(SmartActionParseStatus.AmbiguousSequenceOrder);
+            }
+
+            if (!TryExtractExplicitText(prompt, out var sequenceText))
+            {
+                return new SmartActionParseResult(SmartActionParseStatus.TextValueRequired);
+            }
+
+            try
+            {
+                var action = new InsertTextAction(sequenceText);
+                return Success(new SmartActionProposal(
+                    SmartActionProposalKind.NotepadTextSequence,
+                    TextValue: action.Text,
+                    DelayMilliseconds: NotepadTextDelayMilliseconds));
+            }
+            catch (ArgumentException)
+            {
+                return new SmartActionParseResult(SmartActionParseStatus.InvalidTextValue);
+            }
         }
 
         if (ContainsAny(normalized, TextTerms))
@@ -144,6 +175,18 @@ public sealed class DeterministicSmartActionParser
 
     private static bool ContainsAny(string value, IEnumerable<string> terms) =>
         terms.Any(term => value.Contains(term, StringComparison.Ordinal));
+
+    private static int FindFirst(string value, IEnumerable<string> terms) => terms
+        .Select(term => value.IndexOf(term, StringComparison.Ordinal))
+        .Where(index => index >= 0)
+        .DefaultIfEmpty(-1)
+        .Min();
+
+    private static bool HasSequenceConnector(string value, int firstIndex, int secondIndex)
+    {
+        var between = value[firstIndex..secondIndex];
+        return ContainsAny(between, ["بعد", "سپس", " و ", "then", "and"]);
+    }
 
     private static bool TryExtractUrlToken(string prompt, out string urlToken, out bool hasUrlToken)
     {

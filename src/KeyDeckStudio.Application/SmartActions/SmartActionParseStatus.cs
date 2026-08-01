@@ -20,4 +20,7 @@ public enum SmartActionParseStatus
 
     /// <summary>An explicit web address was present but violated the reviewed HTTPS boundary.</summary>
     InvalidWebsiteUrl = 5,
+
+    /// <summary>Notepad and text were requested without a supported explicit ordering.</summary>
+    AmbiguousSequenceOrder = 6,
 }

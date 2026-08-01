@@ -299,6 +299,44 @@ public sealed class AgentRequestHandlerTests
     }
 
     [Fact]
+    public async Task SaveReviewedNotepadDelayTextSequencePreservesExactSafeShape()
+    {
+        const string text = "reviewed final text";
+        await using var fixture = new HandlerFixture();
+        fixture.RuntimeState.SelectDevice(DeviceId);
+        var request = CreateRequest(AgentRequestKind.SaveSequenceBinding) with
+        {
+            Binding = new BindingDto(
+                Guid.NewGuid(),
+                DeviceId,
+                new KeyTriggerDto(0x4C, 0x65, false, KeyTransitionDto.Down, KeyModifiersDto.None),
+                BindingActionKindDto.Sequence,
+                IsEnabled: true,
+                AllowRepeat: false,
+                SequenceActions:
+                [
+                    new SequenceActionDto(BindingActionKindDto.Notepad),
+                    new SequenceActionDto(BindingActionKindDto.Delay, DelayMilliseconds: 750),
+                    new SequenceActionDto(BindingActionKindDto.Text, TextValue: text),
+                ]),
+        };
+
+        var response = await fixture.Handler.HandleAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(response.IsSuccess, response.ErrorMessage);
+        var persisted = Assert.Single(fixture.BindingRepository.Bindings);
+        var sequence = Assert.IsType<SequenceAction>(persisted.Action);
+        Assert.Equal(KeyTransition.Down, persisted.Trigger.Transition);
+        Assert.IsType<LaunchApplicationAction>(sequence.Actions[0]);
+        Assert.Equal(750, Assert.IsType<DelayAction>(sequence.Actions[1]).Milliseconds);
+        var textAction = Assert.IsType<InsertTextAction>(sequence.Actions[2]);
+        Assert.Equal(text, textAction.Text);
+        Assert.False(textAction.EraseTriggerCharacter);
+        var snapshot = Assert.Single(response.Snapshot!.Bindings).SequenceActions!;
+        Assert.Equal(text, snapshot[2].TextValue);
+    }
+
+    [Fact]
     public async Task SetModeUpdatesRuntimeStateAndResponseSnapshot()
     {
         await using var fixture = new HandlerFixture();

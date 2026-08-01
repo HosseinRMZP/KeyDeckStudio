@@ -102,7 +102,7 @@
   <sys:String x:Key="QuickSetupRefreshDevices">بازخوانی صفحه‌کلیدهای فیزیکی</sys:String>
   <sys:String x:Key="QuickSetupReadinessLabel">وضعیت</sys:String>
   <sys:String x:Key="SmartPromptLabel">چه کاری باید انجام شود؟</sys:String>
-  <sys:String x:Key="SmartPromptTooltip">نمونه: نوت‌پد را باز کن · https://example.com را باز کن · بنویس: سلام دنیا</sys:String>
+  <sys:String x:Key="SmartPromptTooltip">نمونه: نوت‌پد را باز کن · https://example.com را باز کن · نوت‌پد را باز کن و بعد بنویس: سلام</sys:String>
   <sys:String x:Key="SmartPromptAutomationName">درخواست متنی عملیات</sys:String>
   <sys:String x:Key="DesignSafeAction">طراحی عملیات امن</sys:String>
   <sys:String x:Key="ProposalLabel">پیشنهاد</sys:String>
@@ -120,6 +120,8 @@
   <sys:String x:Key="InsertTextCapabilityHelp">فعال · فقط متن صریح و تأییدشده</sys:String>
   <sys:String x:Key="OpenWebsiteCapability">باز کردن وب‌سایت</sys:String>
   <sys:String x:Key="OpenWebsiteCapabilityHelp">فعال · یک نشانی صریح HTTPS و بدون اطلاعات ورود</sys:String>
+  <sys:String x:Key="NotepadTextSequenceCapability">نوت‌پد و متن</sys:String>
+  <sys:String x:Key="NotepadTextSequenceCapabilityHelp">فعال · نوت‌پد بررسی‌شده، تأخیر ۷۵۰ میلی‌ثانیه و متن دقیق</sys:String>
   <sys:String x:Key="SecurityModeLabel">حالت امنیتی</sys:String>
   <sys:String x:Key="OfflineSafetyLabel">آفلاین · بدون اجرای کد تولیدشده</sys:String>
   <sys:String x:Key="OfflineSafetyHelp">دستیار فقط یک پیشنهاد ساختاریافته برمی‌گرداند. Agent پس از تأیید کلید مقصد، فقط اجراکننده‌های مجاز را فراخوانی می‌کند.</sys:String>

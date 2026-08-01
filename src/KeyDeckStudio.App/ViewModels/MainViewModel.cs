@@ -2221,6 +2221,11 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 SmartActionProposalKind.Website =>
                     (L("Open a reviewed website", "باز کردن وب‌سایت بررسی‌شده"),
                      L($"Explicit HTTPS address: {proposal.WebsiteUrl}", $"نشانی صریح HTTPS: {proposal.WebsiteUrl}")),
+                SmartActionProposalKind.NotepadTextSequence =>
+                    (L("Open Notepad, then insert reviewed text", "باز کردن Notepad و سپس درج متن بررسی‌شده"),
+                     L(
+                         $"1 · Open Notepad\n2 · Wait {proposal.DelayMilliseconds} ms\n3 · Type: {proposal.TextValue}\nKeep Notepad focused while the sequence runs.",
+                         $"۱ · باز کردن Notepad\n۲ · انتظار {proposal.DelayMilliseconds} میلی‌ثانیه\n۳ · نوشتن: {proposal.TextValue}\nهنگام اجرای توالی، تمرکز را از Notepad تغییر ندهید.")),
                 _ => throw new InvalidOperationException("The local planner returned an unsupported proposal."),
             };
             SmartProposalStatus = L("READY TO ADD", "آمادهٔ افزودن");
@@ -2233,6 +2238,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                 SmartActionParseStatus.InvalidTextValue => L("Text is outside the safe boundary", "متن خارج از محدودهٔ امن است"),
                 SmartActionParseStatus.PromptTooLong => L("Request is too long", "درخواست بیش‌ازحد طولانی است"),
                 SmartActionParseStatus.InvalidWebsiteUrl => L("A safe HTTPS address is required", "نشانی امن HTTPS لازم است"),
+                SmartActionParseStatus.AmbiguousSequenceOrder => L("The step order is unclear", "ترتیب مراحل روشن نیست"),
                 _ => L("More detail required", "جزئیات بیشتری لازم است"),
             };
             SmartProposalDetail = result.Status switch
@@ -2253,6 +2259,10 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
                     L(
                         "Provide one complete credential-free HTTPS address. HTTP and addresses containing a username or password are rejected.",
                         "یک نشانی کامل HTTPS و بدون نام کاربری یا گذرواژه وارد کنید؛ HTTP و نشانی‌های دارای اطلاعات ورود رد می‌شوند."),
+                SmartActionParseStatus.AmbiguousSequenceOrder =>
+                    L(
+                        "Say explicitly: open Notepad, then type the exact text after a colon or inside quotation marks.",
+                        "صریح بنویسید: ابتدا Notepad را باز کن، سپس متن دقیق را پس از دونقطه یا داخل گیومه بنویس."),
                 _ =>
                     L(
                         "Describe one supported result: open Notepad, choose an application, play audio, insert explicit text, or open an explicit HTTPS website.",
@@ -2306,6 +2316,7 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
             SmartActionProposalKind.Audio => await ChooseAndSaveAudioAsync(),
             SmartActionProposalKind.Text => await ApplySmartTextProposalAsync(proposal),
             SmartActionProposalKind.Website => await ApplySmartWebsiteProposalAsync(proposal),
+            SmartActionProposalKind.NotepadTextSequence => await ApplySmartNotepadTextSequenceAsync(proposal),
             _ => false,
         };
         if (saved)
@@ -2335,6 +2346,34 @@ internal sealed class MainViewModel : ObservableObject, IDisposable
 
         WebsiteUrl = normalizedUrl;
         return await SaveWebsiteBindingAsync();
+    }
+
+    private Task<bool> ApplySmartNotepadTextSequenceAsync(SmartActionProposal proposal)
+    {
+        if (proposal.TextValue is not { } textValue ||
+            proposal.DelayMilliseconds is not { } delayMilliseconds)
+        {
+            return Task.FromResult(false);
+        }
+
+        BindingAction[] reviewedActions =
+        [
+            LaunchApplicationAction.CreateNotepad(),
+            new DelayAction(delayMilliseconds),
+            new InsertTextAction(textValue),
+        ];
+        _ = new SequenceAction(reviewedActions);
+        return SaveVisualBindingAsync(
+            BindingActionKindDto.Sequence,
+            executablePath: null,
+            audioFilePath: null,
+            textValue: null,
+            sequenceActions:
+            [
+                new SequenceActionDto(BindingActionKindDto.Notepad),
+                new SequenceActionDto(BindingActionKindDto.Delay, DelayMilliseconds: delayMilliseconds),
+                new SequenceActionDto(BindingActionKindDto.Text, TextValue: textValue),
+            ]);
     }
 
     private void UpdateComposerSelection()

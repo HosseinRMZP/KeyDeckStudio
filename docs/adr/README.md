@@ -218,3 +218,4 @@ ADRs are immutable decision history. A changed decision is recorded by adding a 
 | [0220](0220-explicit-website-quick-setup-proposal.md) | exact credential-free HTTPS website proposals in the deterministic Quick Setup path | Accepted for Phase 1 |
 | [0221](0221-quick-setup-confirmed-device-selection.md) | reuse Agent-confirmed physical-device selection directly inside Quick Setup | Accepted for Phase 1 |
 | [0222](0222-quick-setup-default-readiness-surface.md) | open on Quick Setup and derive one honest readiness summary from existing state | Accepted for Phase 1 |
+| [0223](0223-reviewed-notepad-text-sequence.md) | exact reviewed Notepad, bounded-delay and final-text exception to the sequence policy | Accepted for Phase 1 |

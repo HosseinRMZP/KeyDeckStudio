@@ -40,10 +40,11 @@ public sealed class SequenceAction : BindingAction
             .Where(item => item.action is InsertTextAction)
             .Select(item => item.index)
             .ToArray();
-        if (textIndexes.Length > 1 || textIndexes is [not 0])
+        if (textIndexes.Length > 1 ||
+            textIndexes is [not 0] && !IsReviewedNotepadTextSequence(actionArray, textIndexes[0]))
         {
             throw new ArgumentException(
-                "A sequence may contain one text action, and it must be the first step.",
+                "A sequence may contain one text action as its first step, or as the final step of the reviewed Notepad-delay-text shape.",
                 nameof(actions));
         }
 
@@ -55,4 +56,14 @@ public sealed class SequenceAction : BindingAction
 
     /// <summary>Gets whether the first action inserts text into the foreground application.</summary>
     public bool StartsWithText => Actions[0] is InsertTextAction;
+
+    private static bool IsReviewedNotepadTextSequence(BindingAction[] actions, int textIndex) =>
+        actions.Length == 3 &&
+        textIndex == 2 &&
+        actions[0] is LaunchApplicationAction
+        {
+            ExecutablePath: "notepad.exe",
+            Arguments.Count: 0,
+        } &&
+        actions[1] is DelayAction;
 }

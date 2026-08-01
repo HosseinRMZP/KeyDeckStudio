@@ -1,6 +1,7 @@
 using KeyDeckStudio.App.Mvvm;
 using KeyDeckStudio.App.Services;
 using KeyDeckStudio.App.ViewModels;
+using KeyDeckStudio.Application.SmartActions;
 using KeyDeckStudio.Contracts;
 using KeyDeckStudio.Infrastructure.KeyboardLayouts;
 
@@ -377,6 +378,56 @@ public sealed class DesignerCommandStateTests
         Assert.Equal(url, savedRequest.Binding.WebsiteUrl);
         Assert.Null(savedRequest.Binding.ExecutablePath);
         Assert.Null(savedRequest.Binding.TextValue);
+    }
+
+    [Fact]
+    public async Task QuickSetupNotepadTextProposalSavesExactReviewedSequence()
+    {
+        const string deviceId = "quick-setup-sequence-device";
+        const string text = "سلام دنیا";
+        AgentRequest? savedRequest = null;
+        var client = new ScriptedAgentClient((request, _) =>
+        {
+            if (request.Kind == AgentRequestKind.SaveSequenceBinding)
+            {
+                savedRequest = request;
+            }
+
+            return Task.FromResult(AgentResponse.CreateSuccess(
+                request.RequestId,
+                DesignerSnapshot(deviceId, request.Binding is null ? [] : [request.Binding])));
+        });
+        using var viewModel = CreateViewModel(client);
+        await viewModel.InitializeAsync(allowAgentLaunch: false);
+        var key = Assert.Single(viewModel.KeyboardKeys, candidate =>
+            candidate.Definition.ScanCode == 0x4F && !candidate.Definition.IsExtended);
+        viewModel.SelectKeyboardKeyCommand.Execute(key);
+        viewModel.SmartActionPrompt = $"نوت پد را باز کن و بعد بنویس: {text}";
+
+        viewModel.GenerateSmartActionCommand.Execute(null);
+        Assert.Contains("1 · Open Notepad", viewModel.SmartProposalDetail, StringComparison.Ordinal);
+        Assert.Contains(text, viewModel.SmartProposalDetail, StringComparison.Ordinal);
+        viewModel.ApplySmartProposalCommand.Execute(null);
+        await WaitUntilAsync(
+            () => savedRequest is not null && !viewModel.IsBindingMutationPending,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(AgentRequestKind.SaveSequenceBinding, savedRequest!.Kind);
+        Assert.Equal(BindingActionKindDto.Sequence, savedRequest.Binding!.ActionKind);
+        var actions = Assert.IsAssignableFrom<IReadOnlyList<SequenceActionDto>>(savedRequest.Binding.SequenceActions);
+        Assert.Collection(
+            actions,
+            action => Assert.Equal(BindingActionKindDto.Notepad, action.ActionKind),
+            action =>
+            {
+                Assert.Equal(BindingActionKindDto.Delay, action.ActionKind);
+                Assert.Equal(DeterministicSmartActionParser.NotepadTextDelayMilliseconds, action.DelayMilliseconds);
+            },
+            action =>
+            {
+                Assert.Equal(BindingActionKindDto.Text, action.ActionKind);
+                Assert.Equal(text, action.TextValue);
+            });
     }
 
     [Fact]

@@ -2,6 +2,24 @@
 
 ## Latest continuation
 
+Quick Setup now compiles one exact Persian/English Notepad-then-text request to
+the reviewed Phase 1 `Notepad -> 750 ms delay -> explicit text` sequence. Core,
+IPC and Agent independently enforce that exact exception while all other late
+text positions remain closed. Focused Core tests pass 9/9, parser/protocol
+tests pass 65/65, Agent handler tests pass 26/26, related App tests pass 16/16,
+the full x64 Integration suite passes 1038 tests with 3 explicit external cases
+skipped, and Release Build exits 0 with 0 errors and 14 known `NU1900`
+warnings.
+
+Next, manually verify the sequence once on a real selected keyboard: assign an
+explicit harmless marker, close Notepad, press the physical key once, do not
+change focus, and confirm one Notepad window receives the exact marker after
+the reviewed delay. Do not claim runtime acceptance until this check passes.
+After acceptance, design a separately typed target-bound Notepad text action
+using a reviewed Windows UI Automation boundary so future workflows do not
+depend on foreground focus; do not generalize late text injection to arbitrary
+applications.
+
 The App now opens directly on Quick Setup and shows one honest localized
 readiness summary for Agent, device confirmation, bounded capture and selected
 target state. No work starts automatically. The process smoke verifies the
